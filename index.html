@@ -2963,7 +2963,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='99730dd';
+var RCG_BUILD='748ab39';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -51909,12 +51909,8 @@ mm.geometry.setDrawRange(0,n);ix.needsUpdate=true;ix.updateRange.offset=0;ix.upd
 if(k==='s'){mm.userData._tbAny=n>0;mm.visible=false;}else mm.visible=n>0;
 return n;
 }
-function _d3tbStreet(D){
-if((D.drive&&D.drive.on)||(D.me&&D.me.on)||D.bldMove)return true;
-try{if(typeof _d3focus==='function'&&_d3focus().mode!=='map')return true;}catch(_f){}
-return false;
-}
-function _d3tbCulls(cam,mapCam){return !!(cam&&cam===mapCam&&cam.isOrthographicCamera);}
+function _d3tbStreet(D){return !!(D&&D.bldMove);}
+function _d3tbCulls(cam,frameCam){return !!(cam&&cam===frameCam);}
 function _d3tbSync(cam,ren){
 var D=(typeof _D3!=='undefined')?_D3:null;if(!D)return;
 if(!_d3tbOn()||!D.trackG||!D.scene){if(_D3TB)_d3tbFree();return;}
@@ -51928,7 +51924,7 @@ if(!P||!P.n)return;
 if(!_d3tbFr){var T=window.THREE;_d3tbFr=new T.Frustum();_d3tbPM=new T.Matrix4();_d3tbS=new T.Sphere();}
 ren=ren||D.ren;_d3tbShArm(ren);
 var V=(typeof _d3kitViews==='function')?_d3kitViews(cam,ren,D):{v:_d3tbFr.setFromProjectionMatrix(_d3tbPM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)),s:null,cam:true};
-if(!_d3tbCulls(cam,D.cam))V.v=null;
+if(!_d3tbCulls(cam,(typeof _d3camNow==='function')?_d3camNow():D.cam))V.v=null;
 var S=_d3tbS,view=0,shade=0,w=0,mv=null;
 for(i=0;i<P.G.length;i++){var q=P.G[i],R=q.recs,cv=false,cs=false;
 for(j=0;j<R.length;j++){var r=R[j],o=r.o,v=0,s=0;
