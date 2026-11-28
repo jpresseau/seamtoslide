@@ -2963,7 +2963,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='9388eee';
+var RCG_BUILD='796306f';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -64862,7 +64862,7 @@ town:{t:'Town',rows:[
 {i:'\ud83d\uded1',l:'Street signs',d:'Tap a road to add \u00b7 drag to move',flag:'sgnmode',fn:'driftSignToggle'},
 {i:'\ud83d\ude97',l:'Traffic',d:'Cars, buses and lorries on the village roads',click:'trkCarsBtn',onEl:'trkCarsBtn'}]},
 weather:{t:'Weather Station',rows:[
-{sec:'Sky',i:'\u2601\ufe0f',l:'Clouds',d:'Poofy clouds drifting overhead',click:'trkCloudBtn',onEl:'trkCloudBtn'},
+{sec:'Where you are',i:'\ud83d\udccd',l:'Match my weather',d:'The weather where you are now, from your device\u2019s location',pick:'live'},{sec:'Sky',i:'\u2601\ufe0f',l:'Clouds',d:'Poofy clouds drifting overhead',click:'trkCloudBtn',onEl:'trkCloudBtn'},
 {i:'\u26c5',l:'Cloud cover',d:'How much of the sky is cloud',pick:'cloud'},
 {i:'\ud83c\udf25\ufe0f',l:'Cloud type',d:'What the clouds are, or Auto by the cover',pick:'ctype'},
 {sec:'Rain & wind',i:'\ud83c\udf27\ufe0f',l:'Rain',d:'How hard it rains, or in the winter snows - only ever from a cloud',pick:'rain'},
@@ -66605,6 +66605,7 @@ return w;
 }
 function _d3wxSet(k,v){
 if(typeof _da==='undefined'||!_da)return;
+try{if(typeof _d3wxlTaken==='function')_d3wxlTaken(k);}catch(_wt){}
 _da.wx=_da.wx||{};_da.wx[k]=v;
 try{if(typeof __LS!=='undefined'&&__LS)__LS.setItem('rcgWx',JSON.stringify(_da.wx));}catch(_ws){}
 }
@@ -66739,11 +66740,12 @@ if(k==='season'||k==='fall')return [k,i<=0?null:i-1];
 return [k,i];
 }
 function _d3wxPicks(k){
+if(k==='live')return (typeof _d3wxlPick==='function')?_d3wxlPick():null;
 var raw=(typeof _d3wxRaw==='function')?_d3wxRaw():{},eff=(typeof _d3wx==='function')?_d3wx():raw,w=(typeof _da!=='undefined'&&_da&&_da.wx)||{};
 raw.season=(w.season==null)?null:w.season;raw.fall=(w.fall==null)?null:w.fall;raw.event=(typeof _d3wxEvent==='function')?_d3wxEvent():(w.event|0);raw.drought=w.drought|0;
 var P=_d3wxPickOf(k,raw,eff);if(!P)return null;
 if(k==='rain'&&typeof _d3snowNow==='function'&&_d3snowNow()){P.opts=_D3_SNOW.words.slice();P.tips=_D3_SNOW.tips.slice();}
-P.note=_d3wxPickNote(k,P);P.set=function(i){driftWxPick(k,i);};
+P.note=_d3wxPickNote(k,P);if(!P.note&&typeof _d3wxlHeld==='function')P.note=_d3wxlHeld(k);P.set=function(i){driftWxPick(k,i);};
 return P;
 }
 function driftWxPick(k,i){
@@ -66762,9 +66764,171 @@ return '';
 var _D3_SEASON_ROWS=[{sec:'Year',i:'\ud83c\udf41',l:'Season',d:'The colour of the land - the leaves, the grass, the snow',pick:'season'},
 {i:'\ud83c\udf42',l:'Autumn stage',d:'Early, the peak of the colours, or late - yellow and brown as the leaves fall',pick:'fall'},
 {i:'\u2601\ufe0f',l:'Weather Station',d:'The sky, the rain and the wind, and the storms',menu:function(b){driftGrpMenu('weather',b||document.getElementById('grpWeatherBtn'));}}];
+var _D3_WXL={url:'https://api.open-meteo.com/v1/forecast',
+vars:'temperature_2m,precipitation,rain,showers,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m',
+every:15*60e3,retry:5*60e3,key:'hwWxLive',dials:['cloud','ctype','rain','wind','dir','season','fall'],st:null};
+var _D3_WXL_WORDS={0:'Clear',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Freezing fog',51:'Light drizzle',
+53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',
+66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',
+81:'Rain showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm with hail',
+99:'Thunderstorm with hail'};
+var _D3_WXL_TIPS=['Your own sky, set on the dials below',
+'The sky, the rain or snow, the wind and the season where you are, from your device’s location and Open-Meteo, every 15 minutes'];
+function _d3wxlRound(v){return Math.round((+v||0)*100)/100;}
+function _d3wxlUrl(lat,lon,base,K){K=K||_D3_WXL;
+return (base||K.url)+'?latitude='+_d3wxlRound(lat)+'&longitude='+_d3wxlRound(lon)+'&current='+K.vars+'&timezone=auto&forecast_days=1';}
+function _d3wxlCodeOf(c){
+c=c|0;var o={p:0,snow:false,show:false,thunder:false,fog:false,dz:false,steady:false};
+if(c===45||c===48)o.fog=true;
+else if(c>=51&&c<=57){o.p=1;o.dz=true;o.steady=true;}
+else if(c>=61&&c<=67){o.p=(c===61||c===66)?1:((c===63||c===67)?2:3);o.steady=true;}
+else if(c>=71&&c<=77){o.p=(c===71||c===77)?1:(c===73?2:3);o.snow=true;o.steady=true;}
+else if(c>=80&&c<=82){o.p=c-79;o.show=true;}
+else if(c===85||c===86){o.p=(c===85)?1:3;o.snow=true;o.show=true;}
+else if(c>=95){o.p=(c===95)?2:3;o.thunder=true;o.show=true;}
+return o;
+}
+function _d3wxlSeasonOf(lat,m){
+lat=+lat||0;m=((m|0)%12+12)%12;if(Math.abs(lat)<23.44)return {season:0,fall:null};
+if(lat<0)m=(m+6)%12;
+if(m===11||m<2)return {season:2,fall:null};
+if(m<5)return {season:3,fall:null};
+if(m<8)return {season:0,fall:null};
+return {season:1,fall:m-8};
+}
+function _d3wxlOf(cur,lat,m){
+cur=cur||{};var c=cur.weather_code|0,K=_d3wxlCodeOf(c),cc=cur.cloud_cover;
+var cloud=(typeof cc==='number'&&cc>=0)?(cc<10?0:(cc<40?1:(cc<75?2:3))):Math.min(3,c<=3?c:3);
+var mm=+cur.precipitation||0,p=K.p;
+if(mm>=7.6)p=3;else if(mm>=2.5)p=Math.max(p,2);else if(mm>=0.1)p=Math.max(p,1);
+var snow=K.p?K.snow:((+cur.snowfall||0)>0&&!(((+cur.rain||0)+(+cur.showers||0))>0));
+if(p)cloud=Math.max(cloud,K.show?2:3);
+if(K.fog)cloud=Math.max(cloud,3);
+if(K.thunder)cloud=4;
+var ctype=K.thunder?4:(K.show?1:((K.fog||K.dz)?2:0));
+var ws=+cur.wind_speed_10m||0,wind=ws<2?0:(ws<20?1:(ws<39?2:(ws<62?3:4)));
+var wd=cur.wind_direction_10m,dir=(typeof wd==='number')?((Math.round(wd)%360)+360)%360:null;
+var S=_d3wxlSeasonOf(lat,m);
+return {cloud:cloud,ctype:ctype,rain:p,wind:wind,dir:dir,season:S.season,fall:S.fall,snow:!!snow,code:c,
+t:(typeof cur.temperature_2m==='number')?cur.temperature_2m:null,ws:ws,wd:(dir==null?null:dir)};
+}
+function _d3wxlNoteOf(st,now,imp){
+st=st||{};
+if(st.ask)return 'Asking your device where you are…';
+if(st.busy)return 'Asking for the weather where you are…';
+if(st.err==='denied')return 'Your device did not say where you are: allow location for this site in the browser’s settings, then pick On again';
+if(st.err==='nogeo')return 'This browser cannot say where you are';
+if(st.err==='where')return 'Your device could not find where you are just now; trying again in a few minutes';
+var L=st.L,line='';
+if(L){
+var dw=(typeof _D3_WX_DIRW!=='undefined')?_D3_WX_DIRW:['north','north-east','east','south-east','south','south-west','west','north-west'];
+var t=(L.t==null)?'':(imp?Math.round(L.t*9/5+32)+'°F':Math.round(L.t)+'°C');
+var w=imp?Math.round(L.ws/1.609)+' mph':Math.round(L.ws)+' km/h';
+line=(_D3_WXL_WORDS[L.code]||'Weather '+L.code)+(t?', '+t:'')+', wind '+w+(L.wd==null||L.ws<2?'':' from the '+dw[Math.round(L.wd/45)%8]);
+var a=Math.max(0,(+now||0)-(+st.at||0))/60e3;
+line+=' · '+(a<1?'just now':(a<60?Math.round(a)+' min ago':Math.round(a/60)+' h ago'));
+}
+if(st.err==='net')return 'Could not reach the weather (Open-Meteo); trying again in a few minutes'+(line?' — last: '+line:'');
+return st.on?line:'';
+}
+function _d3wxlState(){
+var K=_D3_WXL;if(K.st)return K.st;var s=null;
+try{var j=(typeof __LS!=='undefined'&&__LS)?__LS.getItem(K.key):null;s=j?JSON.parse(j):null;}catch(_j){s=null;}
+if(!s||typeof s!=='object')s={};
+s.ask=false;s.busy=false;s.L=s.cur?_d3wxlOf(s.cur,s.lat,(s.m==null?new Date().getMonth():s.m)):null;
+K.st=s;return s;
+}
+function _d3wxlSave(){
+var s=_d3wxlState();
+try{if(typeof __LS!=='undefined'&&__LS)__LS.setItem(_D3_WXL.key,JSON.stringify({on:!!s.on,was:s.was||null,lat:s.lat,lon:s.lon,at:s.at||0,m:s.m,cur:s.cur||null,err:s.err||null}));}catch(_s){}
+}
+function _d3wxlOn(){return !!_d3wxlState().on;}
+function _d3wxlSnow(){var s=_D3_WXL.st||_d3wxlState();return (s.on&&s.L)?!!s.L.snow:null;}
+function _d3wxlImperial(){try{return /-(US|LR|MM)$/i.test(String(navigator.language||''));}catch(_n){return false;}}
+function _d3wxlDials(){
+var w=(typeof _da!=='undefined'&&_da&&_da.wx)||{},o={},K=_D3_WXL.dials,i;
+for(i=0;i<K.length;i++)o[K[i]]=(w[K[i]]===undefined)?null:w[K[i]];
+return o;
+}
+function _d3wxlWrite(d){
+if(typeof _da==='undefined'||!_da)return '';_da.wx=_da.wx||{};
+var K=_D3_WXL.dials,i,k,ch='',w=_da.wx;
+for(i=0;i<K.length;i++){k=K[i];if(!(k in d))continue;var v=d[k];if(v===undefined)continue;
+if(k==='dir'&&v==null)continue;
+var was=(w[k]===undefined)?null:w[k];if(was===v)continue;
+w[k]=v;if(k==='season'||k==='fall')ch='season';else if(!ch)ch='cloud';}
+if(ch)try{if(typeof __LS!=='undefined'&&__LS)__LS.setItem('rcgWx',JSON.stringify(w));}catch(_s){}
+return ch;
+}
+function _d3wxlAfter(ch){
+if(ch&&typeof _d3wxAfter==='function'){try{_d3wxAfter(ch);}catch(_a){}return;}
+try{if(typeof drift3DMenuRefresh==='function')drift3DMenuRefresh();}catch(_m){}
+}
+function _d3wxlApply(sn){
+var s=_d3wxlState();if(!s.on||!s.L)return '';
+var L=s.L,ch=_d3wxlWrite({cloud:L.cloud,ctype:L.ctype,rain:L.rain,wind:L.wind,dir:L.dir,season:L.season,fall:L.fall});
+if(!ch&&sn!==undefined&&sn!==L.snow)ch='cloud';
+_d3wxlAfter(ch);return ch;
+}
+function _d3wxlAsk(lat,lon){
+var s=_d3wxlState();s.busy=true;_d3wxlAfter('');
+var done=function(){s.busy=false;};
+try{
+fetch(_d3wxlUrl(lat,lon),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(j){
+done();if(!s.on)return;
+var c=j&&j.current;if(!c||typeof c!=='object')throw new Error('no current');
+var keep={},V=_D3_WXL.vars.split(','),i;for(i=0;i<V.length;i++)if(typeof c[V[i]]==='number')keep[V[i]]=c[V[i]];
+var sn=s.L?s.L.snow:undefined;
+s.cur=keep;s.lat=_d3wxlRound(lat);s.lon=_d3wxlRound(lon);s.m=new Date().getMonth();s.at=Date.now();s.err=null;
+s.L=_d3wxlOf(keep,s.lat,s.m);_d3wxlSave();_d3wxlApply(sn);
+}).catch(function(e){done();s.err='net';s.at=Date.now()-_D3_WXL.every+_D3_WXL.retry;_d3wxlSave();_d3wxlAfter('');});
+}catch(_f){done();s.err='net';s.at=Date.now()-_D3_WXL.every+_D3_WXL.retry;_d3wxlSave();_d3wxlAfter('');}
+}
+function _d3wxlFetch(){
+var s=_d3wxlState(),G=(typeof navigator!=='undefined')&&navigator.geolocation;
+if(!G||typeof G.getCurrentPosition!=='function'){s.err='nogeo';_d3wxlOff(true);return;}
+s.ask=true;_d3wxlAfter('');
+try{
+G.getCurrentPosition(function(p){
+s.ask=false;if(!s.on)return;_d3wxlAsk(p.coords.latitude,p.coords.longitude);
+},function(e){
+s.ask=false;if(!s.on)return;
+if(e&&e.code===1){s.err='denied';_d3wxlOff(true);return;}
+if(s.lat!=null&&s.lon!=null){_d3wxlAsk(s.lat,s.lon);return;}
+s.err='where';s.at=Date.now()-_D3_WXL.every+_D3_WXL.retry;_d3wxlSave();_d3wxlAfter('');
+},{maximumAge:30*60e3,timeout:20000,enableHighAccuracy:false});
+}catch(_g){s.ask=false;s.err='nogeo';_d3wxlOff(true);}
+}
+function _d3wxlOff(give){
+var s=_d3wxlState(),was=s.was;s.on=false;s.was=null;s.ask=false;s.busy=false;
+if(s.err!=='denied'&&s.err!=='nogeo')s.err=null;
+_d3wxlSave();
+_d3wxlAfter(give&&was?_d3wxlWrite(was):'');
+}
+function _d3wxlSwitch(on){
+var s=_d3wxlState();
+if(!on){if(s.on)_d3wxlOff(true);else{s.err=null;_d3wxlSave();_d3wxlAfter('');}return;}
+if(!s.on){s.was=_d3wxlDials();s.on=true;s.cur=null;s.L=null;s.at=0;}
+s.err=null;_d3wxlSave();_d3wxlFetch();
+}
+function _d3wxlTaken(k){
+var s=_D3_WXL.st||_d3wxlState();if(!s.on||_D3_WXL.dials.indexOf(k)<0)return;
+s.err=null;_d3wxlOff(false);
+}
+function _d3wxlTick(){
+var s=_D3_WXL.st||_d3wxlState();if(!s.on||s.ask||s.busy)return;
+if(Date.now()-(+s.at||0)>=_D3_WXL.every)_d3wxlFetch();
+}
+function _d3wxlPick(){
+var s=_d3wxlState(),cur=s.on?1:0;
+return {k:'live',opts:['Off','On'],tips:_D3_WXL_TIPS.slice(),cur:cur,eff:cur,note:_d3wxlNoteOf(s,Date.now(),_d3wxlImperial()),
+set:function(i){_d3wxlSwitch(i===1);}};
+}
+function _d3wxlHeld(k){return (_d3wxlOn()&&_D3_WXL.dials.indexOf(k)>=0)?'Set by the weather where you are — pick one to set it yourself':'';}
 function _d3wxStep(now,dt){
 try{
 if(!_D3||!_D3.scene)return;
+try{if(typeof _d3wxlTick==='function')_d3wxlTick();}catch(_lt){}
 var w=_d3wx();
 if(dt>0.2)dt=0.2;
 var cam=(typeof _d3camNow==='function')?_d3camNow():_D3.cam;
@@ -67895,6 +68059,7 @@ var _D3_SNOW={spd:0.11,len:0.06,wob:[0.32,0.9],size:0.16,max:14,px:4,alt:[0.55,1
 tips:['No snow','A few flakes drifting down','Steady snow, the air full of it','Heavy snow that hazes the air']};
 function _d3snowNow(){
 if(typeof _D3!=='undefined'&&_D3&&_D3._noSnowFall)return false;
+var lv=(typeof _d3wxlSnow==='function')?_d3wxlSnow():null;if(lv!=null)return lv;
 try{return typeof _d3season==='function'&&_d3season()===2;}catch(_s){return false;}
 }
 function _d3snowAltK(g,hi,K){K=K||_D3_SNOW;var a=Math.max(0,Math.min(1,(+g||0)/Math.max(1,+hi||1)));return K.alt[0]+(K.alt[1]-K.alt[0])*a;}
