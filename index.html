@@ -2963,7 +2963,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='bf01ebb';
+var RCG_BUILD='9404712';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -41215,13 +41215,17 @@ if(!G||(typeof _D3!=='undefined'&&_D3&&_D3._noBldCull))return 0;
 var T=window.THREE,mov=(typeof _d3instMovers==='function')?_d3instMovers():new Set(),n=0,skip=0;
 G.traverse(function(o){
 if(!o.isInstancedMesh||!o.geometry||!o.instanceMatrix||o.frustumCulled)return;
-if(o.userData&&(o.userData._cullUnit||o.userData._live||o.userData._rpgBits))return;
-if(o.instanceMatrix.usage===T.DynamicDrawUsage){skip++;return;}
+if(o.userData&&o.userData._cullUnit)return;
+if(_d3instWritten(o,T)){if(o.instanceMatrix.usage===T.DynamicDrawUsage)skip++;return;}
 for(var p=o;p&&p!==G;p=p.parent){if(mov.has(p)){skip++;return;}}
 if(_d3poolCullOne(o,T))n++;});
 if(typeof _D3!=='undefined'&&_D3){_D3._bldCulled=(_D3._bldCulled|0)+n;_D3._bldCullSkip=(_D3._bldCullSkip|0)+skip;}
 return n;
 }catch(_pc){return 0;}
+}
+function _d3instWritten(o,T){
+var u=o&&o.userData,A=o&&o.instanceMatrix;
+return !!((u&&(u._live||u._rpgBits))||(A&&T&&A.usage===T.DynamicDrawUsage));
 }
 function _d3poolCullOne(o,T){
 var g=o.geometry,ub=_d3poolUnitBox(g),bx=_d3poolBoxOf(o.instanceMatrix.array,o.count,ub);if(!bx)return false;
@@ -51808,6 +51812,7 @@ return true;
 function _d3tbInstOk(o){
 var D=(typeof _D3!=='undefined')?_D3:null,A=o.instanceMatrix,C=o.instanceColor;
 if(C&&(!_d3tbFoldable(o.material)||!C.array||C.array.length<o.count*3))return false;
+if(typeof _d3instWritten==='function'&&_d3instWritten(o,window.THREE))return false;
 return !(D&&D._noTbInst)&&o.count>0&&!!A&&!!A.array&&A.array.length>=o.count*16;
 }
 var _D3_TB_MAPS=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap','bumpMap','lightMap','displacementMap','specularMap','gradientMap'];
@@ -92478,6 +92483,7 @@ stand.coat.name=seat.coat.name='resortCoats';stand.rest.name=seat.rest.name='res
 grp.add(stand.coat,stand.rest,seat.coat,seat.rest);
 var open=[];for(i=0;i<R.trails.length;i++)if(sv.trails[i]&&sv.trails[i].on)open.push(i);
 var guests=(R.log&&R.log[0]&&R.log[0].g!=null)?R.log[0].g:_d3rsDay(R,sv,0.5,1).g,nG=open.length?_d3rsCrowdN(guests,nst):0;
+if(!D._noRsBatch)grp.userData._tbRoot=1;
 g.add(grp);D.resortGrp=grp;
 var rec={resort:1,R:R,sv:sv,season:season,ski:ski,open:SS.open,lifts:lifts,stand:stand,seat:seat,k:k,load:Math.min(1,(sv.capDay>0)?guests*_D3_RS.rides/sv.capDay:0),t:0,save:0};
 rec.flow=_d3rsLiftFlow(R,sv,guests);rec.dayG=guests;
