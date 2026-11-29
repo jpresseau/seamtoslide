@@ -2963,7 +2963,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='e05ef49';
+var RCG_BUILD='10f8173';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -49996,12 +49996,14 @@ D._poolNorm={pools:0,saved:0};if(!D._noPoolNorm&&typeof _d3poolNormMerge==='func
 if(!D._noPoolChunk&&typeof _d3poolChunks==='function')list=_d3poolChunks(list,_D3_POOL_CHUNK);
 var PG=new T.Group();PG.name='crowdPool';
 PG.userData.noMerge=true;PG.userData._noB=1;PG.userData._crowdPool=1;
-var made=0,cc=new T.Color(),ims=[];
+var made=0,cc=new T.Color(),ims=[],shm={};
 for(i=0;i<list.length;i++){var g3=list[i];
 if(g3.slots.length<2){g3.slots.forEach(function(s1){if(!s1.o&&typeof _d3prMeshOf==='function')_d3prMeshOf(s1);if(s1.o){if(!s1.o.parent&&s1.p)s1.p.add(s1.o);s1.o.userData._poolOne=1;}});continue;}
 var g0=g3.nz?_d3geoNormGeo(g3.g):g3.g;
 if(!g3.live)_d3crowdWhiteCol(g0,T);
-var mat=g3.live?g3.m:g3.m.clone();if(!g3.live){mat.vertexColors=true;mat.color=new T.Color(0xffffff);mat.userData._poolOwn=1;}
+var mat=g3.live?g3.m:null;
+if(!mat){var mk9=(!D._noPoolMatShare&&typeof _d3tbMatSig==='function')?_d3tbMatSig(g3.m,true):null;mat=mk9?shm[mk9]:null;
+if(!mat){mat=g3.m.clone();mat.vertexColors=true;mat.color=new T.Color(0xffffff);mat.userData._poolOwn=1;if(mk9)shm[mk9]=mat;}}
 var im=_d3poolDyn(new T.InstancedMesh(D._noPoolCull?g0:_d3poolOwnGeo(g0,T),mat,g3.slots.length));
 im.castShadow=g3.c;im.receiveShadow=g3.r;im.frustumCulled=!D._noPoolCull;
 im.userData.noMerge=true;im.userData._noB=1;
@@ -50120,6 +50122,7 @@ im._cpw=0;ia.needsUpdate=true;if(im.frustumCulled)_d3poolBounds(im);}
 D._crowdStepN={written:wr,skipped:sk,uploaded:up,pools:IM.length,hidden:hb,left:hz,bodies:wn,shown:vb,slots:vs,turn:tw,turnN:pN,still:mw,spanKB:sF*4/1024,wholeKB:aF*4/1024};
 mark('upload');
 try{if(typeof _d3poolLod==='function')_d3poolLod();}catch(_pl){}
+try{if(typeof _d3dotStep==='function')_d3dotStep();}catch(_dp){D._dotErr=String(_dp&&_dp.message||_dp);}
 mark('lod');
 if(D._skinIM&&D._skinIM.length&&D._skinIM[0].skeleton){var _sk9=D._skinIM[0].skeleton;_sk9.update();
 try{var _ri9=D.ren&&D.ren.info;if(_ri9&&_ri9.render&&!D._noSkinOnce)_sk9.frame=_ri9.render.frame;}catch(_sf9){}}
@@ -50744,6 +50747,7 @@ _d3crowdShadowStep();
 return ims.length;
 }catch(_cs){try{_D3._trafficShadowErr=String(_cs&&_cs.message||_cs);}catch(_e){}return 0;}
 }
+var _D3_SHPLOD_FINER=3;
 var _D3_SHPLOD={K:null};
 function _d3crowdShadowStep(){
 try{
@@ -50755,7 +50759,7 @@ for(var j=0;j<R.length;j++){var r=R[j],vis=true,n=r,h=0;
 while(n&&h++<24){if(n.visible===false){vis=false;break;}n=n.parent;}
 im.setMatrixAt(j,vis?r.matrixWorld:_d3cpZ);}
 im.instanceMatrix.needsUpdate=true;if(im.frustumCulled)_d3poolBounds(im);}
-if(!D._noShProxyLod&&typeof _d3poolLodOf==='function'){var A9=_d3poolLodOf(L,_D3_SHPLOD,1);if(A9&&A9!==1)D._shProxyLod=A9;}
+if(!D._noShProxyLod&&typeof _d3poolLodOf==='function'){var A9=_d3poolLodOf(L,_D3_SHPLOD,1,_D3_SHPLOD_FINER);if(A9&&A9!==1)D._shProxyLod=A9;}
 else if(D._shProxyLod&&typeof _d3poolLodBack==='function'){L.forEach(_d3poolLodBack);D._shProxyLod=null;_D3_SHPLOD.K=null;}
 }catch(_ss){}
 }
@@ -51080,7 +51084,7 @@ a[o+8]*a[o+8]+a[o+9]*a[o+9]+a[o+10]*a[o+10]);
 if(!(s>0))continue;any++;if(s>sm)sm=s;
 var x=a[o+12],y=a[o+13],z=a[o+14];
 if(x<mnx)mnx=x;if(x>mxx)mxx=x;if(y<mny)mny=y;if(y>mxy)mxy=y;if(z<mnz)mnz=z;if(z>mxz)mxz=z;}
-var u=im.userData;u._any=any>0;im.visible=any>0&&!u._tinyHid&&!u._abOff&&!u._lpOff;if(!any)return;
+var u=im.userData;u._any=any>0;im.visible=any>0&&!u._tinyHid&&!u._abOff&&!u._lpOff&&!u._dot;if(!any)return;
 im.userData._sm=Math.sqrt(sm);
 bs.center.set((mnx+mxx)/2,(mny+mxy)/2,(mnz+mxz)/2);
 var dx=mxx-mnx,dy=mxy-mny,dz=mxz-mnz;
@@ -51094,12 +51098,15 @@ bx.union(b2.copy(q.g.boundingBox).applyMatrix4(m4.multiplyMatrices(q.p.matrixWor
 return bx;
 }
 var _D3_POOL_CHUNK=256;
+var _D3_POOL_CHUNK_TRIS=60000;
 function _d3poolChunks(list,n){
 var out=[],i,j;if(!(n>0))return list;
 for(i=0;i<list.length;i++){var g=list[i],L=g.slots?g.slots.length:0;
-if(!(L>n*1.5)){out.push(g);continue;}
+var n0=n;try{var gg=g.g,tr=gg?((gg.index?gg.index.count:(gg.attributes&&gg.attributes.position?gg.attributes.position.count:0))/3):0;
+if(tr>0&&!(typeof _D3!=='undefined'&&_D3&&_D3._noPoolChunkTris))n=Math.max(n0,Math.floor(_D3_POOL_CHUNK_TRIS/tr));}catch(_ct){}
+if(!(L>n*1.5)){out.push(g);n=n0;continue;}
 var k=Math.ceil(L/n),per=Math.ceil(L/k);
-for(j=0;j<L;j+=per){var c={},q;for(q in g)c[q]=g[q];c.slots=g.slots.slice(j,j+per);c.run=1;out.push(c);}}
+for(j=0;j<L;j+=per){var c={},q;for(q in g)c[q]=g[q];c.slots=g.slots.slice(j,j+per);c.run=1;out.push(c);}n=n0;}
 return out;
 }
 function _d3poolDyn(im,more){
@@ -51250,35 +51257,97 @@ g.boundingSphere=w.boundingSphere;g.userData._r=w.userData._r;g.userData._rs=w.u
 return g;
 }
 function _d3poolLod(){var D=_D3;if(!D)return;var A=_d3poolLodOf(D._crowdIM,_d3poolLod);if(A===1)D._poolLodKept=(D._poolLodKept|0)+1;else if(A)D._poolLod=A;}
-function _d3poolLodOf(IM,H,keep){
+function _d3poolLodOf(IM,H,keep,finer){
 var D=_D3,T=window.THREE;if(!IM||!T||!H)return null;
 var cam=D.cam,on=!D._noPoolLod&&cam&&cam.isOrthographicCamera&&cam.zoom>0&&D.ren&&!(D.drive&&D.drive.on)&&!((typeof _d3focus==='function')&&_d3focus().mode!=='map');
 var ppu=on?D.ren.domElement.height/((cam.top-cam.bottom)/cam.zoom):0,made=0,n1=0,n2=0,n3=0,i,hd=!!on&&!D._noPoolHide&&!keep,nh=0;
+var dt=!!on&&!keep&&!D._noDotPool&&typeof _d3dotOk==='function',ndot=0;
 var K=H.K;
-if(K&&!D._noPoolLodKeep&&K.IM===IM&&K.n===IM.length&&K.on===!!on&&K.ppu===ppu&&K.made===0&&K.tiny===!!D._noPoolLodTiny&&K.hide===hd)return 1;
+if(K&&!D._noPoolLodKeep&&K.IM===IM&&K.n===IM.length&&K.on===!!on&&K.ppu===ppu&&K.made===0&&K.tiny===!!D._noPoolLodTiny&&K.hide===hd&&K.dot===dt)return 1;
 for(i=0;i<IM.length;i++){var im=IM[i],u=im.userData,base=u._lod0||im.geometry;
 if(!u._lod0){if(!base.userData||!(base.userData._rs>0)||!base.boundingSphere){u._lod0=base;u._lodNo=1;}else u._lod0=base;}
 var lv=0,px=Infinity;
-if(on&&!u._lodNo){px=2*base.userData._rs*(u._sm||1)*ppu;lv=_d3poolLodLevel(px,_D3_POOL_LOD);if(lv>2&&D._noPoolLodTiny)lv=2;}
-var tiny=hd&&px<_D3_POOL_HIDE_PX;if(tiny!==!!u._tinyHid){u._tinyHid=tiny?1:0;im.visible=u._any!==false&&!tiny;}if(tiny&&u._any!==false)nh++;
+if(on&&!u._lodNo){px=2*base.userData._rs*(u._sm||1)*ppu;lv=_d3poolLodLevel(finer>1?px*finer:px,_D3_POOL_LOD);if(lv>2&&D._noPoolLodTiny)lv=2;}
+var tiny=hd&&px<_D3_POOL_HIDE_PX;if(tiny!==!!u._tinyHid){u._tinyHid=tiny?1:0;im.visible=u._any!==false&&!tiny&&!u._dot;}if(tiny&&u._any!==false)nh++;
 if(lv>0){var L=u._lods||(u._lods=[]);
 while(lv>0&&L[lv]===null)lv--;
 if(lv>0&&L[lv]===undefined){if(made<_D3_POOL_LOD_PER){made++;var st=_D3_POOL_LOD[lv-1];try{L[lv]=_d3poolLodGeo(base,base.userData._rs/st.div,T);}catch(_lg){L[lv]=null;}}else lv=0;}
 if(lv>0&&!L[lv]){var d=lv-1;while(d>0&&!L[d])d--;lv=d;}}
 var g=lv>0?u._lods[lv]:base;if(im.geometry!==g)im.geometry=g;
+var dot=dt&&lv===3&&!tiny&&_d3dotOk(im);if(dot!==!!u._dot){u._dot=dot?1:0;im.visible=u._any!==false&&!tiny&&!dot;}if(dot)ndot++;
 if(lv===1)n1++;else if(lv===2)n2++;else if(lv===3)n3++;}
-H.K={IM:IM,n:IM.length,on:!!on,ppu:ppu,made:made,tiny:!!D._noPoolLodTiny,hide:hd};
-var A={on:!!on,pools:IM.length,lod1:n1,lod2:n2,lod3:n3,hid:nh,made:made};if(keep)A.keep=1;return A;
+H.K={IM:IM,n:IM.length,on:!!on,ppu:ppu,made:made,tiny:!!D._noPoolLodTiny,hide:hd,dot:dt};
+var A={on:!!on,pools:IM.length,lod1:n1,lod2:n2,lod3:n3,hid:nh,made:made};if(keep)A.keep=1;else if(dt)A.dots=ndot;return A;
 }
 function _d3poolLodLine(P,who){
 if(!P||!P.on)return '';var L=_D3_POOL_LOD;
 return '  '+(who||'the crowd’s pools')+' drawn at their size: '+P.pools+' - '+(P.pools-P.lod1-P.lod2-P.lod3)+' whole, from a copy '+P.lod1+' under '+L[0].px+' px, '+P.lod2
-+' under '+L[1].px+', '+P.lod3+' under '+L[2].px+(P.keep?'':'; '+(P.hid|0)+' with something in them under '+_D3_POOL_HIDE_PX+' px, not drawn');
++' under '+L[1].px+', '+P.lod3+' under '+L[2].px+(P.keep?'':'; '+(P.hid|0)+' with something in them under '+_D3_POOL_HIDE_PX+' px, not drawn'+((P.dots|0)?'; '+P.dots+' of those under '+L[2].px+' drawn as specks of one mesh':''));
 }
 function _d3poolLodDrop(){var D=_D3;((D&&D._crowdIM)||[]).forEach(_d3poolLodBack);}
 function _d3poolLodBack(im){var u=im&&im.userData;if(!u||!u._lod0)return;
 if(im.geometry!==u._lod0)im.geometry=u._lod0;
 (u._lods||[]).forEach(function(g){try{if(g)g.dispose();}catch(_d){}});u._lods=null;}
+var _D3_DOT=null;
+function _d3dotOk(im){
+var m=im&&im.material,u=m&&m.userData;
+if(!im||!im.isInstancedMesh||im.isSkinnedMesh||!im.instanceColor||!m||Array.isArray(m)||!u||!u._poolOwn)return false;
+if(m.transparent||m.map||m.alphaTest>0)return false;
+if(m.emissive&&m.emissiveIntensity>0&&m.emissive.getHex()!==0)return false;
+return true;
+}
+function _d3dotShape(g){
+var u=g.userData,S=u._dotS;if(S)return S;
+if(!g.boundingBox)g.computeBoundingBox();var b=g.boundingBox,ca=g.attributes.color,r=1,gg=1,bl=1,i,n;
+if(ca&&ca.count){r=gg=bl=0;n=ca.count;var k=ca.normalized?1/255:1,A=ca.array,s=ca.itemSize;if(!ca.normalized||!(A instanceof Uint8Array))k=1;
+for(i=0;i<n;i++){r+=A[i*s];gg+=A[i*s+1];bl+=A[i*s+2];}r=r*k/n;gg=gg*k/n;bl=bl*k/n;}
+return (u._dotS={cx:(b.min.x+b.max.x)/2,cy:(b.min.y+b.max.y)/2,cz:(b.min.z+b.max.z)/2,
+sx:Math.max(1e-6,b.max.x-b.min.x),sy:Math.max(1e-6,b.max.y-b.min.y),sz:Math.max(1e-6,b.max.z-b.min.z),r:r,g:gg,b:bl});
+}
+function _d3dotWrite(a,n,S,out,at){
+for(var i=0;i<n;i++){var o=i*16,q=(at+i)*16;
+var a0=a[o],a1=a[o+1],a2=a[o+2],a4=a[o+4],a5=a[o+5],a6=a[o+6],a8=a[o+8],a9=a[o+9],a10=a[o+10];
+out[q]=a0*S.sx;out[q+1]=a1*S.sx;out[q+2]=a2*S.sx;out[q+3]=0;
+out[q+4]=a4*S.sy;out[q+5]=a5*S.sy;out[q+6]=a6*S.sy;out[q+7]=0;
+out[q+8]=a8*S.sz;out[q+9]=a9*S.sz;out[q+10]=a10*S.sz;out[q+11]=0;
+out[q+12]=a0*S.cx+a4*S.cy+a8*S.cz+a[o+12];out[q+13]=a1*S.cx+a5*S.cy+a9*S.cz+a[o+13];out[q+14]=a2*S.cx+a6*S.cy+a10*S.cz+a[o+14];out[q+15]=1;}
+}
+function _d3dotFree(){
+var S=_D3_DOT;_D3_DOT=null;if(!S)return;
+S.K.forEach(function(k){try{if(k.mesh.parent)k.mesh.parent.remove(k.mesh);k.mesh.geometry.dispose();k.mesh.material.dispose();k.mesh.dispatchEvent({type:'dispose'});}catch(_d){}});
+}
+function _d3dotStep(){
+var D=_D3,T=window.THREE,PG=D&&D._crowdPoolG,IM=D&&D._crowdIM;
+if(!D||!T||!PG||!IM||D._noDotPool){if(_D3_DOT){_d3dotFree();if(IM)IM.forEach(function(im){var u=im.userData;if(u._dot){u._dot=0;im.visible=u._any!==false&&!u._tinyHid&&!u._abOff&&!u._lpOff;}});}if(D)D._dotPool=null;return;}
+var S=_D3_DOT;if(S&&S.pg!==PG){_d3dotFree();S=null;}
+var key=0,nd=0,i,j;for(i=0;i<IM.length;i++)if(IM[i].userData._dot){nd++;key=(key*31+i+1+IM[i].count*7+(IM[i].castShadow?3:0))|0;}
+if(!S){if(!nd){D._dotPool={pools:0,n:0,writes:0};return;}
+S=_D3_DOT={pg:PG,K:[],key:null,writes:0};
+for(j=0;j<2;j++){var g=new T.BoxGeometry(1,1,1),wc=new Float32Array(g.attributes.position.count*3);wc.fill(1);g.setAttribute('color',new T.BufferAttribute(wc,3));
+g.boundingSphere=new T.Sphere(new T.Vector3(),1e9);
+var mat=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:0.8,metalness:0});
+var me=new T.InstancedMesh(g,mat,1);me.count=0;me.name='crowdDots';me.frustumCulled=false;me.castShadow=j===0;me.receiveShadow=true;me.matrixAutoUpdate=false;
+me.raycast=function(){};me.userData.noMerge=true;me.userData._noB=1;me.userData._dotMesh=1;me.visible=false;
+PG.add(me);S.K.push({mesh:me,ims:[],n:0,room:1});}}
+if(S.key!==key||S.nd!==nd){S.key=key;S.nd=nd;
+for(j=0;j<2;j++){var K=S.K[j],n=0;K.ims=[];
+for(i=0;i<IM.length;i++){var im=IM[i],u=im.userData;if(!u._dot||(im.castShadow?0:1)!==j)continue;u._dotAt=n;u._dotV=-1;n+=im.count;K.ims.push(im);}
+K.n=n;var me2=K.mesh;
+if(n>K.room||n<K.room/4){K.room=Math.max(16,Math.ceil(n*1.25));try{me2.dispatchEvent({type:'dispose'});}catch(_e){}
+me2.instanceMatrix=new T.InstancedBufferAttribute(new Float32Array(K.room*16),16);me2.instanceColor=new T.InstancedBufferAttribute(new Float32Array(K.room*3),3);
+if(typeof _d3poolDyn==='function')_d3poolDyn(me2);}
+var C=me2.instanceColor.array;
+K.ims.forEach(function(im){var sh=_d3dotShape(im.userData._lod0||im.geometry),ic=im.instanceColor.array,at=im.userData._dotAt,q;
+for(q=0;q<im.count;q++){C[(at+q)*3]=ic[q*3]*sh.r;C[(at+q)*3+1]=ic[q*3+1]*sh.g;C[(at+q)*3+2]=ic[q*3+2]*sh.b;}});
+me2.instanceColor.needsUpdate=true;me2.count=n;me2.visible=n>0;}}
+var wr=0;
+for(j=0;j<2;j++){var K2=S.K[j],A=K2.mesh.instanceMatrix,lo=Infinity,hi=-1;
+for(i=0;i<K2.ims.length;i++){var im2=K2.ims[i],u2=im2.userData,v=im2.instanceMatrix.version;if(u2._dotV===v)continue;u2._dotV=v;
+_d3dotWrite(im2.instanceMatrix.array,im2.count,_d3dotShape(u2._lod0||im2.geometry),A.array,u2._dotAt);wr++;
+if(u2._dotAt<lo)lo=u2._dotAt;if(u2._dotAt+im2.count>hi)hi=u2._dotAt+im2.count;}
+if(hi>lo){if(typeof _d3poolSpan==='function')_d3poolSpan(A,lo*16,hi*16);A.needsUpdate=true;}}
+S.writes+=wr;D._dotPool={pools:nd,n:S.K[0].n+S.K[1].n,writes:wr};
+}
 function _d3gpuFree(o){
 if(!o||(typeof _D3!=='undefined'&&_D3&&_D3._noGpuFree))return;
 try{if(o.userData&&o.userData._lod0&&typeof _d3poolLodBack==='function')_d3poolLodBack(o);}catch(_l){}
@@ -105197,7 +105266,7 @@ if(typeof _d3pfAbForestParts==='function')_d3pfAbForestParts(P);
 if(D._crowdPoolG&&D._crowdPoolG.visible!==false)P.push({k:'crowd',off:hide([D._crowdPoolG])});
 var SH=(D._shoalIM||[]).concat(D._rivShoalIM||[]).filter(function(o){return o.parent&&o.visible!==false;});
 if(SH.length)P.push({k:'shoals',off:function(){SH.forEach(function(o){o.userData._abOff=1;o.visible=false;});
-return function(){SH.forEach(function(o){var u=o.userData;u._abOff=0;o.visible=u._any!==false&&!u._tinyHid&&!u._lpOff;});};}});
+return function(){SH.forEach(function(o){var u=o.userData;u._abOff=0;o.visible=u._any!==false&&!u._tinyHid&&!u._lpOff&&!u._dot;});};}});
 var W=_d3pfAbWorld();if(W.length)P.push({k:'world',off:hide(W)});
 var r=ren.getPixelRatio();if(r>0)P.push({k:'res',off:function(){var cap=D._pxrCap,fo=D._forestLodForce,L=D._forestLod;D._pxrCap=r/2;
 if(L&&!fo)D._forestLodForce={rank:L.rank,s:L.s};try{_d3resize();}catch(_r){}
