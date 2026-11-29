@@ -2963,7 +2963,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='2c512ea';
+var RCG_BUILD='8b70c0e';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -104953,13 +104953,14 @@ var RB=ren.renderBufferDirect;
 ren.renderBufferDirect=function(cam,sc,g,m,o,grp){
 if(_RCGPF.on&&(_RCGPF.inLoop||_RCGPF.owners)&&!(_RCGPF.sh&&typeof _d3shkSkip==='function'&&_d3shkSkip(o))&&!(_D3._fhd&&_D3._fhd.baking)&&!(typeof _d3emptyDraw==='function'&&!_D3._noEmptySkip&&_d3emptyDraw(g,o,grp))){ var c=_RCGPF.cur,t=0;try{t=_d3pfTris(g,o,grp);}catch(_t){}
 if(_RCGPF.sh){c.ds++;c.ts+=t;}else{c.dm++;c.tm+=t;}
-if(_RCGPF.owners)_d3pfOwnerAdd(o,t);}
+if(_RCGPF.owners)_d3pfOwnerAdd(o,t);
+var gb=_RCGPF.gq&&_RCGPF.gq.by;if(gb&&gb.on&&_RCGPF.inR&&!_RCGPF.nest)return _d3pfGpuByDraw(this,RB,cam,sc,g,m,o,grp,t);}
 return RB.call(this,cam,sc,g,m,o,grp);};
 var R=ren.render;
 ren.render=function(){var P=_RCGPF;if(!P.on||!P.inLoop)return R.apply(this,arguments);
 if(P.inR){P.nest=(P.nest|0)+1;try{return R.apply(this,arguments);}finally{P.nest--;}}
-var a=performance.now(),sd=P.sd;P.inR=1;P.sd=1;P.rM0=-1;P.rMx=0;P.rS0=-1;P.rSh=0;P.rHk=0;P.rSL=0;P.nest=0;if(P.gq)_d3pfGpuSeg('lists');
-try{return R.apply(this,arguments);}finally{if(P.gq)_d3pfGpuSeg(null);P.inR=0;P.sd=sd;var b=performance.now(),c=P.cur,s=c.st||(c.st={}),q=_d3pfDrawSplit(a,b,P.rM0,P.rMx,P.rS0,P.rSh),k;
+var a=performance.now(),sd=P.sd;P.inR=1;P.sd=1;P.rM0=-1;P.rMx=0;P.rS0=-1;P.rSh=0;P.rHk=0;P.rSL=0;P.nest=0;if(P.gq){if(typeof _d3pfGpuByBegin==='function')_d3pfGpuByBegin();_d3pfGpuSeg('lists');}
+try{return R.apply(this,arguments);}finally{if(P.gq){_d3pfGpuSeg(null);if(typeof _d3pfGpuByEnd==='function')_d3pfGpuByEnd();}P.inR=0;P.sd=sd;var b=performance.now(),c=P.cur,s=c.st||(c.st={}),q=_d3pfDrawSplit(a,b,P.rM0,P.rMx,P.rS0,P.rSh),k;
 c.rm+=b-a;if(!sd)P.subT=(P.subT||0)+(b-a);for(k in q)s['drawing/'+k]=(s['drawing/'+k]||0)+q[k];
 if(typeof _d3pfListsSplit==='function')_d3pfListsSplit(s,q.lists,P.rHk,P.rSL);}};
 _d3pfWrapped(sm,'render',SR,sm.render,ren);_d3pfWrapped(ren,'renderBufferDirect',RB,ren.renderBufferDirect,ren);_d3pfWrapped(ren,'render',R,ren.render,ren);}
@@ -105052,6 +105053,7 @@ if(d.heap)L.push('the page’s own memory (the browser’s count): '+d.heap.used
 if(S){L.push('last '+S.n+' frames: '+Math.round(S.fps)+' fps, frame '+f1(S.med)+' ms (95% under '+f1(S.p95)+' ms); the game’s own work '+f1(S.lm)+' ms, of it drawing '+f1(S.rm)+' ms'+((S.lmMed!=null)?' (medians '+f1(S.lmMed)+' and '+f1(S.rmMed)+')':''));
 L.push('draw calls '+Math.round(S.dm)+' + '+Math.round(S.ds)+' shadow; triangles '+M(S.tm)+' + '+M(S.ts)+' shadow');
 if(d.gpuT&&typeof _d3pfGpuLine==='function'){var gl9=_d3pfGpuLine(d.gpuT,S.rmMed);if(gl9)L.push(gl9);}
+if(d.gpuBy&&typeof _d3pfGpuByLines==='function')L.push.apply(L,_d3pfGpuByLines(d.gpuBy));
 if(d.shk)L.push(d.shk);
 if(d.fhd)L.push(d.fhd);
 if(d.ffar)L.push(d.ffar);
@@ -105103,7 +105105,7 @@ return {dt:h.dt,lm:h.lm,rm:h.rm,top:h.top,build:h.build,once:h.once,ago:now-h.at
 card:Math.max(h.card||0,((typeof _d3pfHitchCard==='function'&&_RCGPF.gq)?_d3pfHitchCard(_RCGPF.gq.hist,h.gf):0)||0)||null};}),clkLine:(typeof _d3pfClkLine==='function')?_d3pfClkLine(_RCGPF.clk,_RCGPF.batt):'',hitchN:_RCGPF.hitchN|0,onceN:_RCGPF.once?_RCGPF.once.n:null,lt:_RCGPF.lt,by:by,load:load,
 shk:(typeof _d3shkLine==='function'&&D._shKeep&&D.ren&&D.ren.shadowMap&&D.ren.shadowMap.enabled)?_d3shkLine(D._shKeep,!!D._noShadowKeep,(typeof _d3shkWhy==='function')?_d3shkWhy():null):null,
 crowdN:D._crowdStepN||null,skinN:D._skinStepN||null,lodN:D._poolLod||null,shoalLodN:D._shoalLod||null,rivShoalLodN:D._rivShoalLod||null,dirtyN:dn,tfN:{cars:(D.traffic||[]).length,walkers:(D.walkers||[]).length,wait:D._walkWait|0},
-fhd:(typeof _d3fhdLine==='function'&&D._fhd)?_d3fhdLine(D._fhd,!!D._noForestHold):null,fv:(typeof _d3fvLine==='function'&&(D._fv||D._noForestView))?_d3fvLine(D._fv,!!D._noForestView):null,ffar:ffar,mem:mem,heap:_d3pfHeap(),gpuT:(typeof _d3pfGpuReport==='function')?_d3pfGpuReport():null,ab:(_RCGPF.abRes&&typeof _d3pfAbLines==='function')?_d3pfAbLines(_RCGPF.abRes.R,_D3_PFAB_NAMES,_RCGPF.abRes.why):null});
+fhd:(typeof _d3fhdLine==='function'&&D._fhd)?_d3fhdLine(D._fhd,!!D._noForestHold):null,fv:(typeof _d3fvLine==='function'&&(D._fv||D._noForestView))?_d3fvLine(D._fv,!!D._noForestView):null,ffar:ffar,mem:mem,heap:_d3pfHeap(),gpuT:(typeof _d3pfGpuReport==='function')?_d3pfGpuReport():null,gpuBy:(typeof _d3pfGpuByReport==='function')?_d3pfGpuByReport():null,ab:(_RCGPF.abRes&&typeof _d3pfAbLines==='function')?_d3pfAbLines(_RCGPF.abRes.R,_D3_PFAB_NAMES,_RCGPF.abRes.why):null});
 }
 function _d3pfShow(){
 var el=_RCGPF.el;if(!el)return;var S=_d3pfSum(_RCGPF.hist.slice(-120)),t=el.querySelector('.pf-t');if(!t)return;
@@ -105240,11 +105242,13 @@ return !!P.gq;
 }
 function _d3pfGpuOff(){
 var P=_RCGPF,G=P.gq;P.gq=null;if(!G)return;
+if(typeof _d3pfGpuByOff==='function')_d3pfGpuByOff(G);
 try{if(G.cur)G.gl.endQuery(G.ext.TIME_ELAPSED_EXT);}catch(_e){}
 (G.cur?[G.cur]:[]).concat(G.pend).forEach(function(e){try{G.gl.deleteQuery(e.q);}catch(_d){}});
 }
 function _d3pfGpuSeg(p){
 var P=_RCGPF,G=P.gq;if(!G)return;
+if(G.by&&G.by.on)return;
 try{var gl=G.gl,T=G.ext.TIME_ELAPSED_EXT;
 if(G.cur){gl.endQuery(T);G.pend.push(G.cur);G.cur=null;}
 if(p&&G.pend.length<_D3_PF_GPU.max){var q=gl.createQuery();if(q){gl.beginQuery(T,q);G.cur={q:q,p:p,f:G.fr};}}
@@ -105253,7 +105257,8 @@ if(p&&G.pend.length<_D3_PF_GPU.max){var q=gl.createQuery();if(q){gl.beginQuery(T
 function _d3pfGpuFrame(){
 var P=_RCGPF,G=P.gq;if(!G)return;
 try{var gl=G.gl;G.fr++;
-if(gl.getParameter(G.ext.GPU_DISJOINT_EXT)){G.pend.forEach(function(e){gl.deleteQuery(e.q);});G.pend=[];G.rec=null;G.lost++;return;}
+if(gl.getParameter(G.ext.GPU_DISJOINT_EXT)){G.pend.forEach(function(e){gl.deleteQuery(e.q);});G.pend=[];G.rec=null;G.lost++;if(typeof _d3pfGpuByFrame==='function')_d3pfGpuByFrame(G,true);return;}
+if(typeof _d3pfGpuByFrame==='function')_d3pfGpuByFrame(G,false);
 while(G.pend.length&&gl.getQueryParameter(G.pend[0].q,gl.QUERY_RESULT_AVAILABLE)){
 var e=G.pend.shift(),ns=gl.getQueryParameter(e.q,gl.QUERY_RESULT);gl.deleteQuery(e.q);_d3pfGpuAdd(G,e.f,e.p,ns/1e6);}
 if(P.ab&&typeof _d3pfAbGpu==='function'){var nw=(G.done|0)-(G.fed|0),h=G.hist;for(var i=Math.max(0,h.length-nw);i<h.length;i++)_d3pfAbGpu(h[i]);}
@@ -105290,6 +105295,48 @@ if(!r.g)return 'the graphics card’s own time: no frame timed yet'+lo+(r.err?' 
 var g=r.g,K=Object.keys(g.parts).sort(function(a,b){return g.parts[b]-g.parts[a];});
 return 'the graphics card’s own time (its own timer, '+g.n+' frames): '+f2(g.med)+' ms a median frame'+((rmMed>0)?', against '+f2(rmMed)+' of the page’s own drawing':'')
 +' - '+K.map(function(k){return k+' '+f2(g.parts[k]);}).join(', ')+lo;
+}
+var _D3_PF_GPUBY={every:240,first:45,keep:8,top:18};
+function _d3pfGpuByDue(B,fr,K){K=K||_D3_PF_GPUBY;return !B.pend.length&&!B.acc&&(B.last<0?fr>=K.first:fr-B.last>=K.every);}
+function _d3pfGpuByBegin(){
+var P=_RCGPF,G=P.gq,D=(typeof _D3!=='undefined')?_D3:null;if(!G||P.ab||!D||D._noGpuBy||D._building)return false;
+var B=G.by||(G.by={on:0,last:-1,pend:[],acc:null,runs:[],own:null});
+if(B.dead||G.cur||!_d3pfGpuByDue(B,G.fr))return false;
+B.on=1;B.last=G.fr;B.acc={};B.own=(typeof _d3pfOwners==='function')?_d3pfOwners():null;return true;
+}
+function _d3pfGpuByEnd(){var G=_RCGPF.gq,B=G&&G.by;if(B)B.on=0;}
+function _d3pfGpuByDraw(self,RB,cam,sc,g,m,o,grp,tris){
+var P=_RCGPF,G=P.gq,B=G.by,gl=G.gl,T=G.ext.TIME_ELAPSED_EXT,k='?',O0=P.owners,q=null;
+try{P.owners=B.own;k=_d3pfOwnerOf(o);}catch(_k){}finally{P.owners=O0;}
+if(P.sh)k+=' [shadow]';
+try{q=gl.createQuery();if(q)gl.beginQuery(T,q);}catch(_b){q=null;B.dead=1;}
+try{return RB.call(self,cam,sc,g,m,o,grp);}
+finally{if(q){try{gl.endQuery(T);B.pend.push({q:q,k:k,t:tris||0});}catch(_e){B.dead=1;}}}
+}
+function _d3pfGpuByAdd(acc,k,ms,tris){var e=acc[k]||(acc[k]={ms:0,d:0,t:0});e.ms+=(ms>0?ms:0);e.d++;e.t+=tris||0;}
+function _d3pfGpuByFrame(G,disjoint){
+var B=G.by;if(!B)return;var gl=G.gl;
+if(disjoint){B.pend.forEach(function(e){try{gl.deleteQuery(e.q);}catch(_d){}});B.pend=[];B.acc=null;return;}
+if(B.on)return;
+while(B.pend.length&&gl.getQueryParameter(B.pend[0].q,gl.QUERY_RESULT_AVAILABLE)){
+var e=B.pend.shift(),ns=gl.getQueryParameter(e.q,gl.QUERY_RESULT);gl.deleteQuery(e.q);if(B.acc)_d3pfGpuByAdd(B.acc,e.k,ns/1e6,e.t);}
+if(!B.pend.length&&B.acc){var any=false,k;for(k in B.acc){any=true;break;}
+if(any){B.runs.push(B.acc);if(B.runs.length>_D3_PF_GPUBY.keep)B.runs.shift();}B.acc=null;}
+}
+function _d3pfGpuByOff(G){var B=G&&G.by;if(!B)return;B.pend.forEach(function(e){try{G.gl.deleteQuery(e.q);}catch(_d){}});B.pend=[];B.acc=null;B.on=0;}
+function _d3pfGpuBySum(runs){
+var n=(runs&&runs.length)||0;if(!n)return null;var by={},i,k,all=0;
+for(i=0;i<n;i++)for(k in runs[i]){var e=runs[i][k],s=by[k]||(by[k]=[0,0,0]);s[0]+=e.ms/n;s[1]+=e.d/n;s[2]+=e.t/n;all+=e.ms/n;}
+return {n:n,all:all,rows:Object.keys(by).map(function(k){return [k,by[k][0],by[k][1],by[k][2]];}).sort(function(a,b){return b[1]-a[1]||(a[0]<b[0]?-1:1);})};
+}
+function _d3pfGpuByReport(){var G=_RCGPF.gq,B=G&&G.by;return B?_d3pfGpuBySum(B.runs):null;}
+function _d3pfGpuByLines(S,top){
+if(!S||!S.rows||!S.rows.length)return [];top=top||_D3_PF_GPUBY.top;
+var f2=function(x){return (Math.round(x*100)/100).toFixed(2);},M=function(t){return (t/1e6).toFixed(2)+' M';};
+var L=['the graphics card’s time by what it draws ('+S.n+' frame'+(S.n>1?'s':'')+' timed draw by draw; ms a frame, draws, triangles): the draws '+f2(S.all)+' ms together'];
+S.rows.slice(0,top).forEach(function(r){L.push('  '+r[0]+'  '+f2(r[1])+'  '+Math.round(r[2])+'  '+M(r[3]));});
+if(S.rows.length>top){var rest=0;S.rows.slice(top).forEach(function(r){rest+=r[1];});L.push('  and '+(S.rows.length-top)+' more  '+f2(rest));}
+return L;
 }
 var _D3_PF_ONCE={forest:'the forest’s picture',forestShade:'the forest’s picture, for the clouds’ shade',
 sun:'the sun’s kept map',sunLate:'the sun’s kept map, a kept caster having changed',sunNew:'the sun’s kept map, for casters it did not hold',
