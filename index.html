@@ -2963,7 +2963,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='63d5429';
+var RCG_BUILD='b72b4bb';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -60029,7 +60029,7 @@ if(!on){K.valid=false;K.key=null;K.still=0;K.why='off';return;}
 if(cam.isPerspectiveCamera&&!D._fhdPersp){K.valid=false;K.key=null;K.still=0;K.why='perspective';return;}
 var k;try{k=_d3fhdKey(cam,D,cs,B);}catch(_k){K.valid=false;K.key=null;K.still=0;K.why='key failed: '+(_k&&_k.message);return;}
 var L=D._forestLod,U=D._swayU,amp=(U&&U.value)?Math.hypot(U.value.x,U.value.z):0,ppu=(L&&L.px>0)?L.px/(D._forestR0||0.5):0;
-K.swayPx=+(amp*_d3fhdReach(B)*ppu).toFixed(3);
+K.swayPx=+(amp*_d3fhdReach(B)*ppu).toFixed(3);K.px=L?+(+L.px||0).toFixed(1):0;
 var S=_d3fhdStep(K,K.key!==k,L?L.px:0,_D3_FHD_PX,_D3_FHD_STILL,K.swayPx,_D3_FHD_SWAY_PX);
 var ck=(typeof _d3cloudShadeHold==='function')?_d3cloudShadeHold(ppu):'',re=S.valid&&!S.bake&&K.ck!=null&&K.ck!==ck;
 K.key=k;K.valid=S.valid;K.still=S.still;K.why=S.why;K.ck=ck;
@@ -60067,7 +60067,7 @@ function _d3fhdLine(K,off){
 if(off)return 'the forest kept while the view holds: switched off - drawn live every frame';
 if(!K||!K.ok)return 'the forest kept while the view holds: not on this graphics (WebGL1)';
 var B=K.liveBy||{},W=Object.keys(B).filter(function(k){return B[k]>0;}).sort(function(a,b){return B[b]-B[a]||(a<b?-1:1);});
-return 'the forest kept while the view holds: '+(K.kept|0)+' frames from its picture, '+(K.live|0)+' drawn live'+(W.length?' ('+W.map(function(k){return k+' '+B[k];}).join(', ')+')':'')+', the picture made '+(K.bakes|0)+' times ('+(K.samples|0)+' samples a pixel); now '+(K.why||'-');
+return 'the forest kept while the view holds: '+(K.kept|0)+' frames from its picture, '+(K.live|0)+' drawn live'+(W.length?' ('+W.map(function(k){return k+' '+B[k];}).join(', ')+')':'')+', the picture made '+(K.bakes|0)+' times'+((K.shadeBakes|0)>0?', '+(K.shadeBakes|0)+' of them for the clouds’ shade moving':'')+' ('+(K.samples|0)+' samples a pixel'+(K.px>0?', a blob '+K.px+' px across':'')+'); now '+(K.why||'-');
 }
 var _D3_FV={px:4,margin:0.3,shrink:0.8,worth:0.8};
 function _d3fvBoxOf(e,l,r,t,b,z){
@@ -105407,10 +105407,19 @@ D._canopyHiOff=1;cs.forEach(function(c){c.material=flat;});
 return function(){D._canopyHiOff=h0;cs.forEach(function(c,i){c.material=m0[i];});try{flat.dispose();}catch(_fd){}};}});
 if(D._bare&&D._bare.on&&!D._noBareNear)P.push({k:'forestBare',off:function(){D._noBareNear=1;return function(){D._noBareNear=0;};}});
 if(D._fhd&&D._fhd.ok&&!D._noForestHold)P.push({k:'forestHold',off:function(){D._noForestHold=1;return function(){D._noForestHold=0;};}});
+if(D._fhd&&D._fhd.ok&&!D._noForestHold){
+var live=function(k,inner){P.push({k:k,off:function(){D._noForestHold=1;var put=inner();return function(){try{put();}finally{D._noForestHold=0;}};}});};
+var by=function(k){for(var i=0;i<P.length;i++)if(P[i].k===k)return P[i].off;return null;},oc=by('forestOcta'),fl=by('forestFlat');
+if(oc)live('forestLiveOcta',oc);if(fl)live('forestLiveFlat',fl);
+live('forestLiveCells',function(){var v=D._noForestView;D._noForestView=1;return function(){D._noForestView=v;};});
+live('forestLiveNoNear',function(){var h=D._canopyHiOff;D._canopyHiOff=1;return function(){D._canopyHiOff=h;};});
+}
 }
 var _D3_PFAB_FOREST_NAMES={forestTrunks:'the forest’s trunks',forestShadow:'the forest’s shadow (it casts none)',
 forestLight:'the forest at its lighter level (the one it takes zoomed out)',forestOcta:'the forest’s blobs at 8 triangles, not 20',
 forestFlat:'the forest’s blobs unlit (no lighting worked out per pixel)',forestHold:'the forest drawn live every frame (not kept while the view holds)',
+forestLiveOcta:'the forest live, its blobs at 8 triangles',forestLiveFlat:'the forest live, its blobs unlit',
+forestLiveCells:'the forest live, its cells drawn whole (not the view’s own list)',forestLiveNoNear:'the forest live, no near list of lumpy blobs',
 forestBare:'the winter’s bare trees near the view as cards (as they are past it)'};
 (function(){var k;for(k in _D3_PFAB_FOREST_NAMES)_D3_PFAB_NAMES[k]=_D3_PFAB_FOREST_NAMES[k];})();
 function _d3pfAbShadowParts(P){
