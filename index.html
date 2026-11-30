@@ -2963,7 +2963,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='6210b19';
+var RCG_BUILD='bf20548';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -60026,7 +60026,7 @@ function _d3fhdList(cam){
 var D=_D3,K=D._fhd,B=D.parkBlobs,cs=B&&B.userData&&B.userData.forestCells,i;if(!K||!K.quad)return;
 var lp=D._renderLoop||(typeof _RCGPF!=='undefined'&&_RCGPF&&_RCGPF.owners&&!D._noFhdReport);
 var pic=!!(K.mode&&!K.baking&&lp&&!D._noForestHold&&cs&&cs.length&&(!cam||!K.cam||cam===K.cam)),keep=pic&&K.mode==='all'&&!!K.valid;
-_d3fhdCardsShow(D,K,pic);
+_d3fhdCardsShow(D,K,pic);K.cellsKept=keep;
 if(keep){for(i=0;i<cs.length;i++)cs[i].visible=false;K.quad.visible=true;if(D._renderLoop)K.kept++;}
 else{if(cs)for(i=0;i<cs.length;i++)cs[i].visible=true;K.quad.visible=pic;
 if(cs&&cs.length&&D._renderLoop){K.live++;var w=(K.why==='kept'||!K.why)?(K.baking?'baking':'another camera'):K.why;(K.liveBy||(K.liveBy={}))[w]=((K.liveBy[w])|0)+1;}}
@@ -60208,7 +60208,7 @@ return (sh&&!standIn)?'the sun’s list off':'';
 function _d3fvShow(){
 var D=_D3,V=D._fv,B=D.parkBlobs,cs=B&&B.userData&&B.userData.forestCells,K=D._fhd,i;
 if(!V||!V.mesh||V.H!==B||!cs)return;
-var kept=!!(K&&K.quad&&K.quad.visible),on=!kept&&V.now===V.renders;
+var kept=!!(K&&K.quad&&K.quad.visible&&K.cellsKept!==false),on=!kept&&V.now===V.renders;
 V.mesh.visible=on&&V.n>0;
 if(on)for(i=0;i<cs.length;i++)cs[i].visible=false;
 else if(!kept)for(i=0;i<cs.length;i++)cs[i].visible=true;
