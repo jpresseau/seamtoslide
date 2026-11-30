@@ -2963,7 +2963,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='1ee7ffe';
+var RCG_BUILD='24b97ff';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -49305,10 +49305,11 @@ S.hold=x.now+S.back*1000;return 'down';}
 if((S.lvl|0)>0&&(S.hi>=P.back||(S.kp|0)>=P.keep)&&x.now>=(S.hold||0)){S.lvl--;S.hi=0;S.kp=0;S.upAt=x.now;return 'up';}
 return null;
 }
-function _d3paceCap(){var D=(typeof _D3!=='undefined')?_D3:null,S=D&&D._pace;return (S&&S.lvl>0&&!D._noPace)?_D3_PACE.caps[S.lvl]:0;}
+function _d3paceCap(){var D=(typeof _D3!=='undefined')?_D3:null,S=D&&D._pace,l=(S&&S.lvl>0&&!D._noPace)?S.lvl:0,c=(typeof _d3paceCardLvl==='function')?_d3paceCardLvl():0;if(c>l)l=c;return l>0?_D3_PACE.caps[l]:0;}
 function _d3paceTick(now,may,E){
 var D=_D3,S=D._pace||(D._pace={lvl:0,lo:0,hi:0,hold:0,back:_D3_PACE.hold0,upAt:0,at:null,n:0,ms:[0,0,0,0],t0:now});
 var C=(typeof _RCGPF!=='undefined')?_RCGPF.clk:null,ok=may&&!D._noPace;
+if(typeof _d3paceCardLook==='function')try{_d3paceCardLook(now,!!may);}catch(_pc){}
 if(ok&&!(C&&C.last&&C.at!==S.at))return S;
 if(C)S.at=C.at;
 var l0=S.lvl|0,w=_d3paceStep(S,{r:(ok&&typeof _d3pfClkNow==='function')?_d3pfClkNow():null,now:now,may:ok,eased:!!(E&&E.on),fps:D._fps});
@@ -49326,7 +49327,60 @@ for(i=1;i<P.caps.length;i++)if(ms[i]>0)o.push(P.caps[i]+' a second for '+(ms[i]/
 return 'frames held back while the machine stays slowed: stepped down '+S.n+' time'+(S.n===1?'':'s')+' - '+o.join(', ')
 +'; now '+((S.lvl|0)>0?P.caps[S.lvl]+' a second':'not held')+', a step given back after '+Math.round(S.back)+' s';
 }
-function _d3paceLine(){return _d3paceLineOf(_D3&&_D3._pace,performance.now());}
+function _d3paceLine(){return _d3paceLineOf(_D3&&_D3._pace,performance.now())+((typeof _d3paceCardLineOf==='function')?'\n'+_d3paceCardLineOf(_D3&&_D3._paceCard,_D3_PACE.caps):'');}
+var _D3_PACE_CARD={every:5,keep:25,min:9,room:1.1,up:0.8,looks:3,full:60};
+function _d3paceCardStep(S,med,caps,P){
+P=P||_D3_PACE_CARD;var l=S.lvl|0,iv=function(k){return 1000/(caps[k]||P.full);};
+if(!(med>0)){S.dn=0;S.up=0;return null;}
+if(l<caps.length-1&&med*P.room>iv(l)){S.up=0;S.dn=(S.dn|0)+1;if(S.dn>=P.looks){S.lvl=l+1;S.dn=0;return 'down';}return null;}
+S.dn=0;
+if(l>0&&med*P.room<iv(l-1)*P.up){S.up=(S.up|0)+1;if(S.up>=P.looks){S.lvl=l-1;S.up=0;return 'up';}return null;}
+S.up=0;return null;
+}
+function _d3paceCardMed(a,P){
+P=P||_D3_PACE_CARD;if(!a||a.length<P.min)return null;var s=a.slice().sort(function(x,y){return x-y;});return s[s.length>>1];
+}
+function _d3paceCardState(){var D=_D3;return D._paceCard||(D._paceCard={lvl:0,dn:0,up:0,fr:0,q:null,pend:[],ms:[],gl:null,ext:null,none:false,at:0,med:null,n:0});}
+function _d3paceCardBegin(){
+var D=_D3;if(D._noPaceCard)return;var S=_d3paceCardState();if(S.none)return;
+if(typeof _RCGPF!=='undefined'&&_RCGPF&&_RCGPF.gq)return;
+try{
+if(!S.ext){var gl=D.ren.getContext(),ext=gl&&gl.getExtension&&gl.getExtension('EXT_disjoint_timer_query_webgl2');
+if(!ext||typeof gl.createQuery!=='function'){S.none=true;return;}S.gl=gl;S.ext=ext;}
+if((S.fr++)%_D3_PACE_CARD.every||S.pend.length>4)return;
+var q=S.gl.createQuery();if(q){S.gl.beginQuery(S.ext.TIME_ELAPSED_EXT,q);S.q=q;}
+}catch(_e){S.none=true;S.q=null;}
+}
+function _d3paceCardEnd(){
+var D=_D3,S=D._paceCard;if(!S||!S.gl)return;var gl=S.gl,K=_D3_PACE_CARD;
+try{
+if(S.q){gl.endQuery(S.ext.TIME_ELAPSED_EXT);S.pend.push(S.q);S.q=null;}
+if(!S.pend.length)return;
+if(gl.getParameter(S.ext.GPU_DISJOINT_EXT)){S.pend.forEach(function(q){gl.deleteQuery(q);});S.pend=[];return;}
+while(S.pend.length&&gl.getQueryParameter(S.pend[0],gl.QUERY_RESULT_AVAILABLE)){
+var q=S.pend.shift(),ns=gl.getQueryParameter(q,gl.QUERY_RESULT);gl.deleteQuery(q);
+S.ms.push(ns/1e6);if(S.ms.length>K.keep)S.ms.shift();}
+}catch(_e){S.none=true;S.q=null;S.pend=[];}
+}
+function _d3paceCardNow(){
+var D=_D3,S=D._paceCard,K=_D3_PACE_CARD,G=(typeof _RCGPF!=='undefined'&&_RCGPF)?_RCGPF.gq:null;
+if(G&&G.hist&&G.hist.length){var h=G.hist,a=[],i,k;for(i=Math.max(0,h.length-K.keep);i<h.length;i++){var t=0;for(k in h[i].t)t+=h[i].t[k];a.push(t);}return _d3paceCardMed(a);}
+return S?_d3paceCardMed(S.ms):null;
+}
+function _d3paceCardLook(now,may){
+var D=_D3,S=_d3paceCardState();
+if(!may||D._noPaceCard){S.lvl=0;S.dn=0;S.up=0;return S;}
+if(now-S.at<1000)return S;S.at=now;
+S.med=_d3paceCardNow();
+if(_d3paceCardStep(S,S.med,_D3_PACE.caps)==='down')S.n++;
+return S;
+}
+function _d3paceCardLvl(){var D=(typeof _D3!=='undefined')?_D3:null,S=D&&D._paceCard;return (S&&!D._noPaceCard)?(S.lvl|0):0;}
+function _d3paceCardLineOf(S,caps){
+if(!S)return 'frames asked as the graphics card finishes them: not yet';
+if(S.none)return 'frames asked as the graphics card finishes them: this browser does not time the card';
+return 'frames asked as the graphics card finishes them: '+(S.med>0?'its median frame '+S.med.toFixed(1)+' ms':'its time not known yet')+'; now '+((S.lvl|0)>0?caps[S.lvl]+' a second':'every frame the screen shows')+((S.n|0)>0?', stepped down '+S.n+' time'+(S.n===1?'':'s'):'');
+}
 var _D3_LOOK={exp:0.54,gK:2.5,gR:0.22,cool:[0.94,0.99,1.08],warm:[1.06,1.0,0.92],sat:0.96,gam:1.14,seaY:0.04,seaIn:3,seaC:0x0a5f88,seaRo:0.3,seaR:15000,
 air:[0.84,0.90,0.97],airK:0.8,airE:0.03};
 function _d3lookAir(hex,K){K=K||_D3_LOOK;var c=[((hex>>16)&255)/255,((hex>>8)&255)/255,(hex&255)/255],o=0,i;
@@ -105792,7 +105846,7 @@ if(typeof _d3fhdFrame==='function'){try{_d3fhdFrame((typeof _d3camNow==='functio
 _d3pfMark('render');var _rt0=performance.now();var _pfr9=!!_D3._pendingFirstRender;if(_pfr9&&window._rcgCrumb)_rcgCrumb('render-BEFORE');
 var _jn9=!_pfr9&&typeof _d3jnCovers==='function'&&_d3jnCovers();_D3._jnHeld=_jn9;
 if(!_jn9&&typeof _d3frameReset==='function'){try{_d3frameReset(_D3.ren,(typeof _d3camNow==='function')?_d3camNow():_D3.cam);}catch(_fr9){}}
-_D3._renderLoop=1;try{if(!_jn9)_D3.ren.render(_D3.scene,(typeof _d3camNow==='function')?_d3camNow():_D3.cam);}finally{_D3._renderLoop=0;}_d3pfMark('after the render');if(_D3._flk===undefined){_D3._flk=null;try{if(typeof _d3flkArm==='function')_d3flkArm();}catch(_fa){}}if(_D3._flk)try{_d3flkFrame((typeof _d3camNow==='function')?_d3camNow():_D3.cam);}catch(_fk){}if(_D3._matHold&&_D3._matHold.length)_d3matRelease();if(_pfr9){_D3._pendingFirstRender=false;if(window._rcgCrumb)_rcgCrumb('render-AFTER '+Math.round(performance.now()-_rt0)+'ms');}_D3._rms=(_D3._rms||0)*0.9+(performance.now()-_rt0)*0.1;_D3._lms=(_D3._lms||0)*0.9+(performance.now()-_L0)*0.1;
+_D3._renderLoop=1;_d3paceCardBegin();try{if(!_jn9)_D3.ren.render(_D3.scene,(typeof _d3camNow==='function')?_d3camNow():_D3.cam);}finally{_D3._renderLoop=0;_d3paceCardEnd();}_d3pfMark('after the render');if(_D3._flk===undefined){_D3._flk=null;try{if(typeof _d3flkArm==='function')_d3flkArm();}catch(_fa){}}if(_D3._flk)try{_d3flkFrame((typeof _d3camNow==='function')?_d3camNow():_D3.cam);}catch(_fk){}if(_D3._matHold&&_D3._matHold.length)_d3matRelease();if(_pfr9){_D3._pendingFirstRender=false;if(window._rcgCrumb)_rcgCrumb('render-AFTER '+Math.round(performance.now()-_rt0)+'ms');}_D3._rms=(_D3._rms||0)*0.9+(performance.now()-_rt0)*0.1;_D3._lms=(_D3._lms||0)*0.9+(performance.now()-_L0)*0.1;
 }
 function _d3lpDrift(_D3DECKUP,_D3DECKY,_d3segAng,_d3wrapPi,_frz,_hi,_lo,_px,_ws,dt){
 if(!_frz&&_D3.path&&_D3.plen&&_da&&_da.pts&&_da.len&&_da.drift&&_da.total>0&&_D3.m){
