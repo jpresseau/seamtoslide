@@ -2499,6 +2499,39 @@ body.hw-live #driftWelcome,body.hw-live #driftWelcome .dw-bg{background:transpar
 #driftWelcome #hwScene{transition:opacity 1.4s ease}
 body.hw-live #driftWelcome #hwScene{opacity:0}
 body.hw-live #driftWelcome #hwScene *{animation-play-state:paused}
+#driftWelcome .dw-fade{position:absolute;inset:0;background:#02050a;opacity:0;pointer-events:none}
+#driftWelcome .dw-shot{margin:auto 0 0;padding:0 0 14px;max-width:min(720px,100%);pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.75),0 1px 2px rgba(0,0,0,.6)}
+#driftWelcome .dw-card:not(.dw-home) .dw-shot,body:not(.hw-live) #driftWelcome .dw-shot{display:none!important}
+#driftWelcome .dw-shot span{display:flex;align-items:center;gap:10px;font:700 11px/1 system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#f2b552}
+#driftWelcome .dw-shot span::after{content:'';flex:0 1 90px;height:1px;background:linear-gradient(90deg,rgba(242,181,82,.85),rgba(242,181,82,0))}
+#driftWelcome .dw-shot b{display:block;margin-top:8px;font:800 clamp(24px,3.4vw,44px)/1.02 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em;color:#fff}
+#driftWelcome .dw-shot i{display:block;margin-top:6px;font:500 13px/1.3 system-ui,sans-serif;font-style:normal;color:#cfdbe8;min-height:1.3em}
+#driftWelcome .dw-shot.dw-shot-in>*{animation:hwShotIn .9s cubic-bezier(.2,.7,.2,1) both}
+#driftWelcome .dw-shot.dw-shot-in>:nth-child(2){animation-delay:.1s}
+#driftWelcome .dw-shot.dw-shot-in>:nth-child(3){animation-delay:.2s}
+@keyframes hwShotIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+body.hw-live #driftWelcome .dw-card.dw-home #dwGrid{margin-top:0}
+@media (prefers-reduced-motion:reduce){#driftWelcome .dw-shot.dw-shot-in>*{animation:none}}
+@media (min-width:1000px){
+  #driftWelcome .dw-card.dw-home{width:100%;padding-left:calc(28px + env(safe-area-inset-left,0px));padding-right:calc(28px + env(safe-area-inset-right,0px));
+    background:linear-gradient(180deg,rgba(3,7,12,.62) 0%,rgba(3,7,12,.1) 20%,rgba(3,7,12,0) 34%,rgba(3,7,12,0) 56%,rgba(3,7,12,.7) 80%,rgba(3,7,12,.93) 100%)}
+  #driftWelcome .dw-card.dw-home .dw-head{padding-bottom:0}
+  #driftWelcome.dw-in .dw-card.dw-home h1,#driftWelcome .dw-card.dw-home h1{font-size:clamp(30px,3.4vw,46px)}
+  #driftWelcome .dw-card.dw-home .dw-mark{width:clamp(36px,3.6vw,46px)}
+  #driftWelcome .dw-card.dw-home .dw-sub{display:none}
+  #driftWelcome .dw-card.dw-home #dwGrid{grid-template-columns:minmax(300px,1.7fr) repeat(5,minmax(0,1fr)) minmax(120px,.8fr);grid-template-rows:1fr 1fr;gap:8px}
+  #driftWelcome .dw-card.dw-home #dwGrid>.dw-tile{grid-column:auto;grid-row:1/3}
+  #driftWelcome .dw-card.dw-home #dwGrid>.dw-tile.dw-util{grid-column:7;grid-row:auto}
+  #driftWelcome .dw-card.dw-home #dwGrid .dw-tile:not(.dw-primary):not(.dw-util){grid-template-columns:1fr;grid-template-rows:auto auto 1fr;justify-items:start;align-content:start;row-gap:4px;padding:12px 14px}
+  #driftWelcome .dw-card.dw-home #dwGrid .dw-tile:not(.dw-primary):not(.dw-util) .dw-i{grid-row:auto;justify-self:start;font-size:22px}
+  #driftWelcome .dw-card.dw-home #dwGrid .dw-tile:not(.dw-primary):hover,#driftWelcome .dw-card.dw-home #dwGrid .dw-tile:not(.dw-primary):focus-visible{transform:translateY(-3px)}
+  #driftWelcome .dw-card.dw-home .dw-tile.dw-primary{align-self:stretch}
+  #driftWelcome .dw-card.dw-home .dw-foot{margin-top:10px}}
+@media (min-width:1000px) and (max-width:1279px){
+  #driftWelcome .dw-card.dw-home #dwGrid .dw-tile:not(.dw-primary):not(.dw-util) i{display:none}}
+@media (max-width:999px){
+  #driftWelcome .dw-shot{max-width:640px;width:100%;margin-left:auto;margin-right:auto;padding-bottom:10px}
+  #driftWelcome .dw-shot b{font-size:clamp(20px,6vw,30px)}}
 #anatomyOverlay{z-index:2147481750}
 #topActions #rcgAppRefresh{background:#111418;color:#fff;border:1px solid rgba(255,255,255,.22);
   border-radius:999px;padding:6px 12px;font:700 12px system-ui,sans-serif;cursor:pointer;
@@ -2816,6 +2849,8 @@ body.hw-live #driftWelcome #hwScene *{animation-play-state:paused}
   </g>
 </svg>
 
+    
+    <div class="dw-fade" id="dwFade"></div>
   </div>
   <div class="dw-card dw-home" id="dwCard">
     <header class="dw-head">
@@ -2827,6 +2862,8 @@ body.hw-live #driftWelcome #hwScene *{animation-play-state:paused}
       <p class="dw-tag" id="dwTag">Seam to Slide</p>
       <p class="dw-sub" id="dwSub">Cut the mountain. Spend what it pays.</p>
     </header>
+    
+    <p class="dw-shot" id="dwShot" style="display:none" aria-live="off"><span id="dwShotEye"></span><b id="dwShotName"></b><i id="dwShotSub"></i></p>
     <div class="dw-grid" id="dwGrid">
       
       <button type="button" class="dw-tile dw-primary" id="dwMap" onclick="driftLaunch('map')">
@@ -2963,7 +3000,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='a24e06f';
+var RCG_BUILD='3ce87b2';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -109681,23 +109718,133 @@ var cv=D.ren.domElement,w=cv.clientWidth||cv.width,h=cv.clientHeight||cv.height;
 var C=D._hwlCam||(D._hwlCam=new T.PerspectiveCamera(K.fov,w/h,0.5,6000));
 if(Math.abs(C.aspect-w/h)>1e-3){C.aspect=w/h;C.updateProjectionMatrix();}
 if(D._hwlT0==null)D._hwlT0=now;
-var p=hwLiveCam((now-D._hwlT0)/1000,D.worldR,K,w/h);C.position.set(p.x,p.y,p.z);C.lookAt(p.lx,p.ly,p.lz);C.updateMatrixWorld(true);
+var p=hwLiveCam((now-D._hwlT0)/1000,D.worldR,K,w/h),tp=null,R0=(D.worldR>0)?D.worldR:60;
+try{if(typeof hwTourFrame==='function')tp=hwTourFrame((now-D._hwlT0)/1000,w/h);}catch(_tf){}
+if(tp)p=tp;
+var vo=(tp&&tp.up>0)?Math.round(h*tp.up):0;if((D._hwlVO|0)!==vo||D._hwlVW!==w||D._hwlVH!==h){D._hwlVO=vo;D._hwlVW=w;D._hwlVH=h;if(vo)C.setViewOffset(w,h,0,vo,w,h);else C.clearViewOffset();}
+C.position.set(p.x,p.y,p.z);C.lookAt(p.lx,p.ly,p.lz);C.updateMatrixWorld(true);
 try{if(typeof _d3lodApply==='function'&&!window._HW_NO_LIVE_LOD){var fw=C.getWorldDirection(D._hwlV||(D._hwlV=new T.Vector3()));
 _d3lodApply(true,function(G){var e=G.matrixWorld.elements;return hwLivePx(G.userData.lodH,(e[12]-p.x)*fw.x+(e[13]-p.y)*fw.y+(e[14]-p.z)*fw.z,C.fov,h)*K.lodK;});}}catch(_lo){}
 try{if(typeof _d3wfxStep==='function')_d3wfxStep(now);}catch(_w){}
 try{if(typeof _d3lookStep==='function')_d3lookStep();}catch(_ls){}
 try{if(typeof _d3cloudStep==='function')_d3cloudStep(now,dt);}catch(_c){}
 try{if(typeof _d3roomStep==='function')_d3roomStep();}catch(_rs){}
-var F=D.scene.fog,fn=F?F.near:0,ff=F?F.far:0;if(F&&F.isFog){F.near=p.d*K.fogN;F.far=p.d*K.fogF;}
+var F=D.scene.fog,fn=F?F.near:0,ff=F?F.far:0;if(F&&F.isFog){F.near=tp?Math.max(p.d*K.fogN,R0*0.45):p.d*K.fogN;F.far=tp?Math.max(p.d*K.fogF,R0*2.4):p.d*K.fogF;}
 try{D.ren.render(D.scene,C);}finally{if(F&&F.isFog){F.near=fn;F.far=ff;}}
 D._hwlN=(D._hwlN|0)+1;
 if(!document.body.classList.contains('hw-live'))document.body.classList.add('hw-live');
 return true;
 }
 function hwLiveEnd(){try{document.body.classList.remove('hw-live');}catch(_b){}
-try{if(typeof _D3!=='undefined'&&_D3){_D3._hwlT=0;_D3._hwlT0=null;}}catch(_d){}}
+try{if(typeof _D3!=='undefined'&&_D3){_D3._hwlT=0;_D3._hwlT0=null;if(_D3._hwTour){_D3._hwTour.shown=-2;_D3._hwTour.skip=0;}}}catch(_d){}
+try{var f=document.getElementById('dwFade');if(f)f.style.opacity='0';var c=document.getElementById('dwShot');if(c)c.style.display='none';}catch(_f){}}
 try{if(typeof indexedDB!=='undefined'&&indexedDB.deleteDatabase&&!(typeof __LS!=='undefined'&&__LS.getItem('hwShotsGone'))){
 indexedDB.deleteDatabase('highwall-shots');if(typeof __LS!=='undefined')__LS.setItem('hwShotsGone','1');}}catch(_g){}
+var _HW_TOUR={first:10,shot:9,fade:0.9,arc:0.55,dist:2.5,rise:0.42,push:0.12,max:7,town:0.11,minR:5,clear:1.6,under:4,tries:6,turn:1.05,up:0.09};
+function hwTourSpots(W,K){
+K=K||_HW_TOUR;W=W||{};var out=[],R=(W.R>0)?W.R:60,i,j,fin=function(v){return typeof v==='number'&&isFinite(v);};
+var B=(W.bld||[]).filter(function(b){return b&&fin(b.x)&&fin(b.z)&&b.h>0;}),add=function(k,name,sub,x,y,z,r){
+if(fin(x)&&fin(z)&&r>0)out.push({k:k,name:name,sub:sub||'',x:x,y:fin(y)?y:0,z:z,r:Math.max(K.minR,Math.min(r,R*0.3))});};
+if(B.length>=3){var rr=K.town*R*2,best=null,bn=0;
+for(i=0;i<B.length;i++){var n=0;for(j=0;j<B.length;j++)if(Math.hypot(B[j].x-B[i].x,B[j].z-B[i].z)<=rr)n++;if(n>bn){bn=n;best=B[i];}}
+if(bn>=3){var sx=0,sy=0,sz=0,far=0,M=B.filter(function(b){return Math.hypot(b.x-best.x,b.z-best.z)<=rr;});
+M.forEach(function(b){sx+=b.x;sy+=(b.y||0);sz+=b.z;});sx/=M.length;sy/=M.length;sz/=M.length;
+M.forEach(function(b){far=Math.max(far,Math.hypot(b.x-sx,b.z-sz));});
+add('town','The town',M.length+' buildings',sx,sy,sz,far*0.75+4);}}
+var S=B.slice().sort(function(a,b){return b.h-a.h||(a.n<b.n?-1:1);}),top=S[0]||null;
+if(top)add('bld',top.n||'A landmark','',top.x,top.y,top.z,Math.min(top.h*1.9,R*0.1));
+var P=(W.pads||[]),hb=P.filter(function(p){return p&&p.kind==='harbour';})[0];
+if(hb)add('harbour','The harbour','',hb.x,hb.y,hb.z,hb.r*0.8);
+var L=(W.lakes||[]).filter(function(l){return l&&l.r>0;}).sort(function(a,b){return b.r-a.r;})[0];
+if(L)add('lake',L.salt?'The bay':'The lake','',L.x,L.y,L.z,L.r*0.7);
+if(top&&S.length>1){var s2=null,d2=-1;for(i=1;i<Math.min(6,S.length);i++){var d=Math.hypot(S[i].x-top.x,S[i].z-top.z);if(d>d2&&S[i].n!==top.n){d2=d;s2=S[i];}}
+if(s2&&d2>R*0.08)add('bld',s2.n||'A landmark','',s2.x,s2.y,s2.z,Math.min(s2.h*1.9,R*0.1));}
+if(W.rail)add('rail','The railway','',W.rail.x,W.rail.y,W.rail.z,R*0.06);
+var rw=P.filter(function(p){return p&&p.kind==='runway';}).sort(function(a,b){return b.r-a.r;})[0];
+if(rw)add('runway','The airfield','',rw.x,rw.y,rw.z,rw.r*0.45);
+if(out.length<3&&W.track&&W.track.r>0)add('track','The circuit','',W.track.sx!=null?W.track.sx:W.track.x,W.track.sy!=null?W.track.sy:W.track.y,W.track.sz!=null?W.track.sz:W.track.z,W.track.r*0.35);
+return out.slice(0,K.max);
+}
+function hwTourAt(t,n,K){
+K=K||_HW_TOUR;t=(t>0)?t:0;n=n|0;
+var edge=function(a,b){var d=Math.min(t-a,b-t);return Math.max(0,1-d/(K.fade/2));};
+if(n<1)return {i:-1,u:0,dark:t<K.fade/2?1-t/(K.fade/2):0,k:0};
+if(t<K.first)return {i:-1,u:t/K.first,dark:edge(0,K.first),k:0};
+var q=(t-K.first)/K.shot,k=Math.floor(q),c=k%(n+1),a=K.first+k*K.shot;
+return {i:c<n?c:-1,u:q-k,dark:edge(a,a+K.shot),k:k+1};
+}
+function hwTourCam(s,u,i,K,asp){
+K=K||_HW_TOUR;u=u<0?0:(u>1?1:u);var e=u*u*(3-2*u),far=(asp>0&&asp<1)?Math.min(1.8,0.95/asp):1;
+var a=(i|0)*2.39996+0.6+(+s.oa||0)+(e-0.5)*K.arc*((i&1)?-1:1),d=s.r*K.dist*far*(1-K.push*e),h=d*K.rise;
+return {x:s.x+Math.sin(a)*d,y:s.y+h,z:s.z+Math.cos(a)*d,lx:s.x,ly:s.y+s.r*0.12,lz:s.z,d:Math.sqrt(d*d+h*h)};
+}
+function hwTourWorld(){
+var D=_D3,W={R:D.worldR,bld:[],pads:[],lakes:[],track:null,rail:null},m=null,i;
+try{m=_d3map();}catch(_m){}
+var gy=function(x,z){var g=0;try{g=_d3drawnH(x,z);}catch(_g){}if(!(g===g))g=0;try{var w=_d3waterLevelAt(x,z);if(w!=null&&w>g)g=w;}catch(_w){}return g;};
+var ring=function(pts){if(!m||!pts||pts.length<3)return null;var sx=0,sz=0,n=0,r=0,k;
+for(k=0;k<pts.length;k++){var p=pts[k];if(!p)continue;var x=((p.x!=null?p.x:p[0])-m.cx)*m.s,z=((p.y!=null?p.y:p[1])-m.cy)*m.s;if(x===x&&z===z){sx+=x;sz+=z;n++;}}
+if(!n)return null;sx/=n;sz/=n;
+for(k=0;k<pts.length;k++){var q=pts[k];if(!q)continue;var qx=((q.x!=null?q.x:q[0])-m.cx)*m.s,qz=((q.y!=null?q.y:q[1])-m.cy)*m.s;if(qx===qx&&qz===qz)r=Math.max(r,Math.hypot(qx-sx,qz-sz));}
+return {x:sx,y:gy(sx,sz),z:sz,r:r};};
+try{var V=(typeof _d3bldDrawn==='function')?_d3bldDrawn():((_da&&_da.village)||[]),G=D.bldMeshes||[];
+for(i=0;i<G.length;i++){var g=G[i];if(!g||g.visible===false)continue;var e=g.matrixWorld.elements,t=(typeof BLD_TYPES!=='undefined'&&V[i])?BLD_TYPES[V[i].k]:null;
+W.bld.push({n:(t&&t.label)||'',x:e[12],y:e[13],z:e[14],h:+g.userData.lodH||0});}}catch(_b){}
+try{(_d3sitePadList()||[]).forEach(function(p){if(p&&p.kind&&p.kind!=='building')W.pads.push({kind:p.kind,x:p.x,y:gy(p.x,p.z),z:p.z,r:p.r});});}catch(_p){}
+try{((_da&&_da.lakes)||[]).forEach(function(lk,li){var c=ring(lk);if(c){c.salt=!!(_da.lakeSalt&&_da.lakeSalt[li]);W.lakes.push(c);}});}catch(_l){}
+try{W.track=ring(_da&&_da.pts);if(W.track&&m){var p0=_da.pts[0],tx=((p0.x!=null?p0.x:p0[0])-m.cx)*m.s,tz=((p0.y!=null?p0.y:p0[1])-m.cy)*m.s;if(tx===tx&&tz===tz){W.track.sx=tx;W.track.sz=tz;W.track.sy=gy(tx,tz);}}}catch(_t){}
+try{var rl=_da&&_da.rail;if(m&&rl&&rl.length>=2){var p=rl[rl.length>>1],x=((p.x!=null?p.x:p[0])-m.cx)*m.s,z=((p.y!=null?p.y:p[1])-m.cy)*m.s;if(x===x&&z===z)W.rail={x:x,y:gy(x,z),z:z};}}catch(_r){}
+return W;
+}
+function hwTourState(){
+var D=_D3,S=D._hwTour;
+if(!S||S.bc!==(D.buildCount|0)){var sp=[];try{sp=hwTourSpots(hwTourWorld());}catch(_s){sp=[];}
+S=D._hwTour={bc:D.buildCount|0,spots:sp,skip:0,shown:-2,k:-1,name:''};
+try{var id=(typeof __LS!=='undefined'&&__LS.getItem('rcgDriftPattern'))||'';S.name=(typeof driftTrackName==='function')?driftTrackName(id,''):'';}catch(_n){}}
+return S;
+}
+function hwTourCeil(){
+var D=_D3,L=D._cloudL;return (L&&L.base>0&&L.cover>0&&!(typeof _da!=='undefined'&&_da&&_da.clouds===false))?L.base-_HW_TOUR.under:Infinity;
+}
+function hwTourBlocked(p,s,g,n){
+n=n||14;var b=0,i;for(i=1;i<n;i++){var u=i/n,x=p.x+(p.lx-p.x)*u,z=p.z+(p.lz-p.z)*u,y=p.y+(p.ly-p.y)*u,h=g(x,z);if(h===h&&h>y-0.6)b++;}
+return b;
+}
+function hwTourFit(s,i,asp){
+if(s.fit)return s;s.fit=1;var K=_HW_TOUR,cap=hwTourCeil(),g=function(x,z){try{return _d3drawnH(x,z);}catch(_e){return NaN;}},best=0,bb=1e9,k;
+for(k=0;k<K.tries;k++){s.oa=k*K.turn;var p=hwTourCam(s,0.5,i,K,asp);if(p.y>cap)p.y=cap;var gh=g(p.x,p.z);if(gh===gh&&p.y<gh+K.clear)p.y=gh+K.clear;
+var b=hwTourBlocked(p,s,g);if(b<bb){bb=b;best=s.oa;}if(!b)break;}
+s.oa=best;return s;
+}
+function hwTourFrame(t,asp){
+if(window._HW_NO_TOUR){try{var c0=document.getElementById('dwShot'),f0=document.getElementById('dwFade');if(c0&&c0.style.display!=='none')c0.style.display='none';if(f0&&f0.style.opacity!=='0')f0.style.opacity='0';if(_D3._hwTour)_D3._hwTour.shown=-2;}catch(_n){}return null;}
+var S=hwTourState(),K=_HW_TOUR,A=hwTourAt(t+S.skip,S.spots.length,K),s=A.i>=0?S.spots[A.i]:null;
+try{var f=document.getElementById('dwFade');if(f){var o=A.dark.toFixed(2);if(f.style.opacity!==o)f.style.opacity=o;}}catch(_f){}
+if(S.shown!==A.i||S.k!==A.k){S.shown=A.i;S.k=A.k;hwTourCaption(s,S);}
+if(!s)return null;
+try{hwTourFit(s,A.i,asp);}catch(_ft){}
+var p=hwTourCam(s,A.u,A.i,K,asp),cap=hwTourCeil();
+if(p.y>cap)p.y=cap;
+try{var g=_d3drawnH(p.x,p.z);if(g===g&&p.y<g+K.clear)p.y=g+K.clear;}catch(_g){}
+p.up=K.up;
+return p;
+}
+function hwTourCaption(s,S){
+var c=document.getElementById('dwShot');if(!c)return;
+var eye=document.getElementById('dwShotEye'),nm=document.getElementById('dwShotName'),sub=document.getElementById('dwShotSub');
+c.classList.remove('dw-shot-in');void c.offsetWidth;
+if(eye)eye.textContent=s?(S.name||'Your map'):'Your island';
+if(nm)nm.textContent=s?s.name:(S.name||'');
+if(sub)sub.textContent=s?s.sub:'';
+c.style.display=(s||S.name)?'':'none';c.classList.add('dw-shot-in');
+}
+function hwTourNext(){
+var D=(typeof _D3!=='undefined')?_D3:null,S=D&&D._hwTour;if(!S||!S.spots.length||D._hwlT0==null||window._HW_NO_TOUR)return false;
+var K=_HW_TOUR,t=(performance.now()-D._hwlT0)/1000+S.skip,to=t<K.first?K.first:K.first+(Math.floor((t-K.first)/K.shot)+1)*K.shot;
+S.skip+=to-t+K.fade/2;return true;
+}
+try{document.addEventListener('click',function(ev){var c=document.getElementById('dwCard');
+if(c&&ev.target===c&&c.classList.contains('dw-home')&&document.body.classList.contains('hw-live'))hwTourNext();});}catch(_e){}
 var _HW_NEW_FLAG='hwNewGame';
 function hwNewIslandName(names){
 var have={},i;for(i=0;i<(names||[]).length;i++)have[String(names[i]).trim().toLowerCase()]=1;
