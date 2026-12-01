@@ -3041,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='1a0dfdd';
+var RCG_BUILD='355875c';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -109868,10 +109868,12 @@ var w=document.getElementById('driftWelcome');if(!w||w.style.display==='none')re
 if(document.hidden||document.querySelector('.st-listbtn'))return false;
 return true;
 }
+function hwLiveFps(own,cap){return (cap>0&&(!(own>0)||cap<own))?cap:(own>0?own:0);}
 function hwLiveFrame(now){
 if(!hwLiveMay())return false;
 var D=_D3,K=_HW_LIVE,T=window.THREE;if(!T)return false;
-if(K.fps&&D._hwlT&&now-D._hwlT<1000/K.fps-3)return false;
+var fps=hwLiveFps(K.fps,(typeof _d3paceCardLvl==='function'&&typeof _D3_PACE!=='undefined')?_D3_PACE.caps[_d3paceCardLvl()]:0);
+if(fps&&D._hwlT&&now-D._hwlT<1000/fps-3)return false;
 var dt=D._hwlT?Math.min(0.2,(now-D._hwlT)/1000):0;D._hwlT=now;
 var cv=D.ren.domElement,w=cv.clientWidth||cv.width,h=cv.clientHeight||cv.height;if(!(w>0&&h>0))return false;
 var C=D._hwlCam||(D._hwlCam=new T.PerspectiveCamera(K.fov,w/h,0.5,6000));
