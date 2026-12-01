@@ -3041,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='24e5156';
+var RCG_BUILD='1a0dfdd';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -49417,7 +49417,7 @@ return 'frames held back while the machine stays slowed: stepped down '+S.n+' ti
 +'; now '+((S.lvl|0)>0?P.caps[S.lvl]+' a second':'not held')+', a step given back after '+Math.round(S.back)+' s'+((S.resumed|0)>0?'; taken up again at the cap it held '+S.resumed+' time'+(S.resumed===1?'':'s'):'');
 }
 function _d3paceLine(){return _d3paceLineOf(_D3&&_D3._pace,performance.now())+((typeof _d3paceCardLineOf==='function')?'\n'+_d3paceCardLineOf(_D3&&_D3._paceCard,_D3_PACE.caps):'')+((typeof _d3tuneLineOf==='function')?'\n'+_d3tuneLineOf(_D3&&_D3._tune,_D3_PACE.caps):'');}
-var _D3_PACE_CARD={every:5,keep:25,min:9,room:1.1,up:0.8,looks:3,full:60};
+var _D3_PACE_CARD={every:5,keep:25,min:9,room:1.33,up:0.8,looks:3,full:60};
 function _d3paceCardStep(S,med,caps,P){
 P=P||_D3_PACE_CARD;var l=S.lvl|0,iv=function(k){return 1000/(caps[k]||P.full);};
 if(!(med>0)){S.dn=0;S.up=0;return null;}
