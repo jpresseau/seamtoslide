@@ -3041,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='f16650a';
+var RCG_BUILD='49b6848';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -49367,7 +49367,7 @@ return 'eased while the machine is slowed (the sun’s map, the crowd, the traff
 +(n?n+' time'+(n===1?'':'s')+', '+(ms/1000).toFixed(0)+' s in all'+(E.on?', easing now':''):'not yet');
 }
 function _d3easeLine(){var h=false;try{h=(typeof _d3gfxGet==='function')&&_d3gfxGet().ease==='off';}catch(_g){}return _d3easeLineOf(_D3&&_D3._ease,performance.now(),h);}
-var _D3_PACE={caps:[0,30,20,15],need:3,back:6,hold0:8,holdMax:900,probe:90,kept:0.85,keep:8,full:27,resume:30,memDays:14};
+var _D3_PACE={caps:[0,30,20,15],need:3,back:6,hold0:8,holdMax:180,probe:90,kept:0.85,keep:8,full:27,resume:30,memDays:14};
 function _d3paceMemOf(S,t){return {l:S.lvl|0,b:+S.back||0,t:t};}
 function _d3paceMemUse(M,t,P){
 P=P||_D3_PACE;if(!M||typeof M!=='object'||!(M.l>0)||!(M.t>0)||!(t-M.t<P.memDays*864e5)||t<M.t-864e5)return null;
@@ -60149,7 +60149,7 @@ var _D3_FHD_VS='void main(){gl_Position=vec4(position.xy,0.0,1.0);}';
 var _D3_FHD_FS=['precision highp float;','uniform sampler2D tCol;uniform sampler2D tDep;uniform vec2 uRes;uniform float uNear;',
 'void main(){vec2 uv=gl_FragCoord.xy/uRes;vec4 c=texture2D(tCol,uv);if(c.a<0.002)discard;',
 '  float d=texture2D(tDep,uv).r;',
-'  if(uNear>0.5&&d>=1.0){vec2 e=1.0/uRes;for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){if(abs(float(i))<=uNear&&abs(float(j))<=uNear)d=min(d,texture2D(tDep,uv+vec2(float(i),float(j))*e).r);}}',
+'  if(uNear>0.5&&d>=1.0){vec2 e=1.0/uRes;for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){if(abs(float(i))<=uNear&&abs(float(j))<=uNear)d=min(d,texture2DLodEXT(tDep,uv+vec2(float(i),float(j))*e,0.0).r);}}',
 '  gl_FragDepthEXT=d;gl_FragColor=c;}'].join('\n');
 var _fhdV2=null,_fhdCol=null,_D3_FHD_GROWU=null;
 function _d3fhdStep(S,changed,px,pxMax,stillN,sway,swayMax){
@@ -60795,7 +60795,7 @@ var t=new T.CanvasTexture(c);t.anisotropy=1;return (_D3_BARE_TEX=t);
 var _D3_BARE_NEAR={cap:[0,1600,4000],devCap:[1200,2500,4000],lod0:[0,120,300],devL0:[120,200,300],px:18,ts:0.24,rise:0.36,bush:0.74,
 snow:[0.86,0.89,0.94],bark:0.85,twig:0.95,frost:0.85};
 var _D3_BARE_U=null;
-function _d3bareU(){if(!_D3_BARE_U)_D3_BARE_U={uBareR:{value:new window.THREE.Vector4(0,0,0,0)},uBareStub:{value:0}};return _D3_BARE_U;}
+function _d3bareU(){if(!_D3_BARE_U)_D3_BARE_U={uBareR:{value:new window.THREE.Vector4(0,0,0,0)},uBareStub:{value:0},uBarePine:{value:0}};return _D3_BARE_U;}
 function _d3bareReach(o){
 if(!(o.Hr>0)||!(o.hPx>0)||!(o.r0>0)||!(o.minPx>0))return 0;
 if(!o.persp)return (o.wh>0&&o.r0*o.hPx/o.wh>=o.minPx)?o.Hr:0;
@@ -60883,6 +60883,7 @@ var D=_D3,U=_d3bareU().uBareR.value,G=D._bareG,on=false,H=D._canopyHi;
 try{if(typeof _d3bareSkipArm==='function')_d3bareSkipArm();}catch(_bs){}
 var bare=false;try{bare=!D._noBareTree&&!_d3leafOff()&&_d3leafU().uLeafC.value<1+_D3_LEAFFALL.T-1e-3&&!!cs&&cs.length>0&&_d3treeShape()!=='pines';}catch(_o){bare=false;}
 try{if(typeof _d3bareFarPick==='function')_d3bareFarPick(cs,bare);}catch(_bf){D._bareFarErr=(_bf&&_bf.message)||String(_bf);}
+try{_d3bareU().uBarePine.value=(_d3treeShape()==='mixed'&&!D._noBarePine)?1:0;}catch(_bp){}
 on=bare&&!D._noBareNear&&!!(H&&H.on&&H.r>0);
 var rb=0;if(on){var ren=D.ren,ps=!!(cam&&cam.isPerspectiveCamera),up=0;
 if(ps){var ce=cam.matrixWorld.elements,gh=NaN;try{gh=_d3drawnH(ce[12],ce[14]);}catch(_g){}if(isFinite(gh))up=ce[13]-gh;}
@@ -60899,9 +60900,10 @@ return (D._bare={on:true,n:G.userData.n,inside:G.userData.inside,r:+(G.userData.
 }
 function _d3bareTrunkHook(mat){
 if(!mat||mat.userData._bareTrunk)return;mat.userData._bareTrunk=1;var ob=mat.onBeforeCompile,ck=mat.customProgramCacheKey;
-mat.onBeforeCompile=function(sh,r){if(ob)ob.call(this,sh,r);sh.uniforms.uBareR=_d3bareU().uBareR;sh.uniforms.uBareStub=_d3bareU().uBareStub;
-sh.vertexShader='varying vec2 vBareT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n  vBareT=(modelMatrix*vec4(transformed,1.0)).xz;');
-sh.fragmentShader='uniform vec4 uBareR;\nuniform float uBareStub;\nvarying vec2 vBareT;\n'+sh.fragmentShader.replace('void main() {','void main() {\n  if(uBareStub>0.5) discard;\n  if(uBareR.w>0.5){ vec2 bq=vBareT-uBareR.xy; if(dot(bq,bq)<uBareR.z*uBareR.z) discard; }');};
+mat.onBeforeCompile=function(sh,r){if(ob)ob.call(this,sh,r);var U=_d3bareU();sh.uniforms.uBareR=U.uBareR;sh.uniforms.uBareStub=U.uBareStub;sh.uniforms.uBarePine=U.uBarePine;
+var sw=sh.vertexShader.indexOf('attribute vec2 swayAP')>=0;
+sh.vertexShader='varying vec2 vBareT;\nvarying float vBareP;\n'+(sw?'':'attribute vec2 swayAP;\n')+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n  vBareT=(modelMatrix*vec4(transformed,1.0)).xz;\n  vBareP=mod(floor(swayAP.y*255.0+0.5),2.0);');
+sh.fragmentShader='uniform vec4 uBareR;\nuniform float uBareStub;\nuniform float uBarePine;\nvarying vec2 vBareT;\nvarying float vBareP;\n'+sh.fragmentShader.replace('void main() {','void main() {\n  if(uBareStub>0.5) discard;\n  if(uBareR.w>0.5&&!(uBarePine>0.5&&vBareP>0.5)){ vec2 bq=vBareT-uBareR.xy; if(dot(bq,bq)<uBareR.z*uBareR.z) discard; }');};
 mat.customProgramCacheKey=function(){return (ck?ck.call(this):'')+'bare';};mat.needsUpdate=true;
 }
 var _D3_BARE_FAR={cols:4,rows:2,cw:256,ch:512,pad:6,shade:[0.66,0.76,0.86,0.94],twig:1.32,snow:[0.86,0.89,0.94],snowK:0.45,rime:0.12,tilt:0.6,a0:0.2};
@@ -62441,7 +62443,7 @@ var _TS=new Uint8Array(nT*_tvc*2);
 var _tyMin=-_tt.parameters.height*0.5,_tyH=_tt.parameters.height||1;
 for(ii=0;ii<nT;ii++){var _s9=_tO9?_tO9[ii]:ii,px=trunks[_s9*4],pz=trunks[_s9*4+1],ps=trunks[_s9*4+2],cy=0.17*ps+_d3scatY(px,pz) ,vb=ii*_tvc,po=vb*3;
 var _bc=_bkP[Math.abs(Math.round(px*7.31+pz*13.17))%_bkP.length];
-var _tph=Math.min(255,Math.round(_d3siteRnd(px,pz,21)*255));
+var _tph=Math.min(255,Math.round(_d3siteRnd(px,pz,21)*255));if(_mix9)_tph=_d3canopyMixPhase(_tph,_d3treeMixPine(px,pz));
 var _bR=(_bc>>16)&255,_bG=(_bc>>8)&255,_bB=_bc&255;
 for(vv=0;vv<_tvc;vv++){_TP[po+vv*3]=px+_tp0[vv*3]*ps;_TP[po+vv*3+1]=cy+_tp0[vv*3+1]*ps;_TP[po+vv*3+2]=pz+_tp0[vv*3+2]*ps;
 var _sh=0.80+((_tp0[vv*3+1]-_tyMin)/_tyH)*0.34;
