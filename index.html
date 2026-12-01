@@ -3041,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='b730d37';
+var RCG_BUILD='24e5156';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -60109,11 +60109,14 @@ var _D3_FHD_PX=48.0;
 var _D3_FHD_CLAMP_PX=16.0;
 var _D3_FHD_SWAY_PX=0.5;
 var _D3_FHD_GROW_PX=0.75;
+var _D3_FHD_NEAR_R=2;
 var _D3_FHD_LAYER=7;
 var _D3_FHD_VS='void main(){gl_Position=vec4(position.xy,0.0,1.0);}';
-var _D3_FHD_FS=['precision highp float;','uniform sampler2D tCol;uniform sampler2D tDep;uniform vec2 uRes;',
+var _D3_FHD_FS=['precision highp float;','uniform sampler2D tCol;uniform sampler2D tDep;uniform vec2 uRes;uniform float uNear;',
 'void main(){vec2 uv=gl_FragCoord.xy/uRes;vec4 c=texture2D(tCol,uv);if(c.a<0.002)discard;',
-'  gl_FragDepthEXT=texture2D(tDep,uv).r;gl_FragColor=c;}'].join('\n');
+'  float d=texture2D(tDep,uv).r;',
+'  if(uNear>0.5&&d>=1.0){vec2 e=1.0/uRes;for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){if(abs(float(i))<=uNear&&abs(float(j))<=uNear)d=min(d,texture2D(tDep,uv+vec2(float(i),float(j))*e).r);}}',
+'  gl_FragDepthEXT=d;gl_FragColor=c;}'].join('\n');
 var _fhdV2=null,_fhdCol=null,_D3_FHD_GROWU=null;
 function _d3fhdStep(S,changed,px,pxMax,stillN,sway,swayMax){
 if(changed)return {valid:false,still:0,bake:false,why:'moved'};
@@ -60164,6 +60167,31 @@ K.trunksKept=!!(keep&&K.trunks&&!D._noFhdTrunks);
 if(K.trunksKept&&D._renderLoop)K.trunkFrames=(K.trunkFrames|0)+1;
 }
 function _d3fhdTrunksHeld(){var D=(typeof _D3!=='undefined')?_D3:null,K=D&&D._fhd;return !!(K&&K.trunksKept&&!K.baking);}
+function _d3fhdNearOn(D){var G=D&&D._bareG;return !!(G&&G.visible&&(G.userData.n|0)>0&&!D._noFhdNear);}
+function _d3fhdNearKey(D){
+if(!_d3fhdNearOn(D))return 'nonear';var G=D._bareG,sn=(typeof _d3treeLookU==='function')?_d3treeLookU().uTreeSnow.value:0;
+return ['near',G.userData.builds|0,G.userData.n|0,+(+sn||0).toFixed(3)].join(':');
+}
+function _d3fhdNearBake(D,K){
+var G=D._bareG,on=_d3fhdNearOn(D),L=_D3_FHD_LAYER,i;
+if(G)for(i=0;i<G.children.length;i++){if(on)G.children[i].layers.enable(L);else G.children[i].layers.disable(L);}
+K.near=on;
+}
+function _d3fhdNearBaked(D){var G=D._bareG,i;if(G)for(i=0;i<G.children.length;i++)G.children[i].layers.disable(_D3_FHD_LAYER);}
+function _d3fhdNearShow(D,K,pic){
+K.nearKept=!!(pic&&K.near&&!D._noFhdNear);
+if(K.nearKept&&D._renderLoop)K.nearFrames=(K.nearFrames|0)+1;
+}
+function _d3fhdNearHeld(){var D=(typeof _D3!=='undefined')?_D3:null,K=D&&D._fhd;return !!(K&&K.nearKept&&!K.baking);}
+function _d3fhdNearHook(o){
+if(!o||o.userData._fhdNear)return;o.userData._fhdNear=1;var ob=o.onBeforeRender,oa=o.onAfterRender,held=null;
+o.onBeforeRender=function(r,s,c,geo){
+if(geo&&_d3fhdNearHeld()){var dr=geo.drawRange;held=[geo,dr.count];dr.count=0;}
+if(ob)return ob.apply(this,arguments);};
+o.onAfterRender=function(){
+if(held){held[0].drawRange.count=held[1];held=null;}
+if(oa)return oa.apply(this,arguments);};
+}
 function _d3fhdArm(){
 var D=(typeof _D3!=='undefined')?_D3:null,T=window.THREE,ren=D&&D.ren;if(!D||!ren||!T||!D.scene||D._fhd)return false;
 var ok=!!(ren.capabilities&&ren.capabilities.isWebGL2);
@@ -60172,7 +60200,7 @@ if(!ok)return false;
 _fhdV2=new T.Vector2();_fhdCol=new T.Color();
 var g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));
 g.boundingBox=new T.Box3();g.boundingSphere=new T.Sphere(new T.Vector3(),1e9);g.computeBoundingSphere=function(){};g.computeBoundingBox=function(){};
-var m=new T.ShaderMaterial({uniforms:{tCol:{value:null},tDep:{value:null},uRes:{value:new T.Vector2(1,1)}},vertexShader:_D3_FHD_VS,fragmentShader:_D3_FHD_FS,
+var m=new T.ShaderMaterial({uniforms:{tCol:{value:null},tDep:{value:null},uRes:{value:new T.Vector2(1,1)},uNear:{value:0}},vertexShader:_D3_FHD_VS,fragmentShader:_D3_FHD_FS,
 transparent:true,depthTest:true,depthWrite:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
 fog:false,lights:false,toneMapped:false});
 m.extensions.fragDepth=true;
@@ -60199,7 +60227,7 @@ function _d3fhdList(cam){
 var D=_D3,K=D._fhd,B=D.parkBlobs,cs=B&&B.userData&&B.userData.forestCells,i;if(!K||!K.quad)return;
 var lp=D._renderLoop||(typeof _RCGPF!=='undefined'&&_RCGPF&&_RCGPF.owners&&!D._noFhdReport);
 var pic=!!(K.mode&&!K.baking&&lp&&!D._noForestHold&&cs&&cs.length&&(!cam||!K.cam||cam===K.cam)),keep=pic&&K.mode==='all'&&!!K.valid;
-_d3fhdCardsShow(D,K,pic);K.cellsKept=keep;_d3fhdTrunksShow(D,K,keep);
+_d3fhdCardsShow(D,K,pic);_d3fhdNearShow(D,K,pic);var qu=K.quad.material&&K.quad.material.uniforms;if(qu&&qu.uNear)qu.uNear.value=(K.near&&!D._noFhdNearDepth)?(D._fhdNearR||_D3_FHD_NEAR_R):0;K.cellsKept=keep;_d3fhdTrunksShow(D,K,keep);
 if(keep){for(i=0;i<cs.length;i++)cs[i].visible=false;K.quad.visible=true;if(D._renderLoop)K.kept++;}
 else{if(cs)for(i=0;i<cs.length;i++)cs[i].visible=true;K.quad.visible=pic;
 if(cs&&cs.length&&D._renderLoop){K.live++;var w=(K.why==='kept'||!K.why)?(K.baking?'baking':'another camera'):K.why;(K.liveBy||(K.liveBy={}))[w]=((K.liveBy[w])|0)+1;}}
@@ -60215,7 +60243,7 @@ var f=D.fill;if(f)s.push(f.color.getHex(),+f.intensity.toFixed(3));
 var fg=D.scene.fog;s.push(fg?(fg.color.getHex()+','+fg.near+','+fg.far+','+(fg.density||0)):'nofog',D.ren.toneMappingExposure);
 var v=0,n=0;for(i=0;i<cs.length;i++){var c=cs[i],g=c.geometry;v+=c.instanceMatrix.version+(c.instanceColor?c.instanceColor.version:0)+g.attributes.position.version;n+=c.count*(i+1);s.push(c.material.id,g.attributes.position.count,g.index?g.index.count:0);}
 s.push(v,n,B.instanceMatrix.version,B.instanceColor?B.instanceColor.version:0,B.castShadow?1:0);
-s.push(_d3fhdCardsKey(D),_d3fhdTrunksKey(D));
+s.push(_d3fhdCardsKey(D),_d3fhdTrunksKey(D),_d3fhdNearKey(D));
 return s.join('|');
 }
 function _d3fhdReach(B){
@@ -60235,7 +60263,7 @@ var k;try{k=_d3fhdKey(cam,D,cs,B);}catch(_k){K.valid=false;K.mode=null;K.cv=fals
 var L=D._forestLod,U=D._swayU,amp=(U&&U.value)?Math.hypot(U.value.x,U.value.z):0,ppu=(L&&L.px>0)?L.px/(D._forestR0||0.5):0;
 K.swayPx=+(amp*_d3fhdReach(B)*ppu).toFixed(3);K.px=L?+(+L.px||0).toFixed(1):0;
 var S=_d3fhdStep(K,K.key!==k,L?L.px:0,_D3_FHD_PX,_D3_FHD_STILL,K.swayPx,_D3_FHD_SWAY_PX);
-var C=_d3fhdStep({valid:!!K.cv,still:K.cstill|0},K.key!==k,1,2,_D3_FHD_STILL,0,1),M=_d3fhdMode(S.valid,C.valid,_d3fhdCardsOn(D)),mb=_d3fhdModeBake(M,K.mode,S.bake,C.bake);
+var C=_d3fhdStep({valid:!!K.cv,still:K.cstill|0},K.key!==k,1,2,_D3_FHD_STILL,0,1),M=_d3fhdMode(S.valid,C.valid,_d3fhdCardsOn(D)||_d3fhdNearOn(D)),mb=_d3fhdModeBake(M,K.mode,S.bake,C.bake);
 var ck=(typeof _d3cloudShadeHold==='function')?_d3cloudShadeHold(ppu):'',re=!!M&&!mb&&K.ck!=null&&K.ck!==ck;
 K.key=k;K.valid=S.valid;K.still=S.still;K.why=S.why;K.ck=ck;K.cv=C.valid;K.cstill=C.still;K.mode=M;S={valid:S.valid,bake:mb};
 if(S.bake||re){try{_d3fhdBake(cam,ppu,re&&!S.bake&&K.grow>0&&!D._noFhdShadeColour);K.bakes++;K.cam=cam;if(M==='cards')K.cardBakes=(K.cardBakes|0)+1;if(re&&M==='all'){K.why='shade';K.shadeBakes=(K.shadeBakes|0)+1;}if(typeof _d3pfOnce==='function')_d3pfOnce(re?'forestShade':'forest');}catch(_b){K.valid=false;K.mode=null;K.cv=false;K.why='bake failed';}}
@@ -60258,7 +60286,7 @@ K.grow=(K.samples>0&&ppu>0&&!D._noForestGrow)?_D3_FHD_GROW_PX/ppu:0;if(K.grow>0)
 K.baking=1;D._renderLoop=0;GU.value=0;
 try{
 for(i=0;i<cs.length;i++){if(K.mode==='cards')cs[i].layers.disable(_D3_FHD_LAYER);else{cs[i].layers.enable(_D3_FHD_LAYER);cs[i].visible=true;}}
-_d3fhdCardsBake(D,K);_d3fhdTrunksBake(D,K);
+_d3fhdCardsBake(D,K);_d3fhdTrunksBake(D,K);_d3fhdNearBake(D,K);
 D.scene.traverse(function(o){if(o.isLight)o.layers.enable(_D3_FHD_LAYER);});
 sm.autoUpdate=false;sm.needsUpdate=false;D.scene.background=null;cam.layers.set(_D3_FHD_LAYER);
 ren.setRenderTarget(K.rtC);ren.setClearColor(0x000000,0);ren.clear();ren.render(D.scene,cam);
@@ -60267,7 +60295,7 @@ else{ren.setRenderTarget(K.rtD);ren.clear();cb.setMask(false);cb.setLocked(true)
 try{ren.render(D.scene,cam);}finally{cb.setLocked(false);cb.setMask(true);GU.value=0;}}
 }finally{
 ren.setRenderTarget(rt0);ren.setClearColor(cc,ca);D.scene.background=bg;cam.layers.mask=mask;
-sm.autoUpdate=au;sm.needsUpdate=nu;K.baking=0;D._renderLoop=lp;GU.value=0;_d3fhdTrunksBaked(D);
+sm.autoUpdate=au;sm.needsUpdate=nu;K.baking=0;D._renderLoop=lp;GU.value=0;_d3fhdTrunksBaked(D);_d3fhdNearBaked(D);
 }
 }
 function _d3fhdLine(K,off){
@@ -60775,7 +60803,8 @@ var twig=new T.MeshStandardMaterial({color:new T.Color(K.twig,K.twig,K.twig),map
 twig.onBeforeCompile=function(sh){sh.uniforms.uTreeSnow=U.uTreeSnow;
 sh.fragmentShader='uniform float uTreeSnow;\n'+sh.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n  normal=normalize(mix(normal,(viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz,0.8));').replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb=mix(diffuseColor.rgb,'+sn+',uTreeSnow*'+f(K.frost)+'*(0.45+0.55*vUv.y));');};
 twig.customProgramCacheKey=function(){return 'rcgBareTwig';};
-var tob=twig.onBeforeCompile;twig.onBeforeCompile=function(sh,r){tob.call(this,sh,r);try{if(typeof _d3nearCut==='function')_d3nearCut(sh);}catch(_nc){}};
+var tob=twig.onBeforeCompile;twig.onBeforeCompile=function(sh,r){tob.call(this,sh,r);try{if(typeof _d3nearCut==='function')_d3nearCut(sh);}catch(_nc){}
+sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n  gl_FragColor.a=1.0;');};
 return (D._bareM={bark:bark,twig:twig});
 }
 function _d3bareMake(){
@@ -60787,7 +60816,7 @@ if(uv)g.setAttribute('uv',new T.BufferAttribute(m.uv,2));g.setIndex(new T.Buffer
 for(v=0;v<V.length;v++){var S=_d3bareSkel(V[v][0],V[v][1]),cs=(V[v][0]==='shrub')?_D3_BARE.card.shrub:1;
 for(L=0;L<2;L++){var mm=_d3bareMesh(S,L,_D3_BARE,cs),b=new T.InstancedMesh(geo(mm.bark),M.bark,1),c=new T.InstancedMesh(geo(mm.card,true),M.twig,1);
 var ic0=new T.InstancedBufferAttribute(new Float32Array(3),3);c.instanceMatrix=b.instanceMatrix;
-b.count=c.count=0;[b,c].forEach(function(o){o.instanceColor=ic0;o.frustumCulled=false;o.matrixAutoUpdate=false;o.receiveShadow=false;o.userData.noMerge=true;o.raycast=function(){};G.add(o);});
+b.count=c.count=0;[b,c].forEach(function(o){o.instanceColor=ic0;o.frustumCulled=false;o.matrixAutoUpdate=false;o.receiveShadow=false;o.userData.noMerge=true;o.raycast=function(){};G.add(o);try{if(typeof _d3fhdNearHook==='function')_d3fhdNearHook(o);}catch(_nh){}});
 b.castShadow=(D._shadows!==false);c.castShadow=false;b.name='bareBark'+v+'_'+L;c.name='bareTwig'+v+'_'+L;
 G.userData.mesh.push({v:v,L:L,bark:b,card:c,cap:0,tris:mm.tris});}}
 D.scene.add(G);return (D._bareG=G);
