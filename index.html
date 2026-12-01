@@ -3041,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='db26367';
+var RCG_BUILD='b730d37';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -49168,7 +49168,7 @@ d:'How many pixels the map is drawn with. Auto starts sharp and steps down only 
 {k:'fps',l:'Frame rate',c:[['auto','No cap'],['60','60'],['30','30']],live:1,
 d:'A cap saves battery and heat; 30 moves less smoothly.'},
 {k:'ease',l:'When the machine slows',c:[['auto','Ease off'],['off','Hold the picture']],live:1,
-d:'Ease off: while your computer runs slowed, shadows and the crowd update every other frame, until it recovers. Hold the picture: always every frame.'},
+d:'Ease off: while your computer runs slowed, shadows and the crowd update every other frame, until it recovers. Hold the picture: shadows and the crowd always every frame. Either way the game asks for no more frames a second than your graphics card can finish.'},
 {k:'shadow',l:'Shadows',c:[['auto','Auto'],['off','Off'],['low','Low'],['high','High']],live:1,
 d:'The sun’s shadows — the biggest single cost on most devices.'},
 {k:'look',l:'Look',c:[['real','Realistic'],['classic','Classic']],live:1,
@@ -49326,23 +49326,23 @@ if(!S.on&&S.lo>=P.need&&x.fps<P.fps){S.on=true;S.hi=0;return 'on';}
 if(S.on&&S.hi>=P.back){S.on=false;S.lo=0;return 'off';}
 return null;
 }
-function _d3easeMay(){
+function _d3easeMay(pace){
 var D=_D3;if(!D||D._noEase||!D.ren||(typeof window!=='undefined'&&window._HW_NO_EASE))return false;
-try{if(typeof _d3gfxGet==='function'&&_d3gfxGet().ease==='off')return false;}catch(_g){}
+try{if(!pace&&typeof _d3gfxGet==='function'&&_d3gfxGet().ease==='off')return false;}catch(_g){}
 if(D._building||D._buildPending||D._pfAb||((typeof _d3buildBusy==='function')&&_d3buildBusy()))return false;
 if((D.drive&&D.drive.on)||(D.me&&D.me.on))return false;
 try{if(typeof _d3focus==='function'&&_d3focus().mode!=='map')return false;}catch(_f){}
 return true;
 }
 function _d3easeTick(now){
-var D=_D3,E=D._ease||(D._ease={on:false,lo:0,hi:0,f:0,n:0,ms:0,t0:0,at:null,sh:0,au:true,acc:{}}),may=_d3easeMay();
-if(may&&typeof _d3pfClkTick==='function')_d3pfClkTick(now);
+var D=_D3,E=D._ease||(D._ease={on:false,lo:0,hi:0,f:0,n:0,ms:0,t0:0,at:null,sh:0,au:true,acc:{}}),may=_d3easeMay(),pmay=may||_d3easeMay(true);
+if(pmay&&typeof _d3pfClkTick==='function')_d3pfClkTick(now);
 var C=(typeof _RCGPF!=='undefined')?_RCGPF.clk:null;
 if(!may&&E.on){_d3easeStep(E,{may:false});E.ms+=now-E.t0;}
 else if(may&&C&&C.last&&C.at!==E.at){E.at=C.at;
 var w=_d3easeStep(E,{r:(typeof _d3pfClkNow==='function')?_d3pfClkNow():null,fps:D._fps||60,may:true});
 if(w==='on'){E.n++;E.t0=now;E.acc={};_d3easeSay();}else if(w==='off')E.ms+=now-E.t0;}
-if(typeof _d3paceTick==='function')_d3paceTick(now,may,E);
+if(typeof _d3paceTick==='function')_d3paceTick(now,pmay,(pmay&&!may)?{on:true}:E);
 E.f++;
 _d3easeShadow(E);
 return E.on?E:null;
