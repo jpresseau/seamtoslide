@@ -2535,6 +2535,36 @@ body.hw-live #driftWelcome .dw-card.dw-home #dwGrid{margin-top:0}
 #driftWelcome #dwGrid .dw-tile.dw-util.dw-why i{grid-column:1/-1;font-size:10px;line-height:1.25;color:#ffb4a8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
 @media (min-width:1000px){
   body:has(#driftWelcome:not([style*="display: none"]):not([style*="display:none"])) .toast{bottom:auto;top:64px}}
+#driftWelcome .dw-load{position:fixed;left:50%;top:43%;z-index:1;width:min(600px,86vw);transform:translate(-50%,-50%);opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .7s ease,visibility 0s linear .7s;text-align:left;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body.hw-loading #driftWelcome .dw-load{opacity:1;visibility:visible;transition:opacity .5s ease}
+#driftWelcome .dw-load-eye{display:flex;align-items:center;gap:12px;font:700 11px/1 system-ui,sans-serif;letter-spacing:.36em;text-transform:uppercase;color:#f2b552}
+#driftWelcome .dw-load-eye::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(242,181,82,.8),rgba(242,181,82,0))}
+#driftWelcome .dw-load b{display:block;margin:12px 0 22px;font:800 clamp(30px,5vw,58px)/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.015em;
+  text-shadow:0 2px 24px rgba(0,0,0,.6);min-height:1em}
+#driftWelcome .dw-load-bar{position:relative;height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+#driftWelcome .dw-load-bar span{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);transition:transform .35s linear;
+  background:linear-gradient(90deg,#c9772a,#f2b552 60%,#fff1cf)}
+#driftWelcome .dw-load-bar::after{content:'';position:absolute;top:0;bottom:0;width:30%;left:0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.35),rgba(255,255,255,0));
+  animation:hwLoadSheen 1.9s linear infinite}
+#driftWelcome .dw-load-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:14px 0 0;font:600 15px/1.3 system-ui,sans-serif;color:#eef4fa}
+#driftWelcome .dw-load-row em{font:700 15px/1 ui-monospace,SFMono-Regular,Menlo,monospace;font-style:normal;color:#f2b552}
+#driftWelcome .dw-load i{display:block;margin-top:5px;min-height:1.3em;font:500 12.5px/1.3 system-ui,sans-serif;font-style:normal;color:#9db0c2}
+body.hw-loading #driftWelcome #hwScene{opacity:0;transition:none}
+body.hw-loading #driftWelcome #hwScene *{animation-play-state:paused}
+body.hw-loading #driftWelcome .dw-bg{background:radial-gradient(120% 90% at 50% 38%,#16202e 0%,#0a1019 46%,#04070c 100%)}
+#driftWelcome .dw-bg::before{content:'';position:absolute;left:-30%;top:-30%;width:160%;height:160%;opacity:0;transition:opacity .8s ease;pointer-events:none;
+  background:
+    repeating-linear-gradient(172deg,rgba(242,181,82,0) 0 46px,rgba(242,181,82,.10) 46px 47px,rgba(242,181,82,0) 47px 118px),
+    repeating-linear-gradient(168deg,rgba(120,170,220,0) 0 82px,rgba(120,170,220,.07) 82px 84px,rgba(120,170,220,0) 84px 210px),
+    repeating-linear-gradient(176deg,rgba(255,255,255,0) 0 150px,rgba(255,255,255,.035) 150px 190px,rgba(255,255,255,0) 190px 330px);
+  animation:hwLoadSeams 38s linear infinite}
+body.hw-loading #driftWelcome .dw-bg::before{opacity:1}
+body:not(.hw-loading) #driftWelcome .dw-bg::before{animation-play-state:paused}
+@keyframes hwLoadSeams{from{transform:translate3d(0,0,0)}to{transform:translate3d(-6%,9%,0)}}
+@keyframes hwLoadSheen{from{transform:translateX(-110%)}to{transform:translateX(440%)}}
+@media (max-width:999px){#driftWelcome .dw-load{top:24%}#driftWelcome .dw-load b{margin-bottom:16px}}
+@media (prefers-reduced-motion:reduce){#driftWelcome .dw-bg::before,#driftWelcome .dw-load-bar::after{animation:none}}
 #anatomyOverlay{z-index:2147481750}
 #topActions #rcgAppRefresh{background:#111418;color:#fff;border:1px solid rgba(255,255,255,.22);
   border-radius:999px;padding:6px 12px;font:700 12px system-ui,sans-serif;cursor:pointer;
@@ -2855,6 +2885,14 @@ body.hw-live #driftWelcome .dw-card.dw-home #dwGrid{margin-top:0}
     
     <div class="dw-fade" id="dwFade"></div>
   </div>
+  
+  <div class="dw-load" id="dwLoad" role="status" aria-live="off">
+    <span class="dw-load-eye">Loading your island</span>
+    <b id="dwLoadName"></b>
+    <div class="dw-load-bar"><span id="dwLoadFill"></span></div>
+    <p class="dw-load-row"><span id="dwLoadStage">Opening the map</span><em id="dwLoadPct">0%</em></p>
+    <i id="dwLoadNote"></i>
+  </div>
   <div class="dw-card dw-home" id="dwCard">
     <header class="dw-head">
       <p class="dw-eyebrow" id="dwHour" aria-live="polite"><span id="dwHourIcon">🌅</span> <span id="dwHourTxt">Dawn on the island</span></p>
@@ -3003,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='d82ed8e';
+var RCG_BUILD='ed2a501';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -49378,7 +49416,7 @@ for(i=1;i<P.caps.length;i++)if(ms[i]>0)o.push(P.caps[i]+' a second for '+(ms[i]/
 return 'frames held back while the machine stays slowed: stepped down '+S.n+' time'+(S.n===1?'':'s')+' - '+o.join(', ')
 +'; now '+((S.lvl|0)>0?P.caps[S.lvl]+' a second':'not held')+', a step given back after '+Math.round(S.back)+' s'+((S.resumed|0)>0?'; taken up again at the cap it held '+S.resumed+' time'+(S.resumed===1?'':'s'):'');
 }
-function _d3paceLine(){return _d3paceLineOf(_D3&&_D3._pace,performance.now())+((typeof _d3paceCardLineOf==='function')?'\n'+_d3paceCardLineOf(_D3&&_D3._paceCard,_D3_PACE.caps):'');}
+function _d3paceLine(){return _d3paceLineOf(_D3&&_D3._pace,performance.now())+((typeof _d3paceCardLineOf==='function')?'\n'+_d3paceCardLineOf(_D3&&_D3._paceCard,_D3_PACE.caps):'')+((typeof _d3tuneLineOf==='function')?'\n'+_d3tuneLineOf(_D3&&_D3._tune,_D3_PACE.caps):'');}
 var _D3_PACE_CARD={every:5,keep:25,min:9,room:1.1,up:0.8,looks:3,full:60};
 function _d3paceCardStep(S,med,caps,P){
 P=P||_D3_PACE_CARD;var l=S.lvl|0,iv=function(k){return 1000/(caps[k]||P.full);};
@@ -64910,6 +64948,7 @@ try{if(typeof _d3warmPrograms==='function')_d3warmPrograms();}catch(_w){}
 try{if(typeof _d3reefLodStep==='function')_d3reefLodStep();}catch(_rl){}
 try{if(D.ren&&D.scene&&D.cam){D.ren.shadowMap.needsUpdate=true;D.ren.render(D.scene,D.cam);}}catch(_r){}
 D._pre.done=Math.round(performance.now()-D._pre.t0);
+try{if(typeof _d3tuneStart==='function')_d3tuneStart();}catch(_t){}
 }
 var _D3_PRE_REEF={ms:60000,every:250};
 function _d3preReefWait(D){
@@ -64939,6 +64978,59 @@ if(other){try{driftSetPattern(want);}catch(_s){}}
 try{if(typeof _d3bootBuilt==='function')_d3bootBuilt();}catch(_bb){}
 P.shown=Math.round(performance.now()-now);},30);
 return true;
+}
+var _D3_TUNE={frames:10,drop:2,min:4,ms:4000,gap:16};
+function _d3tuneLvlOf(med,caps,P){
+P=P||_D3_PACE_CARD;var l=0;if(!(med>0))return 0;
+while(l<caps.length-1&&med*P.room>1000/(caps[l]||P.full))l++;
+return l;
+}
+function _d3tuneMedOf(ms,K){
+K=K||_D3_TUNE;var a=(ms||[]).slice(K.drop);if(a.length<K.min)return null;a.sort(function(x,y){return x-y;});return a[a.length>>1];
+}
+function _d3tuneMay(){
+var D=(typeof _D3!=='undefined')?_D3:null;if(!D||D._noPreTune||!D.ren||!D.scene||!D.cam)return false;
+try{if(navigator.webdriver&&!window.__RCG_TUNE)return false;}catch(_w){}
+if(typeof _RCGPF!=='undefined'&&_RCGPF&&_RCGPF.gq)return false;
+return typeof _d3paceCardState==='function';
+}
+function _d3tuneBusy(){var D=(typeof _D3!=='undefined')?_D3:null,T=D&&D._tune;return !!(T&&!T.done);}
+function _d3tuneStart(){
+if(!_d3tuneMay())return false;
+_D3._tune={t0:performance.now(),n:0,ms:[],pend:[],done:false,how:null,med:null,lvl:0,took:0};
+setTimeout(_d3tuneStep,0);return true;
+}
+function _d3tuneEnd(how){
+var D=_D3,T=D._tune;if(!T||T.done)return;var S=_d3paceCardState();
+try{T.pend.forEach(function(q){S.gl.deleteQuery(q);});}catch(_d){}T.pend=[];
+T.med=_d3tuneMedOf(T.ms);T.how=how;
+if(T.med!=null){T.lvl=_d3tuneLvlOf(T.med,_D3_PACE.caps);if(T.lvl>(S.lvl|0)){S.lvl=T.lvl;S.dn=0;S.up=0;}S.med=T.med;}
+T.took=Math.round(performance.now()-T.t0);T.done=true;
+}
+function _d3tuneStep(){
+var D=_D3,T=D&&D._tune,K=_D3_TUNE;if(!T||T.done)return;
+if(typeof _d3preOn!=='function'||!_d3preOn()||document.hidden){_d3tuneEnd('left');return;}
+var S=_d3paceCardState(),now=performance.now();
+try{
+if(!S.ext&&!S.none){var g0=D.ren.getContext(),e0=g0&&g0.getExtension&&g0.getExtension('EXT_disjoint_timer_query_webgl2');
+if(!e0||typeof g0.createQuery!=='function')S.none=true;else{S.gl=g0;S.ext=e0;}}
+if(S.none){_d3tuneEnd('no timer');return;}
+var gl=S.gl,X=S.ext;
+if(T.pend.length&&gl.getParameter(X.GPU_DISJOINT_EXT)){T.pend.forEach(function(q){gl.deleteQuery(q);});T.pend=[];}
+while(T.pend.length&&gl.getQueryParameter(T.pend[0],gl.QUERY_RESULT_AVAILABLE)){
+var q=T.pend.shift();T.ms.push(gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6);gl.deleteQuery(q);}
+if(now-T.t0>K.ms){_d3tuneEnd('time');return;}
+if(T.n>=K.frames){if(!T.pend.length){_d3tuneEnd('timed');return;}}
+else if(T.pend.length<3){var nq=gl.createQuery();
+if(nq){gl.beginQuery(X.TIME_ELAPSED_EXT,nq);try{D.ren.render(D.scene,D.cam);}finally{gl.endQuery(X.TIME_ELAPSED_EXT);}T.pend.push(nq);T.n++;}}
+}catch(_e){_d3tuneEnd('error');return;}
+setTimeout(_d3tuneStep,K.gap);
+}
+function _d3tuneLineOf(T,caps){
+if(!T)return 'tuned to the graphics card as it loaded: not this time';
+if(!T.done)return 'tuned to the graphics card as it loaded: still asking';
+if(T.med==null)return 'tuned to the graphics card as it loaded: no ('+(T.how==='no timer'?'this browser does not time the card':T.how)+')';
+return 'tuned to the graphics card as it loaded: its median frame '+T.med.toFixed(1)+' ms over '+Math.max(0,T.ms.length-_D3_TUNE.drop)+' frames, so '+(T.lvl>0?caps[T.lvl]+' frames a second asked':'every frame the screen shows')+' ('+T.took+' ms)';
 }
 var _DB_ICON_PRE='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '+
 'stroke="#000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">';
@@ -109709,6 +109801,7 @@ if(window._HW_NO_LIVE)return false;
 var D=(typeof _D3!=='undefined')?_D3:null;if(!D||!D.ren||!D.scene||!D._pre||D._pre.done==null)return false;
 if(typeof _d3preOn==='function'&&!_d3preOn())return false;
 if(D._building||D._buildPending||(D._settleQ|0)>0)return false;
+if(typeof _d3tuneBusy==='function'&&_d3tuneBusy())return false;
 var w=document.getElementById('driftWelcome');if(!w||w.style.display==='none')return false;
 if(document.hidden||document.querySelector('.st-listbtn'))return false;
 return true;
@@ -109849,6 +109942,72 @@ S.skip+=to-t+K.fade/2;return true;
 }
 try{document.addEventListener('click',function(ev){var c=document.getElementById('dwCard');
 if(c&&ev.target===c&&c.classList.contains('dw-home')&&document.body.classList.contains('hw-live'))hwTourNext();});}catch(_e){}
+var _HW_LOAD={every:120,first:22000,near:0.9,end:0.985,wait:5000,after:4000,key:'hwLoad'};
+var _HW_LOAD_PHASE={'road+water':'Laying out the roads and the water','carve':'Carving the land','rail':'Laying the railway','roads':'Paving the roads',
+'mtn':'Raising the mountains','bld+':'Raising the town','bld':'Raising the town','tree':'Planting the forest','props':'Dressing the land',
+'settle':'Seating the town on its ground','decor':'Dressing the streets','sea':'Filling the sea','cars':'Parking the cars','banim':'Waking the town',
+'track':'Laying the circuit','merge':'Folding it all together','bridge':'Spanning the water','crowd':'Bringing in the people',
+'lattice':'Shaping the hills','grid':'Shaping the hills','sheet':'Laying the ground','rock':'Cutting the rock','rockscatter':'Scattering the rock',
+'clusters':'Planting the forest','near':'Planting the forest','far':'Planting the far forest','lakelife':'Stocking the lakes'};
+function hwLoadFrac(el,last,K){
+K=K||_HW_LOAD;el=(el>0)?el:0;
+if(!(last>0))return K.end*(1-Math.exp(-el/K.first));
+var x=el/last;return x<K.near?x:K.near+(K.end-K.near)*(1-Math.exp(-(x-K.near)*4));
+}
+function hwLoadStageOf(s,P){
+P=P||_HW_LOAD_PHASE;
+if(!s||!s.on)return ['Opening the map',''];
+if(s.done){var T=s.tune;
+if(T&&!T.done)return ['Tuning the game to this device','Timing '+(T.n|0)+' frames of your map on the graphics card'];
+if(T&&T.med!=null)return ['Ready',(T.lvl>0?'Tuned to this graphics card: '+T.cap+' frames a second':'Tuned to this graphics card: every frame the screen shows')];
+return ['Ready',''];}
+if(s.reef&&!s.busy)return ['Growing the reef','Coral, kelp and what lives among them'];
+if(s.builds>0)return s.busy?['Seating the town on its ground','']:['Warming up the graphics','Every shader and buffer the map draws with'];
+return [P[s.phase]||'Building the map',''];
+}
+function hwLoadWill(){
+if(window._HW_NO_LOAD||window._HW_NO_LIVE)return false;
+try{if(window._noPrebuild||(typeof __LS!=='undefined'&&__LS.getItem('rcgNoPrebuild')==='1'))return false;}catch(_s){}
+try{if(navigator.webdriver&&!window.__RCG_PREBUILD)return false;}catch(_w){}
+var w=document.getElementById('driftWelcome');return !!(w&&w.style.display!=='none'&&!window._driftMapUp);
+}
+function hwLoadMem(){try{var v=JSON.parse(__LS.getItem(_HW_LOAD.key)||'null'),m=__LS.getItem('rcgDriftPattern');return (v&&v.m===m&&v.ms>0)?v.ms:0;}catch(_e){return 0;}}
+function hwLoadKeep(ms){try{__LS.setItem(_HW_LOAD.key,JSON.stringify({m:__LS.getItem('rcgDriftPattern'),ms:Math.round(ms)}));}catch(_e){}}
+function hwLoadState(){
+var D=(typeof _D3!=='undefined')?_D3:null,s={on:!!window._driftPre,phase:'',builds:0,busy:false,reef:false,done:false,tune:null};
+if(!D)return s;
+try{var L=D._sliceN&&D._sliceN.log,i;if(L)for(i=L.length-1;i>=0;i--)if(typeof L[i]==='string'){s.phase=L[i];break;}}catch(_l){}
+s.busy=!!(D._building||D._buildPending||(D._settleQ|0)>0);s.builds=Math.max(0,(D.buildCount|0)-(D._building?1:0));
+s.reef=!!(D._pre&&D._pre.reefT0&&D._pre.done==null);s.done=!!(D._pre&&D._pre.done!=null);
+var T=D._tune;if(T)s.tune={done:T.done,n:T.n,med:T.med,lvl:T.lvl,cap:(typeof _D3_PACE!=='undefined')?_D3_PACE.caps[T.lvl|0]:0};
+return s;
+}
+function hwLoadEnd(){var S=window._hwLoad;if(S){if(S.iv)clearInterval(S.iv);S.iv=0;S.over=1;}try{document.body.classList.remove('hw-loading');}catch(_b){}}
+function hwLoadTick(){
+var S=window._hwLoad,K=_HW_LOAD;if(!S||S.over)return;var now=performance.now(),el=now-S.t0;
+var w=document.getElementById('driftWelcome');
+if(window._driftMapUp||!w||w.style.display==='none'||window._HW_NO_LOAD){hwLoadEnd();return;}
+var live=document.body.classList.contains('hw-live'),st=hwLoadState();
+if(!st.on&&!live){if(el>K.wait)hwLoadEnd();return;}
+if(st.done&&!(st.tune&&!st.tune.done)){if(!S.doneAt)S.doneAt=now;}
+var f=live?1:Math.max(S.f,hwLoadFrac(el,S.last));S.f=f;
+var sg=hwLoadStageOf(st),pc=Math.round(f*100);
+try{
+var fill=document.getElementById('dwLoadFill'),a=document.getElementById('dwLoadStage'),b=document.getElementById('dwLoadNote'),c=document.getElementById('dwLoadPct'),n=document.getElementById('dwLoadName');
+if(fill)fill.style.transform='scaleX('+f.toFixed(4)+')';
+if(a&&a.textContent!==sg[0])a.textContent=sg[0];if(b&&b.textContent!==sg[1])b.textContent=sg[1];
+if(c&&c.textContent!==pc+'%')c.textContent=pc+'%';
+if(n&&!n.textContent){var m=document.getElementById('dwMapName');n.textContent=(m&&m.textContent&&m.textContent!=='Open the map')?m.textContent:'HighWall';}
+}catch(_d){}
+if(live){hwLoadKeep(el);hwLoadEnd();return;}
+if(S.doneAt&&now-S.doneAt>K.after)hwLoadEnd();
+}
+function hwLoadStart(){
+if(window._hwLoad||!hwLoadWill())return false;
+window._hwLoad={t0:performance.now(),f:0,last:hwLoadMem(),doneAt:0,over:0,iv:0};
+try{document.body.classList.add('hw-loading');}catch(_b){}
+window._hwLoad.iv=setInterval(hwLoadTick,_HW_LOAD.every);hwLoadTick();return true;
+}
 var _HW_NEW_FLAG='hwNewGame';
 function hwNewIslandName(names){
 var have={},i;for(i=0;i<(names||[]).length;i++)have[String(names[i]).trim().toLowerCase()]=1;
@@ -109942,6 +110101,7 @@ try{if(typeof initImageStore==='function')initImageStore();}catch(_ii){}
 try{driftWelcomeMapName();}catch(_mn){}
 try{driftWelcomeSyncSub();setTimeout(driftWelcomeSyncSub,1800);}catch(_ss){}
 try{if(typeof hwNewGameBoot==='function'&&hwNewGameBoot())return;}catch(_ng){}
+try{if(typeof hwLoadStart==='function')hwLoadStart();}catch(_hl){}
 try{if(typeof driftPrebuildSoon==='function')driftPrebuildSoon();}catch(_pb){}
 }
 function driftAppStart(){var g=window.__hwGate;if(g&&typeof g.then==='function')g.then(driftAppBoot);else driftAppBoot();}
