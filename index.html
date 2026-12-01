@@ -3041,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='70945a5';
+var RCG_BUILD='0da3aa1';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -49461,6 +49461,7 @@ var D=_D3,S=_d3paceCardState();
 if(!may||D._noPaceCard){S.lvl=0;S.dn=0;S.up=0;return S;}
 if(now-S.at<1000)return S;S.at=now;
 S.med=_d3paceCardNow();
+if(D._tune&&D._tune.seed&&S.med!=null&&typeof _d3tuneFix==='function'){var _l=_d3tuneFix(D._tune,S.lvl|0,S.med,_D3_PACE.caps);if(_l!==(S.lvl|0)){S.lvl=_l;S.dn=0;S.up=0;}}
 if(_d3paceCardStep(S,S.med,_D3_PACE.caps)==='down')S.n++;
 return S;
 }
@@ -60357,10 +60358,33 @@ k+=cn2;}
 if(fresh){try{M.dispatchEvent({type:'dispose'});}catch(_d){}
 M.instanceMatrix=new T.InstancedBufferAttribute(MA,16);if(CA)M.instanceColor=new T.InstancedBufferAttribute(CA,3);
 if(SA)G.setAttribute('swayAP',new T.InstancedBufferAttribute(SA,2,true));if(TA)G.setAttribute('fdThin',new T.InstancedBufferAttribute(TA,1,true));}
+if(!D._noFvSort&&n>1)try{_d3fvSort(V,n,bx.fw,id?null:mw);}catch(_so){}
 if(n>0){var up=function(at,w){if(!at)return;at.updateRange.offset=0;at.updateRange.count=n*w;at.needsUpdate=true;};
 up(M.instanceMatrix,16);up(M.instanceColor,3);up(G.attributes.swayAP,2);up(G.attributes.fdThin,1);}
 M.count=n;V.builds++;
 return n;
+}
+var _D3_FV_SORT=512;
+function _d3fvOrderOf(MA,n,fw,mw,nb){
+nb=nb||_D3_FV_SORT;var key=new Float32Array(n),lo=Infinity,hi=-Infinity,i,q,x,y,z,d;
+for(i=0;i<n;i++){q=i*16;x=MA[q+12];y=MA[q+13];z=MA[q+14];
+if(mw){var X=mw[0]*x+mw[4]*y+mw[8]*z+mw[12],Y=mw[1]*x+mw[5]*y+mw[9]*z+mw[13],Z=mw[2]*x+mw[6]*y+mw[10]*z+mw[14];x=X;y=Y;z=Z;}
+d=x*fw[0]+y*fw[1]+z*fw[2];key[i]=d;if(d<lo)lo=d;if(d>hi)hi=d;}
+var ord=new Uint32Array(n),cnt=new Uint32Array(nb+1),k=(hi>lo)?(nb-1e-3)/(hi-lo):0,b;
+for(i=0;i<n;i++){b=((key[i]-lo)*k)|0;cnt[b+1]++;}
+for(b=0;b<nb;b++)cnt[b+1]+=cnt[b];
+for(i=0;i<n;i++){b=((key[i]-lo)*k)|0;ord[cnt[b]++]=i;}
+return ord;
+}
+function _d3fvPermute(A,w,ord,n,tmp){
+if(!A)return tmp||null;if(!tmp||tmp.length<n*w||tmp.constructor!==A.constructor)tmp=new A.constructor(n*w);
+var i,j,s,d;for(i=0;i<n;i++){s=ord[i]*w;d=i*w;for(j=0;j<w;j++)tmp[d+j]=A[s+j];}
+A.set(tmp.subarray(0,n*w),0);return tmp;
+}
+function _d3fvSort(V,n,fw,mw){
+var ord=_d3fvOrderOf(V.MA,n,fw,mw),S=V.spare||(V.spare={});
+S.m=_d3fvPermute(V.MA,16,ord,n,S.m);S.c=_d3fvPermute(V.CA,3,ord,n,S.c);S.s=_d3fvPermute(V.SA,2,ord,n,S.s);S.t=_d3fvPermute(V.TA,1,ord,n,S.t);
+V.sorted=n;
 }
 function _d3fvWhy(D,B,cam,ren,px){
 if(D._noForestView)return 'off';
@@ -65004,7 +65028,7 @@ function _d3tuneEnd(how){
 var D=_D3,T=D._tune;if(!T||T.done)return;var S=_d3paceCardState();
 try{T.pend.forEach(function(q){S.gl.deleteQuery(q);});}catch(_d){}T.pend=[];
 T.med=_d3tuneMedOf(T.ms);T.how=how;
-if(T.med!=null){T.lvl=_d3tuneLvlOf(T.med,_D3_PACE.caps);if(T.lvl>(S.lvl|0)){S.lvl=T.lvl;S.dn=0;S.up=0;}S.med=T.med;}
+if(T.med!=null){T.lvl=_d3tuneLvlOf(T.med,_D3_PACE.caps);if(T.lvl>(S.lvl|0)){S.lvl=T.lvl;S.dn=0;S.up=0;T.seed=1;}S.med=T.med;}
 T.took=Math.round(performance.now()-T.t0);T.done=true;
 }
 function _d3tuneStep(){
@@ -65026,11 +65050,14 @@ if(nq){gl.beginQuery(X.TIME_ELAPSED_EXT,nq);try{D.ren.render(D.scene,D.cam);}fin
 }catch(_e){_d3tuneEnd('error');return;}
 setTimeout(_d3tuneStep,K.gap);
 }
+function _d3tuneFix(T,lvl,med,caps){
+if(!T||!T.seed||!(med>0))return lvl;T.seed=0;var l=_d3tuneLvlOf(med,caps);T.fixed=(l<lvl)?l:null;return l<lvl?l:lvl;
+}
 function _d3tuneLineOf(T,caps){
 if(!T)return 'tuned to the graphics card as it loaded: not this time';
 if(!T.done)return 'tuned to the graphics card as it loaded: still asking';
 if(T.med==null)return 'tuned to the graphics card as it loaded: no ('+(T.how==='no timer'?'this browser does not time the card':T.how)+')';
-return 'tuned to the graphics card as it loaded: its median frame '+T.med.toFixed(1)+' ms over '+Math.max(0,T.ms.length-_D3_TUNE.drop)+' frames, so '+(T.lvl>0?caps[T.lvl]+' frames a second asked':'every frame the screen shows')+' ('+T.took+' ms)';
+return 'tuned to the graphics card as it loaded: its median frame '+T.med.toFixed(1)+' ms over '+Math.max(0,T.ms.length-_D3_TUNE.drop)+' frames, so '+(T.lvl>0?caps[T.lvl]+' frames a second asked':'every frame the screen shows')+' ('+T.took+' ms)'+(T.fixed!=null?'; on the map itself the card was quicker, so '+(T.fixed>0?caps[T.fixed]+' a second':'every frame'):'');
 }
 var _DB_ICON_PRE='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '+
 'stroke="#000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">';
