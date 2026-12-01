@@ -3041,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='355875c';
+var RCG_BUILD='f16650a';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -49343,6 +49343,7 @@ else if(may&&C&&C.last&&C.at!==E.at){E.at=C.at;
 var w=_d3easeStep(E,{r:(typeof _d3pfClkNow==='function')?_d3pfClkNow():null,fps:D._fps||60,may:true});
 if(w==='on'){E.n++;E.t0=now;E.acc={};_d3easeSay();}else if(w==='off')E.ms+=now-E.t0;}
 if(typeof _d3paceTick==='function')_d3paceTick(now,pmay,(pmay&&!may)?{on:true}:E);
+try{if(typeof _d3plogTick==='function')_d3plogTick(now,pmay);}catch(_pg){}
 E.f++;
 _d3easeShadow(E);
 return E.on?E:null;
@@ -49471,6 +49472,39 @@ if(!S)return 'frames asked as the graphics card finishes them: not yet';
 if(S.none)return 'frames asked as the graphics card finishes them: this browser does not time the card';
 return 'frames asked as the graphics card finishes them: '+(S.med>0?'its median frame '+S.med.toFixed(1)+' ms':'its time not known yet')+'; now '+((S.lvl|0)>0?caps[S.lvl]+' a second':'every frame the screen shows')+((S.n|0)>0?', stepped down '+S.n+' time'+(S.n===1?'':'s'):'');
 }
+var _D3_PLOG={keep:120,col:5};
+function _d3plogFrame(S,moved){S.f=(S.f|0)+1;if(moved)S.mv=(S.mv|0)+1;}
+function _d3plogClose(S,ms,cap,r){var o={f:S.f|0,mv:S.mv|0,ms:(ms>0)?ms:null,cap:cap|0,r:(typeof r==='number')?r:null};S.f=0;S.mv=0;return o;}
+function _d3plogCols(rows,col){
+var out=[],i,j;col=col||_D3_PLOG.col;
+for(i=0;i+col<=rows.length;i+=col){var f=0,mv=0,ms=0,mn=0,r=0,rn=0,bz=0,bn=0;
+for(j=i;j<i+col;j++){var e=rows[j];f+=e.f;mv+=e.mv;if(e.ms!=null){ms+=e.ms;mn++;bz+=Math.min(1,e.f*e.ms/1000);bn++;}if(e.r!=null){r+=e.r;rn++;}}
+out.push({fps:f/col,ms:mn?ms/mn:null,busy:bn?bz/bn:null,mv:f?mv/f:0,r:rn?r/rn:null});}
+return out;
+}
+function _d3plogLines(rows,col){
+col=col||_D3_PLOG.col;var C=_d3plogCols(rows||[],col);if(!C.length)return [];
+var cell=function(v){return v==null?'   -':('    '+Math.round(v)).slice(-4);},row=function(name,fn){return '  '+(name+'                    ').slice(0,20)+C.map(function(c){return cell(fn(c));}).join('');};
+return ['the last '+C.length*col+' s on the map, '+col+' s a column, the oldest first (what came before a slow spell):',
+row('frames a second',function(c){return c.fps;}),row('the card’s frame ms',function(c){return c.ms;}),
+row('the card busy %',function(c){return c.busy==null?null:c.busy*100;}),row('the view moving %',function(c){return c.mv*100;}),
+row('the machine %',function(c){return c.r==null?null:Math.min(100,c.r*100);})];
+}
+function _d3plogTick(now,may){
+var D=_D3;if(D._noPaceLog)return;var P=D._plog||(D._plog={rows:[],S:{f:0,mv:0},t:now,cam:null});
+if(!may){P.t=now;P.S.f=0;P.S.mv=0;P.cam=null;return;}
+var c=D.cam,moved=false;
+if(c){var e=c.matrixWorld.elements,k=e[12]+','+e[13]+','+e[14]+','+(c.zoom||1)+','+e[0]+','+e[5];moved=(P.cam!==null&&P.cam!==k);P.cam=k;}
+_d3plogFrame(P.S,moved);
+if(now-P.t<1000)return;
+var ms=null;try{ms=(typeof _d3paceCardNow==='function')?_d3paceCardNow():null;}catch(_m){}
+var cap=0;try{cap=(typeof _d3paceCap==='function')?_d3paceCap():0;var g=(typeof _d3gfxGet==='function')?+_d3gfxGet().fps:0;if(g>0&&(!(cap>0)||g<cap))cap=g;}catch(_c){}
+var n=Math.max(1,Math.round((now-P.t)/1000)),row=_d3plogClose(P.S,ms,cap,(typeof _d3pfClkNow==='function')?_d3pfClkNow():null);
+for(var i=1;i<n;i++)P.rows.push({f:0,mv:0,ms:row.ms,cap:row.cap,r:row.r});
+P.rows.push(row);while(P.rows.length>_D3_PLOG.keep)P.rows.shift();
+P.t=now;
+}
+function _d3plogReport(){var D=(typeof _D3!=='undefined')?_D3:null,P=D&&D._plog;return P?_d3plogLines(P.rows):[];}
 var _D3_LOOK={exp:0.54,gK:2.5,gR:0.22,cool:[0.94,0.99,1.08],warm:[1.06,1.0,0.92],sat:0.96,gam:1.14,seaY:0.04,seaIn:3,seaC:0x0a5f88,seaRo:0.3,seaR:15000,
 air:[0.84,0.90,0.97],airK:0.8,airE:0.03};
 function _d3lookAir(hex,K){K=K||_D3_LOOK;var c=[((hex>>16)&255)/255,((hex>>8)&255)/255,(hex&255)/255],o=0,i;
@@ -105443,7 +105477,7 @@ var H=d.hitch||[],HN=Math.max(H.length,d.hitchN|0);L.push('hitches over 100 ms s
 var WHY={background:', the page in the background - not the game',idle:', the page idle - the browser or the graphics card held the frame',busy:', the page busy'};
 H.slice(-20).forEach(function(h){L.push('  '+Math.round(h.dt)+' ms, '+(h.ago/1000).toFixed(0)+' s ago, game work '+Math.round(h.lm)+' ms'+_d3pfHitchWhat(h)+(h.build?', a map build ran':'')+(WHY[h.why]||'')+((typeof _d3pfClkWords==='function')?_d3pfClkWords(h.clk):''));});
 if(d.onceN&&typeof _d3pfOnceLine==='function'){var ol=_d3pfOnceLine(d.onceN);if(ol)L.push(ol);}
-if(d.clkLine)L.push(d.clkLine);if(typeof _d3easeLine==='function'){try{L.push(_d3easeLine());}catch(_el){}}if(typeof _d3paceLine==='function'){try{L.push(_d3paceLine());}catch(_pl){}}
+if(d.clkLine)L.push(d.clkLine);if(typeof _d3easeLine==='function'){try{L.push(_d3easeLine());}catch(_el){}}if(typeof _d3paceLine==='function'){try{L.push(_d3paceLine());}catch(_pl){}}if(typeof _d3plogReport==='function'){try{_d3plogReport().forEach(function(x){L.push(x);});}catch(_pr){}}
 var T=d.lt||[];if(T.length){var s=0;T.forEach(function(x){s+=x[1];});L.push('long tasks since then: '+T.length+', '+(s/1000).toFixed(1)+' s in all, longest '+Math.round(Math.max.apply(null,T.map(function(x){return x[1];})))+' ms');}
 var B=d.by||[];if(B.length){L.push('one frame, by what it draws (calls, triangles):');
 B.slice(0,24).forEach(function(r){L.push('  '+r[0]+'  '+r[1]+'  '+M(r[2]));});}
