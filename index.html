@@ -2543,7 +2543,7 @@ body.hw-loading #driftWelcome .dw-load{opacity:1;visibility:visible;transition:o
 #driftWelcome .dw-load b{display:block;margin:12px 0 22px;font:800 clamp(30px,5vw,58px)/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.015em;
   text-shadow:0 2px 24px rgba(0,0,0,.6);min-height:1em}
 #driftWelcome .dw-load-bar{position:relative;height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
-#driftWelcome .dw-load-bar span{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);transition:transform .35s linear;
+#driftWelcome .dw-load-bar span{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);transition:transform 2.5s linear;will-change:transform;
   background:linear-gradient(90deg,#c9772a,#f2b552 60%,#fff1cf)}
 #driftWelcome .dw-load-bar::after{content:'';position:absolute;top:0;bottom:0;width:30%;left:0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.35),rgba(255,255,255,0));
   animation:hwLoadSheen 1.9s linear infinite}
@@ -3041,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='ed2a501';
+var RCG_BUILD='70945a5';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -109942,7 +109942,7 @@ S.skip+=to-t+K.fade/2;return true;
 }
 try{document.addEventListener('click',function(ev){var c=document.getElementById('dwCard');
 if(c&&ev.target===c&&c.classList.contains('dw-home')&&document.body.classList.contains('hw-live'))hwTourNext();});}catch(_e){}
-var _HW_LOAD={every:120,first:22000,near:0.9,end:0.985,wait:5000,after:4000,key:'hwLoad'};
+var _HW_LOAD={every:120,first:22000,near:0.9,end:0.985,wait:5000,after:4000,key:'hwLoad',ahead:2500};
 var _HW_LOAD_PHASE={'road+water':'Laying out the roads and the water','carve':'Carving the land','rail':'Laying the railway','roads':'Paving the roads',
 'mtn':'Raising the mountains','bld+':'Raising the town','bld':'Raising the town','tree':'Planting the forest','props':'Dressing the land',
 'settle':'Seating the town on its ground','decor':'Dressing the streets','sea':'Filling the sea','cars':'Parking the cars','banim':'Waking the town',
@@ -109994,7 +109994,7 @@ var f=live?1:Math.max(S.f,hwLoadFrac(el,S.last));S.f=f;
 var sg=hwLoadStageOf(st),pc=Math.round(f*100);
 try{
 var fill=document.getElementById('dwLoadFill'),a=document.getElementById('dwLoadStage'),b=document.getElementById('dwLoadNote'),c=document.getElementById('dwLoadPct'),n=document.getElementById('dwLoadName');
-if(fill)fill.style.transform='scaleX('+f.toFixed(4)+')';
+if(fill){var fa=live?1:Math.max(S.fa||0,hwLoadFrac(el+K.ahead,S.last));S.fa=fa;if(live)fill.style.transitionDuration='0.3s';fill.style.transform='scaleX('+fa.toFixed(4)+')';}
 if(a&&a.textContent!==sg[0])a.textContent=sg[0];if(b&&b.textContent!==sg[1])b.textContent=sg[1];
 if(c&&c.textContent!==pc+'%')c.textContent=pc+'%';
 if(n&&!n.textContent){var m=document.getElementById('dwMapName');n.textContent=(m&&m.textContent&&m.textContent!=='Open the map')?m.textContent:'HighWall';}
