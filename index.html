@@ -3041,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='0da3aa1';
+var RCG_BUILD='db26367';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -52553,6 +52553,7 @@ var _D3_SHK_STILL=2;
 var _D3_SHK_ABSORB=60;
 var _D3_SHK_AGAIN=300;
 var _D3_SHK_LATE=12;
+var _D3_SHK_LATE_MS=180;
 var _D3_SHK_WHY=64;
 var _shkCh={},_shkChN=0;
 function _d3shkKey(lm,tm,sc,mw,mh,type,layers,mapId){
@@ -52603,8 +52604,13 @@ var r=K.rec.get(o);return !!r&&!r.late;
 }
 function _d3shkLate(K,r,o,g,w){
 r.late=o?1:2;r.ls=o?_d3shkSnap(o,g):null;
-if(!K.late){K.late=1;K.lateAt=K.age;}
+if(!K.late){K.late=1;K.lateAt=K.age;K.lateT=(typeof performance!=='undefined')?performance.now():0;}
 var S=_D3._shKeep;S.late=(S.late|0)+1;_d3shkChanged(r.o,w);
+}
+function _d3shkLateDue(age,lateAt,now,lateT,N,MS){
+N=(N==null)?_D3_SHK_LATE:N;MS=(MS==null)?_D3_SHK_LATE_MS:MS;
+if(age-lateAt>=N)return true;
+return age>lateAt&&lateT>0&&now-lateT>=MS;
 }
 function _d3shkLine(S,off,why){
 if(off)return 'the sun’s map kept where nothing moves: switched off - the whole pass every frame';
@@ -52677,7 +52683,7 @@ var mp=sh.map,k=_d3shkKey(sun.matrixWorld.elements,sun.target.matrixWorld.elemen
 if(_d3shkSameKey(K.key,k))K.still++;else{K.key=k;K.still=0;K.valid=false;}
 if(!K.valid&&K.still<_D3_SHK_STILL){S.plain++;return r0.apply(self,args);}
 if(K.valid&&(K.unknown||K.stale)&&K.age>=_D3_SHK_ABSORB)K.valid=false;
-if(K.valid&&K.late&&K.age-K.lateAt>=_D3_SHK_LATE)K.valid=false;
+if(K.valid&&K.late&&_d3shkLateDue(K.age,K.lateAt,performance.now(),K.lateT))K.valid=false;
 if(!K.valid)_d3shkMake(r0,self,args,sh);
 if(_d3shkMoving(r0,self,args,sh))return;
 S.redo++;_d3shkMake(r0,self,args,sh);
