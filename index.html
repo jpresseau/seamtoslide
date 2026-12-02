@@ -3041,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='d8f5c93';
+var RCG_BUILD='7f1e989';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -50233,7 +50233,8 @@ if(typeof _d3skinPoolFree==='function')_d3skinPoolFree(D._skinIM);
 if(typeof _d3poolLodDrop==='function')_d3poolLodDrop();
 if(typeof _d3poolFree==='function'){_d3poolFree(D._crowdIM);_d3poolFree(D._crowdShIM,true);}
 D._crowdPoolG=null;D._crowdIM=null;D._crowdShIM=null;D._skinIM=null;
-var W=[],RG=[],a,b9;for(a=0;a<recs.length;a++){var arr=D[recs[a]],rg=!!(rigid&&rigid.indexOf(recs[a])>=0);if(arr&&arr.length)for(b9=0;b9<arr.length;b9++){W.push(arr[b9]);RG.push(rg);}}
+var W=[],RG=[],a,b9;for(a=0;a<recs.length;a++){var arr=D[recs[a]],rg=!!(rigid&&rigid.indexOf(recs[a])>=0),pv9=(typeof _D3_POOL_VIEW_KINDS!=='undefined'&&_D3_POOL_VIEW_KINDS.indexOf(recs[a])>=0)?1:0;
+if(arr&&arr.length)for(b9=0;b9<arr.length;b9++){W.push(arr[b9]);RG.push(rg);if(arr[b9]){arr[b9]._pvK=pv9;arr[b9]._pvR=-1;}}}
 if(!W.length)return 0;
 var ext=_d3crowdWritten(recs),groups={},list=[],i,j,skOn=(typeof _d3skinPoolOn==='function')&&_d3skinPoolOn(),skb={},skw=new Map();
 var ord=null;if(!D._noPoolOrder&&typeof _d3poolOrder==='function'){var PX=[],PZ=[];
@@ -50362,11 +50363,13 @@ var pF=(typeof _D3_POSE_F!=='undefined'&&_D3_POSE_F.on&&_D3_POSE_F.fc===pfc)?_D3
 if(cs&&!D._noCrowdTurns&&typeof _d3poseN==='function'&&((pN=_d3poseN())>1||pF)){
 for(var _o=0,a2=0;a2<recs.length;a2++){var _ar=D[recs[a2]];if(recs[a2]==='walkers'){if(_ar&&_ar.length){wA=_o;wN=_ar.length;}break;}_o+=(_ar&&_ar.length)||0;}}
 var mp=cs?_d3crowdMoveOn(D):0,mfc=(D._cpfc=(D._cpfc|0)+1),mw=0;
+var VP=(cs&&typeof _d3poolViewPlanes==='function')?_d3poolViewPlanes(D):null,vpad=VP?(+D._crowdViewN.pad||0):0,pvh=0;
 for(i=0;i<wn;i++){
 var wk=W[i],sl=wk&&wk._inst;if(!sl||!sl.length)continue;
 var root=wk.obj||wk.grp;if(!root)continue;
 var vis=true,n=root,hops=0;
 while(n&&hops++<24){if(n.visible===false){vis=false;break;}n=n.parent;}
+if(vis&&VP&&wk._pvK&&wk._pvR>=0&&!_d3poolViewIn(VP,root.parent?root.parent.matrixWorld.elements:null,root.position,wk._pvR+vpad)){vis=false;pvh++;}
 var pNi=pF?(wk._tN|0):pN;if(vis&&wA>=0&&i>=wA&&i<wA+wN&&wk._cpT===PG&&pNi>1&&((pfc+i-wA)%pNi)!==0){root._mwF=tok;tw++;vb++;continue;}
 var mb=mp>0&&vis&&((i>=mv0&&i<mv1)||(i>=mv2&&i<mv3));
 if(mb&&wk._cpR>=0){
@@ -50376,6 +50379,7 @@ wk._mvX=rp.x;wk._mvY=rp.y;wk._mvZ=rp.z;wk._mqx=rq._x;wk._mqy=rq._y;wk._mqz=rq._z
 wk._mvF=mfc;wk._mvV=pv9;wk._mvK=pa9?pa9.matrixWorld.getMaxScaleOnAxis():1;_d3crowdLive(wk._mvLs,wk._mvLA,true);}
 if(vis||!cs){if(typeof _d3dirtySub==='function')_d3dirtySub(root);else root.updateMatrixWorld();root._mwF=tok;}else hb++;
 if(mb&&!(wk._cpR>=0)){wk._cpR=_d3crowdReach(sl,root,m4,T);wk._mvLs=sl.filter(function(q){return q.live&&q.o;});wk._mvLA=new Float64Array(4*wk._mvLs.length);}
+if(vis&&wk._pvK&&!(wk._pvR>=0))wk._pvR=_d3crowdReach(sl,root,m4,T)*_D3_POOL_VIEW_REACH;
 if(wk._ride)vis=false;
 if(!vis&&cs&&wk._hz===PG&&!D._noHidLeft){hz++;sk+=wk._hzN;continue;}
 var nz=0;vb++;
@@ -50397,7 +50401,7 @@ for(i=0;i<IM.length;i++){var im=IM[i],ia=im.instanceMatrix;if(dm&&!im._cpw){if(i
 if(spn&&im._cpw===1){_d3poolSpan(ia,im._cpL*16,(im._cpH+1)*16);sF+=(im._cpH-im._cpL+1)*16;}
 else{if(typeof _d3poolSpan==='function')_d3poolSpan(ia,0,ia.array.length);sF+=ia.array.length;}
 im._cpw=0;ia.needsUpdate=true;if(im.frustumCulled)_d3poolBounds(im);}
-D._crowdStepN={written:wr,skipped:sk,uploaded:up,pools:IM.length,hidden:hb,left:hz,bodies:wn,shown:vb,slots:vs,turn:tw,turnN:pN,still:mw,spanKB:sF*4/1024,wholeKB:aF*4/1024};
+D._crowdStepN={written:wr,skipped:sk,uploaded:up,pools:IM.length,hidden:hb,left:hz,bodies:wn,shown:vb,slots:vs,turn:tw,turnN:pN,still:mw,view:pvh,spanKB:sF*4/1024,wholeKB:aF*4/1024};
 mark('upload');
 try{if(typeof _d3poolLod==='function')_d3poolLod();}catch(_pl){}
 try{if(typeof _d3dotStep==='function')_d3dotStep();}catch(_dp){D._dotErr=String(_dp&&_dp.message||_dp);}
@@ -51524,6 +51528,18 @@ root.traverse(function(c){if(c.isMesh&&lit.has(c.material))mark(c);});
 root.traverse(function(c){if(c.userData&&c.userData.glbReady)c.traverse(mark);});
 var n=0;try{n=_d3vcolMerge(root,4);}finally{for(var i=0;i<tmp.length;i++)delete tmp[i].userData._noBx;}
 return n;
+}
+var _D3_POOL_VIEW_KINDS=['lakeLife','lakeFauna'];
+var _D3_POOL_VIEW_REACH=1.25;
+function _d3poolViewIn(P,m,p,r){
+var x=p.x,y=p.y,z=p.z;
+if(m){x=m[0]*p.x+m[4]*p.y+m[8]*p.z+m[12];y=m[1]*p.x+m[5]*p.y+m[9]*p.z+m[13];z=m[2]*p.x+m[6]*p.y+m[10]*p.z+m[14];}
+for(var i=0;i<P.length;i++){var q=P[i],n=q.normal;if(n.x*x+n.y*y+n.z*z+q.constant< -r)return false;}
+return true;
+}
+function _d3poolViewPlanes(D){
+if(D._noPoolView||!D._crowdViewN||!D._cvF||!D._cvF.planes)return null;
+return D._cvF.planes;
 }
 function _d3poolPackOk(m,off){return !off&&!!m&&!Array.isArray(m)&&!m.transparent&&m.depthTest!==false&&m.depthWrite!==false;}
 function _d3poolPackCol(C,i,j){var a=i*3,b=j*3,t;t=C[a];C[a]=C[b];C[b]=t;t=C[a+1];C[a+1]=C[b+1];C[b+1]=t;t=C[a+2];C[a+2]=C[b+2];C[b+2]=t;}
@@ -105600,7 +105616,7 @@ if(k==='sent'){var sl=(typeof _d3pfSentLine==='function')?_d3pfSentLine(PK):'';i
 L.push('  '+(PN[k]||k)+' by part (ms a frame): '+PK[k].sort(function(a,b){return b[1]-a[1];}).map(function(x){return x[0]+' '+f2(x[1]);}).join(', '));
 if(k==='drawing'&&d.dirtyN)L.push('    the scene’s matrices, its last update: '+(d.dirtyN.visited|0)+' objects visited, '+(d.dirtyN.composed|0)+' composed, '+(d.dirtyN.multiplied|0)+' multiplied out ('+(d.dirtyN.hid|0)+' hidden and '+(d.dirtyN.fresh|0)+' crowd bodies left as they were)');
 if(k==='loop'&&d.tfN)L.push('    on the map: '+(d.tfN.cars|0)+' vehicles in the traffic, '+(d.tfN.walkers|0)+' walkers'+(d.tfN.wait?' ('+(d.tfN.wait|0)+' of them not stepped that frame: a small or an unseen one walks on its turn)':''));});
-if(d.crowdN)L.push('  the crowd step’s last frame: '+(d.crowdN.shown|0)+' bodies shown of '+(d.crowdN.bodies|0)+' ('+(d.crowdN.left|0)+' hidden and left whole'+(d.crowdN.turn?', '+d.crowdN.turn+' small walkers waiting their turn of '+d.crowdN.turnN:'')+(d.crowdN.still?', '+d.crowdN.still+' vehicles and lake creatures not moved a pixel since they were written':'')+'), '+(d.crowdN.slots|0)+' slots visited, '+(d.crowdN.written|0)+' written, '+(d.crowdN.uploaded|0)+' pools sent'
+if(d.crowdN)L.push('  the crowd step’s last frame: '+(d.crowdN.shown|0)+' bodies shown of '+(d.crowdN.bodies|0)+' ('+(d.crowdN.left|0)+' hidden and left whole'+(d.crowdN.turn?', '+d.crowdN.turn+' small walkers waiting their turn of '+d.crowdN.turnN:'')+(d.crowdN.still?', '+d.crowdN.still+' vehicles and lake creatures not moved a pixel since they were written':'')+(d.crowdN.view?', '+d.crowdN.view+' lake creatures outside the view':'')+'), '+(d.crowdN.slots|0)+' slots visited, '+(d.crowdN.written|0)+' written, '+(d.crowdN.uploaded|0)+' pools sent'
 +(d.skinN?('; bones '+(d.skinN.bones|0)+', '+(d.skinN.written|0)+' written, '+(d.skinN.kept|0)+' kept'+(d.skinN.sent?', the texture sent':', the texture not sent')):''));
 if(d.packN&&typeof _d3poolPackLine==='function'){var pk9=_d3poolPackLine(d.packN);if(pk9)L.push(pk9);}
 if(d.lodN&&typeof _d3poolLodLine==='function'){var pl9=_d3poolLodLine(d.lodN);if(pl9)L.push(pl9);}
