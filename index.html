@@ -3041,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='7f1e989';
+var RCG_BUILD='8f10414';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -60541,10 +60541,21 @@ var G=V.mesh.geometry,A=g0.attributes,k;
 for(k in A)if(!A[k].isInstancedBufferAttribute&&G.attributes[k]!==A[k])G.setAttribute(k,A[k]);
 if(G.index!==g0.index)G.setIndex(g0.index);
 }
+var _D3_FV_LEAD=0.8;
+function _d3fvLeadOf(made,vc,bx,mx,my,L){
+if(!made||!vc||!(mx>0)||!(my>0))return null;
+for(var i=0;i<3;i++)if(Math.abs(made.fw[i]-bx.fw[i])>1e-4||Math.abs(made.rt[i]-bx.rt[i])>1e-4)return null;
+var dx=bx.c[0]-vc[0],dy=bx.c[1]-vc[1],dz=bx.c[2]-vc[2],R=bx.rt,U=bx.up;
+var u=(dx*R[0]+dy*R[1]+dz*R[2])/mx,v=(dx*U[0]+dy*U[1]+dz*U[2])/my,l=Math.sqrt(u*u+v*v);
+if(!(l>=0.25))return null;
+return [mx*L*u/l,my*L*v/l];
+}
 function _d3fvMake(V,B,cs,bx){
 var T=window.THREE,D=_D3,M=V.mesh,G=M.geometry,i,j,c,n=0,k=0,total=0;
 if(typeof _d3pfOnce==='function')_d3pfOnce('view');
 var mx=bx.hx*_D3_FV.margin,my=bx.hy*_D3_FV.margin,HX=bx.hx+mx,HY=bx.hy+my,R=bx.rt,U=bx.up,C=bx.c;
+var ld=D._noFvLead?null:_d3fvLeadOf(V.made,V.vc,bx,mx,my,_D3_FV_LEAD);V.vc=bx.c.slice();
+if(ld){C=[C[0]+R[0]*ld[0]+U[0]*ld[1],C[1]+R[1]*ld[0]+U[1]*ld[1],C[2]+R[2]*ld[0]+U[2]*ld[1]];bx.c=C;V.led=(V.led|0)+1;}
 var ls=(typeof _D3_FOREST_LODU!=='undefined'&&_D3_FOREST_LODU)?Math.max(1,_D3_FOREST_LODU.value):1,su=D._swayU&&D._swayU.value,sw=su?Math.hypot(su.x||0,su.z||0):0;
 var mw=B.matrixWorld.elements,id=(mw[0]===1&&mw[5]===1&&mw[10]===1&&mw[12]===0&&mw[13]===0&&mw[14]===0&&mw[1]===0&&mw[2]===0&&mw[4]===0&&mw[6]===0&&mw[8]===0&&mw[9]===0);
 for(c=0;c<cs.length;c++)total+=cs[c].count;
@@ -60564,16 +60575,18 @@ V.skip=0;
 var room=_d3fvRoomOf(V.room,n,V.cap|0),fresh=room!==V.room;if(fresh)V.grown=(V.grown|0)+1;
 if(fresh)_d3fvArrays(V,room);
 var MA=V.MA,CA=V.CA,SA=V.SA,TA=V.TA;
+var gd=false;if(!D._noFvSort&&!D._noFvGather&&n>1){try{_d3fvGather(V,cs,inb,n,bx.fw,id?null:mw);gd=true;}catch(_ga){V.gatherErr=String(_ga&&_ga.message||_ga);}}
+if(!gd){
 for(c=0,k=0,n=0;c<cs.length;c++){var cl2=cs[c],cn2=cl2.count,a2=cl2.instanceMatrix.array,ca=(CA&&cl2.instanceColor)?cl2.instanceColor.array:null,g2=cl2.geometry.attributes,
 sa=(SA&&g2.swayAP)?g2.swayAP.array:null,ta=(TA&&g2.fdThin)?g2.fdThin.array:null;
 for(j=0;j<cn2;){if(!inb[k+j]){j++;continue;}var j0=j;while(j<cn2&&inb[k+j])j++;var L=j-j0;
 MA.set(a2.subarray(j0*16,(j0+L)*16),n*16);if(ca)CA.set(ca.subarray(j0*3,(j0+L)*3),n*3);
 if(sa)SA.set(sa.subarray(j0*2,(j0+L)*2),n*2);if(ta)TA.set(ta.subarray(j0,j0+L),n);n+=L;}
 k+=cn2;}
+if(!D._noFvSort&&n>1)try{_d3fvSort(V,n,bx.fw,id?null:mw);}catch(_so){}}
 if(fresh){try{M.dispatchEvent({type:'dispose'});}catch(_d){}
 M.instanceMatrix=new T.InstancedBufferAttribute(MA,16);if(CA)M.instanceColor=new T.InstancedBufferAttribute(CA,3);
 if(SA)G.setAttribute('swayAP',new T.InstancedBufferAttribute(SA,2,true));if(TA)G.setAttribute('fdThin',new T.InstancedBufferAttribute(TA,1,true));}
-if(!D._noFvSort&&n>1)try{_d3fvSort(V,n,bx.fw,id?null:mw);}catch(_so){}
 if(n>0){var up=function(at,w){if(!at)return;at.updateRange.offset=0;at.updateRange.count=n*w;at.needsUpdate=true;};
 up(M.instanceMatrix,16);up(M.instanceColor,3);up(G.attributes.swayAP,2);up(G.attributes.fdThin,1);}
 M.count=n;V.builds++;
@@ -60581,11 +60594,15 @@ return n;
 }
 var _D3_FV_SORT=512;
 function _d3fvOrderOf(MA,n,fw,mw,nb,S){
-nb=nb||_D3_FV_SORT;var lo=Infinity,hi=-Infinity,i,q,x,y,z,d,room=S?Math.max(n,S.room|0):n;
+var lo=Infinity,hi=-Infinity,i,q,x,y,z,d,room=S?Math.max(n,S.room|0):n;
 var key=(S&&S.key&&S.key.length>=n)?S.key:new Float32Array(room);if(S)S.key=key;
 for(i=0;i<n;i++){q=i*16;x=MA[q+12];y=MA[q+13];z=MA[q+14];
 if(mw){var X=mw[0]*x+mw[4]*y+mw[8]*z+mw[12],Y=mw[1]*x+mw[5]*y+mw[9]*z+mw[13],Z=mw[2]*x+mw[6]*y+mw[10]*z+mw[14];x=X;y=Y;z=Z;}
 d=x*fw[0]+y*fw[1]+z*fw[2];key[i]=d;if(d<lo)lo=d;if(d>hi)hi=d;}
+return _d3fvOrderKeys(key,n,lo,hi,nb,S);
+}
+function _d3fvOrderKeys(key,n,lo,hi,nb,S){
+nb=nb||_D3_FV_SORT;var i,room=S?Math.max(n,S.room|0):n;
 var ord=(S&&S.ord&&S.ord.length>=n)?S.ord:new Uint32Array(room),cnt=(S&&S.cnt&&S.cnt.length===nb+1)?S.cnt:new Uint32Array(nb+1),k=(hi>lo)?(nb-1e-3)/(hi-lo):0,b;
 if(S){S.ord=ord;S.cnt=cnt;cnt.fill(0);}
 for(i=0;i<n;i++){b=((key[i]-lo)*k)|0;cnt[b+1]++;}
@@ -60597,6 +60614,22 @@ function _d3fvPermute(A,w,ord,n,tmp){
 if(!A)return tmp||null;if(!tmp||tmp.length<n*w||tmp.constructor!==A.constructor)tmp=new A.constructor(Math.max(n*w,A.length));
 var i,j,s,d;for(i=0;i<n;i++){s=ord[i]*w;d=i*w;for(j=0;j<w;j++)tmp[d+j]=A[s+j];}
 A.set(tmp.subarray(0,n*w),0);return tmp;
+}
+function _d3fvGather(V,cs,inb,n,fw,mw){
+var S=V.spare||(V.spare={}),room=Math.max(n,V.room|0),c,j,k,i=0,t,lo=Infinity,hi=-Infinity;S.room=V.room;
+var key=(S.key&&S.key.length>=n)?S.key:(S.key=new Float32Array(room)),src=(S.src&&S.src.length>=n)?S.src:(S.src=new Uint32Array(room)),cof=(S.cof&&S.cof.length>=n)?S.cof:(S.cof=new Uint16Array(room));
+var AM=[],AC=[],AS=[],AT=[];
+for(c=0,k=0;c<cs.length;c++){var cl=cs[c],a=cl.instanceMatrix.array,cn=cl.count,g=cl.geometry.attributes;
+AM.push(a);AC.push((V.CA&&cl.instanceColor)?cl.instanceColor.array:null);AS.push((V.SA&&g.swayAP)?g.swayAP.array:null);AT.push((V.TA&&g.fdThin)?g.fdThin.array:null);
+for(j=0;j<cn;j++,k++){if(!inb[k])continue;var q=j*16,x=a[q+12],y=a[q+13],z=a[q+14];
+if(mw){var X=mw[0]*x+mw[4]*y+mw[8]*z+mw[12],Y=mw[1]*x+mw[5]*y+mw[9]*z+mw[13],Z=mw[2]*x+mw[6]*y+mw[10]*z+mw[14];x=X;y=Y;z=Z;}
+var d=x*fw[0]+y*fw[1]+z*fw[2];key[i]=d;src[i]=j;cof[i]=c;i++;if(d<lo)lo=d;if(d>hi)hi=d;}}
+var ord=_d3fvOrderKeys(key,n,lo,hi,0,S),MA=V.MA,CA=V.CA,SA=V.SA,TA=V.TA;
+for(i=0;i<n;i++){var s=ord[i];c=cof[s];j=src[s];var m=AM[c],o=i*16,p=j*16;for(t=0;t<16;t++)MA[o+t]=m[p+t];
+var ca=AC[c];if(ca){o=i*3;p=j*3;CA[o]=ca[p];CA[o+1]=ca[p+1];CA[o+2]=ca[p+2];}
+var sa=AS[c];if(sa){SA[i*2]=sa[j*2];SA[i*2+1]=sa[j*2+1];}
+var ta=AT[c];if(ta)TA[i]=ta[j];}
+V.sorted=n;V.gathered=(V.gathered|0)+1;
 }
 function _d3fvSort(V,n,fw,mw){
 var S=V.spare||(V.spare={});S.room=V.room;var ord=_d3fvOrderOf(V.MA,n,fw,mw,0,S);
