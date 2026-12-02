@@ -3041,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='8f10414';
+var RCG_BUILD='66c0b9e';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -52267,7 +52267,8 @@ var dr=g.drawRange;if(dr&&(dr.start!==0||isFinite(dr.count)))return false;
 for(k in g.attributes){var A=g.attributes[k];if(!A||A.isInterleavedBufferAttribute||!A.array||A.array.length<A.count*A.itemSize)return false;}
 if(g.index&&(!g.index.array||g.index.array.length<g.index.count))return false;
 if(_D3TB_OUT&&_D3TB_OUT.has(o))return false;
-for(var p=o;p;p=p.parent)if(moved&&moved.has(p))return false;
+var ca=!(typeof _D3!=='undefined'&&_D3&&_D3._noTbClipOut);
+for(var p=o;p;p=p.parent){if(moved&&moved.has(p))return false;if(ca&&p.userData&&p.userData.hwAnim)return false;}
 return true;
 }
 function _d3tbInstOk(o){
@@ -58576,6 +58577,59 @@ pa.needsUpdate=true;
 }
 return cut;
 }catch(_e){return 0;}
+}
+var _D3_CARVE_BINS=4e6;
+function _d3carveBins(B){
+if(!B||!B.length)return null;
+var h=0,x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity,i;
+for(i=0;i<B.length;i++){var b=B[i];if(!(b.h>0)||!(isFinite(b.x)&&isFinite(b.z)))return null;if(b.h>h)h=b.h;
+if(b.x<x0)x0=b.x;if(b.x>x1)x1=b.x;if(b.z<z0)z0=b.z;if(b.z>z1)z1=b.z;}
+var c=2*h,nx=Math.floor((x1-x0)/c)+1,nz=Math.floor((z1-z0)/c)+1;if(nx*nz>_D3_CARVE_BINS)return null;
+var head=new Int32Array(nx*nz).fill(-1),next=new Int32Array(B.length);
+for(i=0;i<B.length;i++){var k=Math.floor((B[i].z-z0)/c)*nx+Math.floor((B[i].x-x0)/c);next[i]=head[k];head[k]=i;}
+return {x0:x0,z0:z0,c:c,nx:nx,nz:nz,h:h,head:head,next:next,B:B};
+}
+function _d3carveBinsHit(G,x,z){
+var ix=Math.floor((x-G.x0)/G.c),iz=Math.floor((z-G.z0)/G.c),a,b;
+if(ix<-1||iz<-1||ix>G.nx||iz>G.nz)return false;
+for(b=iz-1;b<=iz+1;b++){if(b<0||b>=G.nz)continue;
+for(a=ix-1;a<=ix+1;a++){if(a<0||a>=G.nx)continue;
+for(var k=G.head[b*G.nx+a];k>=0;k=G.next[k]){var o=G.B[k];if(Math.abs(x-o.x)<o.h&&Math.abs(z-o.z)<o.h)return true;}}}
+return false;
+}
+function _d3carveScatterMany(B){
+if(!B||!B.length||typeof _D3==='undefined'||!_D3)return 0;
+var G=_D3._noCarveMany?null:_d3carveBins(B),cut=0,mi,i,v;
+if(!G){for(i=0;i<B.length;i++)cut+=_d3carveScatter({x:B[i].x,z:B[i].z,c:1,s:0,h:B[i].h})|0;return cut;}
+try{
+var meshes=[_D3.parkTrunks,_D3.parkBlobs];
+for(mi=0;mi<meshes.length;mi++){
+var mesh=meshes[mi];if(!mesh||!mesh.geometry)continue;
+var cv=mesh.geometry.userData&&mesh.geometry.userData.carve;if(!cv)continue;
+var vc=cv.vc,n=cv.n,xz=cv.xz,lo=Infinity,hi=-Infinity;
+if(cv.inst&&mesh.isInstancedMesh){
+var im=mesh.instanceMatrix,ia=im.array;
+for(i=0;i<n;i++){if(!_d3carveBinsHit(G,xz[i*2],xz[i*2+1]))continue;
+var q0=i*16;if(ia[q0]===0&&ia[q0+5]===0&&ia[q0+10]===0)continue;
+for(v=0;v<16;v++)ia[q0+v]=0;
+if(q0<lo)lo=q0;if(q0+16>hi)hi=q0+16;cut++;}
+if(hi>lo){try{im.updateRange={offset:lo,count:hi-lo};}catch(_iu){}im.needsUpdate=true;
+try{if(typeof _d3forestCellsDirty==='function')_d3forestCellsDirty(mesh,lo/16,hi/16);}catch(_cd){}
+if(mesh===_D3.parkBlobs&&typeof _d3floorMark==='function')_d3floorMark();}
+continue;
+}
+var pa=mesh.geometry.attributes&&mesh.geometry.attributes.position;if(!pa||!pa.array)continue;
+var arr=pa.array;
+for(i=0;i<n;i++){if(!_d3carveBinsHit(G,xz[i*2],xz[i*2+1]))continue;
+var p0=i*vc*3;
+if(arr[p0]===arr[p0+3]&&arr[p0+1]===arr[p0+4]&&arr[p0+2]===arr[p0+5])continue;
+var ax=arr[p0],ay=arr[p0+1],az=arr[p0+2];
+for(v=1;v<vc;v++){arr[p0+v*3]=ax;arr[p0+v*3+1]=ay;arr[p0+v*3+2]=az;}
+if(p0<lo)lo=p0;if(p0+vc*3>hi)hi=p0+vc*3;cut++;}
+if(hi>lo){try{pa.updateRange={offset:lo,count:hi-lo};}catch(_ur){}pa.needsUpdate=true;}
+}
+}catch(_e){}
+return cut;
 }
 function _d3mergeStatic(g){
 var T=window.THREE;if(!g)return;g.updateMatrixWorld(true);var objs=[];var _sk={mesh:0,noMerge:0,nomat:0,transp:0,tex:0,nopos:0,sub:0,hidden:0};
@@ -72750,8 +72804,10 @@ for(i=0;i<d.length;i+=3){var V=[],S=[];for(k=0;k<3;k++){var j=(i+k)*3;V.push([p[
 var out=[];for(k=0;k<3;k++){var a=k,b=(k+1)%3;if(S[a]<=0)out.push(V[a]);if((S[a]<=0)!==(S[b]<=0)){var t=S[a]/(S[a]-S[b]);out.push([0,1,2,3].map(function(e){return V[a][e]+(V[b][e]-V[a][e])*t;}));}}
 for(k=1;k<out.length-1;k++)[out[0],out[k],out[k+1]].forEach(function(q){P.push(q[0],q[1],q[2]);Dd.push(q[3]);});}
 return {p:P,d:Dd};}
-function _d3wlClear(n,L,H,x0,z0,st){if(typeof _d3carveScatter!=='function')return 0;var c=0;
-for(var i=0;i<L.length;i++){if(!(L[i]-H[i]>0))continue;try{c+=_d3carveScatter({x:x0+(i%n)*st,z:z0+((i/n)|0)*st,c:1,s:0,h:st*0.6})|0;}catch(_e){}}
+function _d3wlClear(n,L,H,x0,z0,st){if(typeof _d3carveScatter!=='function')return 0;var c=0,B=[];
+for(var i=0;i<L.length;i++){if(!(L[i]-H[i]>0))continue;B.push({x:x0+(i%n)*st,z:z0+((i/n)|0)*st,h:st*0.6});}
+if(typeof _d3carveScatterMany==='function')c=_d3carveScatterMany(B);
+else for(i=0;i<B.length;i++)try{c+=_d3carveScatter({x:B[i].x,z:B[i].z,c:1,s:0,h:B[i].h})|0;}catch(_e){}
 if(c)_d3wlUploadAll();
 return c;}
 function _d3wlUploadAll(){if(typeof _D3==='undefined'||!_D3)return;{[_D3.parkTrunks,_D3.parkBlobs].forEach(function(m){if(!m||!m.geometry)return;var a=m.isInstancedMesh?m.instanceMatrix:m.geometry.attributes.position;if(!a)return;try{a.updateRange={offset:0,count:-1};}catch(_u){}a.needsUpdate=true;
@@ -73120,7 +73176,8 @@ I.userData.cells=cells;Gr.add(I);D._seaI=I;
 var ghost=[];if(now){var flooded=new Uint8Array(n*n);for(i=0;i<n*n;i++)if(!isNaN(now[i]))flooded[i]=1;
 for(i=0;i<n*n;i++){if(flooded[i])continue;var x=i%n,z=(i/n)|0,nb=(x>0&&flooded[i-1])||(x<n-1&&flooded[i+1])||(z>0&&flooded[i-n])||(z<n-1&&flooded[i+n]);if(nb&&G.h[i]<y+rise+K.fringe)flooded[i]=2;}
 var tk=D.parkTrunks,cv=tk&&tk.geometry&&tk.geometry.userData.carve;if(cv&&cv.xz)for(var q=0;q<cv.n;q++){var j=G.idx(cv.xz[q*2],cv.xz[q*2+1]);if(j>=0&&flooded[j])ghost.push([cv.xz[q*2],cv.xz[q*2+1],j]);}
-var done={};ghost.forEach(function(g){if(done[g[2]])return;done[g[2]]=1;var cx=-G.ext+(g[2]%n)*K.cell,cz=-G.ext+((g[2]/n)|0)*K.cell;try{if(typeof _d3carveScatter==='function')_d3carveScatter({x:cx,z:cz,c:1,s:0,h:K.cell/2});}catch(_c){}});try{if(typeof _d3wlUploadAll==='function')_d3wlUploadAll();}catch(_u){}}
+var done={},SB=[];ghost.forEach(function(g){if(done[g[2]])return;done[g[2]]=1;SB.push({x:-G.ext+(g[2]%n)*K.cell,z:-G.ext+((g[2]/n)|0)*K.cell,h:K.cell/2});});
+if(typeof _d3carveScatterMany==='function')_d3carveScatterMany(SB);else SB.forEach(function(o){try{if(typeof _d3carveScatter==='function')_d3carveScatter({x:o.x,z:o.z,c:1,s:0,h:o.h});}catch(_c){}}); try{if(typeof _d3wlUploadAll==='function')_d3wlUploadAll();}catch(_u){}}
 if(ghost.length&&typeof _d3wdOn==='function'&&_d3wdOn())_d3ghostTrees(Gr,ghost);
 else if(ghost.length){var gm=_mat(0x9c978d,{r:0.95}),GI=new T.InstancedMesh(new T.CylinderGeometry(0.03,0.05,0.9,16),gm,ghost.length),mx=new T.Matrix4(),q2=new T.Quaternion(),sc=new T.Vector3(1,1,1),p=new T.Vector3();
 ghost.forEach(function(g,k){q2.setFromAxisAngle(new T.Vector3(0,0,1),((k*7)%5-2)*0.04);p.set(g[0],+_d3drawnH(g[0],g[1])+0.42,g[1]);mx.compose(p,q2,sc);GI.setMatrixAt(k,mx);});GI.name='ghostForest';Gr.add(GI);}
@@ -73419,7 +73476,8 @@ var K=_D3_LAND,R=K.fireR,wet=[];if(x==null){var tk=_D3.parkTrunks,cv=tk&&tk.geom
 try{(typeof _d3wetAll==='function'?_d3wetAll():[]).forEach(function(w){wet.push(Math.max(0,Math.hypot(w.x-x,w.z-z)-w.r));});}catch(_w){}
 try{(typeof _d3bvrAll==='function'?_d3bvrAll():[]).forEach(function(b){if(b.stage==='pond')wet.push(Math.hypot(b.x-x,b.z-z));});}catch(_b){}
 var r=_d3fireReachOf(R,wet);if(r<1){try{showToast('The fire died at the wet ground round the wetland');}catch(_t){}return {r:0};}
-for(var gx=-r;gx<=r;gx+=1)for(var gz=-r;gz<=r;gz+=1)if(gx*gx+gz*gz<=r*r)try{_d3carveScatter({x:x+gx,z:z+gz,c:1,s:0,h:0.5});}catch(_c){}
+var FB=[];for(var gx=-r;gx<=r;gx+=1)for(var gz=-r;gz<=r;gz+=1)if(gx*gx+gz*gz<=r*r)FB.push({x:x+gx,z:z+gz,h:0.5});
+if(typeof _d3carveScatterMany==='function')_d3carveScatterMany(FB);else FB.forEach(function(o){try{_d3carveScatter({x:o.x,z:o.z,c:1,s:0,h:o.h});}catch(_c){}});
 try{if(typeof _d3wlUploadAll==='function')_d3wlUploadAll();}catch(_u){}
 var W=_d3landLoad();W.scars.push({x:+x.toFixed(2),z:+z.toFixed(2),r:+r.toFixed(2),yr:W.yr});_d3landSave(W);try{_d3waterCardOnce('wildfire');showToast('🔥 A wildfire burned the slope');}catch(_t2){}
 return {r:r,x:x,z:z};
