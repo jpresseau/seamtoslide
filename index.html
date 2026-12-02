@@ -3041,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='24c6027';
+var RCG_BUILD='de49f83';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -49521,6 +49521,21 @@ if(ro!==0&&!mine)return null;
 var want=(!off&&solid)?rank:0;
 return want===ro?null:want;
 }
+var _D3_LATE_PRE=4;
+var _D3_LATE_PRE_ORDER=-900000;
+function _d3latePreMay(held,m,off){return !!(held&&!off&&m&&!Array.isArray(m)&&_d3lateSolid(m)&&m.depthFunc===2&&!(m.alphaTest>0));}
+function _d3latePre(D,hill,may){
+var P=D._hillPre,T=window.THREE;
+if(!may||!hill){if(P&&P.parent)P.parent.remove(P);return 0;}
+if(!P){P=D._hillPre=new T.Mesh(hill.geometry,new T.MeshBasicMaterial({colorWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:_D3_LATE_PRE}));
+P.name='hillPre';P.renderOrder=_D3_LATE_PRE_ORDER;P.castShadow=false;P.receiveShadow=false;P.matrixAutoUpdate=false;P.raycast=function(){};
+P.userData.noMerge=true;P.userData._noB=1;P.userData._glbFitSkip=1;}
+if(P.geometry!==hill.geometry)P.geometry=hill.geometry;
+if(P.material.side!==hill.material.side){P.material.side=hill.material.side;P.material.needsUpdate=true;}
+if(P.frustumCulled!==hill.frustumCulled)P.frustumCulled=hill.frustumCulled;
+if(P.parent!==hill)hill.add(P);
+P.visible=true;return 1;
+}
 function _d3lateFill(){
 var D=(typeof _D3!=='undefined')?_D3:null;if(!D||!D.scene)return 0;
 var K=_D3_LATE,off=!!D._noLateFill,n=0;
@@ -49531,6 +49546,7 @@ if(w!==null)o.renderOrder=w;
 var held=o.renderOrder===K[L[i][0]],ms=Array.isArray(o.material)?o.material:[o.material];if(held)n++;
 for(var j=0;j<ms.length;j++){var m=ms[j];if(!m)continue;var f=_d3lateFuncOf(m.depthFunc,held&&!D._noLateLess,!!m._lateLess);
 if(f!==null){m.depthFunc=f;m._lateLess=(f===2)?1:0;}}}
+try{var hm=D.hillMesh;D._latePre=_d3latePre(D,hm,_d3latePreMay(!!hm&&hm.renderOrder===K.hill,hm&&hm.material,!!D._noLatePre));}catch(_lp){D._latePreErr=String(_lp&&_lp.message||_lp);}
 D._lateFill=n;return n;
 }
 var _D3_LOOK={exp:0.54,gK:2.5,gR:0.22,cool:[0.94,0.99,1.08],warm:[1.06,1.0,0.92],sat:0.96,gam:1.14,seaY:0.04,seaIn:3,seaC:0x0a5f88,seaRo:0.3,seaR:15000,
