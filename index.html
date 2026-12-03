@@ -3041,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='6e7bf82';
+var RCG_BUILD='9e8bed1';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -49203,6 +49203,8 @@ d:'How many pixels the map is drawn with. Auto starts sharp and steps down only 
 d:'A cap saves battery and heat; 30 moves less smoothly.'},
 {k:'ease',l:'When the machine slows',c:[['auto','Ease off'],['off','Hold the picture']],live:1,
 d:'Ease off: while your computer runs slowed, shadows and the crowd update every other frame, until it recovers. Hold the picture: shadows and the crowd always every frame. Either way the game asks for no more frames a second than your graphics card can finish.'},
+{k:'bg',l:'Behind another window',c:[['few','Fewer frames'],['all','Every frame']],live:1,
+d:'Fewer frames: while another window is in front, the map draws 15 frames a second, so your computer stays cool and the app you are in stays quick; every frame again the moment you click back. Every frame: the map keeps its full pace behind other windows.'},
 {k:'shadow',l:'Shadows',c:[['auto','Auto'],['off','Off'],['low','Low'],['high','High']],live:1,
 d:'The sun’s shadows — the biggest single cost on most devices.'},
 {k:'look',l:'Look',c:[['real','Realistic'],['classic','Classic']],live:1,
@@ -49287,12 +49289,13 @@ function _d3gfxResNow(){var p=null;try{p=__LS.getItem('rcgSharp');}catch(_p){}re
 function _d3gfxPace(now,last,cap){return (cap>0&&last!=null&&now-last<1000/cap-4);}
 function _d3gfxPaced(now){
 var cap=+_d3gfxGet().fps,pc=(typeof _d3paceCap==='function')?_d3paceCap():0;if(pc>0&&!(cap>0&&cap<pc))cap=pc;
+var bc=(typeof _d3bgCap==='function')?_d3bgCap():0;if(bc>0&&!(cap>0&&cap<bc))cap=bc;
 if(!(cap>0)){_D3._gfxT=null;return false;}
 if(_d3gfxPace(now,_D3._gfxT,cap))return true;
 _D3._gfxT=now;return false;
 }
 function _d3gfxGlowOn(){return _d3gfxGet().glow==='on';}
-function _d3gfxBoot(){try{_D3.bloomOn=_d3gfxGlowOn();}catch(_b){}}
+function _d3gfxBoot(){try{_D3.bloomOn=_d3gfxGlowOn();}catch(_b){}try{if(typeof _d3bgArm==='function')_d3bgArm();}catch(_bg){}}
 function _d3gfxShadowNow(){var p=null;try{p=__LS.getItem('rcg_d3shadow');}catch(_p){}return (p==='0')?'off':_d3gfxGet().shadow;}
 function _d3gfxSet(k,v){
 var G={},S=null,i,j,ok=false;for(i=0;i<_D3_GFX.length;i++)if(_D3_GFX[i].k===k)S=_D3_GFX[i];
@@ -49370,10 +49373,11 @@ return true;
 }
 function _d3easeTick(now){
 var D=_D3,E=D._ease||(D._ease={on:false,lo:0,hi:0,f:0,n:0,ms:0,t0:0,at:null,sh:0,au:true,acc:{}}),may=_d3easeMay(),pmay=may||_d3easeMay(true);
-if(pmay&&typeof _d3pfClkTick==='function')_d3pfClkTick(now);
+var aw=(typeof _d3bgCap==='function')&&_d3bgCap()>0;
+if(pmay&&!aw&&typeof _d3pfClkTick==='function')_d3pfClkTick(now);
 var C=(typeof _RCGPF!=='undefined')?_RCGPF.clk:null;
 if(!may&&E.on){_d3easeStep(E,{may:false});E.ms+=now-E.t0;}
-else if(may&&C&&C.last&&C.at!==E.at){E.at=C.at;
+else if(may&&!aw&&C&&C.last&&C.at!==E.at){E.at=C.at;
 var w=_d3easeStep(E,{r:(typeof _d3pfClkNow==='function')?_d3pfClkNow():null,fps:D._fps||60,may:true});
 if(w==='on'){E.n++;E.t0=now;E.acc={};_d3easeSay();}else if(w==='off')E.ms+=now-E.t0;}
 if(typeof _d3paceTick==='function')_d3paceTick(now,pmay,(pmay&&!may)?{on:true}:E);
@@ -49433,6 +49437,7 @@ function _d3paceTick(now,may,E){
 var D=_D3,S=D._pace||(D._pace={lvl:0,lo:0,hi:0,hold:0,back:_D3_PACE.hold0,upAt:0,at:null,n:0,ms:[0,0,0,0],t0:now});
 var C=(typeof _RCGPF!=='undefined')?_RCGPF.clk:null,ok=may&&!D._noPace;
 if(typeof _d3paceCardLook==='function')try{_d3paceCardLook(now,!!may);}catch(_pc){}
+if(typeof _d3bgCap==='function'&&_d3bgCap()>0)return S;
 if(ok&&!S.was&&!D._noPaceMem){var M=_d3paceMemUse(S.rem||(S.rem===undefined?_d3paceMemLoad():null),Date.now());S.rem=null;
 if(M){S.lvl=M.lvl;S.back=M.back;S.hold=now+Math.min(M.back,_D3_PACE.resume)*1000;S.upAt=0;S.lo=0;S.hi=0;S.kp=0;S.t0=now;S.resumed=(S.resumed|0)+1;}}
 else if(!ok&&S.was&&(S.lvl|0)>0)S.rem=_d3paceMemOf(S,Date.now());
@@ -49456,7 +49461,35 @@ return 'frames held back while the machine stays slowed: stepped down '+S.n+' ti
 +'; now '+((S.lvl|0)>0?P.caps[S.lvl]+' a second':'not held')+', a step given back after '+Math.round(S.back)+' s'+((S.resumed|0)>0?'; taken up again at the cap it held '+S.resumed+' time'+(S.resumed===1?'':'s'):'')
 +((S.ne|0)>0?'; given back early '+S.ne+' time'+(S.ne===1?'':'s')+', the graphics card having room':'');
 }
-function _d3paceLine(){return _d3paceLineOf(_D3&&_D3._pace,performance.now())+((typeof _d3paceCardLineOf==='function')?'\n'+_d3paceCardLineOf(_D3&&_D3._paceCard,_D3_PACE.caps):'')+((typeof _d3tuneLineOf==='function')?'\n'+_d3tuneLineOf(_D3&&_D3._tune,_D3_PACE.caps):'');}
+function _d3paceLine(){return _d3paceLineOf(_D3&&_D3._pace,performance.now())+((typeof _d3paceCardLineOf==='function')?'\n'+_d3paceCardLineOf(_D3&&_D3._paceCard,_D3_PACE.caps):'')+((typeof _d3tuneLineOf==='function')?'\n'+_d3tuneLineOf(_D3&&_D3._tune,_D3_PACE.caps):'')+((typeof _d3bgLine==='function')?'\n'+_d3bgLine():'');}
+var _D3_BG={cap:15};
+var _D3_BGS={blur:false,at:0,ms:0,n:0,armed:false};
+function _d3bgCapOf(set,away,off){return (!off&&away&&set!=='all')?_D3_BG.cap:0;}
+function _d3bgBack(){var S=_D3_BGS;if(S.blur){S.blur=false;S.ms+=performance.now()-S.at;}}
+function _d3bgAway(){
+if(!_D3_BGS.blur)return false;
+var f=true;try{f=document.hasFocus();}catch(_f){}
+if(f){_d3bgBack();return false;}
+return true;
+}
+function _d3bgCap(){
+if(!_D3_BGS.blur)return 0;
+var D=(typeof _D3!=='undefined')?_D3:null,set='few';try{if(typeof _d3gfxGet==='function')set=_d3gfxGet().bg;}catch(_g){}
+return _d3bgCapOf(set,_d3bgAway(),!!(D&&D._noBgPace));
+}
+function _d3bgArm(){
+var S=_D3_BGS;if(S.armed||typeof window==='undefined'||!window.addEventListener)return false;S.armed=true;
+window.addEventListener('blur',function(){if(!S.blur){S.blur=true;S.at=performance.now();S.n++;}});
+window.addEventListener('focus',_d3bgBack);
+return true;
+}
+function _d3bgLineOf(S,now,set){
+var how=(set==='all')?'every frame asked there':_D3_BG.cap+' frames a second asked there';
+if(!S||!(S.n>0))return 'behind another window: not yet ('+how+')';
+var ms=(S.ms||0)+(S.blur?now-S.at:0);
+return 'behind another window: '+S.n+' time'+(S.n===1?'':'s')+', '+(ms/1000).toFixed(0)+' s in all'+(S.blur?', behind one now':'')+' ('+how+')';
+}
+function _d3bgLine(){var set='few';try{if(typeof _d3gfxGet==='function')set=_d3gfxGet().bg;}catch(_g){}return _d3bgLineOf(_D3_BGS,performance.now(),set);}
 var _D3_PACE_CARD={every:5,keep:25,min:9,room:1.33,up:0.8,looks:3,full:60};
 function _d3paceCardStep(S,med,caps,P){
 P=P||_D3_PACE_CARD;var l=S.lvl|0,iv=function(k){return 1000/(caps[k]||P.full);};
@@ -49512,15 +49545,16 @@ if(S.none)return 'frames asked as the graphics card finishes them: this browser 
 return 'frames asked as the graphics card finishes them: '+(S.med>0?'its median frame '+S.med.toFixed(1)+' ms':'its time not known yet')+'; now '+((S.lvl|0)>0?caps[S.lvl]+' a second':'every frame the screen shows')+((S.n|0)>0?', stepped down '+S.n+' time'+(S.n===1?'':'s'):'');
 }
 var _D3_PLOG={keep:120,col:5};
-function _d3plogFrame(S,moved){S.f=(S.f|0)+1;if(moved)S.mv=(S.mv|0)+1;}
+function _d3plogFrame(S,moved,aw){S.f=(S.f|0)+1;if(moved)S.mv=(S.mv|0)+1;if(aw)S.aw=(S.aw|0)+1;}
 function _d3plogClose(S,ms,cap,r,batt){var o={f:S.f|0,mv:S.mv|0,ms:(ms>0)?ms:null,cap:cap|0,r:(typeof r==='number')?r:null};S.f=0;S.mv=0;
+if(S.aw){o.aw=S.aw|0;S.aw=0;}
 if(batt&&typeof batt.level==='number'){o.b=batt.level;o.ac=batt.charging?1:0;}
 return o;}
 function _d3plogCols(rows,col){
 var out=[],i,j;col=col||_D3_PLOG.col;
-for(i=0;i+col<=rows.length;i+=col){var f=0,mv=0,ms=0,mn=0,r=0,rn=0,bz=0,bn=0,b=null,ac=0,an=0;
-for(j=i;j<i+col;j++){var e=rows[j];f+=e.f;mv+=e.mv;if(e.ms!=null){ms+=e.ms;mn++;bz+=Math.min(1,e.f*e.ms/1000);bn++;}if(e.r!=null){r+=e.r;rn++;}if(e.b!=null){b=e.b;ac+=e.ac?1:0;an++;}}
-out.push({fps:f/col,ms:mn?ms/mn:null,busy:bn?bz/bn:null,mv:f?mv/f:0,r:rn?r/rn:null,b:b,ac:an?ac/an:null});}
+for(i=0;i+col<=rows.length;i+=col){var f=0,mv=0,ms=0,mn=0,r=0,rn=0,bz=0,bn=0,b=null,ac=0,an=0,aw=0;
+for(j=i;j<i+col;j++){var e=rows[j];f+=e.f;mv+=e.mv;aw+=(e.aw|0);if(e.ms!=null){ms+=e.ms;mn++;bz+=Math.min(1,e.f*e.ms/1000);bn++;}if(e.r!=null){r+=e.r;rn++;}if(e.b!=null){b=e.b;ac+=e.ac?1:0;an++;}}
+out.push({fps:f/col,ms:mn?ms/mn:null,busy:bn?bz/bn:null,mv:f?mv/f:0,r:rn?r/rn:null,b:b,ac:an?ac/an:null,aw:f?aw/f:0});}
 return out;
 }
 function _d3plogLines(rows,col){
@@ -49530,7 +49564,8 @@ return ['the last '+C.length*col+' s on the map, '+col+' s a column, the oldest 
 row('frames a second',function(c){return c.fps;}),row('the card’s frame ms',function(c){return c.ms;}),
 row('the card busy %',function(c){return c.busy==null?null:c.busy*100;}),row('the view moving %',function(c){return c.mv*100;}),
 row('the machine %',function(c){return c.r==null?null:Math.min(100,c.r*100);})]
-.concat(C.some(function(c){return c.b!=null;})?[row('the battery %',function(c){return c.b==null?null:c.b*100;}),row('on the mains %',function(c){return c.ac==null?null:c.ac*100;})]:[]);
+.concat(C.some(function(c){return c.b!=null;})?[row('the battery %',function(c){return c.b==null?null:c.b*100;}),row('on the mains %',function(c){return c.ac==null?null:c.ac*100;})]:[])
+.concat(C.some(function(c){return c.aw>0;})?[row('behind a window %',function(c){return c.aw*100;})]:[]);
 }
 function _d3plogBattLine(B,now,ac,t){
 if(!B||typeof B.b0!=='number'||typeof now!=='number')return '';
@@ -49549,10 +49584,10 @@ var D=_D3;if(D._noPaceLog)return;var P=D._plog||(D._plog={rows:[],S:{f:0,mv:0},t
 if(!may){P.t=now;P.S.f=0;P.S.mv=0;P.cam=null;return;}
 var c=D.cam,moved=false;
 if(c){var e=c.matrixWorld.elements,k=e[12]+','+e[13]+','+e[14]+','+(c.zoom||1)+','+e[0]+','+e[5];moved=(P.cam!==null&&P.cam!==k);P.cam=k;}
-_d3plogFrame(P.S,moved);
+_d3plogFrame(P.S,moved,(typeof _d3bgCap==='function')&&_d3bgCap()>0);
 if(now-P.t<1000)return;
 var ms=null;try{ms=(typeof _d3paceCardNow==='function')?_d3paceCardNow():null;}catch(_m){}
-var cap=0;try{cap=(typeof _d3paceCap==='function')?_d3paceCap():0;var g=(typeof _d3gfxGet==='function')?+_d3gfxGet().fps:0;if(g>0&&(!(cap>0)||g<cap))cap=g;}catch(_c){}
+var cap=0;try{cap=(typeof _d3paceCap==='function')?_d3paceCap():0;var g=(typeof _d3gfxGet==='function')?+_d3gfxGet().fps:0;if(g>0&&(!(cap>0)||g<cap))cap=g;var bc=(typeof _d3bgCap==='function')?_d3bgCap():0;if(bc>0&&(!(cap>0)||bc<cap))cap=bc;}catch(_c){}
 var bt=_d3plogBatt(P),bv=(bt&&typeof bt.level==='number')?{level:bt.level,charging:!!bt.charging}:null;
 if(bv){var K=P.bat||(P.bat={b0:bv.level,t0:now,lo:bv.level,off:0,n:0});K.n++;if(bv.level<K.lo)K.lo=bv.level;if(!bv.charging)K.off++;K.now=bv.level;K.ac=bv.charging;}
 var n=Math.max(1,Math.round((now-P.t)/1000)),row=_d3plogClose(P.S,ms,cap,(typeof _d3pfClkNow==='function')?_d3pfClkNow():null,bv);
