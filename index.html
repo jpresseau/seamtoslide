@@ -3041,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='d78c7a0';
+var RCG_BUILD='e139fec';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -41064,16 +41064,8 @@ return 2*r*Math.max(sx,sy,sz);
 }
 function _d3instMovers(){
 if(typeof _D3!=='undefined'&&_D3){if(_D3._movHeld)return _D3._movHeld;_D3._movScans=(_D3._movScans|0)+1;}
-var keep=new Set(),seen=new Set(),n,i,up=!!(typeof _D3!=='undefined'&&_D3&&_D3._moversWalkUp);
-function add(v,dp){
-if(!v||typeof v!=='object'||dp>4)return;
-if(v.isObject3D){keep.add(v);return;}
-if(v.isVector3||v.isVector2||v.isColor||v.isMatrix4||v.isQuaternion||ArrayBuffer.isView(v)||seen.has(v))return;
-seen.add(v);
-if(Array.isArray(v)){for(var j=0;j<v.length;j++)add(v[j],dp+1);return;}
-for(var pk in v){if(!up&&(pk==='par'||pk==='parent'||pk==='_own'))continue;add(v[pk],dp+1);}
-}
-try{for(n=0;n<_D3_REGS.length;n++){var arr=_D3[_D3_REGS[n]]||[];for(i=0;i<arr.length;i++)add(arr[i],0);}}catch(_m){}
+var keep=new Set(),up=!!(typeof _D3!=='undefined'&&_D3&&_D3._moversWalkUp);
+try{_d3regObjs(null,keep,up);}catch(_m){}
 if(typeof _D3!=='undefined'&&_D3&&_D3._movHolding)_D3._movHeld=keep;
 return keep;
 }
@@ -63749,6 +63741,19 @@ var n=0,k;if(!mark)return 0;
 for(k=0;k<_D3_REGS.length;k++){var nm=_D3_REGS[k],a=_D3[nm];
 if(a&&a.length!=null&&a.length>mark[nm]){n+=a.length-mark[nm];a.length=mark[nm];}}
 return n;
+}
+function _d3regObjs(from,S,up){
+var seen=new Set(),n,i;S=S||new Set();
+function add(v,dp){
+if(!v||typeof v!=='object'||dp>4)return;
+if(v.isObject3D){S.add(v);return;}
+if(v.isVector3||v.isVector2||v.isColor||v.isMatrix4||v.isQuaternion||ArrayBuffer.isView(v)||seen.has(v))return;
+seen.add(v);
+if(Array.isArray(v)){for(var j=0;j<v.length;j++)add(v[j],dp+1);return;}
+for(var pk in v){if(!up&&(pk==='par'||pk==='parent'||pk==='_own'))continue;add(v[pk],dp+1);}
+}
+for(n=0;n<_D3_REGS.length;n++){var nm=_D3_REGS[n],arr=_D3[nm]||[];for(i=from?(from[nm]|0):0;i<arr.length;i++)add(arr[i],0);}
+return S;
 }
 function _d3regOwners(arr){
 var o={},i;if(!arr)return o;
@@ -93735,14 +93740,18 @@ function _d3tkRedoAsk(key){
 if(typeof _D3!=='undefined'&&_D3&&(_D3._tkRedoNow||_D3._noTkRedo))return false;
 return !(typeof _d3townCartoon==='function'&&_d3townCartoon());
 }
+var _D3_TK_MARK=(typeof WeakMap==='function')?new WeakMap():null;
 function _d3tkRedo(key,fw){var G=null,raw=(typeof window!=='undefined'&&typeof window._rwSigRaw==='function')?window._rwSigRaw:null;_D3._tkRedoNow=key;
+var mk=(typeof _d3regMark==='function')?_d3regMark():null;
 try{G=(raw||_d3sig)(key,fw);}finally{_D3._tkRedoNow=null;}
+if(G&&mk&&_D3_TK_MARK)_D3_TK_MARK.set(G,mk);
 if(G&&raw){G.userData._tkDress={key:key,fw:fw};return G;}
 return _d3tkDressAsked(G,key,fw);}
 function _d3tkDressAsked(G,key,fw){
 var a=(G&&G.userData&&G.userData._tkDress)||(G&&key?{key:key,fw:fw}:null);if(!a)return G;
 try{delete G.userData._tkDress;}catch(_d){}
-try{_d3tkDress(G,a.key,a.fw);}catch(e){try{console.warn('[HighWall] dressing '+a.key+' failed: '+((e&&e.message)||e));}catch(_w){}}
+var mk=(_D3_TK_MARK&&G)?_D3_TK_MARK.get(G):null;if(mk)_D3_TK_MARK.delete(G);
+try{_d3tkDress(G,a.key,a.fw,mk);}catch(e){try{console.warn('[HighWall] dressing '+a.key+' failed: '+((e&&e.message)||e));}catch(_w){}}
 return G;}
 var _D3_TK_MEAN={};
 function _d3tkMean(b){
@@ -93773,12 +93782,16 @@ var m0=_d3rsaMat(b),m=m0.clone();m.userData=Object.assign({},m0.userData,{tkRedo
 return (_D3_TK_DRESS[key]=m);
 }
 function _d3tkTint(col,mean){return [Math.min(6,col[0]/Math.max(0.02,mean[0])),Math.min(6,col[1]/Math.max(0.02,mean[1])),Math.min(6,col[2]/Math.max(0.02,mean[2]))];}
-function _d3tkMoves(o,G){for(var p=o;p&&p!==G;p=p.parent){if(p.userData&&(p.userData.noMerge||p.userData.person))return true;}return false;}
-function _d3tkDress(G,key,fw){
+function _d3tkMoves(o,G,S){for(var p=o;p&&p!==G;p=p.parent){if((S&&S.has(p))||(p.userData&&(p.userData.noMerge||p.userData.person)))return true;}return false;}
+function _d3tkMovers(mk){
+var D=(typeof _D3!=='undefined')?_D3:null;if(!D||D._noTkMoving||typeof _d3regObjs!=='function'||typeof _D3_REGS==='undefined')return null;
+try{return _d3regObjs(mk||null,null,false);}catch(_m){return null;}
+}
+function _d3tkDress(G,key,fw,mk){
 var T=window.THREE;G.updateMatrixWorld(true);
 var u=(typeof _d3rsaU==='function')?_d3rsaU(fw):fw/8.7,house=/cottage|house|cabin|farm|inn|tavern|lodge|manor|villa|hamlet|village|storybook|crooked|witch|haunted|doll|fairy|log|timber|tudor|gable|lake|pond|flower|garden|forest|raven|dusk|autumn|lantern|viking/.test(key);
 var inv=new T.Matrix4().copy(G.matrixWorld).invert(),M=new T.Matrix4(),v=new T.Vector3(),v2=new T.Vector3(),v3=new T.Vector3(),n=new T.Vector3(),bx=new T.Box3();
-var near=function(c,b){return _d3tkNear(c,_d3tkMean(b));},groups={},st={dressed:0,kept:0,by:{}},list=[];
+var near=function(c,b){return _d3tkNear(c,_d3tkMean(b));},groups={},st={dressed:0,kept:0,by:{}},list=[],mv=_d3tkMovers(mk);
 G.traverse(function(o){if(o.isMesh)list.push(o);});
 var dims=function(o){var gb=o.geometry&&o.geometry.boundingBox;if(!gb){if(!o.geometry||o.geometry._lazy)return null;o.geometry.computeBoundingBox();gb=o.geometry.boundingBox;}
 if(!gb)return null;M.multiplyMatrices(inv,o.matrixWorld);var e=M.elements;
@@ -93796,7 +93809,8 @@ a+=q.d[0]*q.d[1];if(a>=0.4*d[0]*d[1])return true;}
 return false;};
 list.forEach(function(o,li){
 var m=o.material,g=o.geometry;
-if(o.isInstancedMesh||o.isSkinnedMesh||o.children.length||!g||!m||Array.isArray(m)||m.map||m.vertexColors||!m.color||_d3tkMoves(o,G)){st.kept++;return;}
+if(o.isInstancedMesh||o.isSkinnedMesh||o.children.length||!g||!m||Array.isArray(m)||m.map||m.vertexColors||!m.color){st.kept++;return;}
+if(_d3tkMoves(o,G,mv)){st.kept++;if(mv&&!_d3tkMoves(o,G,null))st.moving=(st.moving||0)+1;return;}
 var ei=(m.emissive?(m.emissive.r+m.emissive.g+m.emissive.b):0)*(m.emissiveIntensity==null?1:m.emissiveIntensity),b=null,role='wall',gt=g.type||'',gp=g.parameters||{},
 pointed=/Cone/.test(gt)||(/Cylinder/.test(gt)&&gp.radiusTop<gp.radiusBottom*0.15),curved=!pointed&&/Sphere|Icosa|Dodeca|Octa|Tetra|Torus|Lathe|Cylinder/.test(gt);
 if(ei>0.15||(m.metalness||0)>=0.5||m.transparent){st.kept++;return;}
