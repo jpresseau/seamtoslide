@@ -3041,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='e139fec';
+var RCG_BUILD='e57b583';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -49379,7 +49379,7 @@ return 'eased while the machine is slowed (the sun’s map, the crowd, the traff
 +(n?n+' time'+(n===1?'':'s')+', '+(ms/1000).toFixed(0)+' s in all'+(E.on?', easing now':''):'not yet');
 }
 function _d3easeLine(){var h=false;try{h=(typeof _d3gfxGet==='function')&&_d3gfxGet().ease==='off';}catch(_g){}return _d3easeLineOf(_D3&&_D3._ease,performance.now(),h);}
-var _D3_PACE={caps:[0,30,20,15],need:3,back:6,hold0:8,holdMax:180,probe:90,kept:0.85,keep:8,full:27,resume:30,memDays:14};
+var _D3_PACE={caps:[0,30,20,15],need:3,back:6,hold0:8,holdMax:180,probe:90,kept:0.85,keep:8,full:27,resume:30,memDays:14,early:0.5,earlyHi:2,top:60};
 function _d3paceMemOf(S,t){return {l:S.lvl|0,b:+S.back||0,t:t};}
 function _d3paceMemUse(M,t,P){
 P=P||_D3_PACE;if(!M||typeof M!=='object'||!(M.l>0)||!(M.t>0)||!(t-M.t<P.memDays*864e5)||t<M.t-864e5)return null;
@@ -49393,16 +49393,19 @@ if(!(S.back>0))S.back=P.hold0;
 if(!x.may){S.lo=0;S.hi=0;if(S.lvl){S.lvl=0;S.upAt=0;return 'up';}return null;}
 if(x.r==null)return null;
 if(x.r<E.slow){S.lo=(S.lo|0)+1;S.hi=0;}else if(x.r>=E.ok){S.hi=(S.hi|0)+1;S.lo=0;}else{S.lo=0;S.hi=0;}
-if(S.upAt&&x.now-S.upAt>=P.probe*1000){S.upAt=0;S.back=P.hold0;}
+if(S.upAt&&x.now-S.upAt>=P.probe*1000){S.upAt=0;S.back=P.hold0;S.early=0;}
 var fk=(typeof x.fps==='number'&&x.fps>0)?x.fps>=P.kept*(P.caps[S.lvl|0]||P.full):null;
 if(fk&&(S.lvl|0)>0)S.kp=(S.kp|0)+1;else S.kp=0;
 if(x.eased&&S.lo>=P.need&&(S.lvl|0)<P.caps.length-1&&fk!==true){
 S.lvl=(S.lvl|0)+1;S.lo=0;S.kp=0;
-if(S.upAt){S.back=Math.min(P.holdMax,S.back*2);S.upAt=0;}
-S.hold=x.now+S.back*1000;return 'down';}
-if((S.lvl|0)>0&&(S.hi>=P.back||(S.kp|0)>=P.keep)&&x.now>=(S.hold||0)){S.lvl--;S.hi=0;S.kp=0;S.upAt=x.now;return 'up';}
+if(S.upAt){S.back=Math.min(P.holdMax,S.back*2);S.upAt=0;if(S.early)S.noEarly=x.now+S.back*1000;}
+S.early=0;S.hold=x.now+S.back*1000;return 'down';}
+if((S.lvl|0)>0&&(S.hi>=P.back||(S.kp|0)>=P.keep)&&x.now>=(S.hold||0)){S.lvl--;S.hi=0;S.kp=0;S.upAt=x.now;S.early=0;return 'up';}
+if((S.lvl|0)>0&&(S.kp|0)>=P.keep&&(S.hi|0)>=P.earlyHi&&x.now<(S.hold||0)&&!(x.now<(S.noEarly||0))&&_d3paceRoom(x.card,S.lvl|0,P)){
+S.lvl--;S.hi=0;S.kp=0;S.upAt=x.now;S.early=1;S.ne=(S.ne|0)+1;return 'up';}
 return null;
 }
+function _d3paceRoom(ms,l,P){P=P||_D3_PACE;if(!(typeof ms==='number'&&ms>0)||!(l>0))return false;return ms*(P.caps[l-1]||P.top)/1000<=P.early;}
 function _d3paceCap(){var D=(typeof _D3!=='undefined')?_D3:null,S=D&&D._pace,l=(S&&S.lvl>0&&!D._noPace)?S.lvl:0,c=(typeof _d3paceCardLvl==='function')?_d3paceCardLvl():0;if(c>l)l=c;return l>0?_D3_PACE.caps[l]:0;}
 function _d3paceTick(now,may,E){
 var D=_D3,S=D._pace||(D._pace={lvl:0,lo:0,hi:0,hold:0,back:_D3_PACE.hold0,upAt:0,at:null,n:0,ms:[0,0,0,0],t0:now});
@@ -49414,7 +49417,8 @@ else if(!ok&&S.was&&(S.lvl|0)>0)S.rem=_d3paceMemOf(S,Date.now());
 S.was=!!ok;
 if(ok&&!(C&&C.last&&C.at!==S.at))return S;
 if(C)S.at=C.at;
-var l0=S.lvl|0,w=_d3paceStep(S,{r:(ok&&typeof _d3pfClkNow==='function')?_d3pfClkNow():null,now:now,may:ok,eased:!!(E&&E.on),fps:D._fps});
+var PC=D._paceCard,cm=(!D._noPaceEarly&&!D._noPaceCard&&PC&&!PC.none&&PC.med>0)?PC.med:null;
+var l0=S.lvl|0,w=_d3paceStep(S,{r:(ok&&typeof _d3pfClkNow==='function')?_d3pfClkNow():null,now:now,may:ok,eased:!!(E&&E.on),fps:D._fps,card:cm});
 if(w){S.ms[l0]=(S.ms[l0]||0)+(now-S.t0);S.t0=now;if(w==='down'){S.n++;_d3paceSay();}if(ok&&!D._noPaceMem)_d3paceMemSave(S);}
 return S;
 }
@@ -49427,7 +49431,8 @@ P=P||_D3_PACE;if(!S||(!S.n&&!(S.resumed>0)))return 'frames held back while the m
 var ms=S.ms.slice(),i,o=[];ms[S.lvl|0]=(ms[S.lvl|0]||0)+(now-S.t0);
 for(i=1;i<P.caps.length;i++)if(ms[i]>0)o.push(P.caps[i]+' a second for '+(ms[i]/1000).toFixed(0)+' s');
 return 'frames held back while the machine stays slowed: stepped down '+S.n+' time'+(S.n===1?'':'s')+' - '+o.join(', ')
-+'; now '+((S.lvl|0)>0?P.caps[S.lvl]+' a second':'not held')+', a step given back after '+Math.round(S.back)+' s'+((S.resumed|0)>0?'; taken up again at the cap it held '+S.resumed+' time'+(S.resumed===1?'':'s'):'');
++'; now '+((S.lvl|0)>0?P.caps[S.lvl]+' a second':'not held')+', a step given back after '+Math.round(S.back)+' s'+((S.resumed|0)>0?'; taken up again at the cap it held '+S.resumed+' time'+(S.resumed===1?'':'s'):'')
++((S.ne|0)>0?'; given back early '+S.ne+' time'+(S.ne===1?'':'s')+', the graphics card having room':'');
 }
 function _d3paceLine(){return _d3paceLineOf(_D3&&_D3._pace,performance.now())+((typeof _d3paceCardLineOf==='function')?'\n'+_d3paceCardLineOf(_D3&&_D3._paceCard,_D3_PACE.caps):'')+((typeof _d3tuneLineOf==='function')?'\n'+_d3tuneLineOf(_D3&&_D3._tune,_D3_PACE.caps):'');}
 var _D3_PACE_CARD={every:5,keep:25,min:9,room:1.33,up:0.8,looks:3,full:60};
