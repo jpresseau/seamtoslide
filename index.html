@@ -3041,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='c045ed9';
+var RCG_BUILD='24df831';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -44068,6 +44068,12 @@ cap:_LKB.fauna});
 if(BD){BD.placed=placed;BD.animals=acount;}else{_D3._lakeLifeN=placed;_D3._lakeAnimalN=acount;}
 return placed;
 }
+function _d3wakeMat(){
+var mat=_mat(0xffffff,{t:true,op:1,r:0.6,ds:true,e:0xffffff,ei:0.9}).clone();
+mat.vertexColors=true;
+mat.depthWrite=false;
+return mat;
+}
 function _d3wakeInit(bo,parent){
 var T=window.THREE,N=40,K=_D3_WAKE.off.length;
 var pos=new Float32Array(N*K*3);
@@ -44085,9 +44091,7 @@ for(i=0;i<N*K;i++)nrm[i*3+1]=1;
 geo.setAttribute('normal',new T.BufferAttribute(nrm,3));
 geo.setIndex(idx);
 for(i=0;i<N*K;i++){col[i*4]=1;col[i*4+1]=1;col[i*4+2]=1;col[i*4+3]=0;}
-var mat=_mat(0xffffff,{t:true,op:1,r:0.6,ds:true,e:0xffffff,ei:0.9}).clone();
-mat.vertexColors=true;
-mat.depthWrite=false;
+var mat=_D3._wakePre||_d3wakeMat();_D3._wakePre=null;
 var mh=new T.Mesh(geo,mat);
 mh.frustumCulled=false;
 mh.renderOrder=4;
@@ -49548,14 +49552,19 @@ function _d3latePreMay(held,m,off){return !!(held&&!off&&m&&!Array.isArray(m)&&_
 function _d3latePre(D,hill,may){
 var P=D._hillPre,T=window.THREE;
 if(!may||!hill){if(P&&P.parent)P.parent.remove(P);return 0;}
+P=_d3latePreMesh(D,hill);
+if(P.frustumCulled!==hill.frustumCulled)P.frustumCulled=hill.frustumCulled;
+if(P.parent!==hill)hill.add(P);
+P.visible=true;return 1;
+}
+function _d3latePreMesh(D,hill){
+var P=D._hillPre,T=window.THREE;
 if(!P){P=D._hillPre=new T.Mesh(hill.geometry,new T.MeshBasicMaterial({colorWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:_D3_LATE_PRE}));
 P.name='hillPre';P.renderOrder=_D3_LATE_PRE_ORDER;P.castShadow=false;P.receiveShadow=false;P.matrixAutoUpdate=false;P.raycast=function(){};
 P.userData.noMerge=true;P.userData._noB=1;P.userData._glbFitSkip=1;}
 if(P.geometry!==hill.geometry)P.geometry=hill.geometry;
 if(P.material.side!==hill.material.side){P.material.side=hill.material.side;P.material.needsUpdate=true;}
-if(P.frustumCulled!==hill.frustumCulled)P.frustumCulled=hill.frustumCulled;
-if(P.parent!==hill)hill.add(P);
-P.visible=true;return 1;
+return P;
 }
 function _d3lateFill(){
 var D=(typeof _D3!=='undefined')?_D3:null;if(!D||!D.scene)return 0;
@@ -52411,14 +52420,25 @@ for(i=0;i<P.G.length;i++){var R=P.G[i].recs;for(j=0;j<R.length;j++){var r=R[j],o
 if(o.layers.mask!==(1<<_D3_TB_LAYER)||o.material!==r.m||o.geometry!==r.g)return true;}}
 return false;
 }
-function _d3tbMake(B,D){
-var T=window.THREE;if(!T||!D.scene)return null;
-var moved=_d3tbMoved(D),L=[],i,j;
+function _d3tbFound(B,D){
+var moved=_d3tbMoved(D),L=[],i;
 for(i=0;i<B.length;i++){var G=B[i];if(!G||!G.traverse)continue;G.updateMatrixWorld(true);
 G.traverse(function(o){if(_d3tbMesh(o,moved))L.push(o);});}
-var F=_d3tbFit(_d3tbGroups(L),_d3tbCap(D)),gs=F.gs,grp=_d3tbHost(D),P={sc:D.scene,host:D.trackG,grp:grp,bm:B.slice(),G:[],n:0};
+return _d3tbFit(_d3tbGroups(L),_d3tbCap(D));
+}
+function _d3tbPreFold(D){
+var out=[],gs,i;if(!_d3tbOn()||!D||!D.scene||!D.trackG)return out;
+gs=_d3tbFound(_d3tbRoots(D),D).gs;
+for(i=0;i<gs.length;i++)if(gs[i].f)out.push(_d3tbFoldMat(gs[i].m));
+return out;
+}
+function _d3tbPreLetGo(D){var L=D._tbPre,i;D._tbPre=null;if(L)for(i=0;i<L.length;i++){try{L[i].dispose();}catch(_d){}}}
+function _d3tbFoldMat(m){var mt=m.clone();mt.color.setRGB(1,1,1);mt.vertexColors=true;mt.needsUpdate=true;mt.userData=mt.userData||{};mt.userData._tbFold=1;return mt;}
+function _d3tbMake(B,D){
+var T=window.THREE;if(!T||!D.scene)return null;
+var F=_d3tbFound(B,D),gs=F.gs,i,j,grp=_d3tbHost(D),P={sc:D.scene,host:D.trackG,grp:grp,bm:B.slice(),G:[],n:0};
 for(i=0;i<gs.length;i++){var gr=gs[i],M=_d3tbMerge(gr,T),mt=gr.m;
-if(gr.f){mt=gr.m.clone();mt.color.setRGB(1,1,1);mt.vertexColors=true;mt.needsUpdate=true;mt.userData=mt.userData||{};mt.userData._tbFold=1;}
+if(gr.f)mt=_d3tbFoldMat(gr.m);
 var v=new T.Mesh(M.gv,mt),s=new T.Mesh(M.gs,mt);v.position.copy(M.c);s.position.copy(M.c);v.updateMatrix();s.updateMatrix();
 v.name='townBatch';s.name='townShade';v.castShadow=false;v.receiveShadow=gr.r;s.castShadow=true;s.receiveShadow=false;
 v.matrixAutoUpdate=false;s.matrixAutoUpdate=false;v.visible=false;s.visible=false;
@@ -52440,10 +52460,11 @@ function _d3tbStreet(D){return !!(D&&D.bldMove);}
 function _d3tbCulls(cam,frameCam){return !!(cam&&cam===frameCam);}
 function _d3tbSync(cam,ren){
 var D=(typeof _D3!=='undefined')?_D3:null;if(!D)return;
-if(!_d3tbOn()||!D.trackG||!D.scene){if(_D3TB||_D3TB_LETGO.length)_d3tbFree(true);return;}
+if(!_d3tbOn()||!D.trackG||!D.scene){if(_D3TB||_D3TB_LETGO.length)_d3tbFree(true);if(D._tbPre)_d3tbPreLetGo(D);return;}
 if(cam&&cam.layers&&!(cam.layers.mask&1))return;
 var B=_d3tbRoots(D),P=_D3TB,i,j;
 if(P&&P.drawn&&_D3TB_LETGO.length)_d3tbLetGo();
+if(P&&P.drawn&&D._tbPre)_d3tbPreLetGo(D);
 if(_d3tbStreet(D)){if(P)_d3tbFree();return;}
 if(_d3tbStale(P,B,D)){if(P)_d3tbFree();
 if(D._building||D._buildPending||D._bldLate||((typeof _d3buildBusy==='function')&&_d3buildBusy()))return;
@@ -52821,8 +52842,13 @@ return rb.call(this,cam,sc,g,m,o,grp);};
 return true;
 }
 function _d3shkQuad(K){
-var T=window.THREE,D=_D3;
-if(!K.quad){
+var D=_D3;
+if(!K.quad){K.quad=D._shkQPre||_d3shkQuadMesh();D._shkQPre=null;}
+if(K.quad.parent!==D.scene)D.scene.add(K.quad);
+return K.quad;
+}
+function _d3shkQuadMesh(){
+var T=window.THREE;
 var g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));
 g.boundingBox=new T.Box3();g.boundingSphere=new T.Sphere(new T.Vector3(),1e9);g.computeBoundingBox=function(){};g.computeBoundingSphere=function(){};
 var dm=new T.ShaderMaterial({uniforms:{tMap:{value:null},uSize:{value:new T.Vector2(1,1)}},
@@ -52833,9 +52859,7 @@ dm.extensions.fragDepth=true;
 var q=new T.Mesh(g,new T.MeshBasicMaterial({side:T.DoubleSide,colorWrite:false,depthWrite:false}));
 q.customDepthMaterial=dm;q.name='shadowKeep';q.castShadow=true;q.receiveShadow=false;q.frustumCulled=false;q.visible=false;q.matrixAutoUpdate=false;
 q.raycast=function(){};q.userData.noMerge=true;q.userData._noB=1;q.userData._shadowProxy=1;q.userData._glbFitSkip=1;
-K.quad=q;}
-if(K.quad.parent!==D.scene)D.scene.add(K.quad);
-return K.quad;
+return q;
 }
 function _d3shkTex(K,w,h){
 var T=window.THREE;if(K.tex&&K.tex.image.width===w&&K.tex.image.height===h)return K.tex;
@@ -52918,6 +52942,13 @@ return {top:top,hor:hor};
 function _d3skyShown(sceneFog,mapFog,off){return !off&&!!mapFog&&sceneFog===mapFog;}
 function _d3skyArm(){
 var D=(typeof _D3!=='undefined')?_D3:null,T=window.THREE;if(!D||!D.scene||!T||D._sky)return false;
+var sky=D._skyPre||_d3skyMesh();D._skyPre=null;
+var sc=D.scene,ob=sc.onBeforeRender;
+sc.onBeforeRender=function(ren,scene,cam){try{sky.visible=_d3skyShown(scene.fog,D.fog,!!D._noSky);}catch(_s){}if(ob)return ob.apply(this,arguments);};
+D.scene.add(sky);D._sky=sky;return true;
+}
+function _d3skyMesh(){
+var T=window.THREE;
 var g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));
 g.boundingBox=new T.Box3();g.boundingSphere=new T.Sphere(new T.Vector3(),1e9);g.computeBoundingSphere=function(){};g.computeBoundingBox=function(){};
 var m=new T.ShaderMaterial({uniforms:{uInvPV:{value:new T.Matrix4()},uCam:{value:new T.Vector3()},uRes:{value:new T.Vector2(1,1)},uOrtho:{value:1},
@@ -52926,9 +52957,7 @@ vertexShader:_D3_SKY_VS,fragmentShader:_D3_SKY_FS,depthTest:true,depthWrite:fals
 var sky=new T.Mesh(g,m);sky.name='skyDome';sky.frustumCulled=false;sky.renderOrder=1e6;sky.castShadow=false;sky.receiveShadow=false;sky.matrixAutoUpdate=false;
 sky.raycast=function(){};sky.userData.noMerge=true;sky.userData._noB=1;sky.userData._glbFitSkip=1;
 sky.onBeforeRender=function(ren,scene,cam){_d3skyBefore(sky,ren,scene,cam);};
-var sc=D.scene,ob=sc.onBeforeRender;
-sc.onBeforeRender=function(ren,scene,cam){try{sky.visible=_d3skyShown(scene.fog,D.fog,!!D._noSky);}catch(_s){}if(ob)return ob.apply(this,arguments);};
-D.scene.add(sky);D._sky=sky;return true;
+return sky;
 }
 function _d3skyBefore(sky,ren,scene,cam){
 var D=_D3,U=sky.material.uniforms;
@@ -52974,8 +53003,8 @@ var D=_D3,N=D&&D._skyN;if(!N||!N.top||!N.hor)return null;
 var sc=D.sun?D.sun.color:null;
 return _d3envState(N.top,N.hor,N.sun||[0.6,0.6,0.5],sc?[sc.r,sc.g,sc.b]:[1,1,1],N.k!=null?N.k:1,N.night||0);
 }
-function _d3envMake(S){
-var D=_D3,T=window.THREE,ren=D&&D.ren,RT=window._d3EnvRT;if(!ren||!T||!RT||!S)return false;
+function _d3envMake(S,into){
+var D=_D3,T=window.THREE,ren=D&&D.ren,RT=into||window._d3EnvRT;if(!ren||!T||!RT||!S)return false;
 var E=D._envKit;
 if(!E){E=D._envKit={gen:new T.PMREMGenerator(ren),scene:new T.Scene(),cam:new T.Camera(),quadScene:new T.Scene()};
 E.mat=new T.ShaderMaterial({uniforms:{uTop:{value:new T.Vector3()},uHor:{value:new T.Vector3()},uGnd:{value:new T.Vector3()},uSun:{value:new T.Vector3(0,1,0)},uSunC:{value:new T.Vector3()},uK:{value:new T.Vector4()}},
@@ -60432,6 +60461,15 @@ var ok=!!(ren.capabilities&&ren.capabilities.isWebGL2);
 var K=D._fhd={ok:ok,valid:false,key:null,still:0,quad:null,rtC:null,rtD:null,w:0,h:0,baking:0,bakes:0,kept:0,live:0,samples:0,swayPx:0,why:ok?'':'webgl1'};
 if(!ok)return false;
 _fhdV2=new T.Vector2();_fhdCol=new T.Color();
+var q=D._fhdQPre||_d3fhdQuadMesh();D._fhdQPre=null;
+D.scene.add(q);K.quad=q;
+[D.sun,D.hemi,D.fill].forEach(function(l){if(l&&l.layers)l.layers.enable(_D3_FHD_LAYER);});
+var sc=D.scene,ob=sc.onBeforeRender;
+sc.onBeforeRender=function(ren,scene,cam){try{_d3fhdList(cam);}catch(_e){}if(ob)return ob.apply(this,arguments);};
+return true;
+}
+function _d3fhdQuadMesh(){
+var T=window.THREE;
 var g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));
 g.boundingBox=new T.Box3();g.boundingSphere=new T.Sphere(new T.Vector3(),1e9);g.computeBoundingSphere=function(){};g.computeBoundingBox=function(){};
 var m=new T.ShaderMaterial({uniforms:{tCol:{value:null},tDep:{value:null},uRes:{value:new T.Vector2(1,1)},uNear:{value:0}},vertexShader:_D3_FHD_VS,fragmentShader:_D3_FHD_FS,
@@ -60440,11 +60478,7 @@ fog:false,lights:false,toneMapped:false});
 m.extensions.fragDepth=true;
 var q=new T.Mesh(g,m);q.name='forestHold';q.frustumCulled=false;q.renderOrder=-1e6;q.castShadow=false;q.receiveShadow=false;q.matrixAutoUpdate=false;q.visible=false;
 q.raycast=function(){};q.userData.noMerge=true;q.userData._noB=1;q.userData._glbFitSkip=1;
-D.scene.add(q);K.quad=q;
-[D.sun,D.hemi,D.fill].forEach(function(l){if(l&&l.layers)l.layers.enable(_D3_FHD_LAYER);});
-var sc=D.scene,ob=sc.onBeforeRender;
-sc.onBeforeRender=function(ren,scene,cam){try{_d3fhdList(cam);}catch(_e){}if(ob)return ob.apply(this,arguments);};
-return true;
+return q;
 }
 function _d3fhdGrowU(){if(!_D3_FHD_GROWU)_D3_FHD_GROWU={value:0};return _D3_FHD_GROWU;}
 function _d3fhdGrowHook(mat){
@@ -65283,6 +65317,7 @@ var D=_D3;if(!_d3preOn()||!D||!D._pre||D._pre.done!=null)return;
 if(D._building||D._buildPending||(D._settleQ|0)>0)return;
 if(_d3preReefWait(D))return;
 try{if(typeof _d3preDress==='function')_d3preDress();}catch(_pd){}
+try{if(typeof _d3preProgs==='function')_d3preProgs();}catch(_pp){}
 try{if(typeof _d3warmPrograms==='function')_d3warmPrograms();}catch(_w){}
 try{if(typeof _d3reefLodStep==='function')_d3reefLodStep();}catch(_rl){}
 try{if(D.ren&&D.scene&&D.cam){D.ren.shadowMap.needsUpdate=true;D.ren.render(D.scene,D.cam);}}catch(_r){}
@@ -65325,6 +65360,52 @@ try{if(typeof _d3wetStep==='function'){var k=D._wetKey;_d3wetStep();if(D._wetKey
 try{if(typeof _d3seaDue==='function'&&_d3seaDue())n++;}catch(_e){}
 try{if(typeof _d3fldDue==='function'&&_d3fldDue(s))n++;}catch(_f){}
 return (D._preDress={n:n,ms:Math.round(performance.now()-t0)});
+}
+function _d3preProgs(){
+var D=_D3,T=window.THREE,ren=D&&D.ren;if(!D||D._noPreProgs||window._HW_NO_PREPROGS||!ren||!T||!D.scene||!D.cam||typeof ren.compile!=='function')return null;
+var n0=_d3preProgN(ren),t0=performance.now(),main=[],made=[];
+try{var hm=D.hillMesh,hmm=hm&&hm.material;
+if(hmm&&!D._noLatePre&&!D._noLateFill&&typeof _d3latePreMesh==='function'&&!Array.isArray(hmm)&&_d3lateSolid(hmm)&&!(hmm.alphaTest>0)){main.push(_d3latePreMesh(D,hm));made.push('ground');}}catch(_g){}
+try{if(!D._sky&&!D._skyPre&&typeof _d3skyMesh==='function'){D._skyPre=_d3skyMesh();}if(D._skyPre){main.push(D._skyPre);made.push('sky');}}catch(_s){}
+try{if(!D._fhd&&!D._fhdQPre&&ren.capabilities&&ren.capabilities.isWebGL2&&typeof _d3fhdQuadMesh==='function')D._fhdQPre=_d3fhdQuadMesh();if(D._fhdQPre){main.push(D._fhdQPre);made.push('forest picture');}}catch(_f){}
+try{if(_d3preGrow(D,ren))made.push('forest grown');}catch(_fg){}
+try{if(!D.tire&&D.cars&&D.cars.length&&window._da&&_da.playing!==false&&typeof _d3tireEnsure==='function'){_d3tireEnsure();if(D._tireIM)made.push('tyre smoke');}}catch(_ts){}
+try{if(typeof _d3tbPreFold==='function'&&!D._tbPre){var F=_d3tbPreFold(D);if(F.length){D._tbPre=F;made.push('town batch '+F.length);}}
+if(D._tbPre){var vg=new T.BufferGeometry();vg.setAttribute('position',new T.BufferAttribute(new Float32Array(9),3));vg.setAttribute('normal',new T.BufferAttribute(new Float32Array(9),3));
+vg.setAttribute('color',new T.BufferAttribute(new Uint8Array(9),3,true));
+D._tbPre.forEach(function(m){main.push(new T.Mesh(vg,m));});}}catch(_t){}
+try{if(!D._wakePre&&D.boats3d&&D.boats3d.length&&!D.boats3d.some(function(b){return b&&b.wake;})&&typeof _d3wakeMat==='function'){D._wakePre=_d3wakeMat();
+var wg=new T.BufferGeometry();wg.setAttribute('position',new T.BufferAttribute(new Float32Array(9),3));wg.setAttribute('normal',new T.BufferAttribute(new Float32Array(9),3));
+wg.setAttribute('color',new T.BufferAttribute(new Float32Array(12),4));main.push(new T.Mesh(wg,D._wakePre));made.push('wakes');}}catch(_wk){}
+_d3preCompileAs(main,null);
+try{var K=D._shk;if(!D._noShadowKeep&&ren.shadowMap.enabled&&!(K&&(K.quad||!K.ok))&&!D._shkQPre&&typeof _d3shkQuadMesh==='function')D._shkQPre=_d3shkQuadMesh();
+if(D._shkQPre&&D._shkQPre.customDepthMaterial){var rt=new T.WebGLRenderTarget(1,1);
+try{_d3preCompileAs([new T.Mesh(D._shkQPre.geometry,D._shkQPre.customDepthMaterial)],rt);made.push('shadow keep');}finally{rt.dispose();}}}catch(_k){}
+try{if(_d3preEnv(D))made.push('sky reflection');}catch(_e){}
+return (D._preProgs={n:_d3preProgN(ren)-n0,ms:Math.round(performance.now()-t0),made:made});
+}
+function _d3preProgN(ren){return (ren.info&&ren.info.programs)?ren.info.programs.length:0;}
+function _d3preCompileAs(objs,rt){
+var D=_D3,T=window.THREE,ren=D.ren;if(!objs||!objs.length)return 0;
+var S=new T.Scene(),L=[],r0=ren.getRenderTarget(),f0=ren.getActiveCubeFace(),l0=ren.getActiveMipmapLevel();
+D.scene.traverseVisible(function(o){if(o.isLight)L.push(o);});
+S.fog=rt?null:D.scene.fog;S.environment=rt?null:D.scene.environment;S.autoUpdate=false;S.children=L.concat(objs);
+try{if(rt)ren.setRenderTarget(rt);ren.compile(S,D.cam);}catch(_c){D._preProgsErr=(_c&&_c.message)||String(_c);}
+finally{S.children=[];if(rt)ren.setRenderTarget(r0,f0,l0);}
+return objs.length;
+}
+function _d3preGrow(D,ren){
+if(D._noForestHold||D._noForestGrow||typeof _d3fhdGrowHook!=='function'||!(ren.capabilities&&ren.capabilities.isWebGL2))return false;
+var gl=ren.getContext(),ns=0;try{ns=gl.getParameter(gl.SAMPLE_BUFFERS)?(gl.getParameter(gl.SAMPLES)|0):0;}catch(_g){}
+var B=D.parkBlobs,cs=B&&B.userData&&B.userData.forestCells,i,k=0;if(!(ns>0)||!cs||!cs.length)return false;
+for(i=0;i<cs.length;i++)if(cs[i]&&cs[i].material&&_d3fhdGrowHook(cs[i].material))k++;
+return k>0;
+}
+function _d3preEnv(D){
+var RT=window._d3EnvRT;if(D._envKit||!RT||typeof _d3envMake!=='function'||typeof _d3envNoon!=='function')return false;
+var C=RT.clone(),ok=false;
+try{ok=_d3envMake(_d3envNoon(),C);}finally{try{C.dispose();}catch(_d){}}
+return ok;
 }
 var _D3_TUNE={frames:10,drop:2,min:4,ms:4000,gap:16};
 function _d3tuneLvlOf(med,caps,P){
