@@ -2563,7 +2563,11 @@ body.hw-loading #driftWelcome .dw-bg::before{opacity:1}
 body:not(.hw-loading) #driftWelcome .dw-bg::before{animation-play-state:paused}
 @keyframes hwLoadSeams{from{transform:translate3d(0,0,0)}to{transform:translate3d(-6%,9%,0)}}
 @keyframes hwLoadSheen{from{transform:translateX(-110%)}to{transform:translateX(440%)}}
-@media (max-width:999px){#driftWelcome .dw-load{top:24%}#driftWelcome .dw-load b{margin-bottom:16px}}
+@media (max-width:999px){
+  #driftWelcome .dw-load{position:relative;left:auto;top:auto;transform:none;width:100%;max-width:640px;margin:auto;box-sizing:border-box;
+    max-height:0;overflow:hidden;transition:opacity .7s ease,visibility 0s linear .7s,max-height 0s linear .7s}
+  body.hw-loading #driftWelcome .dw-load{max-height:80vh;transition:opacity .5s ease}
+  #driftWelcome .dw-load b{margin-bottom:16px}}
 @media (prefers-reduced-motion:reduce){#driftWelcome .dw-bg::before,#driftWelcome .dw-load-bar::after{animation:none}}
 #anatomyOverlay{z-index:2147481750}
 #topActions #rcgAppRefresh{background:#111418;color:#fff;border:1px solid rgba(255,255,255,.22);
@@ -2885,14 +2889,6 @@ body:not(.hw-loading) #driftWelcome .dw-bg::before{animation-play-state:paused}
     
     <div class="dw-fade" id="dwFade"></div>
   </div>
-  
-  <div class="dw-load" id="dwLoad" role="status" aria-live="off">
-    <span class="dw-load-eye">Loading your island</span>
-    <b id="dwLoadName"></b>
-    <div class="dw-load-bar"><span id="dwLoadFill"></span></div>
-    <p class="dw-load-row"><span id="dwLoadStage">Opening the map</span><em id="dwLoadPct">0%</em></p>
-    <i id="dwLoadNote"></i>
-  </div>
   <div class="dw-card dw-home" id="dwCard">
     <header class="dw-head">
       <p class="dw-eyebrow" id="dwHour" aria-live="polite"><span id="dwHourIcon">🌅</span> <span id="dwHourTxt">Dawn on the island</span></p>
@@ -2903,6 +2899,14 @@ body:not(.hw-loading) #driftWelcome .dw-bg::before{animation-play-state:paused}
       <p class="dw-tag" id="dwTag">Seam to Slide</p>
       <p class="dw-sub" id="dwSub">Cut the mountain. Spend what it pays.</p>
     </header>
+    
+    <div class="dw-load" id="dwLoad" role="status" aria-live="off">
+      <span class="dw-load-eye">Loading your island</span>
+      <b id="dwLoadName"></b>
+      <div class="dw-load-bar"><span id="dwLoadFill"></span></div>
+      <p class="dw-load-row"><span id="dwLoadStage">Opening the map</span><em id="dwLoadPct">0%</em></p>
+      <i id="dwLoadNote"></i>
+    </div>
     
     <p class="dw-shot" id="dwShot" style="display:none" aria-live="off"><span id="dwShotEye"></span><b id="dwShotName"></b><i id="dwShotSub"></i></p>
     <div class="dw-grid" id="dwGrid">
@@ -3041,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='967cf97';
+var RCG_BUILD='fa1e66f';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
