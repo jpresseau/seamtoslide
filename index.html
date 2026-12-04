@@ -3041,7 +3041,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='9e17653';
+var RCG_BUILD='8364e8c';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -50551,7 +50551,7 @@ return n;
 function _d3poolCrowdTake(only){var D=window._D3,P=D._crowdPre;D._crowdPre=null;
 return (P&&P.p&&!only&&P.bc===D.buildCount)?P.p:_d3poolCrowd();}
 function _d3poolCrowd(){
-var D=window._D3,_cpN=0,_cpR=['walkers'].concat(D._noLakePool?[]:['lakeLife'],D._noMoverPool?[]:['movers'],D._noFaunaPool?[]:['lakeFauna'],D._noWildPool?[]:['wildSea']);try{_cpN=_d3crowdPool(_cpR);}catch(_cpx){}
+var D=window._D3,_cpN=0,_cpR=['walkers'].concat(D._noLakePool?[]:['lakeLife'],D._noMoverPool?[]:['movers'],D._noFaunaPool?[]:['lakeFauna'],D._noWildPool?[]:['wildSea'],D._noStreamPool?[]:['streamLife']);try{_cpN=_d3crowdPool(_cpR);}catch(_cpx){}
 D._crowdPooled=_cpN;try{D._smokePooled=_d3smokePool();}catch(_skp){}try{D._aoPooled=_d3aoPool();}catch(_aop){}
 return {n:_cpN,recs:_cpR};
 }
@@ -51648,7 +51648,7 @@ root.traverse(function(c){if(c.userData&&c.userData.glbReady)c.traverse(mark);})
 var n=0;try{n=_d3vcolMerge(root,4);}finally{for(var i=0;i<tmp.length;i++)delete tmp[i].userData._noBx;}
 return n;
 }
-var _D3_POOL_VIEW_KINDS=['lakeLife','lakeFauna'];
+var _D3_POOL_VIEW_KINDS=['lakeLife','lakeFauna','streamLife'];
 var _D3_POOL_VIEW_REACH=1.25;
 var _D3_POOL_VIEW_SH=['_trainBodies'];
 function _d3poolViewMay(k,sh,shOn,outSun,off){return k===1||(k===2&&!off&&(sh===1||!shOn||!!outSun));}
@@ -106013,7 +106013,7 @@ if(k==='sent'){var sl=(typeof _d3pfSentLine==='function')?_d3pfSentLine(PK):'';i
 L.push('  '+(PN[k]||k)+' by part (ms a frame): '+PK[k].sort(function(a,b){return b[1]-a[1];}).map(function(x){return x[0]+' '+f2(x[1]);}).join(', '));
 if(k==='drawing'&&d.dirtyN)L.push('    the scene’s matrices, its last update: '+(d.dirtyN.visited|0)+' objects visited, '+(d.dirtyN.composed|0)+' composed, '+(d.dirtyN.multiplied|0)+' multiplied out ('+(d.dirtyN.hid|0)+' hidden and '+(d.dirtyN.fresh|0)+' crowd bodies left as they were)');
 if(k==='loop'&&d.tfN)L.push('    on the map: '+(d.tfN.cars|0)+' vehicles in the traffic, '+(d.tfN.walkers|0)+' walkers'+(d.tfN.wait?' ('+(d.tfN.wait|0)+' of them not stepped that frame: a small or an unseen one walks on its turn)':''));});
-if(d.crowdN)L.push('  the crowd step’s last frame: '+(d.crowdN.shown|0)+' bodies shown of '+(d.crowdN.bodies|0)+' ('+(d.crowdN.left|0)+' hidden and left whole'+(d.crowdN.turn?', '+d.crowdN.turn+' small walkers waiting their turn of '+d.crowdN.turnN:'')+(d.crowdN.still?', '+d.crowdN.still+' vehicles and lake creatures not moved a pixel since they were written':'')+(d.crowdN.view?', '+d.crowdN.view+' lake creatures outside the view':'')+(d.crowdN.viewCar?', '+d.crowdN.viewCar+' carriages outside the view':'')+'), '+(d.crowdN.slots|0)+' slots visited, '+(d.crowdN.written|0)+' written, '+(d.crowdN.uploaded|0)+' pools sent'
+if(d.crowdN)L.push('  the crowd step’s last frame: '+(d.crowdN.shown|0)+' bodies shown of '+(d.crowdN.bodies|0)+' ('+(d.crowdN.left|0)+' hidden and left whole'+(d.crowdN.turn?', '+d.crowdN.turn+' small walkers waiting their turn of '+d.crowdN.turnN:'')+(d.crowdN.still?', '+d.crowdN.still+' vehicles and lake creatures not moved a pixel since they were written':'')+(d.crowdN.view?', '+d.crowdN.view+' lake and creek creatures outside the view':'')+(d.crowdN.viewCar?', '+d.crowdN.viewCar+' carriages outside the view':'')+'), '+(d.crowdN.slots|0)+' slots visited, '+(d.crowdN.written|0)+' written, '+(d.crowdN.uploaded|0)+' pools sent'
 +(d.skinN?('; bones '+(d.skinN.bones|0)+', '+(d.skinN.written|0)+' written, '+(d.skinN.kept|0)+' kept'+(d.skinN.sent?', the texture sent':', the texture not sent')):''));
 if(d.packN&&typeof _d3poolPackLine==='function'){var pk9=_d3poolPackLine(d.packN);if(pk9)L.push(pk9);}
 if(d.lodN&&typeof _d3poolLodLine==='function'){var pl9=_d3poolLodLine(d.lodN);if(pl9)L.push(pl9);}
