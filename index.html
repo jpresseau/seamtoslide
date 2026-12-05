@@ -3045,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='a2bde52';
+var RCG_BUILD='e2ce5b7';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -40153,7 +40153,7 @@ if(Array.isArray(v)){A.push('[',v.length);for(i=0;i<v.length;i++)_d3ckFlat(v[i],
 K=Object.keys(v);if(K.length>v.length)for(i=0;i<K.length;i++){k=K[i];if(String(k>>>0)===k&&(k>>>0)<v.length)continue;A.push(k);_d3ckFlat(v[k],A,d+1);}
 return;}
 var pr=Object.getPrototypeOf(v);
-if(pr!==Object.prototype&&pr!==null){if(v.isVector2||v.isVector3)A.push('v',v.x,v.y,v.z);else A.push('?');return;}
+if(pr!==Object.prototype&&pr!==null&&Object.getPrototypeOf(pr)!==null){if(v.isVector2||v.isVector3)A.push('v',v.x,v.y,v.z);else A.push('?');return;}
 K=Object.keys(v).sort();A.push('{',K.length);
 for(i=0;i<K.length;i++){k=K[i];if(d===0&&k===skip)continue;A.push(k);_d3ckFlat(v[k],A,d+1);}
 }
@@ -40193,6 +40193,7 @@ if(!LP||!Y)return no('line');
 for(s=0;s<LP.length-1;s++){var e=LP[s],f=LP[s+1];
 add(hd.concat([li,l.rw,l.cw,l.cut,fill,e.x,e.z,Y[s],!!(bo&&bo[s]),!!(ov&&ov[s]),!!(vi&&vi[s]),f.x,f.z,Y[s+1],!!(bo&&bo[s+1]),!!(ov&&ov[s+1]),!!(vi&&vi[s+1])]),
 Math.min(e.x,f.x)-R2,Math.max(e.x,f.x)+R2,Math.min(e.z,f.z)-R2,Math.max(e.z,f.z)+R2);}}}
+else if(q.X&&!(typeof _D3!=='undefined'&&_D3&&_D3._noXchgKeep)){var A9=hd.concat(['region']),b9=q.b;_d3ckFlat(q.X,A9,0);add(A9,b9[0],b9[1],b9[2],b9[3]);}
 else return no('ribbon:'+(rb&&rb.kind));}
 return o;
 }
@@ -56361,10 +56362,13 @@ G[j*nx+i]=hn?hs/hn:sy/sw;}
 function lv(x,z){var gx=(x-x0)/c,gz=(z-z0)/c;if(gx<0)gx=0;if(gz<0)gz=0;if(gx>nx-1)gx=nx-1;if(gz>nz-1)gz=nz-1;
 var ix=Math.min(nx-2,Math.floor(gx)),iz=Math.min(nz-2,Math.floor(gz)),fx=gx-ix,fz=gz-iz;
 return G[iz*nx+ix]*(1-fx)*(1-fz)+G[iz*nx+ix+1]*fx*(1-fz)+G[(iz+1)*nx+ix]*(1-fx)*fz+G[(iz+1)*nx+ix+1]*fx*fz;}
-return {hull:H,pad:pad,x0:x0,z0:z0,x1:x1,z1:z1,lv:lv,at:function(x,z,base){
+var rb={hull:H,pad:pad,x0:x0,z0:z0,x1:x1,z1:z1,lv:lv,at:function(x,z,base){
 if(x<x0||x>x1||z<z0||z>z1)return null;
 var d=Math.max(0,_d3xcOut(H,x,z)-pad);if(d>=R)return null;
 var y=lv(x,z),w=_d3ribbonW(d,base-y,0,0,cut,fill);return (w>0)?{w:w,lv:y}:null;}};
+var hx=new Float64Array(H.length*2);for(i=0;i<H.length;i++){hx[i*2]=H[i].x;hx[i*2+1]=H[i].z;}
+Object.defineProperty(rb,'_ck',{value:{X:{h:hx,pad:pad,cut:cut,fill:fill,c:c,nx:nx,nz:nz,x0:x0,z0:z0,x1:x1,z1:z1,G:G},b:[x0,x1,z0,z1]},enumerable:false});
+return rb;
 }
 function _d3xchgAway(x,z){
 var A=(typeof _D3!=='undefined'&&_D3&&_D3.xchg)||null,i,f=1;if(!A||!A.length||!_d3xchgOn())return 1;
