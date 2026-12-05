@@ -3045,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='e2ce5b7';
+var RCG_BUILD='7982dce';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -59204,8 +59204,8 @@ return out;
 var _D3_MERGE_CELL=40;
 var _D3_MERGE_CELLS_MAX=8;
 var _D3_MERGE_CELLS_MIN=20000;
-function _d3mergeCellOrder(P,I,x0,z0,n,sz){
-var T=I.length/3|0,C=n*n,key=new Uint32Array(T),cnt=new Uint32Array(C+1),t,c;
+function _d3mergeCellOrder(P,I,x0,z0,n,sz,NI){
+var T=I.length/3|0,C=n*n,key=new (C<=256?Uint8Array:(C<=65536?Uint16Array:Uint32Array))(T),cnt=new Uint32Array(C+1),t,c;
 var lo=new Float32Array(C*3).fill(Infinity),hi=new Float32Array(C*3).fill(-Infinity);
 for(t=0;t<T;t++){var a=I[t*3]*3,b=I[t*3+1]*3,d=I[t*3+2]*3;
 var ax=P[a],ay=P[a+1],az=P[a+2],bx=P[b],by=P[b+1],bz=P[b+2],dx=P[d],dy=P[d+1],dz=P[d+2];
@@ -59216,7 +59216,9 @@ if(dx<mnx)mnx=dx;if(dx>mxx)mxx=dx;if(dy<mny)mny=dy;if(dy>mxy)mxy=dy;if(dz<mnz)mn
 var c3=c*3;if(mnx<lo[c3])lo[c3]=mnx;if(mny<lo[c3+1])lo[c3+1]=mny;if(mnz<lo[c3+2])lo[c3+2]=mnz;
 if(mxx>hi[c3])hi[c3]=mxx;if(mxy>hi[c3+1])hi[c3+1]=mxy;if(mxz>hi[c3+2])hi[c3+2]=mxz;}
 for(c=0;c<C;c++)cnt[c+1]+=cnt[c];
-var start=cnt.slice(),at=cnt.slice(0,C),ord=new Uint32Array(T);
+var start=cnt.slice(),at=cnt.slice(0,C);
+if(NI){for(t=0;t<T;t++){var u=at[key[t]]++*3,s=t*3;NI[u]=I[s];NI[u+1]=I[s+1];NI[u+2]=I[s+2];}return {ord:null,start:start,lo:lo,hi:hi};}
+var ord=new Uint32Array(T);
 for(t=0;t<T;t++)ord[at[key[t]]++]=t;
 return {ord:ord,start:start,lo:lo,hi:hi};
 }
@@ -59226,12 +59228,12 @@ var D=_D3;if(!mesh||!T||(D&&D._noMergeCells))return 0;
 var g=mesh.geometry,ix=g&&g.index,pa=g&&g.attributes.position;
 if(!ix||!pa||!pa.array||pa.itemSize!==3||pa.isInterleavedBufferAttribute)return 0;
 var I=ix.array,P=pa.array,nT=I.length/3|0;if(nT<_D3_MERGE_CELLS_MIN)return 0;
-var minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity,i;
-for(i=0;i<P.length;i+=3){var x=P[i],z=P[i+2];if(x<minX)minX=x;if(x>maxX)maxX=x;if(z<minZ)minZ=z;if(z>maxZ)maxZ=z;}
+var minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,minZ=Infinity,maxZ=-Infinity,i;
+for(i=0;i<P.length;i+=3){var x=P[i],y=P[i+1],z=P[i+2];if(x<minX)minX=x;if(y<minY)minY=y;if(z<minZ)minZ=z;if(x>maxX)maxX=x;if(y>maxY)maxY=y;if(z>maxZ)maxZ=z;}
 var span=Math.max(maxX-minX,maxZ-minZ,1e-3),n=Math.max(1,Math.min(_D3_MERGE_CELLS_MAX,Math.round(span/_D3_MERGE_CELL)));
 if(n<2)return 0;
-var sz=span/n*1.0001,O=_d3mergeCellOrder(P,I,minX,minZ,n,sz);
-var NI=new I.constructor(I.length),t;for(t=0;t<nT;t++){var s=O.ord[t]*3,u=t*3;NI[u]=I[s];NI[u+1]=I[s+1];NI[u+2]=I[s+2];}
+var NI=new I.constructor(I.length),t,sz=span/n*1.0001,O=_d3mergeCellOrder(P,I,minX,minZ,n,sz,(D&&D._noMergeFuse)?null:NI);
+if(O.ord)for(t=0;t<nT;t++){var s=O.ord[t]*3,u=t*3;NI[u]=I[s];NI[u+1]=I[s+1];NI[u+2]=I[s+2];}
 ix.array=NI;I=NI;ix.needsUpdate=true;
 var cells=[],C=n*n,c;
 for(c=0;c<C;c++){var a=O.start[c],b=O.start[c+1];if(b<=a)continue;
@@ -59248,6 +59250,7 @@ var BL=[Infinity,Infinity,Infinity],BH=[-Infinity,-Infinity,-Infinity],q;
 for(c=0;c<C;c++){if(O.start[c+1]<=O.start[c])continue;for(q=0;q<3;q++){if(O.lo[c*3+q]<BL[q])BL[q]=O.lo[c*3+q];if(O.hi[c*3+q]>BH[q])BH[q]=O.hi[c*3+q];}}
 var trueS=g.boundingSphere?g.boundingSphere.clone():(D._noMergeCellSphere?(g.computeBoundingSphere(),g.boundingSphere.clone()):_d3forestSphere(T,BL,BH));
 _d3mergeHold(mesh,T,trueS);
+if(!g.boundingBox&&!(D&&D._noMergeBox))g.boundingBox=new T.Box3(new T.Vector3(minX,minY,minZ),new T.Vector3(maxX,maxY,maxZ));
 mesh.userData.mergeCells=cells;mesh.userData.mergeTrueS=trueS;
 _d3mergeCellFlags(mesh);
 return cells.length;
@@ -60289,6 +60292,7 @@ m.frustumCulled=true;m.matrixAutoUpdate=false;m.castShadow=tim.castShadow;m.rece
 m.raycast=function(){};m.userData.noMerge=true;m.userData.forestCell={n:b-a,a:a,tic:tic,trunk:true};
 tim.add(m);cells.push(m);}
 _d3forestHold(tim,T,isFinite(lo0[0])?_d3forestSphere(T,lo0,hi0):new T.Sphere());tim.userData.forestCells=cells;
+if(isFinite(lo0[0])&&!g.boundingBox&&!(typeof _D3!=='undefined'&&_D3&&_D3._noMergeBox))g.boundingBox=new T.Box3(new T.Vector3(lo0[0],lo0[1],lo0[2]),new T.Vector3(hi0[0],hi0[1],hi0[2]));
 return cells;
 }
 function _d3forestCellsDirty(mesh,lo,hi){
