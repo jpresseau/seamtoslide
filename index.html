@@ -3045,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='6fbdf76';
+var RCG_BUILD='0ee92ac';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -41955,25 +41955,39 @@ function _d3bldBesideLines(){
 var o=[],D=(typeof _D3!=='undefined')?_D3:null;if(!D)return o;
 var E=(D.roadGraph&&D.roadGraph.E)||[],R=D.railPtsAll||[],i;
 function box(P){var b={x0:1e18,z0:1e18,x1:-1e18,z1:-1e18};for(var k=0;k<P.length;k++){var p=P[k];if(p.x<b.x0)b.x0=p.x;if(p.x>b.x1)b.x1=p.x;if(p.z<b.z0)b.z0=p.z;if(p.z>b.z1)b.z1=p.z;}return b;}
+var NET=_d3bldBesideNets(E);
 for(i=0;i<E.length;i++){var e=E[i];if(!e||!e.pts||e.pts.length<2||!(e.c==='highway'||e.c==='ramp'||e.dr))continue;
 var Y=e.ys||e.pts._d3rp;if(!Y||Y.length<e.pts.length)continue;
-o.push({kind:'road',rides:e.c!=='ramp',P:e.pts,Y:(Y._p0||Y),b:box(e.pts),off:(function(Y){return function(j){
+o.push({kind:'road',rides:e.c!=='ramp',net:NET(e,i),P:e.pts,Y:(Y._p0||Y),b:box(e.pts),off:(function(Y){return function(j){
 return !!((Y._bore&&(Y._bore[j]||Y._bore[j+1]))||(Y._via&&Y._via[j]&&Y._via[j+1])||(Y._ovp&&Y._ovp[j]&&Y._ovp[j+1]));};})(Y)});}
 var VL=(typeof _da!=='undefined'&&_da&&_da.village)||[],anyLot=false;for(i=0;i<VL.length;i++)if(VL[i]&&VL[i].lot){anyLot=true;break;}
 for(i=0;anyLot&&i<E.length;i++){var eh=E[i];if(!eh||!eh.hand||!eh.pts||eh.pts.length<2)continue;var YH=eh.ys||eh.pts._d3rp;if(!YH||YH.length<eh.pts.length)continue;
-o.push({kind:'hand',rides:true,P:eh.pts,Y:(YH._p0||YH),b:box(eh.pts),off:(function(Y){return function(j){
+o.push({kind:'hand',rides:true,net:NET(eh,i),P:eh.pts,Y:(YH._p0||YH),b:box(eh.pts),off:(function(Y){return function(j){
 return !!((Y._bore&&(Y._bore[j]||Y._bore[j+1]))||(Y._via&&Y._via[j]&&Y._via[j+1])||(Y._ovp&&Y._ovp[j]&&Y._ovp[j+1]));};})(YH)});}
 for(i=0;i<R.length;i++){var P=R[i];if(!P||P.length<2)continue;
-o.push({kind:'rail',rides:true,P:P,Y:null,b:box(P),off:(function(P){return function(j){return !!(P[j]._bore||P[j+1]._bore||(P[j]._brg&&P[j+1]._brg));};})(P)});}
+o.push({kind:'rail',rides:true,net:'r'+i,P:P,Y:null,b:box(P),off:(function(P){return function(j){return !!(P[j]._bore||P[j+1]._bore||(P[j]._brg&&P[j+1]._brg));};})(P)});}
+return o;
+}
+function _d3bldBesideNets(E){
+var par={},fd=function(a){while(par[a]!==a){par[a]=par[par[a]];a=par[a];}return a;},i;
+for(i=0;i<(E?E.length:0);i++){var e=E[i];if(!e)continue;var a=(e.a!=null)?'n'+e.a:null,b=(e.b!=null)?'n'+e.b:null;
+if(a!=null&&par[a]===undefined)par[a]=a;if(b!=null&&par[b]===undefined)par[b]=b;if(a!=null&&b!=null){var ra=fd(a),rb=fd(b);if(ra!==rb)par[ra]=rb;}}
+return function(e,i){var a=(e.a!=null)?'n'+e.a:((e.b!=null)?'n'+e.b:null);return (a!=null&&par[a]!==undefined)?fd(a):('e'+i);};
+}
+function _d3bldBesideRidden(x,z,ca,sa,px,pz,L){
+if(!(px>0)||(typeof _D3!=='undefined'&&_D3&&_D3._noBesideNet))return null;var o=null,i,j;
+for(i=0;i<(L?L.length:0);i++){var l=L[i];if(l.rides===false||l.net==null||l.kind==='hand'||(o&&o[l.net]))continue;var P=l.P;
+for(j=0;j<P.length;j++){var dx=P[j].x-x,dz=P[j].z-z;if(Math.abs(dx*ca+dz*sa)<=px&&Math.abs(-dx*sa+dz*ca)<=pz){(o||(o={}))[l.net]=true;break;}}}
 return o;
 }
 function _d3bldBesideCapOf(x,z,a,fx,fz,L,ns,ceil,px,pz){
 var ca=Math.cos(a),sa=Math.sin(a),W=[],i,j,k,out={lv:Infinity,kind:null},C={};
 var U=[[1,1],[-1,1],[-1,-1],[1,-1],[0,1],[0,-1],[1,0],[-1,0],[0.5,1],[-0.5,1],[0.5,-1],[-0.5,-1],[1,0.5],[1,-0.5],[-1,0.5],[-1,-0.5]];
 for(i=0;i<U.length;i++){var lx=U[i][0]*fx,lz=U[i][1]*fz;W.push({x:x+ca*lx-sa*lz,z:z+sa*lx+ca*lz});}
-var R=Math.hypot(fx,fz);
+var R=Math.hypot(fx,fz),RN=_d3bldBesideRidden(x,z,ca,sa,px,pz,L);
 for(i=0;i<(L?L.length:0);i++){var l=L[i];if(l.kind==='hand')continue;var c=C[l.kind]||(C[l.kind]=ceil(l.kind,ns)),reach=c.reach+ns,P=l.P,b=l.b;
 if(b&&(x+R+reach<b.x0||x-R-reach>b.x1||z+R+reach<b.z0||z-R-reach>b.z1))continue;
+if(RN&&l.net!=null&&RN[l.net])continue;
 if(px>0&&l.rides!==false){var thru=false;for(j=0;j<P.length;j++){var dx=P[j].x-x,dz=P[j].z-z;if(Math.abs(dx*ca+dz*sa)<=px&&Math.abs(-dx*sa+dz*ca)<=pz){thru=true;break;}}if(thru)continue;}
 var S=_d3bldBesideNear(l,x,z,R+reach),ns9=S?S.length:P.length-1,s9;
 for(k=0;k<W.length;k++){var w=W[k],bd=1e18,by=0;
@@ -42012,10 +42026,12 @@ for(j=0;j<P.length;j++){var y=l.Y?l.Y[j]:(P[j].y||0);h=(h*31+Math.round(P[j].x*1
 if(j+1<P.length&&l.off&&l.off(j))h=(h*31+3)|0;}}
 return h;
 }
+var _D3_BESIDE_MOVE=0.005;
 function _d3bldBesideMovesOf(U,L,ns,ceil){
+var tol=(typeof _D3!=='undefined'&&_D3&&_D3._noBesideMoveTol)?1e-3:_D3_BESIDE_MOVE;
 for(var i=0;i<(U?U.length:0);i++){var u=U[i],cp=_d3bldBesideCapOf(u.x,u.z,u.a,u.fx,u.fz,L,ns,ceil,u.hx,u.hz).lv,want=Math.min(u.lv0,cp);
 if(u.lot&&typeof _d3lotRoadLvOf==='function'){var rl=_d3lotRoadLvOf(u.lot,L);if(rl)want=Math.max(rl.lo,Math.min(rl.hi,want));}
-if(Math.abs(want-u.lv)>1e-3)return true;}
+if(Math.abs(want-u.lv)>tol)return true;}
 return false;
 }
 function _d3bldBesideScan(){
@@ -42038,14 +42054,14 @@ function _d3bldBesideEnc(L){
 return (L||[]).map(function(l){var P=l.P,n=P.length,p=[],y=l.Y?[]:null,o=[],j;
 for(j=0;j<n;j++){p.push(+P[j].x.toFixed(4),+P[j].z.toFixed(4),+(P[j].y||0).toFixed(4));if(y)y.push(+(+l.Y[j]).toFixed(4));
 if(j+1<n&&l.off&&l.off(j))o.push(j);}
-return {k:l.kind,r:(l.rides===false)?0:1,p:p,y:y,o:o};});
+return {k:l.kind,r:(l.rides===false)?0:1,n:(l.net!=null)?l.net:null,p:p,y:y,o:o};});
 }
 function _d3bldBesideDec(E){
 return (E||[]).map(function(e){var P=[],os={},j,b={x0:1e18,z0:1e18,x1:-1e18,z1:-1e18};
 for(j=0;j+2<e.p.length;j+=3){var q={x:e.p[j],z:e.p[j+1],y:e.p[j+2]};P.push(q);
 if(q.x<b.x0)b.x0=q.x;if(q.x>b.x1)b.x1=q.x;if(q.z<b.z0)b.z0=q.z;if(q.z>b.z1)b.z1=q.z;}
 for(j=0;j<(e.o||[]).length;j++)os[e.o[j]]=1;
-return {kind:e.k,rides:!!e.r,P:P,Y:e.y||null,b:b,off:function(j){return !!os[j];}};});
+return {kind:e.k,rides:!!e.r,net:(e.n!=null)?e.n:null,P:P,Y:e.y||null,b:b,off:function(j){return !!os[j];}};});
 }
 function _d3bldBesideKeep(){
 try{var K=_D3._bldBeside,p=_d3bldBesidePat();if(!_d3bldBesideKeepOn()||!K||!K.L||!p)return false;
