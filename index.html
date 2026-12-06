@@ -3045,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='aee55f0';
+var RCG_BUILD='4acb303';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -52049,6 +52049,7 @@ function _d3castFloor(mapPx,rx,tex){
 if(!(mapPx>0)||!(rx>0)||!(tex>0))return 0;
 return tex*2*rx/mapPx;
 }
+function _d3castSlots(o){var A=o.instanceMatrix;return Math.max(o.count|0,A&&A.count?A.count:0);}
 function _d3castUnitR(o){
 var g=o.geometry,u=o.userData&&o.userData._cullUnit;
 if(u){if(!u.boundingSphere)u.computeBoundingSphere();return u.boundingSphere?u.boundingSphere.radius:0;}
@@ -52063,7 +52064,7 @@ if(root===D.scene||!D._castList)D._castList=[];
 var L=D._castList,n=0;root.updateMatrixWorld(true);
 root.traverse(function(o){
 if(!(o.isMesh||o.isInstancedMesh)||o.isSkinnedMesh||!o.geometry||!o.castShadow)return;
-var sz=_d3castSize(_d3castUnitR(o),o.matrixWorld.elements,o.isInstancedMesh?o.instanceMatrix.array:null,o.isInstancedMesh?o.count:0,D._noCastStop?0:_D3_SH_CASTMAX);
+var sz=_d3castSize(_d3castUnitR(o),o.matrixWorld.elements,o.isInstancedMesh?o.instanceMatrix.array:null,o.isInstancedMesh?_d3castSlots(o):0,D._noCastStop?0:_D3_SH_CASTMAX);
 if(!(sz>0))return;o.userData=o.userData||{};o.userData._castSz=sz;
 if(sz<_D3_SH_CASTMAX){L.push(o);n++;}});
 _d3castWrap();
