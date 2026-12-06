@@ -3045,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='6f5b8f2';
+var RCG_BUILD='e34163b';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -51477,11 +51477,19 @@ L.forEach(function(at){var u=_d3cyLetGoOf(at);if(!u||seen.has(u)||u._rGo)return;
 u._rAcc=A;u._rGo=1;u.onUploadCallback=_d3reefLetGoUp;A.marked++;A.waiting++;n++;});});
 return n;
 }
+function _d3ownLetGoAttrs(L,k){
+if(!L||!_d3ownLetGoOn()||typeof _d3cyLetGoOf!=='function'||typeof _d3reefLetGoUp!=='function')return 0;
+var A=_d3ownLetGoAcc(k),seen=new Set(),n=0,i;
+for(i=0;i<L.length;i++){var u=_d3cyLetGoOf(L[i]);if(!u||seen.has(u)||u._rGo)continue;seen.add(u);
+u._rAcc=A;u._rGo=1;u.onUploadCallback=_d3reefLetGoUp;A.marked++;A.waiting++;n++;}
+return n;
+}
 function _d3ownLetGoBack(){
 var D=_D3,A=D&&D._ownLetGo,k,any=false;if(!A)return false;
 for(k in A)if(A[k]&&A[k].gone>0)any=true;
 if(!any)return false;
 if(A.world&&A.world.gone>0&&D.mergedMesh)D.mergedMesh.visible=false;
+if(A.town&&A.town.gone>0&&typeof _d3tbFree==='function'){try{_d3tbFree(true);}catch(_tf){}}
 D._ownLetGoBacks=(D._ownLetGoBacks|0)+1;D._ownLetGo=null;
 setTimeout(function(){try{if(typeof _d3buildNow==='function')_d3buildNow(true);}catch(_b){}},0);
 return true;
@@ -52581,6 +52589,7 @@ if(ib){cw=bi.getCenter(new T.Vector3());rw=bi.getSize(w3).length()/2;}else{cw=sp
 recs.push({o:o,m:o.material,g:ge,mask:o.layers.mask,i0:i0,ic:io-i0,cs:!!o.castShadow,c:cw,r:rw,e:new Float64Array(o.matrixWorld.elements),v:-1,s:-1,
 iv:inst?o.instanceMatrix.version:-1,n:cn,col:gr.f?o.material.color.getHex():-1,icv:(inst&&o.instanceColor)?o.instanceColor.version:-1});}
 var attrs={};for(k in out)attrs[k]=new T.BufferAttribute(out[k].a,out[k].s,out[k].n);
+try{if(typeof _d3ownLetGoAttrs==='function')_d3ownLetGoAttrs(Object.keys(attrs).map(function(q2){return attrs[q2];}),'town');}catch(_lg){}
 var mk=function(){var bg=new T.BufferGeometry();for(var q in attrs)bg.setAttribute(q,attrs[q]);bg.setIndex(new T.BufferAttribute(src.slice(0),1));return bg;};
 var gv=mk();gv.computeBoundingBox();gv.computeBoundingSphere();bx.copy(gv.boundingBox);
 var gs=mk();gs.boundingBox=bx.clone();gs.boundingSphere=gv.boundingSphere.clone();
