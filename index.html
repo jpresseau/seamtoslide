@@ -3045,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='cee5e45';
+var RCG_BUILD='581c396';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -51975,14 +51975,23 @@ try{var m=im.material;if(m&&m.userData&&m.userData._poolOwn)_d3matDrop(m);}catch
 }
 function _d3matDrop(m){if(!m||!m.dispose)return;
 if(_D3._noMatHold){m.dispose();return;}(_D3._matHold||(_D3._matHold=[])).push(m);}
+function _d3compileKind(o,m){var ca;return (o.isInstancedMesh?(o.instanceColor?2:1):0)+(o.isSkinnedMesh&&o.skeleton?'s'+o.skeleton.bones.length:'')+((m.vertexColors&&o.geometry&&o.geometry.attributes&&(ca=o.geometry.attributes.color)&&ca.itemSize===4)?'a':'');}
+function _d3compileOnce(ren,scene,cam,objs){
+var own=Object.prototype.hasOwnProperty.call(scene,'traverse'),tr=scene.traverse;
+scene.traverse=function(f){for(var i=0;i<objs.length;i++)f(objs[i]);};
+try{ren.compile(scene,cam);}finally{if(own)scene.traverse=tr;else delete scene.traverse;}
+}
 function _d3matRelease(){var L=_D3._matHold;if(!L||!L.length||_D3._buildPending)return;_D3._matHold=[];
-var live=new Set(),t0=performance.now(),n=0;
-try{if(_D3.ren&&_D3.scene&&_D3.cam)_D3.ren.compile(_D3.scene,_D3.cam);}catch(_c){}
-try{_D3.scene.traverse(function(o){var M=o.material;if(!M)return;if(Array.isArray(M))M.forEach(function(x){live.add(x);});else live.add(M);});}catch(_t){}
-var liveT=new Set(),gone=[];live.forEach(function(m){_d3matTexOf(m,liveT);});try{[_D3.scene.background,_D3.scene.environment].forEach(function(t){if(t&&t.isTexture)liveT.add(t);});}catch(_b){}
+var live=new Set(),t0=performance.now(),n=0,all=!!_D3._noCompileOnce,K=new Map(),objs=[];
+try{_D3.scene.traverse(function(o){var M=o.material;if(!M)return;var A=Array.isArray(M)?M:[M],want=all;
+for(var j=0;j<A.length;j++){var m=A[j];if(!m)continue;live.add(m);if(all)continue;var k=_d3compileKind(o,m),S=K.get(m);if(!S)K.set(m,S=new Set());if(!S.has(k)){S.add(k);want=true;}}
+if(want)objs.push(o);});}catch(_t){}
+try{if(_D3.ren&&_D3.scene&&_D3.cam){if(all)_D3.ren.compile(_D3.scene,_D3.cam);else _d3compileOnce(_D3.ren,_D3.scene,_D3.cam,objs);}}catch(_c){}
+var liveT=new Set(),gone=[];
 for(var i=0;i<L.length;i++){if(live.has(L[i]))continue;if(!_D3._noTexRelease)_d3matTexOf(L[i],gone);try{L[i].dispose();n++;}catch(_d){}}
+if(gone.length||all){live.forEach(function(m){_d3matTexOf(m,liveT);});try{[_D3.scene.background,_D3.scene.environment].forEach(function(t){if(t&&t.isTexture)liveT.add(t);});}catch(_b){}}
 var tn=0,seen=new Set();gone.forEach(function(t){if(liveT.has(t)||seen.has(t))return;seen.add(t);try{t.dispose();tn++;}catch(_x){}});
-_D3._matRel={held:L.length,freed:n,tex:tn,ms:Math.round(performance.now()-t0)};}
+_D3._matRel={held:L.length,freed:n,tex:tn,objs:objs.length,ms:Math.round(performance.now()-t0)};}
 function _d3matTexOf(m,out){if(!m)return out;var add=function(v){if(v&&v.isTexture){if(out.add)out.add(v);else out.push(v);}},k;
 for(k in m)add(m[k]);if(m.uniforms)for(k in m.uniforms)add(m.uniforms[k]&&m.uniforms[k].value);return out;}
 var _D3_TEXKEEP_MAX=48;
