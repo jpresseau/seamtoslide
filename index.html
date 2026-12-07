@@ -3045,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='1952fe1';
+var RCG_BUILD='d4555a8';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -104615,6 +104615,7 @@ var _D3_REEF_COARSE=[0.3,0.12,0.05];
 var _D3_REEF_COARSE_PX=1;
 var _D3_REEF_COARSE_MIN=20000;
 var _D3_REEF_COARSE_MS=6;
+var _D3_REEF_PUMP_WAIT=50;
 function _d3reefCoarsePick(pxPerModel,cells,made,px){
 var best=-1,bc=0,i;if(!(pxPerModel>0))return -1;px=(px>0)?px:_D3_REEF_COARSE_PX;
 for(i=0;i<cells.length;i++)if(made[i]&&cells[i]*pxPerModel<=px&&cells[i]>bc){best=i;bc=cells[i];}
@@ -104673,6 +104674,7 @@ return jobs.length;
 }
 function _d3reefCoarsePump(){
 var D=_D3,Q=D&&D._reefCoarseQ,T=window.THREE;D._reefCoarseT=0;if(!Q||!T||D._noReefCoarse)return;
+if(!D._noReefPumpWait&&typeof _d3buildBusy==='function'&&_d3buildBusy()){D._reefCoarseWait=(D._reefCoarseWait|0)+1;D._reefCoarseT=setTimeout(_d3reefCoarsePump,_D3_REEF_PUMP_WAIT);return;}
 var t0=performance.now();
 while(Q.jobs.length&&performance.now()-t0<_D3_REEF_COARSE_MS){
 var J=Q.jobs[0],gm=J.geo,pa=gm.attributes.position;
