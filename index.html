@@ -3045,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='64a1ee3';
+var RCG_BUILD='9e03afb';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -65582,6 +65582,10 @@ if(now-D._settleT0<_D3_SETTLE_HOLD){if(b&&b.style.display!=='none')b.textContent
 setTimeout(_d3bootBuilt,50);return false;}}
 D._settleT0=0;try{if(typeof _d3preDone==='function')_d3preDone();}catch(_pd){}
 if(b&&b.style.display!=='none'&&!D._buildErr){try{_d3warmPrograms();}catch(_wp){}}
+if(D._bootFrames&&b&&b.style.display!=='none'&&!D._buildErr&&typeof _d3bootHold==='function'){
+if(!D._bootHolding){D._bootHolding=1;_d3bootHold(D,function(){D._bootHolding=0;D._bootFrames=0;if(typeof driftBootDone==='function')driftBootDone();if(b)b.textContent='Loading the map\u2026';});}
+return true;}
+D._bootFrames=0;
 if(typeof driftBootDone==='function')driftBootDone();
 if(b)b.textContent='Loading the map\u2026';
 return true;
@@ -66098,11 +66102,24 @@ P.how=other?'other':(busy?'finish':'ready');
 var b=document.getElementById('driftBoot');
 if(!busy&&!other){P.shown=0;return true;}
 if(b)b.style.display='flex';setTimeout(function(){try{driftBootDone();}catch(_bd){}},90000);
+D._bootFrames=1;
 setTimeout(function(){
 try{if(typeof _d3buildFlush==='function')_d3buildFlush();}catch(_f){}
 if(other){try{driftSetPattern(want);}catch(_s){}}
 try{if(typeof _d3bootBuilt==='function')_d3bootBuilt();}catch(_bb){}
 P.shown=Math.round(performance.now()-now);},30);
+return true;
+}
+var _D3_BOOT_FRAMES={n:2,ms:12000,every:40};
+function _d3bootHold(D,down){
+if(!D||D._noBootFrames||(typeof window!=='undefined'&&window._HW_NO_BOOTFRAMES)){down();return false;}
+var f0=D._fno|0,t0=performance.now();
+var wait=function(){
+var n=(D._fno|0)-f0,ms=performance.now()-t0;
+if(n>=_D3_BOOT_FRAMES.n||ms>=_D3_BOOT_FRAMES.ms||D._buildErr){D._bootHeld={frames:n,ms:Math.round(ms)};down();return;}
+setTimeout(wait,_D3_BOOT_FRAMES.every);
+};
+setTimeout(wait,_D3_BOOT_FRAMES.every);
 return true;
 }
 function _d3preDress(){
