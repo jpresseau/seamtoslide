@@ -3045,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='ed39910';
+var RCG_BUILD='43aff87';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -51631,7 +51631,8 @@ try{return typeof _d3devTier==='function'&&_d3devTier()<2;}catch(_t){return fals
 function _d3cardKind(fn){
 if(typeof fn!=='function')return '';var c=_D3_CARD_THREE&&_D3_CARD_THREE.get(fn);if(c!=null)return c;
 var s='';try{s=Function.prototype.toString.call(fn);}catch(_s){}
-c=(s.indexOf('releaseStatesOfGeometry')>=0)?'g':(s.indexOf('.instanceMatrix')>=0&&s.indexOf('removeEventListener')>=0&&s.length<400)?'i':'';
+c=(s.indexOf('releaseStatesOfGeometry')>=0)?'g':(s.indexOf('.instanceMatrix')>=0&&s.indexOf('removeEventListener')>=0&&s.length<400)?'i':
+(s.indexOf('deleteTexture')>=0&&s.indexOf('__webglInit')>=0&&s.indexOf('Framebuffer')<0)?'t':'';
 if(_D3_CARD_THREE)_D3_CARD_THREE.set(fn,c);return c;
 }
 function _d3cardBufs(g){
@@ -51658,23 +51659,26 @@ function _d3cardDue(st,now,hold){
 if(!st||st.keep||st.off||!(st.since>0))return false;
 return now-st.since>=_d3cardHold(st.n,hold);
 }
-function _d3cardAcc(){var D=_D3;return D._cardFree||(D._cardFree={sweeps:0,freed:0,bytes:0,MB:0,now:0,nowMB:0,back:0,kept:0,ms:0,slice:0,geos:0,inst:0});}
-function _d3cardWalkNew(S){return {S:S,bc:(typeof _D3!=='undefined'&&_D3)?(_D3.buildCount|0):0,st:[S],vis:[true],G:new Map(),I:new Map(),own:new Map()};}
+function _d3cardAcc(){var D=_D3;return D._cardFree||(D._cardFree={sweeps:0,freed:0,bytes:0,MB:0,now:0,nowMB:0,back:0,kept:0,ms:0,slice:0,geos:0,inst:0,
+pics:0,tfreed:0,tbytes:0,tMB:0,tnow:0,tnowMB:0,tback:0,tkept:0});}
+function _d3cardWalkNew(S){return {S:S,bc:(typeof _D3!=='undefined'&&_D3)?(_D3.buildCount|0):0,st:[S],vis:[true],G:new Map(),I:new Map(),own:new Map(),M:new Map()};}
 function _d3cardWalkOn(W,budget,until){
-var st=W.st,vis=W.vis,G=W.G,I=W.I,own=W.own,i,k,n=0;
+var st=W.st,vis=W.vis,G=W.G,I=W.I,own=W.own,M=W.M,i,k,n=0;
 var put=function(L,key){if(L)for(k=0;k<L.length;k++){var w=own.get(L[k]);own.set(L[k],(w===undefined||w===key)?key:null);}};
 while(st.length&&n<budget){if(until>0&&(n&511)===511&&Date.now()>=until)break;n++;
-var o=st.pop(),v=vis.pop()&&o.visible!==false,g=o.geometry,ch=o.children,d=v&&(o.layers.mask&~_D3_CARD_NOCAM)!==0;
+var o=st.pop(),v=vis.pop()&&o.visible!==false,g=o.geometry,ch=o.children,d=v&&(o.layers.mask&~_D3_CARD_NOCAM)!==0,mt=o.material;
 if(g&&g.isBufferGeometry&&(o.isMesh||o.isLine||o.isPoints)&&!o.isSprite){
 var e=G.get(g);
 if(!e){e={d:false,L:_d3cardBufs(g)};G.set(g,e);put(e.L,g);}
 if(d)e.d=true;
 if(o.isInstancedMesh&&o.instanceMatrix&&!I.has(o)){var q={d:d,L:o.instanceColor?[o.instanceMatrix,o.instanceColor]:[o.instanceMatrix]};I.set(o,q);put(q.L,o);}
 }
+if(mt&&(o.isMesh||o.isLine||o.isPoints||o.isSprite)){if(Array.isArray(mt)){for(i=0;i<mt.length;i++)_d3cardMatPut(M,mt[i],d);}else _d3cardMatPut(M,mt,d);}
 if(ch)for(i=0;i<ch.length;i++){st.push(ch[i]);vis.push(v);}
 }
 return !st.length;
 }
+function _d3cardMatPut(M,m,d){if(!m)return;var e=M.get(m);if(e===undefined)M.set(m,!!d);else if(d&&!e)M.set(m,true);}
 function _d3cardWalk(S){var W=_d3cardWalkNew(S);_d3cardWalkOn(W,Infinity);return W;}
 function _d3cardFn(M,kind){
 var N=new Map(),best=null,bn=0;kind=kind||'g';
@@ -51701,6 +51705,41 @@ A.freed++;A.bytes+=b;A.MB=Math.round(A.bytes/104857.6)/10;A.now++;A.nowMB+=st.mb
 });
 return n;
 }
+function _d3cardTexOf(M){
+var T=new Map(),K=(typeof _D3_PF_TEXKEYS!=='undefined')?_D3_PF_TEXKEYS:['map'];
+var put=function(x,d){if(!x||!x.isTexture)return;var e=T.get(x);if(!e)T.set(x,{d:!!d});else if(d)e.d=true;};
+M.forEach(function(d,m){var i,k,u=m.uniforms;for(i=0;i<K.length;i++)put(m[K[i]],d);if(u)for(k in u)put(u[k]&&u[k].value,d);});
+return T;
+}
+function _d3cardTexWhole(t){
+if(!t||!t.isTexture||t.isVideoTexture||t.isCubeTexture||t.onUpdate)return false;
+if(t.isCompressedTexture){var mm=t.mipmaps;return !!(mm&&mm.length&&mm[0]&&mm[0].data&&mm[0].data.length);}
+var im=t.image;if(!im||Array.isArray(im))return false;
+if(t.isDataTexture||t.isDataTexture2DArray||t.isDataTexture3D)return !!(im.data&&im.data.length);
+var W=(typeof window!=='undefined')?window:{};
+if(W.HTMLImageElement&&im instanceof W.HTMLImageElement)return !!(im.complete&&im.naturalWidth>0&&im.naturalHeight>0);
+if((W.HTMLCanvasElement&&im instanceof W.HTMLCanvasElement)||(W.ImageBitmap&&im instanceof W.ImageBitmap)||(W.OffscreenCanvas&&im instanceof W.OffscreenCanvas))
+return im.width>0&&im.height>0;
+return false;
+}
+function _d3cardTexPass(T,F,now,hold,A,soon){
+var n=0;
+T.forEach(function(e,x){
+var st=_D3_CARD_ST.get(x),L=x._listeners&&x._listeners.dispose,up=!!(L&&L.indexOf(F)>=0);
+if(st&&st.off&&up){st.off=false;st.back++;A.tback++;A.tnow--;A.tnowMB=Math.max(0,A.tnowMB-st.mb);if(st.back>=_D3_CARD_TRIES&&!st.keep){st.keep=true;A.tkept++;}}
+if(e.d){if(st)st.since=0;return;}
+if(!up||!_d3cardTexWhole(x))return;
+if(!st){st={since:0,n:0,off:false,back:0,keep:false,mb:0};_D3_CARD_ST.set(x,st);}
+if(st.keep)return;
+if(!(st.since>0)){st.since=now;return;}
+if(!_d3cardDue(st,now,(soon&&!st.n)?Math.min(hold,soon):hold))return;
+var b=(typeof _d3pfTexBytes==='function')?_d3pfTexBytes(x):0;
+try{F({target:x});}catch(_f){return;}
+st.off=true;st.n++;st.since=0;st.mb=b/1048576;n++;
+A.tfreed++;A.tbytes+=b;A.tMB=Math.round(A.tbytes/104857.6)/10;A.tnow++;A.tnowMB+=st.mb;
+});
+return n;
+}
 function _d3cardEnd(W,now){
 var D=_D3,A=_d3cardAcc(),hold=(D._cardHoldMs>0)?D._cardHoldMs:_D3_CARD_HOLD,n=0;
 var soon=(D._cardSoonAt>0&&now-D._cardSoonAt>=0&&now-D._cardSoonAt<_D3_CARD_SOONFOR)?_D3_CARD_SOON:0;
@@ -51708,8 +51747,13 @@ A.sweeps++;A.geos=W.G.size;A.inst=W.I.size;
 var F=_d3cardFn(W.G,'g'),S=_d3cardFn(W.I,'i');
 if(F)n+=_d3cardPass(W.G,W.own,F,now,hold,A,soon);
 if(S)n+=_d3cardPass(W.I,W.own,S,now,hold,A,soon);
-A.nowMB=Math.round(A.nowMB*10)/10;
+if(W.M&&!D._noCardTex){var T=_d3cardTexOf(W.M),P=_d3cardFn(T,'t');A.pics=T.size;if(P)n+=_d3cardTexPass(T,P,now,hold,A,soon);}
+A.nowMB=Math.round(A.nowMB*10)/10;A.tnowMB=Math.round(A.tnowMB*10)/10;
 return n;
+}
+function _d3cardCam(D){
+if(!D)return;var c=null;try{c=(typeof _d3camNow==='function')?_d3camNow():D.cam;}catch(_c){c=D.cam;}if(!c)return;
+var k=c.isPerspectiveCamera?2:1;if(D._cardCamK&&D._cardCamK!==k)_d3cardSoon();D._cardCamK=k;
 }
 function _d3cardMay(){
 var D=(typeof _D3!=='undefined')?_D3:null;if(!_d3cardOn()||!D.scene||!D.ren)return false;
@@ -51722,7 +51766,7 @@ A.ms=Date.now()-t0;A.slice=Math.max(A.slice|0,A.ms);
 return n;
 }
 function _d3cardTick(budget){
-var D=_D3;if(!_d3cardMay()){D._cardW=null;return true;}
+var D=_D3;_d3cardCam(D);if(!_d3cardMay()){D._cardW=null;return true;}
 var t0=Date.now(),A=_d3cardAcc();
 if(!D._cardW||D._cardW.S!==D.scene||D._cardW.bc!==(D.buildCount|0))D._cardW=_d3cardWalkNew(D.scene);
 var W=D._cardW,ended=false;
@@ -51739,9 +51783,12 @@ D._cardT=setTimeout(go,_D3_CARD_EVERY);
 return true;
 }
 function _d3cardFormat(A){
-if(!A||!(A.freed>0))return [];
+if(!A||!(A.freed>0||A.tfreed>0))return [];
 return ['the graphics card let go of what stayed undrawn: '+(A.now|0)+' geometries ('+(+A.nowMB||0).toFixed(1)+' MB) now, '+(A.freed|0)+' in all ('+(+A.MB||0).toFixed(1)+
-' MB), '+(A.back|0)+' drawn again'+((A.kept|0)?', '+(A.kept|0)+' kept for good':'')+'; a sweep '+(A.ms|0)+' ms over '+(A.geos|0)+' geometries, its longest slice '+(A.slice|0)+' ms'];
+' MB), '+(A.back|0)+' drawn again'+((A.kept|0)?', '+(A.kept|0)+' kept for good':'')+
+((A.tfreed>0)?'; '+(A.tnow|0)+' pictures ('+(+A.tnowMB||0).toFixed(1)+' MB) now, '+(A.tfreed|0)+' in all ('+(+A.tMB||0).toFixed(1)+' MB), '+(A.tback|0)+' drawn again'+
+((A.tkept|0)?', '+(A.tkept|0)+' kept for good':''):'')+
+'; a sweep '+(A.ms|0)+' ms over '+(A.geos|0)+' geometries, its longest slice '+(A.slice|0)+' ms'];
 }
 var _D3_MODEL_LETGO={kinds:['aircraft/','harbour/','airfield/'],welded:{glbMerged:1,glbOnHost:1,glbFinish:1},drop:{normal:1,uv:1,uv2:1,tangent:1}};
 function _d3modelLetGoOn(){
@@ -61374,7 +61421,8 @@ var B=D.parkBlobs,cs=B&&B.userData&&B.userData.forestCells,ren=D.ren;
 var sh=!!(ren.shadowMap&&ren.shadowMap.enabled&&B.castShadow&&D.sun&&D.sun.castShadow),standIn=!!(D._fsh&&D._fsh.H===B&&D._fsh.mesh&&!D._noForestShadowCut);
 var on=!D._noForestHold&&cs&&cs.length&&_d3fhdShown(B)&&!D._building&&(!sh||standIn);
 if(!on){K.valid=false;K.mode=null;K.cv=false;K.key=null;K.still=0;K.why='off';return;}
-if(cam.isPerspectiveCamera&&!D._fhdPersp){K.valid=false;K.mode=null;K.cv=false;K.key=null;K.still=0;K.why='perspective';return;}
+if(cam.isPerspectiveCamera&&!D._fhdPersp){K.valid=false;K.mode=null;K.cv=false;K.key=null;K.still=0;K.why='perspective';_d3fhdLetGo(K);return;}
+K.pn=0;
 var k;try{k=_d3fhdKey(cam,D,cs,B);}catch(_k){K.valid=false;K.mode=null;K.cv=false;K.key=null;K.still=0;K.why='key failed: '+(_k&&_k.message);return;}
 var L=D._forestLod,U=D._swayU,amp=(U&&U.value)?Math.hypot(U.value.x,U.value.z):0,ppu=(L&&L.px>0)?L.px/(D._forestR0||0.5):0;
 K.swayPx=+(amp*_d3fhdReach(B)*ppu).toFixed(3);K.px=L?+(+L.px||0).toFixed(1):0;
@@ -61383,6 +61431,15 @@ var C=_d3fhdStep({valid:!!K.cv,still:K.cstill|0},K.key!==k,1,2,_D3_FHD_STILL,0,1
 var ck=(typeof _d3cloudShadeHold==='function')?_d3cloudShadeHold(ppu):'',re=!!M&&!mb&&K.ck!=null&&K.ck!==ck;
 K.key=k;K.valid=S.valid;K.still=S.still;K.why=S.why;K.ck=ck;K.cv=C.valid;K.cstill=C.still;K.mode=M;S={valid:S.valid,bake:mb};
 if(S.bake||re){try{_d3fhdBake(cam,ppu,re&&!S.bake&&K.grow>0&&!D._noFhdShadeColour);K.bakes++;K.cam=cam;if(M==='cards')K.cardBakes=(K.cardBakes|0)+1;if(re&&M==='all'){K.why='shade';K.shadeBakes=(K.shadeBakes|0)+1;}if(typeof _d3pfOnce==='function')_d3pfOnce(re?'forestShade':'forest');}catch(_b){K.valid=false;K.mode=null;K.cv=false;K.why='bake failed';}}
+}
+var _D3_FHD_FREE_N=1;
+function _d3fhdLetGo(K){
+if(!K||!K.rtC)return false;
+if((K.pn=(K.pn|0)+1)<_D3_FHD_FREE_N)return false;
+var D=_D3;if(D._noFhdLetGo||!(typeof _d3cardOn==='function'&&_d3cardOn()))return false;
+try{K.rtC.dispose();}catch(_c){}try{K.rtD.dispose();}catch(_d){}
+K.rtC=K.rtD=null;K.w=K.h=0;var U=K.quad&&K.quad.material&&K.quad.material.uniforms;if(U){U.tCol.value=null;U.tDep.value=null;}
+K.letGo=(K.letGo|0)+1;return true;
 }
 function _d3fhdBake(cam,ppu,colourOnly){
 var D=_D3,K=D._fhd,T=window.THREE,ren=D.ren,sz=ren.getDrawingBufferSize(_fhdV2),w=sz.x,h=sz.y,i;
@@ -61418,7 +61475,7 @@ function _d3fhdLine(K,off){
 if(off)return 'the forest kept while the view holds: switched off - drawn live every frame';
 if(!K||!K.ok)return 'the forest kept while the view holds: not on this graphics (WebGL1)';
 var B=K.liveBy||{},W=Object.keys(B).filter(function(k){return B[k]>0;}).sort(function(a,b){return B[b]-B[a]||(a<b?-1:1);});
-return 'the forest kept while the view holds: '+(K.kept|0)+' frames from its picture, '+(K.live|0)+' drawn live'+(W.length?' ('+W.map(function(k){return k+' '+B[k];}).join(', ')+')':'')+', the picture made '+(K.bakes|0)+' times'+((K.shadeBakes|0)>0?', '+(K.shadeBakes|0)+' of them for the clouds’ shade moving':'')+' ('+(K.samples|0)+' samples a pixel'+(K.px>0?', a blob '+K.px+' px across':'')+')'+((K.cardsKept|0)>0?'; the bare trees’ cards from it in '+(K.cardsKept|0)+' frames, '+(K.cardsAlone|0)+' of them the cards alone':'')+((K.trunkFrames|0)>0?'; its trunks from it in '+(K.trunkFrames|0)+' frames':'')+'; now '+(K.why||'-')+(K.mode==='cards'?', the cards kept':'');
+return 'the forest kept while the view holds: '+(K.kept|0)+' frames from its picture, '+(K.live|0)+' drawn live'+(W.length?' ('+W.map(function(k){return k+' '+B[k];}).join(', ')+')':'')+', the picture made '+(K.bakes|0)+' times'+((K.shadeBakes|0)>0?', '+(K.shadeBakes|0)+' of them for the clouds’ shade moving':'')+' ('+(K.samples|0)+' samples a pixel'+(K.px>0?', a blob '+K.px+' px across':'')+')'+((K.cardsKept|0)>0?'; the bare trees’ cards from it in '+(K.cardsKept|0)+' frames, '+(K.cardsAlone|0)+' of them the cards alone':'')+((K.trunkFrames|0)>0?'; its trunks from it in '+(K.trunkFrames|0)+' frames':'')+((K.letGo|0)>0?'; its targets let go '+(K.letGo|0)+' times for a camera in the world':'')+'; now '+(K.why||'-')+(K.mode==='cards'?', the cards kept':'');
 }
 var _D3_FV={px:4,margin:0.3,shrink:0.8,worth:0.8};
 function _d3fvBoxOf(e,l,r,t,b,z){
@@ -106963,6 +107020,7 @@ if(!im)return 0;if(im.data&&im.data.byteLength!=null)return im.data.byteLength;
 var k=(im.constructor&&im.constructor.name)||'';
 return /^(ImageBitmap|HTMLCanvasElement|OffscreenCanvas)$/.test(k)?(im.width||0)*(im.height||0)*4:0;
 }
+function _d3pfTexOff(x){return typeof _d3cardOff==='function'&&_d3cardOff(x);}
 var _D3_PF_TEXKEYS=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap','bumpMap','lightMap','envMap','displacementMap','specularMap','gradientMap','matcap'];
 function _d3pfMemBy(lean){
 var D=(typeof _D3!=='undefined')?_D3:null;if(!D||!D.scene)return null;
@@ -106974,8 +107032,8 @@ if(g&&g.attributes){var gb=0;for(k in g.attributes)gb+=_d3pfAttrBytes(g.attribut
 if(!(typeof _d3cardOff==='function'&&_d3cardOff(g)))b+=gb;}
 if(o.isInstancedMesh){var ib=_d3pfAttrBytes(o.instanceMatrix,seen,acc)+_d3pfAttrBytes(o.instanceColor,seen,acc);if(!(typeof _d3cardOff==='function'&&_d3cardOff(o)))b+=ib;}
 (Array.isArray(M)?M:[M]).forEach(function(m){if(!m)return;for(var i=0;i<_D3_PF_TEXKEYS.length;i++){var x=m[_D3_PF_TEXKEYS[i]];
-if(x&&x.isTexture&&!x.isRenderTargetTexture&&!seenT.has(x)){seenT.add(x);t+=_d3pfTexBytes(x);th+=_d3pfTexHeld(x);}}
-var u=m.uniforms;if(u)for(k in u){var v=u[k]&&u[k].value;if(v&&v.isTexture&&!seenT.has(v)){seenT.add(v);t+=_d3pfTexBytes(v);th+=_d3pfTexHeld(v);}}});
+if(x&&x.isTexture&&!x.isRenderTargetTexture&&!seenT.has(x)){seenT.add(x);if(!_d3pfTexOff(x))t+=_d3pfTexBytes(x);th+=_d3pfTexHeld(x);}}
+var u=m.uniforms;if(u)for(k in u){var v=u[k]&&u[k].value;if(v&&v.isTexture&&!seenT.has(v)){seenT.add(v);if(!_d3pfTexOff(v))t+=_d3pfTexBytes(v);th+=_d3pfTexHeld(v);}}});
 if(!b&&!t)return;var w='?';if(!lean)try{w=_d3pfOwnerOf(o);}catch(_w){}var e=by[w]||(by[w]=[w,0,0]);e[1]+=b;e[2]+=t;buf+=b;tex+=t;});
 hold.forEach(function(o){var g=o.geometry,k;
 if(g&&g.attributes){for(k in g.attributes)_d3pfAttrBytes(g.attributes[k],seen,acc);_d3pfAttrBytes(g.index,seen,acc);}
