@@ -3045,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='d5b53af';
+var RCG_BUILD='ed39910';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -51618,7 +51618,8 @@ for(k in A){var a=A[k];if(!a||!(a.marked>0||a.redone>0))continue;p.push(k+' '+(a
 ((a.redone|0)?' and '+(a.redone|0)+' more made again before they were drawn':''));}
 return p.length?['let go by the page once drawn: '+p.join(', ')]:[];
 }
-var _D3_CARD_EVERY=5000,_D3_CARD_HOLD=20000,_D3_CARD_TRIES=3,_D3_CARD_SLICE=2500,_D3_CARD_GAP=30;
+var _D3_CARD_EVERY=5000,_D3_CARD_HOLD=20000,_D3_CARD_TRIES=3,_D3_CARD_SLICE=3,_D3_CARD_GAP=30,_D3_CARD_SOON=3000,_D3_CARD_SOONFOR=30000;
+function _d3cardSoon(){var D=(typeof _D3!=='undefined')?_D3:null;if(D)D._cardSoonAt=Date.now();}
 var _D3_CARD_NOCAM=(1<<20)|(1<<21)|(1<<22)|(1<<23)|(1<<24)|(1<<29);
 var _D3_CARD_ST=(typeof WeakMap!=='undefined')?new WeakMap():null;
 var _D3_CARD_THREE=(typeof WeakMap!=='undefined')?new WeakMap():null;
@@ -51659,10 +51660,10 @@ return now-st.since>=_d3cardHold(st.n,hold);
 }
 function _d3cardAcc(){var D=_D3;return D._cardFree||(D._cardFree={sweeps:0,freed:0,bytes:0,MB:0,now:0,nowMB:0,back:0,kept:0,ms:0,slice:0,geos:0,inst:0});}
 function _d3cardWalkNew(S){return {S:S,bc:(typeof _D3!=='undefined'&&_D3)?(_D3.buildCount|0):0,st:[S],vis:[true],G:new Map(),I:new Map(),own:new Map()};}
-function _d3cardWalkOn(W,budget){
+function _d3cardWalkOn(W,budget,until){
 var st=W.st,vis=W.vis,G=W.G,I=W.I,own=W.own,i,k,n=0;
 var put=function(L,key){if(L)for(k=0;k<L.length;k++){var w=own.get(L[k]);own.set(L[k],(w===undefined||w===key)?key:null);}};
-while(st.length&&n<budget){n++;
+while(st.length&&n<budget){if(until>0&&(n&511)===511&&Date.now()>=until)break;n++;
 var o=st.pop(),v=vis.pop()&&o.visible!==false,g=o.geometry,ch=o.children,d=v&&(o.layers.mask&~_D3_CARD_NOCAM)!==0;
 if(g&&g.isBufferGeometry&&(o.isMesh||o.isLine||o.isPoints)&&!o.isSprite){
 var e=G.get(g);
@@ -51681,7 +51682,7 @@ M.forEach(function(e,x){if(!e.d)return;var L=x._listeners&&x._listeners.dispose;
 for(var i=0;i<L.length;i++){if(_d3cardKind(L[i])!==kind)continue;var c=(N.get(L[i])||0)+1;N.set(L[i],c);if(c>bn){bn=c;best=L[i];}}});
 return best;
 }
-function _d3cardPass(M,own,F,now,hold,A){
+function _d3cardPass(M,own,F,now,hold,A,soon){
 var n=0;
 M.forEach(function(e,x){
 var st=_D3_CARD_ST.get(x),L=x._listeners&&x._listeners.dispose,up=!!(L&&L.indexOf(F)>=0);
@@ -51692,7 +51693,7 @@ for(var i=0;i<e.L.length;i++){var u=e.L[i];if(own.get(u)!==x||!_d3cardWhole(u))r
 if(!st){st={since:0,n:0,off:false,back:0,keep:false,mb:0};_D3_CARD_ST.set(x,st);}
 if(st.keep)return;
 if(!(st.since>0)){st.since=now;return;}
-if(!_d3cardDue(st,now,hold))return;
+if(!_d3cardDue(st,now,(soon&&!st.n)?Math.min(hold,soon):hold))return;
 var b=_d3cardBytes(e.L);
 try{F({target:x});}catch(_f){return;}
 st.off=true;st.n++;st.since=0;st.mb=b/1048576;n++;
@@ -51702,10 +51703,11 @@ return n;
 }
 function _d3cardEnd(W,now){
 var D=_D3,A=_d3cardAcc(),hold=(D._cardHoldMs>0)?D._cardHoldMs:_D3_CARD_HOLD,n=0;
+var soon=(D._cardSoonAt>0&&now-D._cardSoonAt>=0&&now-D._cardSoonAt<_D3_CARD_SOONFOR)?_D3_CARD_SOON:0;
 A.sweeps++;A.geos=W.G.size;A.inst=W.I.size;
 var F=_d3cardFn(W.G,'g'),S=_d3cardFn(W.I,'i');
-if(F)n+=_d3cardPass(W.G,W.own,F,now,hold,A);
-if(S)n+=_d3cardPass(W.I,W.own,S,now,hold,A);
+if(F)n+=_d3cardPass(W.G,W.own,F,now,hold,A,soon);
+if(S)n+=_d3cardPass(W.I,W.own,S,now,hold,A,soon);
 A.nowMB=Math.round(A.nowMB*10)/10;
 return n;
 }
@@ -51719,14 +51721,15 @@ var t0=Date.now(),n=_d3cardEnd(_d3cardWalk(_D3.scene),(now>0)?now:t0),A=_d3cardA
 A.ms=Date.now()-t0;A.slice=Math.max(A.slice|0,A.ms);
 return n;
 }
-function _d3cardTick(){
+function _d3cardTick(budget){
 var D=_D3;if(!_d3cardMay()){D._cardW=null;return true;}
 var t0=Date.now(),A=_d3cardAcc();
 if(!D._cardW||D._cardW.S!==D.scene||D._cardW.bc!==(D.buildCount|0))D._cardW=_d3cardWalkNew(D.scene);
-var W=D._cardW,done=_d3cardWalkOn(W,_D3_CARD_SLICE);
-if(done){D._cardW=null;_d3cardEnd(W,Date.now());}
+var W=D._cardW,ended=false;
+if(W.done){D._cardW=null;_d3cardEnd(W,Date.now());ended=true;}
+else W.done=(budget>0)?_d3cardWalkOn(W,budget):_d3cardWalkOn(W,Infinity,t0+_D3_CARD_SLICE);
 var ms=Date.now()-t0;A.slice=Math.max(A.slice|0,ms);A.ms=(W._ms=(W._ms|0)+ms);
-return done;
+return ended;
 }
 function _d3cardOff(g){var st=_D3_CARD_ST&&g?_D3_CARD_ST.get(g):null;return !!(st&&st.off);}
 function _d3cardArm(){
@@ -66270,6 +66273,7 @@ function _d3preTake(){
 if(!window._driftPre||window._driftMapUp)return false;
 window._driftPre=false;window._driftMapUp=true;
 var D=_D3,P=D._pre||(D._pre={}),now=performance.now();P.tap=Math.round(now-(P.t0||now));
+try{if(typeof _d3cardSoon==='function')_d3cardSoon();}catch(_cs){}
 try{if(typeof _RCGLR!=='undefined'&&_RCGLR.t0!=null)_RCGLR.tap=now-_RCGLR.t0;}catch(_lr){}
 var want=null;try{want=__LS.getItem('rcgDriftPattern');}catch(_w){}
 var other=!!(want&&_da&&_da.pattern&&_da.pattern!==want);
