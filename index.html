@@ -3045,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='34dd391';
+var RCG_BUILD='64a1ee3';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -64600,7 +64600,7 @@ if(_D3.trackG){try{_D3.trackG.traverse(function(o){if(typeof _d3gpuFree==='funct
 try{if(_D3.mergedMesh){_D3.mergedMesh.geometry=new T.BufferGeometry();_D3.mergedMesh=null;}}catch(_mm9){}
 try{if(typeof _d3buildLetGo==='function')_d3buildLetGo(!_inc);}catch(_lg9){}
 var g=new T.Group();_D3.trackG=g;sc.add(g);_D3.roadsG=new T.Group();g.add(_D3.roadsG);_D3.glows=[];_D3.trackLights=[];_D3._lkNight=[];_D3._lkGround=null; _D3._poolGain=null; _D3.lampGeo=null;_D3.lampMats=null;_D3.billboards=[];_D3.traffic=[];_D3.pulse3d=[];_D3.depots=[];_D3.gardens=[];_D3.waterM=[];_D3._bldWater=[]; _D3.cityBlocks=[];_D3.depotsReady=false;_D3.smoke3d=[];_D3.flags=[];_D3.spin3d=[];_D3.movers=[];_D3.boats3d=[];_D3.boatObstacles=[];_D3.bldMeshes=[];_D3.stoplights=[];_D3.markerOrbs=[];_D3.markerNodes=[];_D3.markerHandles=[];_D3._mkM=null;_D3.aircraft3d=[];if(_da.aircraft===false){if(_D3._fleetObjs&&_D3._fleetObjs.length){_D3._fleetObjs.forEach(function(fo){if(fo&&fo.obj&&fo.obj.parent)fo.obj.parent.remove(fo.obj);});}}else if(_D3._fleetObjs&&_D3._fleetObjs.length){_D3._fleetObjs.forEach(function(fo){if(fo.obj&&!fo.obj.parent)_D3.scene.add(fo.obj);_D3.aircraft3d.push(fo);});}_D3.lakeWaves=null;_D3.saltPts=[];_D3.saltFoam=[];_D3.saltN=0;_D3.falls=[];_D3.walkers=[];_D3.puffs3d=[];_D3.rapids=[];_D3.riverFall=[];_D3.angler=[];_D3.lakeLife=[];_D3.lakeFauna=[];_D3._regMark={};
-_D3.crossings=[];if(_da.aircraft!==false){if(!_da.fleet||Object.keys(_da.fleet).length===0){try{var _fls=__LS.getItem('rcgFleet');_da.fleet=_fls?JSON.parse(_fls):{};}catch(e){}}if(!_da.fleet||Object.keys(_da.fleet).length===0)_da.fleet={"fighter":true,"biplane":true,"bizjet":true,"bheli":true,"transport":true};}_D3.roadGraph=null;_D3.trains=[];_D3.carLightRigs=[];_D3.parkRides=[];_D3.tire=null;_D3.skid=null;_D3.tireI=0;_D3.skidI=0;_D3.skidN=0;_D3.flow=[];_D3.fish=[];_D3.fishShoals=[];_D3.riverLife=[];_D3.streamLife=[];_D3.streamFoam=[];_D3.streamRings=[];_D3.streams=[];_D3.streamHandles=[]; _D3.matches=[]; _D3.rpgSites=[]; try{if(_D3.ride)_D3.ride.obj=null;}catch(_rd9){}_D3.riverShoals=[];_D3.riverPath=null;_D3.lakePts=null;_D3.lakePtsExtra=[];_D3.trkCarve=[];_D3.sidewalks=[];
+_D3.crossings=[];if(_da.aircraft!==false)_da.fleet=_d3mapFleet(_da); _D3.roadGraph=null;_D3.trains=[];_D3.carLightRigs=[];_D3.parkRides=[];_D3.tire=null;_D3.skid=null;_D3.tireI=0;_D3.skidI=0;_D3.skidN=0;_D3.flow=[];_D3.fish=[];_D3.fishShoals=[];_D3.riverLife=[];_D3.streamLife=[];_D3.streamFoam=[];_D3.streamRings=[];_D3.streams=[];_D3.streamHandles=[]; _D3.matches=[]; _D3.rpgSites=[]; try{if(_D3.ride)_D3.ride.obj=null;}catch(_rd9){}_D3.riverShoals=[];_D3.riverPath=null;_D3.lakePts=null;_D3.lakePtsExtra=[];_D3.trkCarve=[];_D3.sidewalks=[];
 try{if(typeof _d3claimLinesReset==='function')_d3claimLinesReset();}catch(_lr8){}
 try{if(typeof _d3fallsReset==='function')_d3fallsReset();}catch(_fr8){}
 try{_D3._mapInv='stored \u2014 rocks:'+((_da.rocks&&_da.rocks.length)||0)+' scenery:'+((_da.scenery&&_da.scenery.length)||0)+' mtn:'+((_da.mountains&&_da.mountains.length)||0)+' lamps:'+((_da.lamps&&_da.lamps.length)||0)+' signs:'+((_da.signs&&_da.signs.length)||0)+' bldgs:'+((_da.village&&_da.village.length)||0)+' rail:'+((_da.rail&&_da.rail.length)||0);if(window.console&&console.log)console.log('[RC Garage] '+_D3._mapInv);}catch(_mie){}var m=_d3map();if(!m){_D3.path=null;_D3.cars=[];
@@ -98261,9 +98261,13 @@ var h=_D3._rwyUse;if(!h)return;
 var using=h.ops&&/^(hold|lineup|roll|climb|circuit|rollout|exit)$/.test(h.ops.st)&&(list||[]).indexOf(h)>=0;
 if(!using)_D3._rwyUse=null;
 }
+function _d3fleetAsBuilt(){
+if(typeof _d3mapFleet!=='function'||(typeof window!=='undefined'&&window._HW_NO_FLEET_AS_BUILT))return false;
+return !(typeof _D3!=='undefined'&&_D3&&_D3._noFleetAsBuilt);
+}
 function _d3fleetSig(){
 if(typeof _da==='undefined'||!_da||_da.aircraft===false||typeof DRIFT_FLEET==='undefined')return 'off';
-var F=_da.fleet||{},out=[],i;
+var F=(_d3fleetAsBuilt()?_d3mapFleet(_da):_da.fleet)||{},out=[],i;
 for(i=0;i<DRIFT_FLEET.length;i++){var f=DRIFT_FLEET[i];if(f&&F[f.id])out.push([f.id,f.base||'',f.body||'',f.accent||'',
 (typeof driftAirSizeGet==='function')?driftAirSizeGet(f.id):1].join(':'));}
 return out.join('|');
