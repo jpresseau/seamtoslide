@@ -3045,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='6895e39';
+var RCG_BUILD='d5b53af';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -51618,6 +51618,128 @@ for(k in A){var a=A[k];if(!a||!(a.marked>0||a.redone>0))continue;p.push(k+' '+(a
 ((a.redone|0)?' and '+(a.redone|0)+' more made again before they were drawn':''));}
 return p.length?['let go by the page once drawn: '+p.join(', ')]:[];
 }
+var _D3_CARD_EVERY=5000,_D3_CARD_HOLD=20000,_D3_CARD_TRIES=3,_D3_CARD_SLICE=2500,_D3_CARD_GAP=30;
+var _D3_CARD_NOCAM=(1<<20)|(1<<21)|(1<<22)|(1<<23)|(1<<24)|(1<<29);
+var _D3_CARD_ST=(typeof WeakMap!=='undefined')?new WeakMap():null;
+var _D3_CARD_THREE=(typeof WeakMap!=='undefined')?new WeakMap():null;
+var _D3_CARD_IDLE=(typeof WeakMap!=='undefined')?new WeakMap():null;
+function _d3cardOn(){
+var D=(typeof _D3!=='undefined')?_D3:null;if(!D||D._noCardFree||!_D3_CARD_ST)return false;if(D._cardFreeForce)return true;
+try{return typeof _d3devTier==='function'&&_d3devTier()<2;}catch(_t){return false;}
+}
+function _d3cardKind(fn){
+if(typeof fn!=='function')return '';var c=_D3_CARD_THREE&&_D3_CARD_THREE.get(fn);if(c!=null)return c;
+var s='';try{s=Function.prototype.toString.call(fn);}catch(_s){}
+c=(s.indexOf('releaseStatesOfGeometry')>=0)?'g':(s.indexOf('.instanceMatrix')>=0&&s.indexOf('removeEventListener')>=0&&s.length<400)?'i':'';
+if(_D3_CARD_THREE)_D3_CARD_THREE.set(fn,c);return c;
+}
+function _d3cardBufs(g){
+if(!g||!g.attributes||g.isInstancedBufferGeometry)return null;
+if(g.morphAttributes){for(var m in g.morphAttributes)if(g.morphAttributes[m]&&g.morphAttributes[m].length)return null;}
+var L=[],k,a;for(k in g.attributes){a=g.attributes[k];if(!a)continue;if(a.isInstancedBufferAttribute)return null;L.push(a.isInterleavedBufferAttribute?a.data:a);}
+if(g.index)L.push(g.index);
+return L.length?L:null;
+}
+function _d3cardWhole(u){
+if(!u||!u.array||u._rGo||u._rGone||u._rMark)return false;
+if(u.onUploadCallback&&!_d3cardIdleCb(u.onUploadCallback))return false;
+var w=u.isInterleavedBuffer?u.stride:(u.itemSize||1);
+return u.array.length>=(u.count|0)*w;
+}
+function _d3cardIdleCb(fn){
+if(typeof fn!=='function')return true;var c=_D3_CARD_IDLE&&_D3_CARD_IDLE.get(fn);if(c!=null)return c;
+var s='';try{s=Function.prototype.toString.call(fn).replace(/\s+/g,'');}catch(_s){}
+c=/^function[\w$]*\(\)\{\}$/.test(s)||s==='()=>{}';if(_D3_CARD_IDLE)_D3_CARD_IDLE.set(fn,c);return c;
+}
+function _d3cardBytes(L){var n=0,i;for(i=0;L&&i<L.length;i++){var u=L[i],w=u.isInterleavedBuffer?u.stride:(u.itemSize||1);n+=(u.count|0)*w*((u.array&&u.array.BYTES_PER_ELEMENT)||4);}return n;}
+function _d3cardHold(n,hold){return hold*Math.pow(2,Math.min(n|0,8));}
+function _d3cardDue(st,now,hold){
+if(!st||st.keep||st.off||!(st.since>0))return false;
+return now-st.since>=_d3cardHold(st.n,hold);
+}
+function _d3cardAcc(){var D=_D3;return D._cardFree||(D._cardFree={sweeps:0,freed:0,bytes:0,MB:0,now:0,nowMB:0,back:0,kept:0,ms:0,slice:0,geos:0,inst:0});}
+function _d3cardWalkNew(S){return {S:S,bc:(typeof _D3!=='undefined'&&_D3)?(_D3.buildCount|0):0,st:[S],vis:[true],G:new Map(),I:new Map(),own:new Map()};}
+function _d3cardWalkOn(W,budget){
+var st=W.st,vis=W.vis,G=W.G,I=W.I,own=W.own,i,k,n=0;
+var put=function(L,key){if(L)for(k=0;k<L.length;k++){var w=own.get(L[k]);own.set(L[k],(w===undefined||w===key)?key:null);}};
+while(st.length&&n<budget){n++;
+var o=st.pop(),v=vis.pop()&&o.visible!==false,g=o.geometry,ch=o.children,d=v&&(o.layers.mask&~_D3_CARD_NOCAM)!==0;
+if(g&&g.isBufferGeometry&&(o.isMesh||o.isLine||o.isPoints)&&!o.isSprite){
+var e=G.get(g);
+if(!e){e={d:false,L:_d3cardBufs(g)};G.set(g,e);put(e.L,g);}
+if(d)e.d=true;
+if(o.isInstancedMesh&&o.instanceMatrix&&!I.has(o)){var q={d:d,L:o.instanceColor?[o.instanceMatrix,o.instanceColor]:[o.instanceMatrix]};I.set(o,q);put(q.L,o);}
+}
+if(ch)for(i=0;i<ch.length;i++){st.push(ch[i]);vis.push(v);}
+}
+return !st.length;
+}
+function _d3cardWalk(S){var W=_d3cardWalkNew(S);_d3cardWalkOn(W,Infinity);return W;}
+function _d3cardFn(M,kind){
+var N=new Map(),best=null,bn=0;kind=kind||'g';
+M.forEach(function(e,x){if(!e.d)return;var L=x._listeners&&x._listeners.dispose;if(!L)return;
+for(var i=0;i<L.length;i++){if(_d3cardKind(L[i])!==kind)continue;var c=(N.get(L[i])||0)+1;N.set(L[i],c);if(c>bn){bn=c;best=L[i];}}});
+return best;
+}
+function _d3cardPass(M,own,F,now,hold,A){
+var n=0;
+M.forEach(function(e,x){
+var st=_D3_CARD_ST.get(x),L=x._listeners&&x._listeners.dispose,up=!!(L&&L.indexOf(F)>=0);
+if(st&&st.off&&up){st.off=false;st.back++;A.back++;A.now--;A.nowMB=Math.max(0,A.nowMB-st.mb);if(st.back>=_D3_CARD_TRIES&&!st.keep){st.keep=true;A.kept++;}}
+if(e.d){if(st)st.since=0;return;}
+if(!up||!e.L)return;
+for(var i=0;i<e.L.length;i++){var u=e.L[i];if(own.get(u)!==x||!_d3cardWhole(u))return;}
+if(!st){st={since:0,n:0,off:false,back:0,keep:false,mb:0};_D3_CARD_ST.set(x,st);}
+if(st.keep)return;
+if(!(st.since>0)){st.since=now;return;}
+if(!_d3cardDue(st,now,hold))return;
+var b=_d3cardBytes(e.L);
+try{F({target:x});}catch(_f){return;}
+st.off=true;st.n++;st.since=0;st.mb=b/1048576;n++;
+A.freed++;A.bytes+=b;A.MB=Math.round(A.bytes/104857.6)/10;A.now++;A.nowMB+=st.mb;
+});
+return n;
+}
+function _d3cardEnd(W,now){
+var D=_D3,A=_d3cardAcc(),hold=(D._cardHoldMs>0)?D._cardHoldMs:_D3_CARD_HOLD,n=0;
+A.sweeps++;A.geos=W.G.size;A.inst=W.I.size;
+var F=_d3cardFn(W.G,'g'),S=_d3cardFn(W.I,'i');
+if(F)n+=_d3cardPass(W.G,W.own,F,now,hold,A);
+if(S)n+=_d3cardPass(W.I,W.own,S,now,hold,A);
+A.nowMB=Math.round(A.nowMB*10)/10;
+return n;
+}
+function _d3cardMay(){
+var D=(typeof _D3!=='undefined')?_D3:null;if(!_d3cardOn()||!D.scene||!D.ren)return false;
+return !(D._building||D._buildPending||(typeof _d3buildBusy==='function'&&_d3buildBusy()));
+}
+function _d3cardSweep(now){
+if(!_d3cardMay())return 0;
+var t0=Date.now(),n=_d3cardEnd(_d3cardWalk(_D3.scene),(now>0)?now:t0),A=_d3cardAcc();
+A.ms=Date.now()-t0;A.slice=Math.max(A.slice|0,A.ms);
+return n;
+}
+function _d3cardTick(){
+var D=_D3;if(!_d3cardMay()){D._cardW=null;return true;}
+var t0=Date.now(),A=_d3cardAcc();
+if(!D._cardW||D._cardW.S!==D.scene||D._cardW.bc!==(D.buildCount|0))D._cardW=_d3cardWalkNew(D.scene);
+var W=D._cardW,done=_d3cardWalkOn(W,_D3_CARD_SLICE);
+if(done){D._cardW=null;_d3cardEnd(W,Date.now());}
+var ms=Date.now()-t0;A.slice=Math.max(A.slice|0,ms);A.ms=(W._ms=(W._ms|0)+ms);
+return done;
+}
+function _d3cardOff(g){var st=_D3_CARD_ST&&g?_D3_CARD_ST.get(g):null;return !!(st&&st.off);}
+function _d3cardArm(){
+var D=(typeof _D3!=='undefined')?_D3:null;if(!D||D._cardT||!_d3cardOn())return false;
+var go=function(){var next=_D3_CARD_EVERY;try{if(!(typeof document!=='undefined'&&document.hidden)&&!_d3cardTick())next=_D3_CARD_GAP;}catch(_s){D._cardW=null;}D._cardT=setTimeout(go,next);};
+D._cardT=setTimeout(go,_D3_CARD_EVERY);
+return true;
+}
+function _d3cardFormat(A){
+if(!A||!(A.freed>0))return [];
+return ['the graphics card let go of what stayed undrawn: '+(A.now|0)+' geometries ('+(+A.nowMB||0).toFixed(1)+' MB) now, '+(A.freed|0)+' in all ('+(+A.MB||0).toFixed(1)+
+' MB), '+(A.back|0)+' drawn again'+((A.kept|0)?', '+(A.kept|0)+' kept for good':'')+'; a sweep '+(A.ms|0)+' ms over '+(A.geos|0)+' geometries, its longest slice '+(A.slice|0)+' ms'];
+}
 var _D3_MODEL_LETGO={kinds:['aircraft/','harbour/','airfield/'],welded:{glbMerged:1,glbOnHost:1,glbFinish:1},drop:{normal:1,uv:1,uv2:1,tangent:1}};
 function _d3modelLetGoOn(){
 var D=(typeof _D3!=='undefined')?_D3:null;if(!D||D._noModelLetGo)return false;if(D._modelLetGoForce)return true;
@@ -65313,7 +65435,7 @@ if(_bw8)_D3._bldWetSaid=_bw8.n;
 }catch(_bws){}
 try{if(typeof _d3bldClaimPlinths==='function')_d3bldClaimPlinths();}catch(_bcp){}
 try{if(typeof _d3bldSettle==='function')_d3bldSettle();}catch(_bse){}
-try{if(typeof _d3loadOkLater==='function')_d3loadOkLater();else{if(typeof _rcgGfxOk==='function')_rcgGfxOk();if(typeof _d3gfxOk==='function')_d3gfxOk();}}catch(_gok){}
+try{if(typeof _d3loadOkLater==='function')_d3loadOkLater();else{if(typeof _rcgGfxOk==='function')_rcgGfxOk();if(typeof _d3gfxOk==='function')_d3gfxOk();}}catch(_gok){}try{if(typeof _d3cardArm==='function')_d3cardArm();}catch(_cfa){}
 try{_D3.startHandles=[];if(_da&&_da.startMode&&typeof _d3startHandle3D==='function'&&_D3.trackG)_d3startHandle3D(_D3.trackG,_d3map());}catch(_shb){}
 if(window._rcgCrumb)_rcgCrumb('rebuild-END '+Math.round(_D3._lastBuildMs)+'ms');
 try{
@@ -106542,7 +106664,7 @@ progs:(D.ren&&D.ren.info&&D.ren.info.programs)?D.ren.info.programs.length:0,
 models:_RCGLR.models.map(function(m){var o={};for(var k in m)o[k]=m[k];o.kb=res[m.u]||0;return o;}),
 lt:(t0==null)?[]:_RCGLR.lt.filter(function(x){return x[0]>=t0;}),keep:(typeof _d3keepLine==='function')?_d3keepLine():''};
 if(t0!=null)d.stalls=_d3lrStalls(_RCGLR.stalls,t0,_RCGLR.lt,_RCGLR.vis);
-var txt=_d3lrFormat(d);try{var _cx=_d3ctxFormat(_RCGCTX.log,_RCGCTX.before,t0||0);if(_cx.length)txt+='\n'+_cx.join('\n');}catch(_cx9){}try{var _kx=_d3killFormat(JSON.parse(window.__LS.getItem('hwKilled')||'[]'));if(_kx.length)txt+='\n'+_kx.join('\n');}catch(_kx9){}try{if(typeof _d3reefLetGoFormat==='function'){var _rx=_d3reefLetGoFormat(_D3._reefLetGo,_D3._reefAt,(typeof _d3reefPlaceTotal==='function')?_d3reefPlaceTotal():0);if(_rx.length)txt+='\n'+_rx.join('\n');}}catch(_rx9){}try{if(typeof _d3cyLetGoFormat==='function'){var _cy=_d3cyLetGoFormat(_D3._canyonLetGo);if(_cy.length)txt+='\n'+_cy.join('\n');}}catch(_cy9){}try{if(typeof _d3ownLetGoFormat==='function'){var _ow=_d3ownLetGoFormat(_D3._ownLetGo);if(_ow.length)txt+='\n'+_ow.join('\n');}}catch(_ow9){}try{if(typeof _d3modelLetGoFormat==='function'){var _ml=_d3modelLetGoFormat(_D3._modelLetGo);if(_ml.length)txt+='\n'+_ml.join('\n');}}catch(_ml9){}
+var txt=_d3lrFormat(d);try{var _cx=_d3ctxFormat(_RCGCTX.log,_RCGCTX.before,t0||0);if(_cx.length)txt+='\n'+_cx.join('\n');}catch(_cx9){}try{var _kx=_d3killFormat(JSON.parse(window.__LS.getItem('hwKilled')||'[]'));if(_kx.length)txt+='\n'+_kx.join('\n');}catch(_kx9){}try{if(typeof _d3reefLetGoFormat==='function'){var _rx=_d3reefLetGoFormat(_D3._reefLetGo,_D3._reefAt,(typeof _d3reefPlaceTotal==='function')?_d3reefPlaceTotal():0);if(_rx.length)txt+='\n'+_rx.join('\n');}}catch(_rx9){}try{if(typeof _d3cyLetGoFormat==='function'){var _cy=_d3cyLetGoFormat(_D3._canyonLetGo);if(_cy.length)txt+='\n'+_cy.join('\n');}}catch(_cy9){}try{if(typeof _d3ownLetGoFormat==='function'){var _ow=_d3ownLetGoFormat(_D3._ownLetGo);if(_ow.length)txt+='\n'+_ow.join('\n');}}catch(_ow9){}try{if(typeof _d3modelLetGoFormat==='function'){var _ml=_d3modelLetGoFormat(_D3._modelLetGo);if(_ml.length)txt+='\n'+_ml.join('\n');}}catch(_ml9){}try{if(typeof _d3cardFormat==='function'){var _cf=_d3cardFormat(_D3._cardFree);if(_cf.length)txt+='\n'+_cf.join('\n');}}catch(_cf9){}
 try{console.log(txt);}catch(_c){}
 return txt;
 }
@@ -106844,8 +106966,9 @@ var seen=new Set(),seenT=new Set(),by={},buf=0,tex=0,th=0,acc={held:0},O0=_RCGPF
 try{
 D.scene.traverse(function(o){var g=o.geometry,M=o.material;if(!g&&!M)return;var b=0,t=0,k;
 if(o.userData&&o.userData.forestHold){hold.push(o);return;}
-if(g&&g.attributes){for(k in g.attributes)b+=_d3pfAttrBytes(g.attributes[k],seen,acc);b+=_d3pfAttrBytes(g.index,seen,acc);}
-if(o.isInstancedMesh){b+=_d3pfAttrBytes(o.instanceMatrix,seen,acc);b+=_d3pfAttrBytes(o.instanceColor,seen,acc);}
+if(g&&g.attributes){var gb=0;for(k in g.attributes)gb+=_d3pfAttrBytes(g.attributes[k],seen,acc);gb+=_d3pfAttrBytes(g.index,seen,acc);
+if(!(typeof _d3cardOff==='function'&&_d3cardOff(g)))b+=gb;}
+if(o.isInstancedMesh){var ib=_d3pfAttrBytes(o.instanceMatrix,seen,acc)+_d3pfAttrBytes(o.instanceColor,seen,acc);if(!(typeof _d3cardOff==='function'&&_d3cardOff(o)))b+=ib;}
 (Array.isArray(M)?M:[M]).forEach(function(m){if(!m)return;for(var i=0;i<_D3_PF_TEXKEYS.length;i++){var x=m[_D3_PF_TEXKEYS[i]];
 if(x&&x.isTexture&&!x.isRenderTargetTexture&&!seenT.has(x)){seenT.add(x);t+=_d3pfTexBytes(x);th+=_d3pfTexHeld(x);}}
 var u=m.uniforms;if(u)for(k in u){var v=u[k]&&u[k].value;if(v&&v.isTexture&&!seenT.has(v)){seenT.add(v);t+=_d3pfTexBytes(v);th+=_d3pfTexHeld(v);}}});
