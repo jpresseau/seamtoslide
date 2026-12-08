@@ -3045,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='ae0d137';
+var RCG_BUILD='9c3e5dd';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -49104,7 +49104,7 @@ if(C&&C.k===k)return C.L;
 var L=(typeof _d3drawnH==='function')?_d3shadowLandOf(cx,cz,half,_d3drawnH,_D3_SH_LANDN):null;
 D._shLand={k:k,L:L};return L;
 }
-var _D3_CAMG={trunkR:0.06,pad:0.05,minT:0.15,gnd:0.05,steps:8,out:2.2,cell:1,most:4096};
+var _D3_CAMG={trunkR:0.06,pad:0.05,minT:0.15,gnd:0.05,steps:8,out:2.2,cell:1,most:4096,cells:4194304};
 function _d3camClearOf(f,c,S,P,g,K,GS,GP){
 K=K||_D3_CAMG;var dx=c.x-f.x,dy=c.y-f.y,dz=c.z-f.z,a=dx*dx+dy*dy+dz*dz,L=Math.sqrt(a),t=1,i,q;if(!(L>1e-6))return 1;
 var mx=Math.min(f.x,c.x),Mx=Math.max(f.x,c.x),mz=Math.min(f.z,c.z),Mz=Math.max(f.z,c.z);
@@ -49125,16 +49125,24 @@ return (t>=1)?1:Math.max(K.minT,t-K.pad/L);
 }
 var _D3_CAMG_BUF=[[],[]];
 function _d3camGrid(A,st,zo,ro,cell){
-var M=new Map(),n=A?A.length:0,r=0,i;
-for(i=0;i+zo<n;i+=st){var k=(Math.floor(A[i]/cell)+32768)*65536+(Math.floor(A[i+zo]/cell)+32768),L=M.get(k);if(L)L.push(i);else M.set(k,[i]);
-if(ro>0&&A[i+ro]>r)r=A[i+ro];}
-return {cell:cell,r:r,m:M};
+var n=A?A.length:0,r=0,m=0,i,x,z,x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity,cap=(_D3_CAMG.cells>0)?_D3_CAMG.cells:4194304;
+for(i=0;i+zo<n;i+=st){x=A[i];z=A[i+zo];if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;m++;if(ro>0&&A[i+ro]>r)r=A[i+ro];}
+if(!m)return {cell:cell,r:r,x0:0,z0:0,nx:0,nz:0,off:new Int32Array(1),idx:new Int32Array(0)};
+var cx0,cz0,nx,nz;
+for(;;){cx0=Math.floor(x0/cell);cz0=Math.floor(z0/cell);nx=Math.floor(x1/cell)-cx0+1;nz=Math.floor(z1/cell)-cz0+1;if(nx*nz<=cap)break;cell*=2;}
+var nc=nx*nz,off=new Int32Array(nc+1),idx=new Int32Array(m),at,k;
+for(i=0;i+zo<n;i+=st){k=(Math.floor(A[i]/cell)-cx0)*nz+(Math.floor(A[i+zo]/cell)-cz0);off[k+1]++;}
+for(k=0;k<nc;k++)off[k+1]+=off[k];
+at=off.slice(0,nc);
+for(i=0;i+zo<n;i+=st){k=(Math.floor(A[i]/cell)-cx0)*nz+(Math.floor(A[i+zo]/cell)-cz0);idx[at[k]++]=i;}
+return {cell:cell,r:r,x0:cx0,z0:cz0,nx:nx,nz:nz,off:off,idx:idx};
 }
 function _d3camNear(G,mx,Mx,mz,Mz,g,out){
-var c=G.cell,x0=Math.floor((mx-g)/c),x1=Math.floor((Mx+g)/c),z0=Math.floor((mz-g)/c),z1=Math.floor((Mz+g)/c),x,z,j;
+var c=G.cell,x0=Math.floor((mx-g)/c),x1=Math.floor((Mx+g)/c),z0=Math.floor((mz-g)/c),z1=Math.floor((Mz+g)/c),x,z,j,k,e;
 if((x1-x0+1)*(z1-z0+1)>_D3_CAMG.most)return null;
 out.length=0;
-for(x=x0;x<=x1;x++)for(z=z0;z<=z1;z++){var L=G.m.get((x+32768)*65536+(z+32768));if(L)for(j=0;j<L.length;j++)out.push(L[j]);}
+var ax=Math.max(x0,G.x0),bx=Math.min(x1,G.x0+G.nx-1),az=Math.max(z0,G.z0),bz=Math.min(z1,G.z0+G.nz-1),O=G.off,I=G.idx;
+for(x=ax;x<=bx;x++){var row=(x-G.x0)*G.nz-G.z0;for(z=az;z<=bz;z++){k=row+z;e=O[k+1];for(j=O[k];j<e;j++)out.push(I[j]);}}
 return out;
 }
 function _d3camCrowns(){
