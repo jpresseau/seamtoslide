@@ -80819,14 +80819,14 @@ function _d3pkOneMat(){
 if(_D3_PK_ONEM)return _D3_PK_ONEM;var T=window.THREE;
 return (_D3_PK_ONEM=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,skinning:true,roughness:0.78,metalness:0}));
 }
-function _d3pkOne(kind,dress){
+function _d3pkOne(kind,dress,o){
 var T=window.THREE;if(_d3pkOff()||!T||!T.AnimationMixer||!_D3_PK.key[kind])return null;
 if(!_d3pkReady(kind)){_d3pkLoad(kind);return null;}
 var O=_d3pkOneGeo(kind,kind==='woman');if(!O)return null;
 var E=_D3GLB[_D3_PK.key[kind]],mdl=_d3mrClone(E.scene),grp=new T.Group(),piv=new T.Group(),skn=null,rm=[];
 mdl.traverse(function(o){if(o.isSkinnedMesh){if(o.name==='skin')skn=o;rm.push(o);}});if(!skn)return null;
 var g=new T.BufferGeometry(),a=O.g.attributes;['position','normal','skinIndex','skinWeight'].forEach(function(k){g.setAttribute(k,a[k]);});g.setIndex(O.g.index);
-var hx=function(c){var x=(typeof _rwDeepCol==='function')?_rwDeepCol(c):null;return x&&x.getHex?x.getHex():c;};
+var hx=(o&&o.flat)?function(c){return c;}:function(c){var x=(typeof _rwDeepCol==='function')?_rwDeepCol(c):null;return x&&x.getHex?x.getHex():c;};
 g.setAttribute('color',new T.BufferAttribute(_d3pkOneCols(O.parts,O.n,dress||_d3pkDress(null),hx),3,true));
 var m=new T.SkinnedMesh(g,_d3pkOneMat());m.name='person';m.bind(skn.skeleton,skn.bindMatrix);m.position.copy(skn.position);m.quaternion.copy(skn.quaternion);m.scale.copy(skn.scale);
 m.frustumCulled=false;m.castShadow=true;skn.parent.add(m);
@@ -89409,7 +89409,7 @@ view:'third',yaw:0,pitch:-0.16,M:M,near:null,link:null,act:null,go:null,gait:{po
 H.P.h=(typeof rec.h==='number')?rec.h:0;
 var p=_d3meFigure(M);H.p=p;H.obj=p.grp;H.rig=_d3pRig(p.grp);if(H.rig)H.rig.nextE=1e9;p.grp.userData.noMerge=true;_D3.scene.add(p.grp);
 _D3.follow=false;_D3.spin=false;
-_d3abCamera();_d3abHUD(true);_d3abPlace(0,0);
+_d3abCamera();_d3abHUD(true);_d3abPlace(0,0);try{_d3abFolkIn(H);}catch(_fi){}
 try{_D3._lodZ=null;if(typeof _d3lodApply==='function')_d3lodApply(true);}catch(_lo){}
 if(H.host){try{showToast(H.host.hi(H),5200);}catch(_hh){}return;}
 var n=_d3abSeen(W.id),said=W.K.n+(W.K.kind&&W.K.kind!==W.K.n?' ('+W.K.kind.toLowerCase()+')':'');
@@ -89418,6 +89418,7 @@ try{showToast('Welcome aboard the '+said+'! Walk with the pads or WASD — 📋 
 function _d3abEnd(){
 var H=_D3&&_D3.aboard;if(!H||!H.on)return;H.on=false;
 try{_d3abActEnd();}catch(_a){}
+try{_d3abFolkOut(H);}catch(_fo){}
 if(H.obj&&H.obj.parent)H.obj.parent.remove(H.obj);H.obj=null;H.p=null;H.rig=null;
 try{if(typeof _d3meSave==='function')_d3meSave();}catch(_s){}
 _d3abHUD(false);
@@ -89443,6 +89444,7 @@ if((_D3.me&&_D3.me.on)||(_D3.pilot&&_D3.pilot.on)||(_D3.fly&&_D3.fly.on)||(_D3.d
 if(!_d3abHeld(H)){if(!H.host)try{showToast('The ship has gone from the water — back to the map.');}catch(_t){}_d3abEnd();return;}
 if(!H.obj||!H.obj.parent){var p=_d3meFigure(H.M);H.p=p;H.obj=p.grp;H.rig=_d3pRig(p.grp);_D3.scene.add(p.grp);}
 dt=Math.min(dt||0,0.1);
+if(!H.host){try{_d3abFolkStep(H,dt);}catch(_fs){}}
 if(H.src==='key')_d3abKeysIn(H);
 var W=H.W,G=W.G,P=H.P,u=W.u,busy=!!(H.act&&H.act.t!=='walkto'&&!H.act.res);
 if(H.go&&!(H.in.fwd||H.in.turn)&&!busy)_d3abGoStep(H,dt);
@@ -89540,6 +89542,89 @@ function _d3abDown(e){var H=_D3.aboard;if(!H||!H.on)return false;H.drag={x:e.cli
 function _d3abMoveP(e){var H=_D3.aboard;if(!H||!H.on||!H.drag)return false;var g=H.drag;
 H.yaw=g.yaw-(e.clientX-g.x)*0.006;H.pitch=Math.max(-1.1,Math.min(0.6,g.pitch-(e.clientY-g.y)*0.005));return true;}
 function _d3abUpP(){var H=_D3.aboard;if(!H||!H.on||!H.drag)return false;H.drag=null;return true;}
+var _D3_AB_FOLK={who:/^(guest_|crew|swimmer|hot_tub_bather|skipper)/i,stand:0.8,sit:0.5,walk:0.25};
+function _d3abFolkPose(h,tall){var r=h/(tall||1.76);return r>=_D3_AB_FOLK.stand?'stand':(r>=_D3_AB_FOLK.sit?'sit':null);}
+function _d3abFolkFace(lx,lz,rx,rz){var dx=rx-lx,dz=rz-lz;if(dx*dx+dz*dz<1e-8)return null;return Math.atan2(dx,dz);}
+function _d3abFolkSide(nm){var s=/(_l|_left|L)(_m)?$|_l_/.test(nm)?'l':(/(_r|_right|R)(_m)?$|_r_/.test(nm)?'r':'');
+return {s:s,k:/shoulder|arm/i.test(nm)?2:(/leg|thigh|knee|boot|foot/i.test(nm)?1:0)};}
+function _d3abFolkCols(P){
+var sk=null,top=null,tk=-1,legs=null,lk=-1,i,p;
+for(i=0;i<P.length;i++)if(/(^|[^a-z])skin([^a-z]|$)/i.test(P[i].mat||''))sk=P[i].c;
+if(sk==null)for(i=0;i<P.length;i++)if(/(^|[^a-z])(skin|head|face|hands?)([^a-z]|$)/i.test(P[i].n)){sk=P[i].c;break;}
+for(i=0;i<P.length;i++){p=P[i];if(sk!=null&&p.c===sk)continue;
+if(p.y>=0.45){if(p.k>tk){tk=p.k;top=p.c;}}else if(p.k>lk){lk=p.k;legs=p.c;}}
+return {skin:sk,top:top,legs:(legs!=null)?legs:top};
+}
+function _d3abFolkDice(name){var s=7;for(var i=0;i<name.length;i++)s=(s*31+name.charCodeAt(i))%2147483646;s=s+1;
+return function(){s=(s*48271)%2147483647;return (s-1)/2147483646;};}
+function _d3abFolkOf(W,sc){
+if(W._folk)return W._folk;var T=window.THREE,out=[],re=_D3_AB_FOLK.who;if(!sc||!T){W._folk=out;return out;}
+sc.updateMatrixWorld(true);var b=new T.Box3(),p=new T.Vector3(),q=new T.Quaternion(),s=new T.Vector3(),e=new T.Euler();
+sc.traverse(function(o){if(!o.name||!re.test(o.name)||(o.parent&&o.parent.name&&re.test(o.parent.name)))return;
+b.setFromObject(o);if(b.isEmpty())return;o.matrixWorld.decompose(p,q,s);e.setFromQuaternion(q,'YXZ');
+var parts=[],S={l2:null,r2:null,l1:null,r1:null},y0=b.min.y,hh=Math.max(1e-6,b.max.y-b.min.y),pb=new T.Box3();o.traverse(function(c){var nm=c.name||'';
+if(c.isMesh&&c.material&&!Array.isArray(c.material)&&c.material.color&&c.geometry&&c.geometry.attributes.position){pb.setFromObject(c);
+parts.push({n:nm,c:c.material.color.getHex(),mat:c.material.name||'',y:((pb.min.y+pb.max.y)/2-y0)/hh,k:c.geometry.attributes.position.count});}
+if(c===o)return;var sd=_d3abFolkSide(nm);if(sd.s&&sd.k&&!S[sd.s+sd.k])S[sd.s+sd.k]=c.getWorldPosition(new T.Vector3());});
+var L=S.l2&&S.r2?S.l2:S.l1,R=S.l2&&S.r2?S.r2:S.r1,face=(L&&R)?_d3abFolkFace(L.x,L.z,R.x,R.z):null;
+out.push({n:o.name,x:p.x,y:b.min.y,z:p.z,top:b.max.y,ry:(face!=null)?face:e.y,h:hh*W.mpu,cols:_d3abFolkCols(parts)});});
+out.forEach(function(r){r.pose=_d3abFolkPose(r.h,_D3_PK.tall.man);if(r.pose==='sit')r.seat=_d3abFolkSeat(sc,r);});
+W._folk=out;return out;
+}
+function _d3abFolkSeat(sc,r){
+var T=window.THREE,re=_D3_AB_FOLK.who,fx=Math.cos(r.ry),fz=-Math.sin(r.ry),u=0.12,top=r.y+0.6*(r.top-r.y);
+var rc=new T.Raycaster(new T.Vector3(r.x+fx*u,r.top+0.2,r.z+fz*u),new T.Vector3(0,-1,0),0,(r.top-r.y)+1.5),H=rc.intersectObject(sc,true),i;
+for(i=0;i<H.length;i++){var h=H[i],o=h.object,mine=false;for(var q=o;q&&q!==sc;q=q.parent)if(q.name&&re.test(q.name)){mine=true;break;}
+if(!mine&&h.point.y<top)return h.point.y;}
+return null;
+}
+function _d3abFolkFloor(W,x,z,y){
+var G=W.G,i=Math.floor((x-G.x0)/G.cs),j=Math.floor((z-G.z0)/G.cs);if(i<0||j<0||i>=G.nx||j>=G.nz)return y;
+var F=G.fl[i*G.nz+j],b=null,k;if(!F)return y;for(k=0;k<F.length;k++)if(F[k]<=y+0.1*W.u&&(b==null||F[k]>b))b=F[k];
+return (b!=null&&y-b<0.9*W.u)?b:y;
+}
+function _d3abFolkIn(H){
+if(H.host||H.folk||typeof _d3pkOne!=='function'||_d3pkOff()){H.folkWait=0;return false;}
+var T=window.THREE,W=H.W,root=H.root,E=_D3._abModel&&_D3._abModel[_d3abModelKey(H.id)],A=_d3abFolkOf(W,E&&E.sc).filter(function(r){return !!r.pose;});
+if(!A.length||!root){H.folkWait=0;return false;}
+if(!_d3pkReady('man')||!_d3pkReady('woman')){_d3pkLoad('man');_d3pkLoad('woman');H.folkWait=1;return false;}
+var hs=0;A.forEach(function(r){if(r.pose==='stand'&&r.h>hs)hs=r.h;});var k=(hs>0?hs/_D3_PK.tall.man:1)/W.mpu,L=[];
+root.updateMatrixWorld(true);var inv=new T.Matrix4().copy(root.matrixWorld).invert();
+A.forEach(function(r){var nd=root.getObjectByName(r.n);if(!nd||!nd.parent)return;
+var d=_d3abFolkDice(r.n),kind=d()<0.45?'woman':'man',c=r.cols;
+var F=_d3pkOne(kind,_d3pkDress({skin:c.skin,coat:c.top,legs:c.legs,hair:_D3_FOLK_HAIR[Math.floor(d()*6)],seed:Math.floor(d()*997)}),{flat:1});if(!F)return;
+F.pm=new T.Matrix4().multiplyMatrices(inv,nd.parent.matrixWorld);F.p0=nd.position.clone().applyMatrix4(F.pm);
+F.sit=r.pose==='sit';var fy=_d3abFolkFloor(W,F.p0.x,F.p0.z,r.y);
+F.grp.scale.setScalar(k);F.grp.position.set(F.p0.x,F.sit?((r.seat!=null)?r.seat:fy+0.45/W.mpu):fy,F.p0.z);F.grp.rotation.y=r.ry;root.add(F.grp);
+if(F.sit){var bn=function(n){return F.mdl.getObjectByName(n);};F.bn={p:bn('pelvis'),hl:bn('hip_l'),hr:bn('hip_r'),kl:bn('knee_l'),kr:bn('knee_r'),al:bn('ankle_l'),ar:bn('ankle_r')};
+F.pad=0.1*_D3_PK.H/_D3_PK.tall[kind];}
+F.r=d;F.rec=r;F.nd=nd;F.was=nd.scale.clone();nd.scale.set(0,0,0);
+_d3pkPlay(F,'idle',0);var ia=F.act.idle;if(ia)ia.time=d()*ia.getClip().duration;F.next=1+d()*6;if(F.sit)_d3abFolkSit(F);L.push(F);});
+H.folk={root:root,L:L};H.folkWait=0;return true;
+}
+var _d3abFolkV=null;
+function _d3abFolkStep(H,dt){
+var f=H.folk;
+if(f&&f.root!==H.root){_d3abFolkOut(H);f=null;H.folkWait=1;}
+if(!f){if(H.folkWait)_d3abFolkIn(H);return;}
+var W=H.W,v=_d3abFolkV||(_d3abFolkV=new window.THREE.Vector3()),i;
+for(i=0;i<f.L.length;i++){var F=f.L[i],p=v.copy(F.nd.position).applyMatrix4(F.pm),dx=p.x-F.p0.x,dz=p.z-F.p0.z,sp=dt>0?Math.hypot(dx,dz)*W.mpu/dt:0;
+if(dx||dz){F.grp.position.x+=dx;F.grp.position.z+=dz;F.grp.position.y=_d3abFolkFloor(W,F.grp.position.x,F.grp.position.z,F.rec.y);F.p0.copy(p);}
+if(!F.sit&&sp>_D3_AB_FOLK.walk){if(F.cur!=='walk'){F.once=0;_d3pkPlay(F,'walk');}F.grp.rotation.y=Math.atan2(-dz,dx);}
+else{if(F.cur==='walk')_d3pkPlay(F,'idle');F.next-=dt;
+if(F.next<=0&&F.once<=0){if(F.cur==='talk'){_d3pkPlay(F,'idle');F.next=_d3inFolkNext(0,F.r()).t;}else{var x=_d3inFolkNext(F.r(),F.r());_d3pkPlay(F,x.n);F.next=x.t;}}}
+_d3pkTick(F,dt);if(F.sit)_d3abFolkSit(F);}
+}
+var _D3_AB_SITQ=null;
+function _d3abFolkSit(F){
+var B=F.bn,T=window.THREE;if(!B||!T)return;
+var Q=_D3_AB_SITQ||(_D3_AB_SITQ={hip:new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2),knee:new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2),one:new T.Quaternion()});
+if(B.p)B.p.position.y=F.pad;
+if(B.hl)B.hl.quaternion.copy(Q.hip);if(B.hr)B.hr.quaternion.copy(Q.hip);if(B.kl)B.kl.quaternion.copy(Q.knee);if(B.kr)B.kr.quaternion.copy(Q.knee);
+if(B.al)B.al.quaternion.copy(Q.one);if(B.ar)B.ar.quaternion.copy(Q.one);
+}
+function _d3abFolkOut(H){var f=H.folk;H.folkWait=0;if(!f)return;
+f.L.forEach(function(F){try{F.nd.scale.copy(F.was);}catch(_s){}_d3pkOneDrop(F);});H.folk=null;}
 function _d3abPadBtn(k,txt,w){return '<button data-abh="'+k+'" style="pointer-events:auto;min-width:'+(w||48)+'px;height:46px;margin:3px;padding:0 10px;border-radius:12px;'+
 'border:1px solid rgba(255,255,255,0.28);background:rgba(18,26,34,0.82);color:#fff;font:600 14px system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none">'+txt+'</button>';}
 var _D3_AB_FOOT='calc(14px + env(safe-area-inset-bottom))';
