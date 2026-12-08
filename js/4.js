@@ -2717,7 +2717,7 @@ _d3regCut(_rm9);if(!g)return null; if(g.userData&&g.userData.bldGlb&&!g.userData
 function _d3plate(w,h,d,m){var T=window.THREE,x=new T.Mesh(new T.BoxGeometry(w,h,d),m);
 x.castShadow=true;return x;}
 var _D3GLB={};
-var _D3GLBV={"aircraft/airliner":"095fcd415e","aircraft/bheli":"6b5003eaab","aircraft/biplane":"d4ff959d06","aircraft/bizjet":"a582776e84","aircraft/drone":"ab4e902479","aircraft/fighter":"ae9a78e8cf","aircraft/glider":"d0297f83de","aircraft/lheli":"f476f66505","aircraft/mheli":"7f69cf3ab8","aircraft/regional":"d37577a862","aircraft/seaplane":"06717b4d6d","aircraft/transport":"7ade2fb01f","airfield/hangar":"1b79a4ef3d","airfield/terminal":"7ed19bf69d","airfield/tower":"f0ea639ccd","audir8lmsevo29":"964de4e4cc","boats/barge":"bf4f567c9e","boats/cabin":"c7ca04dd5b","boats/cargo":"061c560e26","boats/cruise":"7bb2165896","boats/dinghy":"20a7c686d0","boats/ferry":"6c9b8d396c","boats/fishingtrawler":"296038d157","boats/megayacht":"2ce2bae527","boats/naval":"5a7bef3335","boats/sailboat":"30483633bb","boats/speedboat":"48a9ad82ae","boats/trawler":"f5dfed739d","boats/tug":"0f8890914e","boats/yacht":"69afba4553","buildings/ballpark":"6861e87d67","buildings/beachcoffeeshop":"b3c39fbb05","buildings/churchgreen":"d4757ca5fc","buildings/coasterpark":"41531eacf4","buildings/colonialhome":"ef1cb98426","buildings/fairycottage":"8bc9d20b73","buildings/fourseasons":"a899668e2f","buildings/mayfairmansion":"33294ea0aa","buildings/nantucketporch":"99fc13ba1c","buildings/stadium":"1455bca49c","buildings/villaserena":"73e06dd3ec","cars/skins/amgdrift":"be651cc115","cars/skins/gtrgarage":"e358e6ab34","cars/skins/r8evo176":"f6e2ec2c95","cars/skins/r8evo33":"7780b910e8","cars/skins/r8evo38":"4aadd0edef","cars/skins/r8evo48":"613778fb9e","cars/skins/r8evo7":"f50617ce3b","cars/skins/r8evo72":"188da9ff23","cars/skins/r8evo91":"ea9474661f","cars/tiles/488-gte":"d130c83132","cars/tiles/911-gt3-24h":"dc292e1d08","cars/tiles/911-gulf":"53f37837f5","cars/tiles/992-manthey":"d4baa2d56f","cars/tiles/amg-drift-spec":"738b542ccb","cars/tiles/amg-gt3":"dfb0daa4c9","cars/tiles/amg-gt3-nasa":"9300137205","cars/tiles/astra-v8-dtm":"8881c45f3d","cars/tiles/c-coupe-dtm":"55f964c926","cars/tiles/grello-911":"d5840112f9","cars/tiles/gt-r-eva":"8a64722de9","cars/tiles/gt-r-garage":"d9af0fd189","cars/tiles/gt-r-kcmg-18":"10a6abd5fe","cars/tiles/gt-r-toon":"411d29cfed","cars/tiles/gtr-r35":"fa88b04cdd","cars/tiles/r8-176-red-bull":"4b8eadc643","cars/tiles/r8-29-audi-sport":"d9b5c14b79","cars/tiles/r8-33-red-bull":"8a73330a3c","cars/tiles/r8-38-evisu-dragon":"8516e0e1c5","cars/tiles/r8-48-aape":"89581b894d","cars/tiles/r8-7-absolute":"a811df3441","cars/tiles/r8-72-hello-kitty":"0a365afa00","cars/tiles/r8-91-castrol":"44fc71ecdb","cars/tiles/r8-aape":"6d5c7711e5","cars/tiles/r8-absolute":"6e65add78a","cars/tiles/r8-castrol":"078e43163f","cars/tiles/r8-golden-dragon":"e8595423cd","cars/tiles/r8-hello-kitty":"e6bfb99878","cars/tiles/r8-red-bull":"f5d5f592aa","cars/tiles/r8-red-bull-176":"b626776060","cars/tiles/vista-54":"6a93a66c9e","driftcargt3":"fbd48f729a","driftcoupe_4":"907c7866ee","environment/canyon-railway":"245eea9339","environment/canyon-trains":"9f3e50890f","environment/neighborhood":"baac1f5dbd","environment/neighborhood-life":"5ba6d41445","environment/ocean-bluff":"c548d46525","ferrarivista54":"1359f64d4d","grello911gt3r":"a798252143","gt3drift00":"4ba118118a","gtracer89":"af452f7531","gtrcloudnine":"7a3561aa5a","gtrvioletchrome":"c942819dd6","harbour/boathouse":"75d9a61bf6","harbour/clubhouse":"93b3191dda","harbour/fueldock":"cb883d5cb3","harbour/gate":"1e67127eb6","harbour/gym":"38c3973e43","harbour/harbourmaster":"28483c8756","harbour/lighthouse":"7989d113f0","mercedesamggt3nasa":"e63b818164","mercedesccoupedtm2018":"e99b57971f","meridian911gt3r":"03ab87c662","mine/annealingmill":"2c9e1a2218","mine/bevplant":"94d60f7f0d","mine/cementplant":"7d0717a717","mine/coalmine":"6e0b87d9aa","mine/coalpower":"2cec4cd577","mine/dmsplant":"8ab0aa2cb3","mine/driplant":"181d14dfaa","mine/eafminimill":"ab75af6f4d","mine/hydropower":"b92d83942a","mine/lateritemine":"e2f7e73c98","mine/lionsmelter":"839d6785e1","mine/longproducts":"80e54e88cf","mine/openpitmine":"de731680f9","mine/pelletizing":"d21b7fbca2","mine/portandrail":"2c03f15b0a","mine/rollingmill":"14bcca6eb6","mine/sinterplant":"81abbe5cc7","mine/solarpower":"efec00e0a7","mine/steelplant":"970424e009","mine/tailings":"b93c5437dc","mine/undergroundmine":"3c565b4426","mine/washplant":"f4f7ee648c","mine/windfarm":"25ed7320bd","nissangtrnismogt3":"305377cfbd","opelastrav8dtm2003":"54bea38db8","people/adult":"8866645854","porsche992gt3r2024":"0f305a239b","r8lmsevo176":"7d2ea7c03c","r8lmsevo33":"38cd8efeab","r8lmsevo38":"174ea28da6","r8lmsevo48":"fb091ee69a","r8lmsevo7":"b3e7129d0f","r8lmsevo72":"91b0960667","r8lmsevo91":"4f0fa812c0"};
+var _D3GLBV={"aircraft/airliner":"095fcd415e","aircraft/bheli":"6b5003eaab","aircraft/biplane":"d4ff959d06","aircraft/bizjet":"a582776e84","aircraft/drone":"ab4e902479","aircraft/fighter":"ae9a78e8cf","aircraft/glider":"d0297f83de","aircraft/lheli":"f476f66505","aircraft/mheli":"7f69cf3ab8","aircraft/regional":"d37577a862","aircraft/seaplane":"06717b4d6d","aircraft/transport":"7ade2fb01f","airfield/hangar":"1b79a4ef3d","airfield/terminal":"7ed19bf69d","airfield/tower":"f0ea639ccd","audir8lmsevo29":"964de4e4cc","boats/barge":"bf4f567c9e","boats/cabin":"c7ca04dd5b","boats/cargo":"061c560e26","boats/cruise":"7bb2165896","boats/dinghy":"20a7c686d0","boats/ferry":"6c9b8d396c","boats/fishingtrawler":"296038d157","boats/megayacht":"2ce2bae527","boats/naval":"5a7bef3335","boats/sailboat":"30483633bb","boats/speedboat":"48a9ad82ae","boats/trawler":"f5dfed739d","boats/tug":"0f8890914e","boats/yacht":"69afba4553","buildings/ballpark":"6861e87d67","buildings/beachcoffeeshop":"b3c39fbb05","buildings/churchgreen":"d4757ca5fc","buildings/coasterpark":"41531eacf4","buildings/colonialhome":"ef1cb98426","buildings/fairycottage":"8bc9d20b73","buildings/fourseasons":"a899668e2f","buildings/mayfairmansion":"33294ea0aa","buildings/nantucketporch":"99fc13ba1c","buildings/stadium":"1455bca49c","buildings/villaserena":"73e06dd3ec","cars/skins/amgdrift":"be651cc115","cars/skins/gtrgarage":"e358e6ab34","cars/skins/r8evo176":"f6e2ec2c95","cars/skins/r8evo33":"7780b910e8","cars/skins/r8evo38":"4aadd0edef","cars/skins/r8evo48":"613778fb9e","cars/skins/r8evo7":"f50617ce3b","cars/skins/r8evo72":"188da9ff23","cars/skins/r8evo91":"ea9474661f","cars/tiles/488-gte":"d130c83132","cars/tiles/911-gt3-24h":"dc292e1d08","cars/tiles/911-gulf":"53f37837f5","cars/tiles/992-manthey":"d4baa2d56f","cars/tiles/amg-drift-spec":"738b542ccb","cars/tiles/amg-gt3":"dfb0daa4c9","cars/tiles/amg-gt3-nasa":"9300137205","cars/tiles/astra-v8-dtm":"8881c45f3d","cars/tiles/c-coupe-dtm":"55f964c926","cars/tiles/grello-911":"d5840112f9","cars/tiles/gt-r-eva":"8a64722de9","cars/tiles/gt-r-garage":"d9af0fd189","cars/tiles/gt-r-kcmg-18":"10a6abd5fe","cars/tiles/gt-r-toon":"411d29cfed","cars/tiles/gtr-r35":"fa88b04cdd","cars/tiles/r8-176-red-bull":"4b8eadc643","cars/tiles/r8-29-audi-sport":"d9b5c14b79","cars/tiles/r8-33-red-bull":"8a73330a3c","cars/tiles/r8-38-evisu-dragon":"8516e0e1c5","cars/tiles/r8-48-aape":"89581b894d","cars/tiles/r8-7-absolute":"a811df3441","cars/tiles/r8-72-hello-kitty":"0a365afa00","cars/tiles/r8-91-castrol":"44fc71ecdb","cars/tiles/r8-aape":"6d5c7711e5","cars/tiles/r8-absolute":"6e65add78a","cars/tiles/r8-castrol":"078e43163f","cars/tiles/r8-golden-dragon":"e8595423cd","cars/tiles/r8-hello-kitty":"e6bfb99878","cars/tiles/r8-red-bull":"f5d5f592aa","cars/tiles/r8-red-bull-176":"b626776060","cars/tiles/vista-54":"6a93a66c9e","driftcargt3":"fbd48f729a","driftcoupe_4":"907c7866ee","environment/canyon-railway":"245eea9339","environment/canyon-trains":"9f3e50890f","environment/neighborhood":"baac1f5dbd","environment/neighborhood-life":"5ba6d41445","environment/ocean-bluff":"c548d46525","ferrarivista54":"1359f64d4d","grello911gt3r":"a798252143","gt3drift00":"4ba118118a","gtracer89":"af452f7531","gtrcloudnine":"7a3561aa5a","gtrvioletchrome":"c942819dd6","harbour/boathouse":"75d9a61bf6","harbour/clubhouse":"93b3191dda","harbour/fueldock":"cb883d5cb3","harbour/gate":"1e67127eb6","harbour/gym":"38c3973e43","harbour/harbourmaster":"28483c8756","harbour/lighthouse":"7989d113f0","mercedesamggt3nasa":"e63b818164","mercedesccoupedtm2018":"e99b57971f","meridian911gt3r":"03ab87c662","mine/annealingmill":"2c9e1a2218","mine/bevplant":"94d60f7f0d","mine/cementplant":"7d0717a717","mine/coalmine":"6e0b87d9aa","mine/coalpower":"2cec4cd577","mine/dmsplant":"8ab0aa2cb3","mine/driplant":"181d14dfaa","mine/eafminimill":"ab75af6f4d","mine/hydropower":"b92d83942a","mine/lateritemine":"e2f7e73c98","mine/lionsmelter":"839d6785e1","mine/longproducts":"80e54e88cf","mine/openpitmine":"de731680f9","mine/pelletizing":"d21b7fbca2","mine/portandrail":"2c03f15b0a","mine/rollingmill":"14bcca6eb6","mine/sinterplant":"81abbe5cc7","mine/solarpower":"efec00e0a7","mine/steelplant":"970424e009","mine/tailings":"b93c5437dc","mine/undergroundmine":"3c565b4426","mine/washplant":"f4f7ee648c","mine/windfarm":"25ed7320bd","nissangtrnismogt3":"305377cfbd","opelastrav8dtm2003":"54bea38db8","people/adult":"8866645854","people/kit/child":"97b26d0798","people/kit/man":"b87cecb509","people/kit/woman":"15884d1e5d","porsche992gt3r2024":"0f305a239b","r8lmsevo176":"7d2ea7c03c","r8lmsevo33":"38cd8efeab","r8lmsevo38":"174ea28da6","r8lmsevo48":"fb091ee69a","r8lmsevo7":"b3e7129d0f","r8lmsevo72":"91b0960667","r8lmsevo91":"4f0fa812c0"};
 function _d3carGlbPath(n){
 var v='';
 try{v=_D3GLBV[n]||'';}catch(_ev){v='';}
@@ -80658,6 +80658,111 @@ m.needsUpdate=true;o.material=m;n++;
 });
 R.look=L;return n;
 }
+var _D3_PK={key:{man:'people/kit/man',woman:'people/kit/woman',child:'people/kit/child'},
+H:1.843,
+tall:{man:1.76,woman:1.64,child:1.30},
+wave:2.6,talk:1.5,look:4,
+fade:0.35};
+function _d3pkOff(){return !!((typeof _D3!=='undefined'&&_D3&&_D3._noPeopleKit)||(typeof window!=='undefined'&&window._RCG_NO_PEOPLEKIT));}
+function _d3pkState(kind){try{var e=(typeof _D3GLB!=='undefined')?_D3GLB[_D3_PK.key[kind]]:null;return e?e.state:'';}catch(_e){return '';}}
+function _d3pkReady(kind){return _d3pkState(kind)==='ok';}
+function _d3pkLoad(kind){
+if(_d3pkOff()||typeof _d3carGlbLoad!=='function'||!_D3_PK.key[kind])return false;
+try{return _d3carGlbLoad(_D3_PK.key[kind],function(){});}catch(_l){return false;}
+}
+function _d3pkKind(p){return !p?'man':(p.kid?'child':(p.fem?'woman':'man'));}
+var _D3_PK_LEGS=[0x2b3242,0x3a3328,0x23272e,0x40382c,0x1f2a3a];
+function _d3pkDress(p){
+p=p||{};var s=(p.seed|0)>>>0,coat=(typeof p.coat==='number')?p.coat:0x7f8c8d,legs=(typeof p.legs==='number')?p.legs:_D3_PK_LEGS[s%5];
+return {skin:(typeof p.skin==='number')?p.skin:0xe8b894,top:coat,fore:coat,bottom:legs,shin:legs,shoes:0x2a211b,eyes:0xf0ede6,iris:0x3a2a1e,
+hair:(typeof p.hair==='number')?p.hair:0x3a2a1e};
+}
+function _d3pkMode(d,waved){return d<_D3_PK.talk?'talk':((d<_D3_PK.wave&&!waved)?'wave':'idle');}
+function _d3pkHairTo(a,long){var c=Math.cos(a),s=1.40;return c>=0?s+(1.03-s)*c*c:s+((long?2.45:2.2)-s)*c*c;}
+var _D3_PK_HAIRG={};
+function _d3pkHairGeo(kind,long){
+var key=kind+(long?'L':'S');if(_D3_PK_HAIRG[key]!==undefined)return _D3_PK_HAIRG[key];
+var T=window.THREE,E=(typeof _D3GLB!=='undefined')?_D3GLB[_D3_PK.key[kind]]:null,sk=null,ey=null,i,j;
+if(E&&E.scene)E.scene.traverse(function(o){if(o.isSkinnedMesh){if(o.name==='skin')sk=o;else if(o.name==='eyes')ey=o;}});
+if(!sk||!ey||!sk.skeleton)return (_D3_PK_HAIRG[key]=null);
+var B=sk.skeleton.bones,hb=-1,nb=-1;for(i=0;i<B.length;i++){if(B[i].name==='head')hb=i;else if(B[i].name==='neck')nb=i;}
+if(hb<0)return (_D3_PK_HAIRG[key]=null);
+var hp=new T.Vector3().applyMatrix4(new T.Matrix4().copy(sk.skeleton.boneInverses[hb]).invert()),bi=new T.Matrix4().copy(sk.bindMatrix).invert(),v=new T.Vector3();
+var G=sk.geometry,P=G.attributes.position,SI=G.attributes.skinIndex,SW=G.attributes.skinWeight,n=P.count,EP=ey.geometry.attributes.position;
+var eTop=-9;for(i=0;i<EP.count;i++){v.fromBufferAttribute(EP,i).applyMatrix4(ey.bindMatrix).sub(hp);if(v.y>eTop)eTop=v.y;}
+var R=new Float32Array(n*3),zB=9,zF=-9;
+for(i=0;i<n;i++){v.fromBufferAttribute(P,i).applyMatrix4(sk.bindMatrix).sub(hp);R[i*3]=v.x;R[i*3+1]=v.y;R[i*3+2]=v.z;
+var w=(SI.getX(i)===hb?SW.getX(i):0)+(SI.getY(i)===hb?SW.getY(i):0)+(SI.getZ(i)===hb?SW.getZ(i):0)+(SI.getW(i)===hb?SW.getW(i):0);
+if(w>=0.5){if(v.z<zB)zB=v.z;if(v.y>eTop+0.01&&v.y<eTop+0.06&&v.z>zF)zF=v.z;}}
+var C=[0,eTop-0.012,(zB+zF)/2],keep=new Int32Array(n).fill(-1),pos=[],si=[],sw=[],idx=[],cnt=0;
+function put(x,y,z){v.set(hp.x+x,hp.y+y,hp.z+z).applyMatrix4(bi);pos.push(v.x,v.y,v.z);}
+for(i=0;i<n;i++){var x=R[i*3]-C[0],y=R[i*3+1]-C[1],z=R[i*3+2]-C[2],d=Math.sqrt(x*x+y*y+z*z);if(d<1e-6||R[i*3+1]<-0.03)continue;
+var th=Math.acos(Math.max(-1,Math.min(1,y/d))),to=_d3pkHairTo(Math.atan2(x,z),long);if(th>=to)continue;
+var t=Math.min(1,(to-th)/0.35),sc=(d+0.003+0.011*t*t*(3-2*t))/d;
+keep[i]=cnt++;put(C[0]+x*sc,C[1]+y*sc,C[2]+z*sc);
+si.push(SI.getX(i),SI.getY(i),SI.getZ(i),SI.getW(i));sw.push(SW.getX(i),SW.getY(i),SW.getZ(i),SW.getW(i));}
+var I=G.index,nt=I?I.count:n;
+for(i=0;i<nt;i+=3){var a0=keep[I?I.getX(i):i],a1=keep[I?I.getX(i+1):i+1],a2=keep[I?I.getX(i+2):i+2];if(a0>=0&&a1>=0&&a2>=0)idx.push(a0,a1,a2);}
+if(!idx.length)return (_D3_PK_HAIRG[key]=null);
+if(long){
+var NB=24,rH=new Float32Array(NB),TAU=Math.PI*2;
+for(i=0;i<n;i++){var yy=R[i*3+1]-C[1];if(yy<-0.03||yy>0.04)continue;var xx=R[i*3]-C[0],zz=R[i*3+2]-C[2],bn=Math.round(((Math.atan2(xx,zz)+TAU)%TAU)/TAU*NB)%NB,rr=Math.sqrt(xx*xx+zz*zz);if(rr>rH[bn])rH[bn]=rr;}
+var A0=Math.PI/2-0.35,A1=Math.PI*1.5+0.35,NA=18,NF=8,base=pos.length/3,yT=C[1]+0.035;
+for(i=0;i<=NA;i++){var a=A0+(A1-A0)*i/NA,bk=Math.max(0,-Math.cos(a)),yE=-0.07-0.10*bk*bk*bk*bk,rb=rH[Math.round(((a+TAU)%TAU)/TAU*NB)%NB]||0.09;
+for(j=0;j<=NF;j++){var u=j/NF,q=Math.min(1,u/0.3),r=(rb+0.004+0.012*q*q*(3-2*q))*(1+0.06*u);
+put(C[0]+r*Math.sin(a),yT+(yE-yT)*u,C[2]+r*Math.cos(a));
+if(nb>=0){si.push(hb,nb,0,0);sw.push(1-0.5*u,0.5*u,0,0);}else{si.push(hb,0,0,0);sw.push(1,0,0,0);}}}
+for(i=0;i<NA;i++)for(j=0;j<NF;j++){var p0=base+i*(NF+1)+j,p1=p0+NF+1;idx.push(p0,p0+1,p1,p0+1,p1+1,p1);}}
+var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+g.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4));
+g.setIndex(idx);g.computeVertexNormals();g.userData=g.userData||{};g.userData._pshared=1;g.userData.pkHair={kind:kind,long:!!long,cap:cnt,mid:C};
+return (_D3_PK_HAIRG[key]=g);
+}
+var _D3_PK_MAT={};
+var _D3_PK_ROUGH={skin:0.6,top:0.86,fore:0.86,bottom:0.9,shin:0.9,shoes:0.55,eyes:0.3,iris:0.3,hair:0.82};
+var _D3_PK_DEEP={top:1,fore:1,bottom:1,shin:1};
+function _d3pkMat(part,col,skin){
+var k=part+'|'+col+(skin?'':'|r'),m=_D3_PK_MAT[k];if(m)return m;var T=window.THREE;
+m=new T.MeshStandardMaterial({color:(_D3_PK_DEEP[part]&&typeof _rwDeepCol==='function')?_rwDeepCol(col):col,roughness:_D3_PK_ROUGH[part]||0.8,metalness:0,skinning:!!skin,side:part==='hair'?T.DoubleSide:T.FrontSide});
+return (_D3_PK_MAT[k]=m);
+}
+function _d3pkFigure(kind,dress){
+var T=window.THREE;if(_d3pkOff()||!T||!T.AnimationMixer||!_D3_PK.key[kind])return null;
+if(!_d3pkReady(kind)){_d3pkLoad(kind);return null;}
+var E=_D3GLB[_D3_PK.key[kind]],src=E&&E.scene;if(!src||typeof _d3mrClone!=='function')return null;
+dress=dress||_d3pkDress(null);
+var grp=new T.Group(),piv=new T.Group(),mdl=_d3mrClone(src),skn=null;
+piv.rotation.y=Math.PI/2;
+piv.scale.setScalar((_D3_PK.tall[kind]||1.75)/_D3_PK.H);piv.add(mdl);grp.add(piv);
+mdl.traverse(function(o){
+if(o.isSkinnedMesh&&dress[o.name]!=null)o.material=_d3pkMat(o.name,dress[o.name],true);
+if(o.isSkinnedMesh&&o.name==='skin')skn=o;
+});
+var hg=skn?_d3pkHairGeo(kind,kind==='woman'):null,hm=null;
+if(hg){hm=new T.SkinnedMesh(hg,_d3pkMat('hair',dress.hair,true));hm.name='hair';hm.bind(skn.skeleton,skn.bindMatrix);
+hm.position.copy(skn.position);hm.quaternion.copy(skn.quaternion);hm.scale.copy(skn.scale);
+hm.frustumCulled=false;hm.castShadow=true;skn.parent.add(hm);}
+grp.userData.noMerge=true;grp.userData.peopleKit=kind;
+var mixer=new T.AnimationMixer(mdl),act={},clips=E.clips||[];
+clips.forEach(function(c){act[c.name]=mixer.clipAction(c);});
+['wave','point','shrug','laugh','clap','think','cheer','nod'].forEach(function(n){if(act[n]){act[n].setLoop(T.LoopOnce,1);act[n].clampWhenFinished=false;}});
+var F={grp:grp,mdl:mdl,mixer:mixer,act:act,cur:null,kind:kind,hair:hm,once:0};
+_d3pkPlay(F,'idle',0);
+return F;
+}
+function _d3pkPlay(F,name,fade){
+if(!F||!F.act[name]||F.cur===name||F.once>0)return false;
+var a=F.act[name],o=F.cur?F.act[F.cur]:null,f=(fade==null)?_D3_PK.fade:fade;
+a.reset();a.setEffectiveWeight(1);a.play();
+if(o&&f>0){o.crossFadeTo(a,f,false);}else if(o){o.stop();}
+F.cur=name;F.once=(a.loop===window.THREE.LoopOnce)?a.getClip().duration:0;
+return true;
+}
+function _d3pkTick(F,dt){
+if(!F)return;F.mixer.update(dt||0);
+if(F.once>0){F.once-=dt||0;if(F.once<=0){F.once=0;_d3pkPlay(F,'idle');}}
+}
+function _d3pkDrop(F){if(!F)return;try{F.mixer.stopAllAction();F.mixer.uncacheRoot(F.mdl);}catch(_s){}if(F.grp.parent)F.grp.parent.remove(F.grp);}
 var _D3_DOG_HEEL=0.22;
 var _D3_DOG_HEEL_A=1.75;
 var _D3_DOG_REACH=0.08;
@@ -89884,7 +89989,9 @@ return 'Welcome to the '+K.n+'!'+(p.res?(' '+p.res.name+(p.away?' is out '+p.awa
 }
 function _d3inStep(H,dt,t){
 var h=H.host,f=h.fig,w=H.W.who;if(!f||!w)return;
+if(!f.kit&&h.kitKind&&typeof _d3pkReady==='function'&&_d3pkReady(h.kitKind)&&!_d3pkOff()){_d3inKitIn(H);f=h.fig;}
 var P=H.P,d=Math.hypot(P.x-w.x,P.z-w.z);if(d<4*H.W.vu)f.grp.rotation.y=-Math.atan2(P.z-w.z,P.x-w.x);
+if(f.kit){var m=_d3pkMode(d/H.W.vu,!!h.waved);if(_d3pkPlay(f.kit,m)&&m==='wave')h.waved=1;_d3pkTick(f.kit,dt);return;}
 if(h.rig)try{_d3pLive(h.rig,t,dt);}catch(_l){}
 }
 function _d3inWorld(H,x,y,z){var T=window.THREE,v=new T.Vector3(x,y,z);H.root.updateMatrixWorld(true);return v.applyMatrix4(H.root.matrixWorld);}
@@ -89897,17 +90004,28 @@ if(!f||!isFinite(f.y)||Math.abs(f.y-w.y)>0.8/((typeof WORLD_M!=='undefined')?WOR
 H.host.exit={x:w.x,z:w.z,h:_d3inHeading(H.root,P.h,false)};_d3abEnd();return true;
 }
 function _d3inEnd(H){
-var h=H.host;if(h.fig&&h.fig.grp.parent)h.fig.grp.parent.remove(h.fig.grp);h.fig=null;h.rig=null;_d3inLight(false);
+var h=H.host;if(h.fig&&h.fig.kit)_d3pkDrop(h.fig.kit);else if(h.fig&&h.fig.grp.parent)h.fig.grp.parent.remove(h.fig.grp);h.fig=null;h.rig=null;h.kitKind=null;_d3inLight(false);
 var D=_D3;if((D.me&&D.me.on)||(D.drive&&D.drive.on)||(D.ride&&D.ride.on)||(D.dive&&D.dive.on)||(D.fishing&&D.fishing.on)||(D.pilot&&D.pilot.on)||(D.fly&&D.fly.on)||D._exp)return;
 var e=h.exit||{x:h.at.x,z:h.at.z,h:(h.at.h||0)+Math.PI};
 try{drift3DMe({x:e.x,z:e.z,h:e.h});}catch(_m){}
 }
 function _d3inFigure(H){
-var h=H.host,W=H.W,w=W.who,res=h.p.res;if(!w||!res||h.p.away||typeof _d3person!=='function')return;
+var h=H.host,W=H.W,w=W.who,res=h.p.res;if(!w||!res||h.p.away)return;
+var kind=(typeof _d3pkKind==='function'&&!_d3pkOff())?_d3pkKind(res):null,F=kind?_d3pkFigure(kind,_d3inDress(res)):null;h.kitKind=F?null:kind;
+if(F){var g=F.grp;g.scale.setScalar(W.vu);g.position.set(w.x,w.y,w.z);g.rotation.y=-Math.atan2(W.spawn.z-w.z,W.spawn.x-w.x);_d3inFigTag(g);
+h.p.g.add(g);h.fig={grp:g,kit:F};h.rig=null;return;}
+if(typeof _d3person!=='function')return;
 var p=_d3person(res.coat,{skin:res.skin,hair:res.hair,fem:res.fem,seed:(String(res.id).length*7+res.name.length)|0,full:true}),k=(typeof _d3realK==='function')?_d3realK('person'):0.42;
 p.grp.scale.setScalar(k*10*W.vu); p.grp.position.set(w.x,w.y,w.z);p.grp.rotation.y=-Math.atan2(W.spawn.z-w.z,W.spawn.x-w.x);
-p.grp.traverse(function(o){o.userData=o.userData||{};o.userData.noMerge=true;});p.grp.userData.inSkip=1;
+_d3inFigTag(p.grp);
 h.p.g.add(p.grp);h.fig=p;h.rig=(typeof _d3pRig==='function')?_d3pRig(p.grp):null;if(h.rig)h.rig.nextE=1e9;
+}
+function _d3inDress(res){return _d3pkDress({skin:res.skin,coat:res.coat,hair:res.hair,seed:(String(res.id).length*7+res.name.length)|0});}
+function _d3inFigTag(g){g.traverse(function(o){o.userData=o.userData||{};o.userData.noMerge=true;});g.userData.inSkip=1;}
+function _d3inKitIn(H){
+var h=H.host,f=h.fig,F=_d3pkFigure(h.kitKind,_d3inDress(h.p.res));h.kitKind=null;if(!F||!f)return;
+var g=F.grp;g.scale.setScalar(H.W.vu);g.position.copy(f.grp.position);g.rotation.y=f.grp.rotation.y;_d3inFigTag(g);
+var par=f.grp.parent;if(par){par.add(g);par.remove(f.grp);}h.fig={grp:g,kit:F};h.rig=null;
 }
 function _d3inSaved(){
 if(_D3._inSaved)return _D3._inSaved;var v=null;try{v=JSON.parse(__LS.getItem(_D3_IN_KEY)||'null');}catch(_l){}
