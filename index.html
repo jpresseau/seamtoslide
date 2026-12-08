@@ -3045,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='43aff87';
+var RCG_BUILD='ba46711';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -51469,10 +51469,18 @@ function _d3killMemWords(k){
 var a=k&&k.mem;if(!a)return '';var b=k.memMax,f=function(x){return x[0]+' MB of buffers on the graphics card, '+x[1]+' kept by the page, '+x[2]+' of pictures';};
 return ', holding '+f(a)+((b&&(b[0]+b[1]+b[2])>(a[0]+a[1]+a[2]))?' (at most '+f(b)+')':'');
 }
+var _D3_LIVE_MODES={me:'on foot',drive:'driving',ski:'skiing',pilot:'at the helm',fly:'flying',ride:'riding in a plane',dive:'diving',aboard:'aboard',fishing:'fishing'};
+var _D3_LIVE_SKI={line:'in a lift\u2019s line',ride:'on the lift',top:'at the top of the lift',ski:'down the mountain'};
+function _d3liveMode(D){
+if(!D||typeof D!=='object')return '';var k,o;
+for(k in D){o=D[k];if(!o||typeof o!=='object'||o.on!==true||!(o.cam&&o.cam.isCamera))continue;
+var w=_D3_LIVE_MODES[k]||k;if(k==='ski'&&o.phase)w+=', '+(_D3_LIVE_SKI[o.phase]||o.phase);return w;}
+return '';
+}
 function _d3liveDoing(){
 var s='the title';
 try{
-if(window._driftMapUp){s=(_D3.drive&&_D3.drive.on)?'driving':(_D3.me&&_D3.me.on)?'on foot':'the map';}
+if(window._driftMapUp){s=_d3liveMode(_D3)||'the map';}
 else if(window._driftPre)s='the title, the map built under it';
 var p=document.querySelector('[data-shname]');if(p&&p.getAttribute('data-shname'))s+=', '+p.getAttribute('data-shname')+' open';
 }catch(_d){}
@@ -97796,6 +97804,7 @@ try{_d3skiLeave(K);}catch(_l){}
 try{_d3skiRaceClear(K);_d3skiGhostGone(K);_d3skiSprayGone(K);}catch(_r){}
 if(K.obj&&K.obj.parent)K.obj.parent.remove(K.obj);K.obj=null;K.p=null;K.rig=null;
 _d3skiGearGone(K);_d3skiHUD(false);
+K.rec=null;K.E=null;K.S=null;K.tops=null;try{_D3._skiTG=null;}catch(_tg){}
 try{_D3._lodZ=null;if(typeof _d3lodApply==='function')_d3lodApply(true);}catch(_lo){}
 try{if(typeof _d3updateCam==='function')_d3updateCam();}catch(_c){}
 }
