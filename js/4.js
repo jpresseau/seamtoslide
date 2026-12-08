@@ -37133,7 +37133,7 @@ var T=window.THREE,cv=document.getElementById('trk3d');
 if(!cv)throw new Error('no #trk3d canvas - the 3D view was asked for before the map was built');
 try{if(typeof _d3smoothInstall==='function')_d3smoothInstall();}catch(_si9){}
 var _q0=_d3qual();
-var ren=new T.WebGLRenderer({canvas:cv,antialias:_q0.aa});try{if(typeof _d3ctxArm==='function')_d3ctxArm(cv);}catch(_ca9){}try{if(typeof _d3emptySkipArm==='function')_d3emptySkipArm(ren);}catch(_es9){}
+var ren=new T.WebGLRenderer({canvas:cv,antialias:_q0.aa});ren._r3=ren.render; try{if(typeof _d3ctxArm==='function')_d3ctxArm(cv);}catch(_ca9){}try{if(typeof _d3emptySkipArm==='function')_d3emptySkipArm(ren);}catch(_es9){}
 _D3._aaOn=!!_q0.aa;
 ren.setPixelRatio(_d3pxr());ren.setClearColor(0xbcd9ea,1);
 var _shON=_q0.shadow;try{var _shP=__LS.getItem("rcg_d3shadow");if(_shP!=null)_shON=(_shP!=="0");}catch(_se){}
@@ -37583,6 +37583,10 @@ d:'Realistic: natural greens, deeper light and shade, and the sea out to the hor
 d:'Detailed: the town\u2019s buildings in clapboard, brick, tile and slate, with real windows over lit, furnished rooms. Cartoon: the bright, simple buildings the map had before.'},
 {k:'glow',l:'Glow',c:[['off','Off'],['on','On']],live:1,
 d:'Halos on lights and signs, brightest at dusk.'},
+{k:'fxsharp',l:'Sharpening',c:[['off','Off'],['on','On']],live:1,
+d:'Sharpens the picture while the map is drawn with fewer pixels than your screen has (Resolution below Sharp, or stepped down by Auto). A pass over the screen each frame; on a phone it gives way while the frame rate drops.'},
+{k:'fxglow',l:'Light glow',c:[['off','Off'],['on','On']],live:1,
+d:'A soft glow spreads from every lamp, lit window and sign, strongest after dark, and stays behind whatever stands in front of the light. It shows the lights\u2019 halos as Glow does. A few passes over the screen each frame; on a phone it gives way while the frame rate drops.'},
 {k:'aa',l:'Smooth edges',c:[['auto','Auto'],['off','Off'],['on','On']],reload:1,
 d:'Antialiasing. Takes effect the next time the map opens; a phone never draws it (it is a framebuffer it cannot spare).'},
 {k:'trees',l:'Trees',c:[['auto','Auto'],['few','Few'],['some','Some'],['all','All']],build:1,home:['nature','Plants'],i:'\ud83c\udf32',md:'How much of the forest is planted',
@@ -37664,7 +37668,7 @@ if(!(cap>0)){_D3._gfxT=null;return false;}
 if(_d3gfxPace(now,_D3._gfxT,cap))return true;
 _D3._gfxT=now;return false;
 }
-function _d3gfxGlowOn(){return _d3gfxGet().glow==='on';}
+function _d3gfxGlowOn(){var G=_d3gfxGet();return G.glow==='on'||((typeof _d3postOn==='function')&&_d3postOn(G,(typeof _D3!=='undefined'&&_D3)?_D3._postAb:null,'fxglow'));}
 function _d3gfxBoot(){try{_D3.bloomOn=_d3gfxGlowOn();}catch(_b){}try{if(typeof _d3bgArm==='function')_d3bgArm();}catch(_bg){}}
 function _d3gfxShadowNow(){var p=null;try{p=__LS.getItem('rcg_d3shadow');}catch(_p){}return (p==='0')?'off':_d3gfxGet().shadow;}
 function _d3gfxSet(k,v){
@@ -37692,7 +37696,7 @@ var on=(v==='auto')?_d3qual().shadow:(v!=='off');
 if(typeof driftShadowApply==='function'&&_D3.ren&&_D3._shadows!==on)driftShadowApply(on);
 if(typeof driftShadowUI==='function')driftShadowUI();
 if(typeof _d3qualApply==='function')_d3qualApply();}
-else if(k==='glow'){_D3.bloomOn=(v==='on');if(typeof _d3updateGlows==='function')_d3updateGlows();}
+else if(k==='glow'||k==='fxglow'){_D3.bloomOn=_d3gfxGlowOn();if(typeof _d3updateGlows==='function')_d3updateGlows();}
 else if(k==='grass'){if(typeof _d3grassApply==='function')_d3grassApply();}
 else if(k==='look'){if(typeof _d3lookApply==='function')_d3lookApply();}
 else if(_d3gfxBuilt(k)){
@@ -38102,6 +38106,136 @@ try{if(D.scene)D.scene.traverse(function(o){var m=o.material;if(!m)return;if(Arr
 _d3lookStep();
 try{if(typeof _d3applyTimeOfDay==='function')_d3applyTimeOfDay();}catch(_ad){}
 }
+var _D3_POSTFX={sharp:false,glow:false};
+var _D3_POST={sharp:0.6,glowK:1.4,glowDay:0.25,lift:[2,3],idle:2000};
+var _D3_POST_ROOM={fps:40,low:2000,wait:20000,max:160000,keep:60000};
+function _d3postSoft(r,s){return (r>0&&s>0)?r<Math.min(2,s)-0.01:false;}
+function _d3postPlan(fx,soft,room,lit,out){var p=out||{};p.sharp=!!(fx&&fx.sharp&&soft&&room);p.glow=!!(fx&&fx.glow&&room&&lit);p.any=p.sharp||p.glow;return p;}
+var _D3_POST_PLAN={sharp:false,glow:false,any:false};
+function _d3postRoomStep(S,now,fps,phone,busy,R){
+R=R||_D3_POST_ROOM;if(!phone){S.low=null;return true;}
+if(S.off!=null){if(now<S.off)return false;S.off=null;S.on=now;S.low=null;}
+if(S.on==null)S.on=now;
+if(busy||!(fps>0)){S.low=null;return true;}
+if(fps<R.fps){if(S.low==null)S.low=now;else if(now-S.low>=R.low){var w=S.wait||R.wait;S.off=now+w;S.wait=Math.min(w*2,R.max);S.low=null;S.on=null;return false;}}
+else{S.low=null;if(now-S.on>=R.keep)S.wait=R.wait;}
+return true;
+}
+function _d3postOn(G,O,k){var v=(O&&O[k])||(G&&G[k]);return v==='on'||v==='force';}
+function _d3postDark(){
+var D=_D3;if(D.dusk||(typeof _da!=='undefined'&&_da&&_da.biome===10))return 1;
+var n=+D.night;return (n>0)?Math.min(1,n):0;
+}
+var _D3_POST_VS='varying vec2 vUv;void main(){vUv=position.xy*0.5+0.5;gl_Position=vec4(position.xy,0.0,1.0);}';
+var _D3_POST_OUT='uniform sampler2D tCol;uniform sampler2D tGlow;uniform vec2 uPx;uniform float uSharp;uniform float uGlowK;varying vec2 vUv;'
++'vec3 tap(vec2 o){return texture2D(tCol,vUv+o*uPx).rgb;}'
++'void main(){vec3 e=tap(vec2(0.0)),c=e;'
++'if(uSharp>0.0){vec3 b=tap(vec2(0.0,1.0)),d=tap(vec2(-1.0,0.0)),f=tap(vec2(1.0,0.0)),h=tap(vec2(0.0,-1.0));'
++'vec3 mn=min(min(min(d,e),min(f,b)),h),mx=max(max(max(d,e),max(f,b)),h);'
++'vec3 w=sqrt(clamp(min(mn,1.0-mx)/max(mx,vec3(1e-4)),0.0,1.0))*(-1.0/mix(8.0,5.0,uSharp));'
++'c=clamp((b*w+d*w+f*w+h*w+e)/(1.0+4.0*w),0.0,1.0);}'
++'if(uGlowK>0.0){vec3 g=texture2D(tGlow,vUv).rgb*uGlowK;c+=g/(1.0+max(g.r,max(g.g,g.b)));}'
++'gl_FragColor=vec4(c,1.0);}';
+var _D3_POST_GVS='attribute float iAlpha;varying float vA;varying vec2 vUv;varying vec3 vC;void main(){vUv=uv;vA=iAlpha;'
++'\n#ifdef USE_INSTANCING_COLOR\nvC=instanceColor;\n#else\nvC=vec3(1.0);\n#endif\n'
++'gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.0);}';
+var _D3_POST_GFS='uniform sampler2D tMap;uniform sampler2D tDepth;uniform vec2 uRes;varying float vA;varying vec2 vUv;varying vec3 vC;'
++'void main(){if(gl_FragCoord.z>texture2D(tDepth,gl_FragCoord.xy/uRes).r)discard;vec4 t=texture2D(tMap,vUv);gl_FragColor=vec4(vC*t.rgb,1.0);'
++'\n#include <tonemapping_fragment>\ngl_FragColor=vec4(LinearTosRGB(gl_FragColor).rgb*(t.a*vA),1.0);}';
+var _D3_POST_DN='uniform sampler2D tSrc;uniform vec2 uPx;varying vec2 vUv;void main(){vec2 h=uPx;'
++'vec3 s=texture2D(tSrc,vUv).rgb*4.0+texture2D(tSrc,vUv-h).rgb+texture2D(tSrc,vUv+h).rgb+texture2D(tSrc,vUv+vec2(h.x,-h.y)).rgb+texture2D(tSrc,vUv-vec2(h.x,-h.y)).rgb;'
++'gl_FragColor=vec4(s/8.0,1.0);}';
+var _D3_POST_UP='uniform sampler2D tSrc;uniform vec2 uPx;uniform float uK;varying vec2 vUv;void main(){vec2 h=uPx*0.5;'
++'vec3 s=texture2D(tSrc,vUv+vec2(-h.x*2.0,0.0)).rgb+texture2D(tSrc,vUv+vec2(-h.x,h.y)).rgb*2.0+texture2D(tSrc,vUv+vec2(0.0,h.y*2.0)).rgb'
++'+texture2D(tSrc,vUv+vec2(h.x,h.y)).rgb*2.0+texture2D(tSrc,vUv+vec2(h.x*2.0,0.0)).rgb+texture2D(tSrc,vUv+vec2(h.x,-h.y)).rgb*2.0'
++'+texture2D(tSrc,vUv+vec2(0.0,-h.y*2.0)).rgb+texture2D(tSrc,vUv+vec2(-h.x,-h.y)).rgb*2.0;gl_FragColor=vec4(s*uK/12.0,1.0);}';
+function _d3postKit(ren){
+var D=_D3,T=window.THREE,K=D._postKit;if(K&&K.ren===ren)return K;
+var g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));
+var mk=function(fs,u,add){return new T.ShaderMaterial({uniforms:u,vertexShader:_D3_POST_VS,fragmentShader:fs,depthTest:false,depthWrite:false,fog:false,
+toneMapped:false,blending:add?T.AdditiveBlending:T.NoBlending,transparent:!!add});};
+var px=function(){return {value:new T.Vector2(1,1)};},black=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1,T.RGBAFormat);black.needsUpdate=true;
+K=D._postKit={ren:ren,cam:new T.Camera(),scene:new T.Scene(),black:black,
+out:mk(_D3_POST_OUT,{tCol:{value:null},tGlow:{value:black},uPx:px(),uSharp:{value:0},uGlowK:{value:0}}),
+src:new T.ShaderMaterial({uniforms:{tMap:{value:null},tDepth:{value:null},uRes:px()},vertexShader:_D3_POST_GVS,fragmentShader:_D3_POST_GFS,
+transparent:true,blending:T.AdditiveBlending,depthTest:false,depthWrite:false,fog:false}),gs:new T.Scene(),
+dn:mk(_D3_POST_DN,{tSrc:{value:null},uPx:px()}),up:mk(_D3_POST_UP,{tSrc:{value:null},uPx:px(),uK:{value:1}},true)};
+K.quad=new T.Mesh(g,K.out);K.quad.frustumCulled=false;K.quad.name='post pass';K.scene.add(K.quad);
+K.gs.background=new T.Color(0,0,0);K.gs.autoUpdate=false;
+return K;
+}
+function _d3postNoSun(){}
+function _d3postPass(ren,K,mat,src,to){var U=mat.uniforms;U.tSrc.value=src.texture;U.uPx.value.set(1/src.width,1/src.height);
+K.quad.material=mat;ren.setRenderTarget(to||null);ren._r3.call(ren,K.scene,K.cam);}
+function _d3postSize(ren,P,plan){
+var T=window.THREE,v=P.v2||(P.v2=new T.Vector2()),w,h,aa=!!(_D3._aaOn&&T.WebGLMultisampleRenderTarget),g=!!plan.glow,i;
+ren.getDrawingBufferSize(v);w=Math.max(1,v.x|0);h=Math.max(1,v.y|0);
+if(P.col&&P.ren===ren&&P.w===w&&P.h===h&&P.aa===aa&&(!g||P.dt)){
+if(!g&&P.lv){P.lv.forEach(function(r){try{r.dispose();}catch(_l){}});P.lv=null;}
+if(!g||P.lv)return P;}
+_d3postFree(P);P.ren=ren;P.w=w;P.h=h;P.aa=aa;
+var o={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,type:T.UnsignedByteType,encoding:T.sRGBEncoding,depthBuffer:true,stencilBuffer:true};
+P.col=aa?new T.WebGLMultisampleRenderTarget(w,h,o):new T.WebGLRenderTarget(w,h,o);P.col.texture.generateMipmaps=false;P.dt=g;
+if(g){var dt=new T.DepthTexture(w,h,T.UnsignedInt248Type);dt.format=T.DepthStencilFormat;P.col.depthTexture=dt;}
+if(g){P.lv=[];for(i=1;i<=4;i++){var r=new T.WebGLRenderTarget(Math.max(1,w>>i),Math.max(1,h>>i),{minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,
+type:T.UnsignedByteType,depthBuffer:false,stencilBuffer:false});r.texture.generateMipmaps=false;P.lv.push(r);}}
+P.made=(P.made|0)+1;return P;
+}
+function _d3postFree(P){
+P=P||_D3._post;if(!P)return;
+if(P.col){try{if(P.col.depthTexture)P.col.depthTexture.dispose();P.col.dispose();}catch(_c){}P.col=null;P.dt=false;}
+if(P.lv){P.lv.forEach(function(r){try{r.dispose();}catch(_l){}});P.lv=null;}
+}
+function _d3postLights(){var D=_D3,im=D._gpIM;return (im&&im.parent&&im.count>0&&D.bloomOn&&!D._noGlowPool&&im.material&&im.material.map)?im:null;}
+function _d3postSrc(ren,K,P,im,cam,to){
+var T=window.THREE,m=K.gm,u=K.src.uniforms;
+if(!m){m=K.gm=new T.InstancedMesh(new T.BufferGeometry(),K.src,1);m.frustumCulled=false;m.matrixAutoUpdate=false;m.name='post lights';K.gs.add(m);K.g0=m.geometry;K.m0=m.instanceMatrix;}
+m.geometry=im.geometry;m.instanceMatrix=im.instanceMatrix;m.instanceColor=im.instanceColor;m.count=im.count;m.matrixWorld.copy(im.matrixWorld);
+u.tMap.value=im.material.map;u.tDepth.value=P.col.depthTexture;u.uRes.value.set(to.width,to.height);
+try{ren.setRenderTarget(to);ren._r3.call(ren,K.gs,cam);}
+finally{m.geometry=K.g0;m.instanceMatrix=K.m0;m.instanceColor=null;m.count=0;u.tDepth.value=null;}
+}
+function _d3postRoom(){
+var D=_D3;if(D._ease&&D._ease.on)return false;
+var S=D._postRoom||(D._postRoom={low:null,off:null,wait:0,on:null});
+return _d3postRoomStep(S,performance.now(),+D._fps||0,(typeof _d3devTier==='function')&&_d3devTier()===0,(typeof _d3buildBusy==='function')&&_d3buildBusy());
+}
+function _d3postRender(ren,scene,cam){
+var D=_D3,P=D._post,G=(typeof _d3gfxGet==='function')?_d3gfxGet():null,O=D._postAb,fx=_D3_POSTFX,now=performance.now(),plan=null;
+fx.sharp=_d3postOn(G,O,'fxsharp');fx.glow=_d3postOn(G,O,'fxglow');
+if((fx.sharp||fx.glow)&&!D._noPost&&ren._r3&&ren.capabilities&&ren.capabilities.isWebGL2){
+var fs=!!(O&&O.fxsharp==='force'),fg=!!(O&&O.fxglow==='force');
+plan=_d3postPlan(fx,fs||_d3postSoft(ren.getPixelRatio(),window.devicePixelRatio||1),fs||fg||_d3postRoom(),!!_d3postLights(),_D3_POST_PLAN);}
+if(!plan||!plan.any){
+if(P){P.last=null;if(P.col&&(!plan||now-P.at>_D3_POST.idle))_d3postFree(P);}
+ren.render(scene,cam);return;}
+P=D._post||(D._post={n:0,at:0,last:null,made:0});
+var K=_d3postKit(ren),U=K.out.uniforms,prev=ren.getRenderTarget(),ac=ren.autoClear,I=ren.info,ar=I.autoReset,SM=ren.shadowMap,smr=SM.render,i;
+_d3postSize(ren,P,plan);
+ren.setRenderTarget(P.col);try{ren.render(scene,cam);}finally{ren.setRenderTarget(prev);}
+var PF=(typeof _RCGPF!=='undefined')?_RCGPF:null,gq=!!(PF&&PF.gq&&typeof _d3pfGpuSeg==='function');
+try{
+I.autoReset=false;SM.render=_d3postNoSun;if(gq)_d3pfGpuSeg('post');
+U.tGlow.value=K.black;U.uGlowK.value=0;
+var lit=plan.glow?_d3postLights():null;
+if(lit){var L=P.lv,dk=_d3postDark();
+_d3postSrc(ren,K,P,lit,cam,L[0]);
+for(i=1;i<L.length;i++)_d3postPass(ren,K,K.dn,L[i-1],L[i]);
+ren.autoClear=false;for(i=L.length-1;i>1;i--){K.up.uniforms.uK.value=_D3_POST.lift[i-2]||1;_d3postPass(ren,K,K.up,L[i],L[i-1]);}ren.autoClear=ac;
+U.tGlow.value=L[1].texture;U.uGlowK.value=_D3_POST.glowK*(_D3_POST.glowDay+(1-_D3_POST.glowDay)*dk);}
+U.tCol.value=P.col.texture;U.uSharp.value=plan.sharp?_D3_POST.sharp:0;U.uPx.value.set(1/P.col.width,1/P.col.height);
+K.quad.material=K.out;ren.setRenderTarget(null);ren._r3.call(ren,K.scene,K.cam);
+P.n++;P.at=now;P.last=plan;
+}finally{SM.render=smr;I.autoReset=ar;ren.autoClear=ac;ren.setRenderTarget(prev);if(gq)_d3pfGpuSeg(null);}
+}
+function _d3postAbParts(P){
+var ren=_D3.ren;if(!ren||!ren._r3||!(ren.capabilities&&ren.capabilities.isWebGL2))return;
+[['fxsharp','sharp'],['fxglow','glow']].forEach(function(e){P.push({k:e[0],off:function(){
+var D=_D3,O=D._postAb||(D._postAb={}),was=O[e[0]],G=(typeof _d3gfxGet==='function')?_d3gfxGet():null;
+var run=_d3postOn(G,null,e[0])&&!!(D._post&&D._post.last&&D._post.last[e[1]]);O[e[0]]=run?'off':'force';_d3postShow();
+return function(){if(was===undefined)delete O[e[0]];else O[e[0]]=was;_d3postShow();};}});});
+}
+function _d3postShow(){var D=_D3,on=(typeof _d3gfxGlowOn==='function')?_d3gfxGlowOn():D.bloomOn;if(D.bloomOn!==on){D.bloomOn=on;if(typeof _d3updateGlows==='function')_d3updateGlows();}}
 function _d3textSign(text,wWorld,hWorld,opts){
 opts=opts||{};var T=window.THREE;
 var cw=512,ch=Math.max(48,Math.round(cw*hWorld/wWorld));
@@ -95918,8 +96052,10 @@ var _D3_PFAB_SHADOW_NAMES={shadowHalf:'the sun’s shadow map drawn every other 
 function _d3pfAbLookParts(P){
 var D=_D3;
 if(D._sky&&!D._noSky)P.push({k:'sky',off:function(){D._noSky=1;return function(){D._noSky=0;};}});
+if(typeof _d3postAbParts==='function')_d3postAbParts(P);
 }
-var _D3_PFAB_LOOK_NAMES={sky:'the sky (off: the flat colour, as before)'};
+var _D3_PFAB_LOOK_NAMES={sky:'the sky (off: the flat colour, as before)',fxsharp:'the sharpening pass (switched the other way: on, whatever the resolution)',
+fxglow:'the lights\' glow (switched the other way)'};
 (function(){var k;for(k in _D3_PFAB_LOOK_NAMES)_D3_PFAB_NAMES[k]=_D3_PFAB_LOOK_NAMES[k];})();
 function _d3handleScale(){
 try{
@@ -96089,7 +96225,7 @@ if(typeof _d3fhdFrame==='function'){try{_d3fhdFrame((typeof _d3camNow==='functio
 _d3pfMark('render');var _rt0=performance.now();var _pfr9=!!_D3._pendingFirstRender;if(_pfr9&&window._rcgCrumb)_rcgCrumb('render-BEFORE');
 var _jn9=!_pfr9&&typeof _d3jnCovers==='function'&&_d3jnCovers();_D3._jnHeld=_jn9;
 if(!_jn9&&typeof _d3frameReset==='function'){try{_d3frameReset(_D3.ren,(typeof _d3camNow==='function')?_d3camNow():_D3.cam);}catch(_fr9){}}
-_D3._renderLoop=1;_d3paceCardBegin();try{if(!_jn9)_D3.ren.render(_D3.scene,(typeof _d3camNow==='function')?_d3camNow():_D3.cam);}finally{_D3._renderLoop=0;_d3paceCardEnd();}_d3pfMark('after the render');if(_D3._flk===undefined){_D3._flk=null;try{if(typeof _d3flkArm==='function')_d3flkArm();}catch(_fa){}}if(_D3._flk)try{_d3flkFrame((typeof _d3camNow==='function')?_d3camNow():_D3.cam);}catch(_fk){}if(_D3._matHold&&_D3._matHold.length)_d3matRelease();if(_pfr9){_D3._pendingFirstRender=false;if(window._rcgCrumb)_rcgCrumb('render-AFTER '+Math.round(performance.now()-_rt0)+'ms');}_D3._rms=(_D3._rms||0)*0.9+(performance.now()-_rt0)*0.1;_D3._lms=(_D3._lms||0)*0.9+(performance.now()-_L0)*0.1;_D3._inFrame=0;_D3._fnoBC=_D3.buildCount;
+_D3._renderLoop=1;_d3paceCardBegin();try{if(!_jn9)_d3postRender(_D3.ren,_D3.scene,(typeof _d3camNow==='function')?_d3camNow():_D3.cam);}finally{_D3._renderLoop=0;_d3paceCardEnd();}_d3pfMark('after the render');if(_D3._flk===undefined){_D3._flk=null;try{if(typeof _d3flkArm==='function')_d3flkArm();}catch(_fa){}}if(_D3._flk)try{_d3flkFrame((typeof _d3camNow==='function')?_d3camNow():_D3.cam);}catch(_fk){}if(_D3._matHold&&_D3._matHold.length)_d3matRelease();if(_pfr9){_D3._pendingFirstRender=false;if(window._rcgCrumb)_rcgCrumb('render-AFTER '+Math.round(performance.now()-_rt0)+'ms');}_D3._rms=(_D3._rms||0)*0.9+(performance.now()-_rt0)*0.1;_D3._lms=(_D3._lms||0)*0.9+(performance.now()-_L0)*0.1;_D3._inFrame=0;_D3._fnoBC=_D3.buildCount;
 }
 function _d3lpDrift(_D3DECKUP,_D3DECKY,_d3segAng,_d3wrapPi,_frz,_hi,_lo,_px,_ws,dt){
 if(!_frz&&_D3.path&&_D3.plen&&_da&&_da.pts&&_da.len&&_da.drift&&_da.total>0&&_D3.m){
