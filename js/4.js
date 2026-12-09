@@ -50419,18 +50419,20 @@ var subs=[];for(i=0;i<limbs.length;i++){var n0=B.length;kids(limbs[i],Q.subs,Q.s
 for(i=0;i<subs.length;i++)kids(subs[i],Q.tw,Q.twAt,Q.twAng,Q.twLen,3,0.05,Q.twDroop,0.6);
 return B;
 }
-function _d3bareMesh(S,L,K,s){
-K=K||_D3_BARE;var D=K.lod[L],P=[],N=[],I=[],CP=[],CN=[],CU=[],CI=[],b,k,j,cs=s||1,R=_d3bareRnd(7+L);
+function _d3bareMesh(S,L,K,s,bk){
+K=K||_D3_BARE;var D=K.lod[L],P=[],N=[],I=[],U=[],TG=[],CP=[],CN=[],CU=[],CI=[],b,k,j,cs=s||1,R=_d3bareRnd(7+L),SP=(typeof _D3_BARK!=='undefined')?_D3_BARK.sp:0.021;
 for(var bi=0;bi<S.length;bi++){b=S[bi];var sides=D.sides[b.lvl],sg=D.seg[b.lvl];if(!(sides>=3)||!(sg>=1))continue;
 var n=b.pts.length-1,idx=[];for(k=0;k<=sg;k++)idx.push(Math.round(k*n/sg));
-var v0=P.length/3,nrm=null;
+var v0=P.length/3,nrm=null,rs=bk?sides+1:sides,per=bk?Math.max(3,Math.round(6.2831853*b.rad[0]/SP)):0,cum=[0];
+if(bk)for(k=1;k<=n;k++)cum.push(cum[k-1]+Math.hypot(b.pts[k][0]-b.pts[k-1][0],b.pts[k][1]-b.pts[k-1][1],b.pts[k][2]-b.pts[k-1][2]));
 for(k=0;k<idx.length;k++){var q=idx[k],p=b.pts[q],a=b.pts[Math.max(0,q-1)],c=b.pts[Math.min(n,q+1)],t=_d3bareNorm([c[0]-a[0],c[1]-a[1],c[2]-a[2]]);
 if(!nrm){var ax=Math.abs(t[1])<0.9?[0,1,0]:[1,0,0];nrm=_d3bareNorm([t[1]*ax[2]-t[2]*ax[1],t[2]*ax[0]-t[0]*ax[2],t[0]*ax[1]-t[1]*ax[0]]);}
 else{var dt=nrm[0]*t[0]+nrm[1]*t[1]+nrm[2]*t[2];nrm=_d3bareNorm([nrm[0]-t[0]*dt,nrm[1]-t[1]*dt,nrm[2]-t[2]*dt]);}
 var w=[t[1]*nrm[2]-t[2]*nrm[1],t[2]*nrm[0]-t[0]*nrm[2],t[0]*nrm[1]-t[1]*nrm[0]],r=b.rad[q];
-for(j=0;j<sides;j++){var an=j/sides*6.2831853,ca=Math.cos(an),sa=Math.sin(an),ox=nrm[0]*ca+w[0]*sa,oy=nrm[1]*ca+w[1]*sa,oz=nrm[2]*ca+w[2]*sa;
-P.push(p[0]+ox*r,p[1]+oy*r,p[2]+oz*r);N.push(ox,oy,oz);}}
-for(k=0;k<idx.length-1;k++)for(j=0;j<sides;j++){var a0=v0+k*sides+j,a1=v0+k*sides+(j+1)%sides,b0=a0+sides,b1=a1+sides;I.push(a0,a1,b0,a1,b1,b0);}}
+for(j=0;j<rs;j++){var an=j/sides*6.2831853,ca=Math.cos(an),sa=Math.sin(an),ox=nrm[0]*ca+w[0]*sa,oy=nrm[1]*ca+w[1]*sa,oz=nrm[2]*ca+w[2]*sa;
+P.push(p[0]+ox*r,p[1]+oy*r,p[2]+oz*r);N.push(ox,oy,oz);
+if(bk){U.push(j/sides*per,cum[q]/SP,per);TG.push(w[0]*ca-nrm[0]*sa,w[1]*ca-nrm[1]*sa,w[2]*ca-nrm[2]*sa);}}}
+for(k=0;k<idx.length-1;k++)for(j=0;j<sides;j++){var a0=v0+k*rs+j,a1=v0+k*rs+(bk?j+1:(j+1)%sides),b0=a0+rs,b1=a1+rs;I.push(a0,a1,b0,a1,b1,b0);}}
 for(bi=0;bi<S.length;bi++){b=S[bi];if(b.lvl!==D.card)continue;
 var tip=b.pts[b.pts.length-1],pr=b.pts[b.pts.length-2],dir=_d3bareNorm([tip[0]-pr[0],tip[1]-pr[1],tip[2]-pr[2]]),sz=(K.card.size[0]+(K.card.size[1]-K.card.size[0])*R())*cs*(L?1.25:1);
 var base=[tip[0]-dir[0]*sz*K.card.back,tip[1]-dir[1]*sz*K.card.back,tip[2]-dir[2]*sz*K.card.back],tw=R()*3.1416;
@@ -50438,7 +50440,7 @@ for(var qd=0;qd<2;qd++){var sd=_d3bareOff(dir,1.5708,tw+qd*1.5708),hw=sz*K.card.
 var top=[base[0]+dir[0]*sz,base[1]+dir[1]*sz,base[2]+dir[2]*sz];
 CP.push(base[0]-sd[0]*hw,base[1]-sd[1]*hw,base[2]-sd[2]*hw, base[0]+sd[0]*hw,base[1]+sd[1]*hw,base[2]+sd[2]*hw, top[0]+sd[0]*hw,top[1]+sd[1]*hw,top[2]+sd[2]*hw, top[0]-sd[0]*hw,top[1]-sd[1]*hw,top[2]-sd[2]*hw);
 for(k=0;k<4;k++)CN.push(nv[0],nv[1],nv[2]);CU.push(0,0,1,0,1,1,0,1);CI.push(c0,c0+1,c0+2,c0,c0+2,c0+3);}}
-return {bark:{p:new Float32Array(P),n:new Float32Array(N),i:new Uint32Array(I)},card:{p:new Float32Array(CP),n:new Float32Array(CN),uv:new Float32Array(CU),i:new Uint32Array(CI)},tris:(I.length+CI.length)/3};
+return {bark:{p:new Float32Array(P),n:new Float32Array(N),i:new Uint32Array(I),uv:bk?new Float32Array(U):null,t:bk?new Float32Array(TG):null},card:{p:new Float32Array(CP),n:new Float32Array(CN),uv:new Float32Array(CU),i:new Uint32Array(CI)},tris:(I.length+CI.length)/3};
 }
 var _D3_BARE_TEX=null;
 function _d3bareTwigTex(){
@@ -50491,6 +50493,7 @@ sh.vertexShader='varying vec3 vBareW;\n'+sh.vertexShader.replace('#include <begi
 sh.fragmentShader='uniform float uTreeSnow;\nvarying vec3 vBareW;\n'+brNs+sh.fragmentShader.replace('#include <emissivemap_fragment>',
 '  if(uTreeSnow>0.001){ vec3 bUp=normalize((viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz); float bS=smoothstep(0.2,0.5,dot(normal,bUp)+(brN(vBareW*40.0)-0.5)*0.32)*uTreeSnow; diffuseColor.rgb=mix(diffuseColor.rgb,'+sn+',bS); }\n#include <emissivemap_fragment>');};
 bark.customProgramCacheKey=function(){return 'rcgBareBark';};
+var bk=!D._noBark&&typeof _d3barkWood==='function';if(bk)_d3barkWood(bark);
 var bob=bark.onBeforeCompile;bark.onBeforeCompile=function(sh,r){bob.call(this,sh,r);try{if(typeof _d3nearCut==='function')_d3nearCut(sh);}catch(_nc){}};
 var twig=new T.MeshStandardMaterial({color:new T.Color(K.twig,K.twig,K.twig),map:_d3bareTwigTex(),alphaTest:0.4,side:T.DoubleSide,roughness:0.95,metalness:0});
 twig.onBeforeCompile=function(sh){sh.uniforms.uTreeSnow=U.uTreeSnow;
@@ -50498,16 +50501,17 @@ sh.fragmentShader='uniform float uTreeSnow;\n'+sh.fragmentShader.replace('#inclu
 twig.customProgramCacheKey=function(){return 'rcgBareTwig';};
 var tob=twig.onBeforeCompile;twig.onBeforeCompile=function(sh,r){tob.call(this,sh,r);try{if(typeof _d3nearCut==='function')_d3nearCut(sh);}catch(_nc){}
 sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n  gl_FragColor.a=1.0;');};
-return (D._bareM={bark:bark,twig:twig});
+return (D._bareM={bark:bark,twig:twig,bk:bk});
 }
 function _d3bareMake(){
 var D=_D3,T=window.THREE;if(!D||!D.scene||!T)return null;
 if(D._bareG){if(D._bareG.parent!==D.scene)D.scene.add(D._bareG);return D._bareG;}
 var M=_d3bareMats(),G=new T.Group(),V=_D3_BARE.variants,v,L;G.name='bareTrees';G.userData.noMerge=true;G.userData.mesh=[];G.userData.key='';G.userData.n=0;G.visible=false;
 var geo=function(m,uv){var g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(m.p,3));g.setAttribute('normal',new T.BufferAttribute(m.n,3));
-if(uv)g.setAttribute('uv',new T.BufferAttribute(m.uv,2));g.setIndex(new T.BufferAttribute(m.i,1));g.boundingSphere=new T.Sphere(new T.Vector3(),1e9);return g;};
+if(uv)g.setAttribute('uv',new T.BufferAttribute(m.uv,2));else if(m.uv&&m.t){g.setAttribute('barkUV',new T.BufferAttribute(m.uv,3));g.setAttribute('barkT',new T.BufferAttribute(m.t,3));}
+g.setIndex(new T.BufferAttribute(m.i,1));g.boundingSphere=new T.Sphere(new T.Vector3(),1e9);return g;};
 for(v=0;v<V.length;v++){var S=_d3bareSkel(V[v][0],V[v][1]),cs=(V[v][0]==='shrub')?_D3_BARE.card.shrub:1;
-for(L=0;L<2;L++){var mm=_d3bareMesh(S,L,_D3_BARE,cs),b=new T.InstancedMesh(geo(mm.bark),M.bark,1),c=new T.InstancedMesh(geo(mm.card,true),M.twig,1);
+for(L=0;L<2;L++){var mm=_d3bareMesh(S,L,_D3_BARE,cs,!!M.bk),b=new T.InstancedMesh(geo(mm.bark),M.bark,1),c=new T.InstancedMesh(geo(mm.card,true),M.twig,1);
 var ic0=new T.InstancedBufferAttribute(new Float32Array(3),3);c.instanceMatrix=b.instanceMatrix;
 b.count=c.count=0;[b,c].forEach(function(o){o.instanceColor=ic0;o.frustumCulled=false;o.matrixAutoUpdate=false;o.receiveShadow=false;o.userData.noMerge=true;o.raycast=function(){};G.add(o);try{if(typeof _d3fhdNearHook==='function')_d3fhdNearHook(o);}catch(_nh){}});
 b.castShadow=(D._shadows!==false);c.castShadow=false;b.name='bareBark'+v+'_'+L;c.name='bareTwig'+v+'_'+L;
@@ -50564,6 +50568,76 @@ var sw=sh.vertexShader.indexOf('attribute vec2 swayAP')>=0;
 sh.vertexShader='varying vec2 vBareT;\nvarying float vBareP;\n'+(sw?'':'attribute vec2 swayAP;\n')+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n  vBareT=(modelMatrix*vec4(transformed,1.0)).xz;\n  vBareP=mod(floor(swayAP.y*255.0+0.5),2.0);');
 sh.fragmentShader='uniform vec4 uBareR;\nuniform float uBareStub;\nuniform float uBarePine;\nvarying vec2 vBareT;\nvarying float vBareP;\n'+sh.fragmentShader.replace('void main() {','void main() {\n  if(uBareStub>0.5) discard;\n  if(uBareR.w>0.5&&!(uBarePine>0.5&&vBareP>0.5)){ vec2 bq=vBareT-uBareR.xy; if(dot(bq,bq)<uBareR.z*uBareR.z) discard; }');};
 mat.customProgramCacheKey=function(){return (ck?ck.call(this):'')+'bare';};mat.needsUpdate=true;
+}
+var _D3_BARK={side:7,round:[13,9],tall:12,slope:0.044,bump:0.2,lo:0.2,hi:1.2,st:[7.5,3.4],fw:[0.24,0.28],flat:[0.3,0.65],wind:[-0.6,-0.8],lichen:[0.34,0.38,0.29],sp:0.021};
+var _D3_BARK_U=null;
+function _d3barkU(){return _D3_BARK_U||(_D3_BARK_U={uBarkK:{value:new window.THREE.Vector4(1,0,0,0)}});}
+function _d3barkMode(){var s='round';try{s=_d3treeShape();}catch(_s){}return s==='pines'?1:(s==='mixed'?2:0);}
+function _d3barkAP(uv,n){var a=new Uint8Array(n*2),i;for(i=0;i<n;i++){a[i*2]=Math.round(Math.max(0,Math.min(1,uv[i*2]))*255);a[i*2+1]=Math.round(Math.max(0,Math.min(1,uv[i*2+1]))*255);}return a;}
+function _d3barkPer(r,K){K=K||_D3_BARK;return Math.max(3,Math.round(6.2831853*r/K.sp));}
+function _d3barkGlsl(){var K=_D3_BARK,f=function(v){return (+v).toFixed(4);};
+return 'float bkH(vec2 p){vec3 q=fract(vec3(p.xyx)*0.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}\n'+
+'float bkN(vec2 p,float per){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);float x0=mod(i.x,per),x1=mod(i.x+1.0,per);'+
+'return mix(mix(bkH(vec2(x0,i.y)),bkH(vec2(x1,i.y)),f.x),mix(bkH(vec2(x0,i.y+1.0)),bkH(vec2(x1,i.y+1.0)),f.x),f.y);}\n'+
+'vec4 bkBark(vec2 p,float per,float pine,float sd){\n'+
+'  float st=mix('+f(K.st[0])+','+f(K.st[1])+',pine),fw=mix('+f(K.fw[0])+','+f(K.fw[1])+',pine); vec2 q=vec2(p.x,p.y/st),i=floor(q),fq=fract(q);\n'+
+'  float d1=9.0,d2=9.0,id=0.0,id2=0.0; vec2 r1=vec2(0.0),r2=vec2(1.0);\n'+
+'  for(int j=-1;j<=1;j++){ for(int k=-1;k<=1;k++){ vec2 g=vec2(float(k),float(j)),c=i+g; float cx=mod(c.x,per);\n'+
+'    vec2 r=g+0.12+0.76*vec2(bkH(vec2(cx,c.y)+sd*7.31),bkH(vec2(cx+17.3,c.y+5.1)+sd*3.17))-fq; float d=dot(r,r),hc=bkH(vec2(cx,c.y)+vec2(0.37,sd));\n'+
+'    if(d<d1){ d2=d1; r2=r1; id2=id; d1=d; r1=r; id=hc; } else if(d<d2){ d2=d; r2=r; id2=hc; } } }\n'+
+'  vec2 dv=r2-r1; float dl=max(length(dv),1e-4); vec2 u=dv/dl; float L=max(length(vec2(u.x,u.y/st)),1e-4);\n'+
+'  fw*=0.6+0.8*fract((id+id2)*7.13);\n'+
+'  float e=(d2-d1)/(2.0*dl*L),te=clamp(e/fw,0.0,1.0),h=te*te*(3.0-2.0*te),dh=6.0*te*(1.0-te)/fw;\n'+
+'  vec2 gp=-vec2(u.x,u.y/st)/L; float w=mix(mix('+f(K.flat[0])+','+f(K.flat[1])+',pine),1.0,smoothstep(0.3,0.8,abs(gp.x)));\n'+
+'  float gr=bkN(vec2(p.x*4.0,p.y*0.5+sd*9.0),per*4.0),fs=bkN(vec2(p.x*3.0+id*5.0,p.y*0.32+sd*3.0),per*3.0);\n'+
+'  float fis=(1.0-smoothstep(0.0,0.07,abs(fs-0.5)))*smoothstep(0.35,1.0,te);\n'+
+'  h=1.0-w*(1.0-h); h*=(0.70+0.30*gr)*(1.0-0.45*fis);\n'+
+'  return vec4(h,(0.76+0.48*id)*(0.86+0.28*gr),w*dh*gp.x,w*dh*gp.y);}\n'+
+'vec3 bkCol(vec3 base,vec4 hb,float g,float pine,float up,float aa){float l=hb.x*hb.y*(0.92+0.16*g);vec3 c=base*mix('+f(K.lo)+','+f(K.hi)+',l);'+
+'c*=mix(vec3(1.0),vec3(1.16,0.97,0.82),pine*hb.x*(0.45+0.55*up));return mix(base,c,aa);}\n';}
+function _d3barkHook(mat){
+if(!mat||(typeof _D3!=='undefined'&&_D3&&_D3._noBark))return;var U=_d3barkU();U.uBarkK.value.y=_d3barkMode();if(mat.userData._bark)return;mat.userData._bark=1;
+var ob=mat.onBeforeCompile,ck=mat.customProgramCacheKey,K=_D3_BARK,f=function(v){return (+v).toFixed(4);},sn=(typeof _D3_BARE_NEAR!=='undefined')?_D3_BARE_NEAR.snow:[0.86,0.89,0.94];
+mat.onBeforeCompile=function(sh,r){if(ob)ob.call(this,sh,r);sh.uniforms.uBarkK=U.uBarkK;sh.uniforms.uBkSnow=_d3treeLookU().uTreeSnow;
+var sw=sh.vertexShader.indexOf('attribute vec2 swayAP')>=0;
+sh.vertexShader='attribute vec2 barkAP;\nvarying vec3 vBkA;\nvarying vec3 vBkN;\n'+(sw?'':'attribute vec2 swayAP;\n')+sh.vertexShader.replace('#include <project_vertex>',
+'  { float bkT=barkAP.x*6.2831853; vBkA=vec3(barkAP,swayAP.y); vBkN=normalize(normalMatrix*vec3(sin(bkT),'+f(K.slope)+',cos(bkT))); }\n#include <project_vertex>');
+sh.fragmentShader='uniform vec4 uBarkK;\nuniform float uBkSnow;\nvarying vec3 vBkA;\nvarying vec3 vBkN;\n'+_d3barkGlsl()+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+
+'  float bkOn=uBarkK.x,bkSd=vBkA.z,bkPine=(uBarkK.y>1.5)?mod(floor(vBkA.z*255.0+0.5),2.0):uBarkK.y,bkPer=mix('+f(K.round[0])+','+f(K.round[1])+',bkPine);\n'+
+'  vec2 bkP=vec2(vBkA.x*bkPer,vBkA.y*'+f(K.tall)+');\n'+
+'  vec4 bkHB=bkBark(bkP+vec2(floor(bkSd*bkPer),bkSd*41.0),bkPer,bkPine,bkSd);\n'+
+'  vec2 bkD=vec2(dFdx(bkP.x),dFdy(bkP.x)); bkD-=bkPer*floor(bkD/bkPer+0.5); float bkAA=bkOn*clamp(1.6-(abs(bkD.x)+abs(bkD.y))*2.2,0.0,1.0);\n'+
+'  diffuseColor.rgb=bkCol(diffuseColor.rgb,bkHB,bkN(vec2(bkP.x*3.0,bkP.y*1.4),bkPer*3.0),bkPine,vBkA.y,bkAA);\n'+
+'  float bkLi=smoothstep(0.62,0.78,bkN(vec2(vBkA.x*3.0,bkP.y*0.22+bkSd*31.0),3.0))*(1.0-bkPine)*bkOn;\n'+
+'  diffuseColor.rgb=mix(diffuseColor.rgb,vec3('+K.lichen.map(f).join(',')+')*(0.85+0.3*bkHB.x),bkLi*0.55);\n'+
+'  if(uBkSnow>0.001&&bkOn>0.5){ float bkTh=vBkA.x*6.2831853;\n'+
+'    float bkC=1.0-smoothstep(0.04,0.11,vBkA.y+(bkN(vec2(vBkA.x*9.0,bkSd*3.0),9.0)-0.5)*0.05);\n'+
+'    float bkW=smoothstep(0.3,0.85,dot(vec2(sin(bkTh),cos(bkTh)),vec2('+f(K.wind[0])+','+f(K.wind[1])+')))*smoothstep(0.42,0.62,bkN(vec2(vBkA.x*6.0,bkP.y*0.45+bkSd*11.0),6.0))*(1.0-0.45*vBkA.y);\n'+
+'    diffuseColor.rgb=mix(diffuseColor.rgb,vec3('+sn.map(f).join(',')+'),max(bkC,bkW*0.85)*uBkSnow); }\n')
+.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n'+
+'  if(bkOn>0.5){ vec3 bkUp=normalize((viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz); normal=normalize(vBkN); vec3 bkTn=normalize(cross(bkUp,normal)),bkBn=cross(normal,bkTn);\n'+
+'    normal=normalize(normal-'+f(K.bump)+'*bkAA*(bkHB.z*bkTn+bkHB.w*bkBn)); geometryNormal=normal; }\n');};
+mat.customProgramCacheKey=function(){return (ck?ck.call(this):'')+'bark';};
+mat.extensions=mat.extensions||{};mat.extensions.derivatives=true;mat.needsUpdate=true;
+}
+function _d3barkWood(mat){
+if(!mat||mat.userData._bark)return;mat.userData._bark=1;var U=_d3barkU(),ob=mat.onBeforeCompile,ck=mat.customProgramCacheKey,K=_D3_BARK,f=function(v){return (+v).toFixed(4);};
+mat.onBeforeCompile=function(sh,r){if(ob)ob.call(this,sh,r);sh.uniforms.uBarkK=U.uBarkK;
+sh.vertexShader='attribute vec3 barkUV;\nattribute vec3 barkT;\nvarying vec3 vBkU;\nvarying vec3 vBkT;\nvarying float vBkSd;\n'+sh.vertexShader.replace('#include <project_vertex>',
+'  vBkU=barkUV;\n#ifdef USE_INSTANCING\n  vBkT=normalize(normalMatrix*(mat3(instanceMatrix)*barkT)); vBkSd=fract(instanceMatrix[3].x*0.7311+instanceMatrix[3].z*0.9173);\n'+
+'#else\n  vBkT=normalize(normalMatrix*barkT); vBkSd=0.5;\n#endif\n#include <project_vertex>');
+sh.fragmentShader='uniform vec4 uBarkK;\nvarying vec3 vBkU;\nvarying vec3 vBkT;\nvarying float vBkSd;\n'+_d3barkGlsl()+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+
+'  float bkOn=uBarkK.x*smoothstep(3.5,7.0,vBkU.z),bkPer=max(vBkU.z,3.0); vec2 bkP=vBkU.xy;\n'+
+'  vec4 bkHB=bkBark(bkP+vec2(floor(vBkSd*bkPer),vBkSd*41.0),bkPer,0.0,vBkSd);\n'+
+'  vec2 bkD=vec2(dFdx(bkP.x),dFdy(bkP.x)); bkD-=bkPer*floor(bkD/bkPer+0.5); float bkAA=bkOn*clamp(1.6-(abs(bkD.x)+abs(bkD.y))*2.2,0.0,1.0);\n'+
+'  diffuseColor.rgb=bkCol(diffuseColor.rgb,bkHB,bkN(vec2(bkP.x*3.0,bkP.y*1.4),bkPer*3.0),0.0,0.5,bkAA);\n'+
+'  float bkLi=smoothstep(0.62,0.78,bkN(vec2(bkP.x/bkPer*3.0,bkP.y*0.22+vBkSd*31.0),3.0))*bkOn;\n'+
+'  diffuseColor.rgb=mix(diffuseColor.rgb,vec3('+K.lichen.map(f).join(',')+')*(0.85+0.3*bkHB.x),bkLi*0.45);\n')
+.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n'+
+'  if(bkOn>0.001){ vec3 bkTn=normalize(vBkT-normal*dot(vBkT,normal)),bkBn=cross(normal,bkTn);\n'+
+'    normal=normalize(normal-'+f(K.bump)+'*bkAA*(bkHB.z*bkTn+bkHB.w*bkBn)); geometryNormal=normal; }\n');};
+mat.customProgramCacheKey=function(){return (ck?ck.call(this):'')+'bark';};
+mat.extensions=mat.extensions||{};mat.extensions.derivatives=true;mat.needsUpdate=true;
 }
 var _D3_BARE_FAR={cols:4,rows:2,cw:256,ch:512,pad:12,gut:8,fit:4,shade:[0.66,0.76,0.86,0.94],twig:1.32,snow:[0.86,0.89,0.94],snowK:0.45,rime:0.12,tilt:0.6,a0:0.2};
 function _d3bareFarProj(S,K,cs){
@@ -52095,10 +52169,10 @@ try{if(window.__PARKSIG){var _ps9=[];for(var _pq=0;_pq<trunks.length;_pq+=4)_ps9
 var nT=trunks.length/4;
 var _fc9=!_D3._noForestCells&&typeof _d3forestOrder==='function'&&!!T.InstancedMesh,_G9=_fc9?_d3forestGrid(_bx9):null,_tP9=null,_tO9=null;
 if(_fc9&&nT){var _txz9=new Float32Array(nT*2);for(var _q9=0;_q9<nT;_q9++){_txz9[_q9*2]=trunks[_q9*4];_txz9[_q9*2+1]=trunks[_q9*4+1];}_tP9=_d3forestOrder(nT,_G9,_txz9,null);_tO9=_tP9.ord;}
-if(nT){var _tt=new T.CylinderGeometry(0.045,0.06,0.34,5,1,true);var _tp0=_tt.attributes.position.array,_tix=_tt.index.array,_tvc=_tt.attributes.position.count,_tic=_tix.length;
+if(nT){var _bkOn=mT?!!(mT.userData&&mT.userData._bark):(!_D3._noBark&&typeof _d3barkAP==='function'),_tt=new ((_bkOn&&T.__rcgOrig&&T.__rcgOrig.CylinderGeometry)||T.CylinderGeometry)(0.045,0.06,0.34,_bkOn?_D3_BARK.side:5,1,true);var _tp0=_tt.attributes.position.array,_tix=_tt.index.array,_tvc=_tt.attributes.position.count,_tic=_tix.length;
 var _TP=new Float32Array(nT*_tvc*3),_TI=new Uint32Array(nT*_tic),ii,vv,kk;
 var _TC=new Uint8Array(nT*_tvc*3),_bkP=_d3barkPal((typeof _da!=='undefined'&&_da)?(_da.biome||0):0);
-var _TS=new Uint8Array(nT*_tvc*2);
+var _TS=new Uint8Array(nT*_tvc*2),_TB=_bkOn?new Uint8Array(nT*_tvc*2):null,_ap0=_bkOn?_d3barkAP(_tt.attributes.uv.array,_tvc):null;
 var _tyMin=-_tt.parameters.height*0.5,_tyH=_tt.parameters.height||1;
 for(ii=0;ii<nT;ii++){var _s9=_tO9?_tO9[ii]:ii,px=trunks[_s9*4],pz=trunks[_s9*4+1],ps=trunks[_s9*4+2],cy=0.17*ps+_d3scatY(px,pz) ,vb=ii*_tvc,po=vb*3;
 var _bc=_bkP[Math.abs(Math.round(px*7.31+pz*13.17))%_bkP.length];
@@ -52109,12 +52183,13 @@ var _sh=0.80+((_tp0[vv*3+1]-_tyMin)/_tyH)*0.34;
 _TC[po+vv*3]=Math.min(255,_bR*_sh);_TC[po+vv*3+1]=Math.min(255,_bG*_sh);_TC[po+vv*3+2]=Math.min(255,_bB*_sh);
 var _f9=(_tp0[vv*3+1]-_tyMin)/_tyH;
 _TS[(vb+vv)*2]=Math.min(255,Math.round(_f9*_f9*0.42*255));
-_TS[(vb+vv)*2+1]=_tph;}
+_TS[(vb+vv)*2+1]=_tph;if(_TB){_TB[(vb+vv)*2]=_ap0[vv*2];_TB[(vb+vv)*2+1]=_ap0[vv*2+1];}}
 for(kk=0;kk<_tic;kk++)_TI[ii*_tic+kk]=vb+_tix[kk];}
-var _tgm=new T.BufferGeometry();_tgm.setAttribute('position',new T.BufferAttribute(_TP,3));_tgm.setAttribute('color',new T.BufferAttribute(_TC,3,true));_tgm.setAttribute('swayAP',new T.BufferAttribute(_TS,2,true));_tgm.setIndex(new T.BufferAttribute(_TI,1));
+var _tgm=new T.BufferGeometry();_tgm.setAttribute('position',new T.BufferAttribute(_TP,3));_tgm.setAttribute('color',new T.BufferAttribute(_TC,3,true));_tgm.setAttribute('swayAP',new T.BufferAttribute(_TS,2,true));if(_TB)_tgm.setAttribute('barkAP',new T.BufferAttribute(_TB,2,true));_tgm.setIndex(new T.BufferAttribute(_TI,1));
 _tgm.userData.carve={vc:_tvc,n:nT,xz:(function(){var _a=new Float32Array(nT*2),_q,_o;for(_q=0;_q<nT;_q++){_o=_tO9?_tO9[_q]:_q;_a[_q*2]=trunks[_o*4];_a[_q*2+1]=trunks[_o*4+1];}return _a;})()};
 var _tmat=mT||new T.MeshStandardMaterial({vertexColors:true,roughness:0.9,metalness:0,flatShading:true});
 try{if(typeof _d3wxSwayHook==='function')_d3wxSwayHook(_tmat);}catch(_sw8){}try{if(typeof _d3bareTrunkHook==='function')_d3bareTrunkHook(_tmat);}catch(_bt8){}
+try{if(_bkOn)_d3barkHook(_tmat);}catch(_bk8){}
 var tim=new T.Mesh(_tgm,_tmat);tim.castShadow=(_D3._shadows!==false);tim.receiveShadow=false;tim.frustumCulled=false;tim.matrixAutoUpdate=false;tim.userData.noMerge=true;_D3.parkTrunks=tim;g.add(tim);if(_tP9)_d3forestCellsTrunks(tim,_tP9,_tic,_TP,_tvc);_tt.dispose();}
 var nB=blobs.length/6;
 if(nB){var _t2=(1+Math.sqrt(5))/2,_IV=[-1,_t2,0,1,_t2,0,-1,-_t2,0,1,-_t2,0,0,-1,_t2,0,1,_t2,0,-1,-_t2,0,1,-_t2,_t2,0,-1,_t2,0,1,-_t2,0,-1,-_t2,0,1];
