@@ -1448,7 +1448,7 @@ return (gh(wx,wz)-e[13])/sy;
 }
 function _d3wkGY(wk,x,z){
 var p=wk&&wk.obj&&wk.obj.parent;
-return _d3wkGroundY((p&&p.matrixWorld)?p.matrixWorld.elements:null,x,z,(wk&&wk.wild&&!(_D3&&_D3._noWildDrawn)&&typeof _d3drawnH==='function')?_d3drawnH:_d3groundH);
+return _d3wkGroundY((p&&p.matrixWorld)?p.matrixWorld.elements:null,x,z,(wk&&wk.wild&&!(_D3&&_D3._noWildDrawn)&&typeof _d3drawnH==='function')?((typeof _d3seenGnd==='function')?_d3seenGnd:_d3drawnH):_d3groundH);
 }
 function _d3sheetTuck(h){return (h>0.008)?(h+0.012):((h<-0.002)?h:-0.09);}
 function _d3tunFloorAt(x,z,except){
@@ -61752,6 +61752,14 @@ var g=(typeof _d3drawnTri==='function')?_d3drawnTri(x,z):((typeof _d3drawnH==='f
 if(!(g<_D3_GRASS_TOP)||!_d3streamGrassOn()||typeof _D3==='undefined'||!_D3)return g;
 return _d3grassOverOf(_d3grassHolesOf(_D3.grass),x,z)?_D3_GRASS_TOP:g;
 }
+function _d3seenGnd(x,z){
+var D=(typeof _D3!=='undefined')?_D3:null,S=D&&D.hillSheet,K=S&&S.cs&&(S.sinkRd||S.sinkArr);
+if(!D||D._noSeenGnd)return _d3drawnH(x,z);
+if(K){var ix=Math.floor((x-S.x0)/S.cs),iz=Math.floor((z-S.x0)/S.cs),i0=iz*S.n+ix;
+if(ix>=0&&iz>=0&&ix<=S.n-2&&iz<=S.n-2&&(K[i0]>0||K[i0+1]>0||K[i0+S.n]>0||K[i0+S.n+1]>0))return _d3drawnH(x,z);}
+var g=_d3drawnTri(x,z);
+return (g<_D3_GRASS_TOP&&_d3grassOverOf(_d3grassHolesOf(D.grass),x,z))?_D3_GRASS_TOP:g;
+}
 var _D3_STREAM_TREES={trunk:0.08,cell:1};
 function _d3streamTreesOn(){return !(typeof _D3!=='undefined'&&_D3&&_D3._noStreamTrees);}
 function _d3streamTreeGridOf(S,K){
@@ -80608,7 +80616,7 @@ return {y:q.u<_D3_HBR_QO+0.02?((typeof _d3hbrLevel==='function')?_d3hbrLevel()+0
 try{var _bf=(typeof _d3bluffFloor==='function')?_d3bluffFloor(x,z):null;if(_bf!=null)return (_bf>_d3bluffWater()+0.02)?{y:_bf}:null;}catch(_bf9){}
 if(typeof _d3inAnyWater==='function'&&_d3inAnyWater(x,z))return null;
 if(typeof _d3fallsOnChute==='function'&&_d3fallsOnChute(x,z,0.15))return null;
-var g=0;try{g=(typeof _d3drawnH==='function')?_d3drawnH(x,z):0;}catch(_g){}if(!isFinite(g))g=0;
+var g=0;try{g=(typeof _d3seenGnd==='function')?_d3seenGnd(x,z):((typeof _d3drawnH==='function')?_d3drawnH(x,z):0);}catch(_g){}if(!isFinite(g))g=0;
 try{var _wr=(typeof _d3walkRoadY==='function')?_d3walkRoadY(x,z):null;if(_wr!=null&&_wr>g&&_wr-g<_D3_WALK_RD.step)g=_wr;}catch(_wr9){}
 return {y:g};
 }
@@ -81744,7 +81752,7 @@ m.grp.position.set(x,(q.surf||0),z);
 D.wildSea.push({obj:m.grp,s:s,cx:q.cx,cz:q.cz,r:s.r*(0.6+0.4*rnd()),ph:i/n*6.2832+rnd()*0.4,sp:s.sp*(0.85+0.3*rnd()),surf:q.surf||0,k:k,tail:m.tail,wingL:m.wingL,wingR:m.wingR,
 alt:s.alt?(s.alt[0]+rnd()*(s.alt[1]-s.alt[0])):0,dir:(rnd()<0.5)?-1:1});
 return;}
-m.grp.position.set(x,((typeof _d3drawnH==='function'&&!D._noWildDrawn)?_d3drawnH:_d3groundH)(x,z),z);
+m.grp.position.set(x,((typeof _d3drawnH==='function'&&!D._noWildDrawn)?((typeof _d3seenGnd==='function')?_d3seenGnd:_d3drawnH):_d3groundH)(x,z),z);
 D.walkers.push({obj:m.grp,cx:x,cz:z,y0:0,r:(q.rng>0?q.rng:s.r),sp:s.sp,ph:rnd()*6.2832,bob:s.hop?0.012:0,graze:true,nogo:nogo,wild:s.k,
 legFL:m.legFL,legFR:m.legFR,legBL:m.legBL,legBR:m.legBR,legL:m.legL,legR:m.legR,swing:(s.low?0.25:0.5)});
 }
@@ -81781,6 +81789,57 @@ o.position.set(P.x,base+P.y,P.z);o.rotation.set(0,P.head,P.pitch*w.dir*-1);
 if(w.tail)w.tail.rotation.z=P.beat;
 if(w.wingL){w.wingL.rotation.x=P.beat;w.wingR.rotation.x=-P.beat;}}
 return W.length;
+}
+var _D3_PRINT={n:2400,stride:0.35,w:0.08,l:0.12,side:0.05,lift:0.003,col:0x1c2838,op:0.36,slope:0.6,rim:0.62};
+function _d3printTex(){
+var T=window.THREE,K=_D3_PRINT,n=32,cv=document.createElement('canvas');cv.width=cv.height=n;var x=cv.getContext('2d'),g=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);
+g.addColorStop(0,'rgb(170,170,170)');g.addColorStop(K.rim,'rgb(255,255,255)');g.addColorStop(1,'rgb(0,0,0)');x.fillStyle=g;x.fillRect(0,0,n,n);
+return new T.CanvasTexture(cv);
+}
+function _d3printMesh(){
+var D=_D3,T=window.THREE,P=D._prints;if(P&&P.m&&P.m.parent===D.scene)return P;
+var K=_D3_PRINT,g=new T.CircleGeometry(0.5,12);g.rotateX(-Math.PI/2);
+var mat=new T.MeshBasicMaterial({color:K.col,alphaMap:_d3printTex(),transparent:true,opacity:K.op,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+var m=new T.InstancedMesh(g,mat,K.n);m.count=0;m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true;m.matrixAutoUpdate=false;m.name='snowPrints';m.userData.noMerge=true;
+if(m.instanceMatrix.setUsage)m.instanceMatrix.setUsage(T.DynamicDrawUsage);D.scene.add(m);
+P=D._prints={m:m,n:0,bc:D.buildCount,M:new T.Matrix4()};return P;
+}
+function _d3printPut(P,p,r,gnd){
+var K=_D3_PRINT,dx=p.x-r.x,dz=p.z-r.z,d=Math.hypot(dx,dz);if(d<r.L*K.stride)return -1;
+r.x=p.x;r.z=p.z;if(d>r.L*K.stride*6)return -1;
+var fx=dx/d,fz=dz/d,x=p.x+fz*r.s*r.L*K.side,z=p.z-fx*r.s*r.L*K.side,y=gnd(x,z);
+if(!isFinite(y)||(typeof _d3inAnyWater==='function'&&_d3inAnyWater(x,z)))return -1;
+var e=r.L*K.l,gx=Math.max(-K.slope,Math.min(K.slope,((gnd(x+e,z)-gnd(x-e,z))/(2*e))||0)),gz=Math.max(-K.slope,Math.min(K.slope,((gnd(x,z+e)-gnd(x,z-e))/(2*e))||0));
+var nl=Math.hypot(gx,1,gz),ny=1/nl,nx=-gx/nl,nz=-gz/nl;
+var ax=ny*fz,ay=nz*fx-nx*fz,az=-ny*fx,al=Math.hypot(ax,ay,az)||1;ax/=al;ay/=al;az/=al;
+var bx=ay*nz-az*ny,by=az*nx-ax*nz,bz=ax*ny-ay*nx,sw=r.L*K.w,sl=r.L*K.l,k=P.n%K.n;
+P.M.set(ax*sw,nx,bx*sl,x, ay*sw,ny,by*sl,y+K.lift, az*sw,nz,bz*sl,z, 0,0,0,1);P.m.setMatrixAt(k,P.M);
+P.n++;r.k=(r.k|0)+1;r.s=-r.s;return k;
+}
+function _d3printLenOf(o){
+var T=window.THREE,ry=o.rotation.y,L=0;try{o.rotation.y=0;var b=_d3solidBB(o,T);L=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);}catch(_b){}
+o.rotation.y=ry;o.updateMatrixWorld(true);return (L>0&&isFinite(L))?L:0.08;
+}
+function _d3printDogGnd(x,z){var f=_d3meFloor(x,z),g=_d3seenGnd(x,z);return (f&&Math.abs(f.y-g)<0.01)?g:NaN;}
+function _d3printsStep(){
+var D=_D3;if(D._noPrints||!D.walkers||!D.scene)return;
+var on=(typeof _d3snowLies==='function')&&_d3snowLies(),P=D._prints;
+if(!on){if(P&&P.m)P.m.visible=false;return;}
+P=_d3printMesh();P.m.visible=true;
+if(P.bc!==D.buildCount){P.bc=D.buildCount;P.n=0;P.m.count=0;for(var j=0;j<D.walkers.length;j++)if(D.walkers[j])D.walkers[j]._pr=null;}
+var K=_D3_PRINT,A=P.m.instanceMatrix,lo=Infinity,hi=-1,wrap=false,i,k,w,r,gnd=(typeof _d3seenGnd==='function')?_d3seenGnd:_d3drawnH;
+for(i=0;i<D.walkers.length;i++){w=D.walkers[i];if(!w||!w.wild||!w.obj||w.fly||!w.obj.visible)continue;
+r=w._pr;
+if(!r){var s9=(typeof _d3wildKind==='function')?_d3wildKind(w.wild):null,L=((s9&&s9.L>0)?s9.L:0.6)*Math.abs(w.obj.scale.x||1);w._pr={x:w.obj.position.x,z:w.obj.position.z,s:1,L:L};continue;}
+k=_d3printPut(P,w.obj.position,r,gnd);if(k<0)continue;if(k<lo)lo=k;if(k>hi)hi=k;if(P.n>K.n&&k===0)wrap=true;}
+var H=D.me,dg=H&&H.on&&H.dog,o=dg&&dg.obj;
+if(o&&o.parent&&o.visible!==false&&!D._noDogPrints){r=dg._pr;
+if(!r)dg._pr={x:o.position.x,z:o.position.z,s:1,L:_d3printLenOf(o)};
+else{k=_d3printPut(P,o.position,r,_d3printDogGnd);if(k>=0){if(k<lo)lo=k;if(k>hi)hi=k;if(P.n>K.n&&k===0)wrap=true;}}}
+if(hi<0)return;
+P.m.count=Math.min(P.n,K.n);
+if(A.updateRange&&!wrap){A.updateRange.offset=lo*16;A.updateRange.count=(hi-lo+1)*16;}else if(A.updateRange){A.updateRange.offset=0;A.updateRange.count=-1;}
+A.needsUpdate=true;
 }
 var _D3_RS={
 dayMs:360000,
@@ -96448,6 +96507,7 @@ if(A.heli){A.t=(A.t||0)+dt*(A.sp||1)*(_D3.speedMul||1);var _R=A.rad||18,_tt=A.t;
 _d3pfMark('walkers');var _wkGo=(typeof _da==='undefined'||!_da)?true:(_da.playing!==false);
 if(_D3._crowdHidW)_wkGo=false;
 _d3lpWalkers(_dd,_dx,_dz,_mv,_pp,_wkGo,dt,now);
+if(_wkGo&&typeof _d3printsStep==='function')_d3printsStep();
 _d3pfMark('crowd');if(_D3._crowdPoolG){ var _cpOn=!(_D3._crowdHidW&&_D3._crowdHidT)||(_D3._crowdRecs||[]).length>1;_D3._crowdPoolG.visible=_cpOn;if(_cpOn)_d3crowdStep();}
 _d3pfMark('flags');if(_D3.flags&&_D3.flags.length){var _ft=now*0.001;for(var _fi=0,_L_fi=_D3.flags.length;_fi<_L_fi;_fi++){var _fg=_D3.flags[_fi];_fg.grp.rotation.y=Math.sin(_ft*2.3+_fg.phase)*0.42;_fg.grp.rotation.z=Math.sin(_ft*3.3+_fg.phase*1.3)*0.14;}}
 if(_D3.pulse3d&&_D3.pulse3d.length){var _pt9=performance.now()*0.004;for(var _pu9=0,_L_pu9=_D3.pulse3d.length;_pu9<_L_pu9;_pu9++){var _pe9=_D3.pulse3d[_pu9],_pf9=Math.floor(_pt9+(_pe9.ph||0))%2===0;for(var _pm9=0,_L_pm9=_pe9.m.length;_pm9<_L_pm9;_pm9++){try{_pe9.m[_pm9].material.emissiveIntensity=((_pm9%2===0)===_pf9)?2.6:0.08;}catch(_px9){}}}}
