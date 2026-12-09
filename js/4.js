@@ -38198,6 +38198,7 @@ if(g){P.lv=[];for(i=1;i<=4;i++){var r=new T.WebGLRenderTarget(Math.max(1,w>>i),M
 type:T.UnsignedByteType,depthBuffer:false,stencilBuffer:false});r.texture.generateMipmaps=false;P.lv.push(r);}}
 P.made=(P.made|0)+1;return P;
 }
+function _d3postResolve(P,plan){var c=P&&P.col;if(!c)return;var all=!!_D3._noResolveSkip;c.resolveStencilBuffer=all;c.resolveDepthBuffer=all||!!(plan&&plan.glow);}
 function _d3postFree(P){
 P=P||_D3._post;if(!P)return;
 if(P.col){try{if(P.col.depthTexture)P.col.depthTexture.dispose();P.col.dispose();}catch(_c){}P.col=null;P.dt=false;}
@@ -38230,7 +38231,7 @@ if(P){P.last=null;if(P.col&&(!plan||now-P.at>_D3_POST.idle))_d3postFree(P);}
 ren.render(scene,cam);return;}
 P=D._post||(D._post={n:0,at:0,last:null,made:0});
 var K=_d3postKit(ren),U=K.out.uniforms,prev=ren.getRenderTarget(),ac=ren.autoClear,I=ren.info,ar=I.autoReset,SM=ren.shadowMap,smr=SM.render,i;
-_d3postSize(ren,P,plan);
+_d3postSize(ren,P,plan);_d3postResolve(P,plan);
 var H=plan.ao?_d3postAoArm(K,P,scene,cam):null;
 ren.setRenderTarget(P.col);try{ren.render(scene,cam);}finally{ren.setRenderTarget(prev);if(H)_d3postAoDisarm(P,H);}
 var PF=(typeof _RCGPF!=='undefined')?_RCGPF:null,gq=!!(PF&&PF.gq&&typeof _d3pfGpuSeg==='function');
@@ -38331,7 +38332,7 @@ function _d3postDepthNow(ren,c){
 if(!c.isWebGLMultisampleRenderTarget)return;
 var gl=ren.getContext(),st=ren.state,pr=ren.properties.get(c),w=c.width,h=c.height;
 st.bindFramebuffer(gl.READ_FRAMEBUFFER,pr.__webglMultisampledFramebuffer);st.bindFramebuffer(gl.DRAW_FRAMEBUFFER,pr.__webglFramebuffer);
-gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT,gl.NEAREST);
+gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.DEPTH_BUFFER_BIT|(_D3._noResolveSkip?gl.STENCIL_BUFFER_BIT:0),gl.NEAREST);
 st.bindFramebuffer(gl.READ_FRAMEBUFFER,null);st.bindFramebuffer(gl.DRAW_FRAMEBUFFER,pr.__webglMultisampledFramebuffer);
 }
 function _d3textSign(text,wWorld,hWorld,opts){
@@ -49963,6 +49964,7 @@ for(i=0;i<cs.length;i++){if(K.mode==='cards')cs[i].layers.disable(_D3_FHD_LAYER)
 _d3fhdCardsBake(D,K);_d3fhdTrunksBake(D,K);_d3fhdNearBake(D,K);
 D.scene.traverse(function(o){if(o.isLight)o.layers.enable(_D3_FHD_LAYER);});
 sm.autoUpdate=false;sm.needsUpdate=false;D.scene.background=null;cam.layers.set(_D3_FHD_LAYER);
+K.rtC.resolveDepthBuffer=K.rtC.resolveStencilBuffer=!!D._noResolveSkip;
 ren.setRenderTarget(K.rtC);ren.setClearColor(0x000000,0);ren.clear();ren.render(D.scene,cam);
 if(colourOnly)K.colourBakes=(K.colourBakes|0)+1;
 else{ren.setRenderTarget(K.rtD);ren.clear();cb.setMask(false);cb.setLocked(true);GU.value=K.grow;
