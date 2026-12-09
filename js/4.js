@@ -1448,7 +1448,7 @@ return (gh(wx,wz)-e[13])/sy;
 }
 function _d3wkGY(wk,x,z){
 var p=wk&&wk.obj&&wk.obj.parent;
-return _d3wkGroundY((p&&p.matrixWorld)?p.matrixWorld.elements:null,x,z,_d3groundH);
+return _d3wkGroundY((p&&p.matrixWorld)?p.matrixWorld.elements:null,x,z,(wk&&wk.wild&&!(_D3&&_D3._noWildDrawn)&&typeof _d3drawnH==='function')?_d3drawnH:_d3groundH);
 }
 function _d3sheetTuck(h){return (h>0.008)?(h+0.012):((h<-0.002)?h:-0.09);}
 function _d3tunFloorAt(x,z,except){
@@ -81623,7 +81623,7 @@ m.grp.position.set(x,(q.surf||0),z);
 D.wildSea.push({obj:m.grp,s:s,cx:q.cx,cz:q.cz,r:s.r*(0.6+0.4*rnd()),ph:i/n*6.2832+rnd()*0.4,sp:s.sp*(0.85+0.3*rnd()),surf:q.surf||0,k:k,tail:m.tail,wingL:m.wingL,wingR:m.wingR,
 alt:s.alt?(s.alt[0]+rnd()*(s.alt[1]-s.alt[0])):0,dir:(rnd()<0.5)?-1:1});
 return;}
-m.grp.position.set(x,_d3groundH(x,z),z);
+m.grp.position.set(x,((typeof _d3drawnH==='function'&&!D._noWildDrawn)?_d3drawnH:_d3groundH)(x,z),z);
 D.walkers.push({obj:m.grp,cx:x,cz:z,y0:0,r:(q.rng>0?q.rng:s.r),sp:s.sp,ph:rnd()*6.2832,bob:s.hop?0.012:0,graze:true,nogo:nogo,wild:s.k,
 legFL:m.legFL,legFR:m.legFR,legBL:m.legBL,legBR:m.legBR,legL:m.legL,legR:m.legR,swing:(s.low?0.25:0.5)});
 }
