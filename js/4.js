@@ -41944,6 +41944,18 @@ c.left=A.l-W.M*A.tx;c.right=A.r+W.M*A.tx;c.top=A.t+W.M*A.ty;c.bottom=A.b-W.M*A.t
 c.position.set(A.lp[0],A.lp[1],A.lp[2]);c.lookAt(C.t.set(A.tp[0],A.tp[1],A.tp[2]));c.updateMatrixWorld();
 return C.F.setFromProjectionMatrix(C.m.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));
 }
+var _D3_SHK_SETTLE=60;
+function _d3shkSettle(K,o,g){
+var D=_D3;if(D._noShkSettle||!o||o.isSkinnedMesh||o.morphTargetInfluences)return false;
+var M=K.mv||(K.mv=(typeof WeakMap==='function')?new WeakMap():new Map()),r=M.get(o);
+if(!r){if(_d3shkLight(_d3shkTris(o),_D3_SHK_LIGHT))return false;r=_d3shkSnap(o,g);r.o=null;r.f=K.stamp;r.still=0;M.set(o,r);return false;}
+if(r.f===K.stamp)return false;r.f=K.stamp;
+if(_d3shkDiff(r,o,g)){var s=_d3shkSnap(o,g);s.o=null;s.f=K.stamp;s.still=0;M.set(o,s);return false;}
+if(++r.still<_D3_SHK_SETTLE)return false;
+M.delete(o);var c=_shkCh[o.uuid];if(c){c.dyn=0;c.t=K.stamp-_D3_SHK_AGAIN;}
+var S=D._shKeep;if(S)S.settled=(S.settled|0)+1;
+return true;
+}
 function _d3shkRef(o){return (typeof WeakRef==='function')?new WeakRef(o):{deref:function(){return o;}};}
 function _d3shkChanged(o,w){
 var u=o&&o.uuid,K=_D3&&_D3._shk;if(!u||!K)return;var now=K.stamp,p=_shkCh[u];
@@ -41974,7 +41986,8 @@ var w=(why&&why.length)?' - lately '+why.slice(0,4).map(function(x){return x[0]+
 return 'the sun’s map kept where nothing moves: '+(S.kept|0)+' still casters kept, '+(S.movingDraws|0)+' draws each frame over them; the copy made '+(S.builds|0)
 +' times ('+(S.redo|0)+' of them again within a frame, a kept caster having changed'+w+')'
 +(S.forms?', '+(S.forms|0)+' times a pooled shape drawn from another of its own forms, left to the next copy':'')+(S.late?', '+(S.late|0)+' kept casters that changed left to the next copy':'')+', '+(S.plain|0)+' frames drawn whole while the sun’s box moved'
-+(S.slides?', '+(S.slides|0)+' steps of the box the copy slid with'+(S.far?' ('+(S.far|0)+' past its margin)':''):'');
++(S.slides?', '+(S.slides|0)+' steps of the box the copy slid with'+(S.far?' ('+(S.far|0)+' past its margin)':''):'')
++(S.settled?', '+(S.settled|0)+' times a heavy caster that had moved stood still and was kept again':'');
 }
 function _d3shkWhy(){
 var K=_D3&&_D3._shk,W=K&&K.whyO;if(!W||!W.length||typeof _d3pfOwners!=='function'||typeof _d3pfOwnerOf!=='function'||typeof _RCGPF==='undefined')return null;
@@ -42002,7 +42015,7 @@ else if(q){if(q.f!==K.stamp){q.f=K.stamp;q.n=0;var d=_d3shkDiff(q,o,g);
 if(d===3&&!D._noShkForms){if(!K.stale){K.stale=1;D._shKeep.forms=(D._shKeep.forms|0)+1;}}
 else if(d&&!D._noShkLate){_d3shkLate(K,q,o,g,d===1?'moved':'changed');K.drawn++;return rb.call(this,cam,sc,g,m,o,grp);}
 else if(d){K.bad=1;_d3shkChanged(o,d===1?'moved':'changed');}}q.n++;return;}
-else if(o!==K.quad){K.drawn++;if(!_d3shkDyn(o))K.unknown++;}}}
+else if(o!==K.quad){K.drawn++;if(!_d3shkDyn(o))K.unknown++;else _d3shkSettle(K,o,g);}}}
 return rb.call(this,cam,sc,g,m,o,grp);};
 return true;
 }
