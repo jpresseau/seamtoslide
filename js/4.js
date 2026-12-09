@@ -67358,9 +67358,9 @@ var d=yn-yt;if(Math.abs(d)>_D3_DRV_STEP)return 0;
 var F=_D3_DRV_FEEL;return Math.max(-F.pitchMax,Math.min(F.pitchMax,Math.atan2(d,2*L)));
 }
 function _d3drvSlope(S,wk){
-try{if(typeof _d3drawnTri!=='function')return 0;
+try{if(typeof _d3drvGround!=='function')return 0;
 var L=0.22*wk,cx=Math.cos(S.h),sz=Math.sin(S.h);
-return _d3drvSlopeOf(_d3drawnTri(S.x+cx*L,S.z+sz*L),_d3drawnTri(S.x-cx*L,S.z-sz*L),L);
+return _d3drvSlopeOf(_d3drvGround(S.x+cx*L,S.z+sz*L,S.y),_d3drvGround(S.x-cx*L,S.z-sz*L,S.y),L);
 }catch(_sl){return 0;}
 }
 function _d3drvLamps(obj){try{if(typeof _d3carLightRig==='function')_d3carLightRig(obj);}catch(_lr){}}
@@ -67388,10 +67388,37 @@ if(braking!==D._brk||n!==D._brkN){D._brk=braking;D._brkN=n;
 for(var k=0;k<R.tails.length;k++){var tl=R.tails[k];tl.material.opacity=braking?1:(n?0.95:0.12);var s2=braking?0.42:(n?0.34:0.10);tl.scale.set(s2,s2,1);}}
 }
 }
+var _D3_DRV_GND={up:0.012,cell:1.5};
+function _d3drvDeckGrid(){
+var D=_D3,P=D&&D.elvPts;if(!P||P.length<2)return null;
+var G=D._drvDeckG;if(G&&G.P===P&&G.gen===D.elvGen)return G;
+var C=_D3_DRV_GND.cell,h=(D.trackHalf>0)?D.trackHalf:0.9,cells=new Map(),n=P.length,i;
+for(i=0;i<n;i++){var a=P[i],b=P[(i+1)%n],x0=Math.floor((Math.min(a.x,b.x)-h)/C),x1=Math.floor((Math.max(a.x,b.x)+h)/C),
+z0=Math.floor((Math.min(a.z,b.z)-h)/C),z1=Math.floor((Math.max(a.z,b.z)+h)/C),cx,cz;
+for(cx=x0;cx<=x1;cx++)for(cz=z0;cz<=z1;cz++){var k=cx*100003+cz,l=cells.get(k);if(!l){l=[];cells.set(k,l);}l.push(i);}}
+return (D._drvDeckG={P:P,gen:D.elvGen,h:h,cells:cells});
+}
+function _d3drvDeckAt(x,z,yp){
+var G=_d3drvDeckGrid();if(!G)return null;
+var C=_D3_DRV_GND.cell,l=G.cells.get(Math.floor(x/C)*100003+Math.floor(z/C));if(!l)return null;
+var P=G.P,n=P.length,y=null,best=Infinity,i,has=(yp!=null&&isFinite(yp));
+for(i=0;i<l.length;i++){var a=P[l[i]],b=P[(l[i]+1)%n],dx=b.x-a.x,dz=b.z-a.z,L2=dx*dx+dz*dz,t=L2>0?((x-a.x)*dx+(z-a.z)*dz)/L2:0;
+t=t<0?0:(t>1?1:t);if(Math.hypot(x-a.x-dx*t,z-a.z-dz*t)>G.h)continue;
+var v=a.y+(b.y-a.y)*t+_D3_DRV_GND.up,e=has?Math.abs(v-yp):0;if(e<best){best=e;y=v;if(!has)break;}}
+return y;
+}
+function _d3drvGround(x,z,yp){
+var D=_D3;
+if(D&&D._noDrvGround)return (typeof _d3drawnTri==='function')?_d3drawnTri(x,z):_d3drawnH(x,z);
+var k=_d3drvDeckAt(x,z,yp);if(k!=null)return k;
+var g=(typeof _d3seenGnd==='function')?_d3seenGnd(x,z):_d3drawnTri(x,z);
+var r=(typeof _d3walkRoadY==='function')?_d3walkRoadY(x,z):null;if(r!=null&&r>g&&r-g<_D3_WALK_RD.step)g=r;
+return g;
+}
 function _d3drvPlace(t,dt){
 var D=_D3.drive,T=window.THREE;if(!D||!D.obj)return;
 var S=D.S,gy=0,F=_D3_DRV_FEEL;dt=(dt>0)?dt:0;
-try{gy=(typeof _d3drawnTri==='function')?_d3drawnTri(S.x,S.z):((typeof _d3drawnH==='function')?_d3drawnH(S.x,S.z):0);}catch(_){}
+try{gy=_d3drvGround(S.x,S.z,S.y);}catch(_){}
 S.y=gy;
 var wk=(S.wk>0)?S.wk:1;
 var acc=(dt>0)?((S.vf-((D._pvf==null)?S.vf:D._pvf))/dt):0;D._pvf=S.vf;
@@ -67404,7 +67431,7 @@ var cam=_d3drvCamera();
 var ck=(D.camK>0)?D.camK:1,back=2.6*wk*ck,up=1.15*wk*ck,lag=D._lag||(D._lag=new T.Vector3(S.x,gy+up,S.z));
 var want=new T.Vector3(S.x-Math.cos(S.h)*back,gy+up,S.z-Math.sin(S.h)*back);
 lag.lerp(want,(dt>0)?_d3drvChaseK(dt,F.chase):1);
-try{if(typeof _d3drawnTri==='function'){var cg=_d3drawnTri(lag.x,lag.z);if(isFinite(cg)&&lag.y<cg+0.45*wk)lag.y=cg+0.45*wk;}}catch(_cg){}
+try{var cg=_d3drvGround(lag.x,lag.z,lag.y-0.45*wk);if(isFinite(cg)&&lag.y<cg+0.45*wk)lag.y=cg+0.45*wk;}catch(_cg){}
 cam.position.copy(lag);try{if(typeof _d3camGuard==='function')_d3camGuard({x:S.x,y:gy+up*0.45,z:S.z},cam.position,D.cg||(D.cg={}),dt);}catch(_cg){}
 if(D.shake>0){D.shake-=dt;var sa=Math.max(0,D.shake/F.shake)*F.shakeAmp*wk;cam.position.x+=(Math.random()-0.5)*sa;cam.position.y+=(Math.random()-0.5)*sa;}
 var P=D.P||{},fov=_d3drvFov(S.spd||0,P.top||1,F.fov0,F.fov1);
@@ -67650,7 +67677,7 @@ function _d3rivalsStep(D,dt,t){
 var RV=D&&D.rivals;if(!RV||!RV.length||!(dt>0))return;var path=_D3.path,cum=_D3.cum,plen=_D3.plen,i;
 for(i=0;i<RV.length;i++){var r=RV[i],S=r.S,In=_d3rivalDrive(S,r.A,path,cum,plen,dt);if(r.A.relaunch)_d3rivalRelaunch(S,r.A,path,cum,plen);
 var mu=_d3drvMu(S.x,S.z);_d3drvStep(S,In,r.P,dt,mu);_d3drvScoreStep(r.R,S,dt,mu>=0.9);r.score=Math.round(r.R.score+r.R.bank*r.R.combo);
-var gy=0;try{gy=(typeof _d3drawnTri==='function')?_d3drawnTri(S.x,S.z):((typeof _d3drawnH==='function')?_d3drawnH(S.x,S.z):0);}catch(_g){}
+var gy=0;try{gy=_d3drvGround(S.x,S.z,r.gy);r.gy=gy;}catch(_g){}
 var lean=Math.min(0.14,Math.abs(S.ang||0)/40*0.14)*((S.ang||0)<0?-1:1);
 r.obj.position.set(S.x,gy+r.rideY+r.rollZ*Math.abs(Math.sin(lean)),S.z);r.obj.rotation.set(lean,-S.h,0,'YXZ');
 var ws=r.obj.userData.wheels;if(ws&&ws.length){if(r.wR==null){var wm=_d3wheelMeasure(ws[0]);r.wR=(wm&&wm.R>1e-4)?wm.R:0.07;r.wCap=(wm&&wm.cap)||0.55;}
