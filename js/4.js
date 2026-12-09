@@ -61747,10 +61747,15 @@ if(ins)return false;}
 return true;
 }
 var _D3_GRASS_TOP=0;
+function _d3grassUpOf(G){
+var g=G&&G.geometry;if(!g||G.visible===false)return false;if(g.type==='BoxGeometry')return true;
+var q=G.quaternion,m=Array.isArray(G.material)?G.material[0]:G.material,sd=(m&&m.side)|0,ny=q?2*(q.y*q.z-q.w*q.x):1;
+return sd===2||(ny>0&&sd===0)||(ny<0&&sd===1);
+}
 function _d3streamGnd(x,z){
 var g=(typeof _d3drawnTri==='function')?_d3drawnTri(x,z):((typeof _d3drawnH==='function')?_d3drawnH(x,z):0);
 if(!(g<_D3_GRASS_TOP)||!_d3streamGrassOn()||typeof _D3==='undefined'||!_D3)return g;
-return _d3grassOverOf(_d3grassHolesOf(_D3.grass),x,z)?_D3_GRASS_TOP:g;
+return (_d3grassUpOf(_D3.grass)&&_d3grassOverOf(_d3grassHolesOf(_D3.grass),x,z))?_D3_GRASS_TOP:g;
 }
 function _d3seenGnd(x,z){
 var D=(typeof _D3!=='undefined')?_D3:null,S=D&&D.hillSheet,K=S&&S.cs&&(S.sinkRd||S.sinkArr);
@@ -61758,7 +61763,7 @@ if(!D||D._noSeenGnd)return _d3drawnH(x,z);
 if(K){var ix=Math.floor((x-S.x0)/S.cs),iz=Math.floor((z-S.x0)/S.cs),i0=iz*S.n+ix;
 if(ix>=0&&iz>=0&&ix<=S.n-2&&iz<=S.n-2&&(K[i0]>0||K[i0+1]>0||K[i0+S.n]>0||K[i0+S.n+1]>0))return _d3drawnH(x,z);}
 var g=_d3drawnTri(x,z);
-return (g<_D3_GRASS_TOP&&_d3grassOverOf(_d3grassHolesOf(D.grass),x,z))?_D3_GRASS_TOP:g;
+return (g<_D3_GRASS_TOP&&_d3grassUpOf(D.grass)&&_d3grassOverOf(_d3grassHolesOf(D.grass),x,z))?_D3_GRASS_TOP:g;
 }
 var _D3_STREAM_TREES={trunk:0.08,cell:1};
 function _d3streamTreesOn(){return !(typeof _D3!=='undefined'&&_D3&&_D3._noStreamTrees);}
