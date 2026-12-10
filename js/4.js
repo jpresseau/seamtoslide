@@ -57516,6 +57516,8 @@ t:(typeof cur.temperature_2m==='number')?cur.temperature_2m:null,ws:ws,wd:(dir==
 depth:(typeof cur.snow_depth==='number')?cur.snow_depth:null};
 }
 function _d3wxlLiesOf(L){if(!L)return true;if(typeof L.depth==='number')return L.depth>=0.01;if(typeof L.t==='number')return L.t<=2;return true;}
+function _d3wxlFreezesOf(L){if(!L)return true;if(typeof L.t==='number')return L.t<=0;return true;}
+function _d3wxlFreezes(){var s=_D3_WXL.st||_d3wxlState();return (s.on&&s.L)?_d3wxlFreezesOf(s.L):null;}
 function _d3wxlLies(){var s=_D3_WXL.st||_d3wxlState();return (s.on&&s.L)?_d3wxlLiesOf(s.L):null;}
 function _d3wxlNoteOf(st,now,imp){
 st=st||{};
@@ -57745,6 +57747,7 @@ else TU.value.set(0,0,1,0);
 }
 var _D3_WX_SEASON=['Summer','Autumn','Winter','Spring'];
 function _d3snowLies(){if(_d3season()!==2)return false;try{var v=(typeof _d3wxlLies==='function')?_d3wxlLies():null;return v==null?true:!!v;}catch(_l){return true;}}
+function _d3waterFreezes(){if(_d3season()!==2)return false;try{var v=(typeof _d3wxlFreezes==='function')?_d3wxlFreezes():null;return v==null?true:!!v;}catch(_f){return true;}}
 function _d3season(){
 var w=(typeof _da!=='undefined'&&_da&&_da.wx)||{};
 if(w.season==null){try{if(typeof _d3seasonOf==='function'&&typeof _d3jobDay==='function'&&typeof _D3_SEASON_TO_WX!=='undefined')return _D3_SEASON_TO_WX[_D3_SEASONS.indexOf(_d3seasonOf(_d3jobDay()))]|0;}catch(_y){}return 0;}
@@ -62317,13 +62320,14 @@ a/=2;if(Math.abs(a)<1e-6)return null;cx/=6*a;cz/=6*a;var bed=+_d3drawnH(cx,cz)||
 if(typeof _d3inAnySalt==='function'&&_d3inAnySalt(cx,cz))return null;
 return {i:i,P:P,area:Math.abs(a),cx:cx,cz:cz,depth:depth,raw:raw,kind:(af>=_D3_AGE_POND)?'pond':_d3lakeKindOf(depth,(typeof _d3clarityAt==='function')?_d3clarityAt(cx,cz):1,Math.abs(a))};}).filter(Boolean);
 }
+function _d3lakeFrz(){try{return (typeof _d3waterFreezes==='function')?_d3waterFreezes():true;}catch(_f){return true;}}
 function _d3lakeSeason(){try{return (typeof _d3season==='function')?_d3season():0;}catch(_e){return 0;}}
 function _d3lakesDress(){
 var D=_D3,T=window.THREE;if(D._lkG){_d3groupFree(D._lkG);D._lkG=null;}
 if(!D.scene||D._noLakeLife)return;var s=_d3lakeSeason(),G=new T.Group();G.name='lakeLife';var lv=(typeof _d3diveLakeY==='function')?_d3diveLakeY():0;
 var LK=_d3lakesFresh();D._lakes=LK;
 LK.forEach(function(L){
-if(s===2){var sh=new T.Shape();L.P.forEach(function(p,k){var q=_d3lakeXZ(p);if(k)sh.lineTo(q[0],-q[1]);else sh.moveTo(q[0],-q[1]);});
+if(s===2&&_d3lakeFrz()){var sh=new T.Shape();L.P.forEach(function(p,k){var q=_d3lakeXZ(p);if(k)sh.lineTo(q[0],-q[1]);else sh.moveTo(q[0],-q[1]);});
 var ice=(typeof _d3wdOn==='function'&&_d3wdOn())?_d3iceSheet(L,lv+0.012):null;
 if(!ice){ice=new T.Mesh(new T.ShapeGeometry(sh),_mat(0xdfeef5,{t:true,op:0.86,r:0.25,m:0.05,ds:true}));ice.rotation.x=-Math.PI/2;ice.position.y=lv+0.012;}ice.userData.noMerge=true;ice.name='lakeIce';G.add(ice);}
 else if(L.kind==='pond'&&typeof _d3wdOn==='function'&&_d3wdOn())_d3lilyDress(G,L,lv);
@@ -62338,7 +62342,7 @@ D.scene.add(G);D._lkG=G;D._lkDrop0=D._lakeDrop||0;
 }
 function _d3noPick(){}
 function _d3lakesStep(){
-var D=_D3;if(!D||D._building)return;var s=_d3lakeSeason(),key=D.buildCount+':'+s;
+var D=_D3;if(!D||D._building)return;var s=_d3lakeSeason(),key=D.buildCount+':'+s+':'+(s===2&&_d3lakeFrz()?1:0);
 if(D._lkKey!==key){D._lkKey=key;try{_d3lakesDress();}catch(_e){D._lakeErr=String(_e&&_e.message||_e);}}
 if(D._noLakeLife)return;var G=[D.lakeGrp,D.riverGrp].filter(Boolean);if(!G.length)return;
 if(D._rgBC!==D.buildCount){D._rgBC=D.buildCount;G.forEach(function(g){g.userData._y0=g.position.y;});}
@@ -63360,7 +63364,7 @@ if(!any)return null;return {lv:_d3seaFloodOf(n,G.hf,seed,new Uint8Array(n*n),new
 function _d3fldDress(){
 var D=_D3,T=window.THREE,K=_D3_FLD;if(D._fldD){_d3groupFree(D._fldD);D._fldD=null;}if(!D.scene||D._noFloods)return;
 var s=0;try{s=(typeof _d3season==='function')?_d3season():0;}catch(_s){}var Gr=new T.Group(),G=(s===2||D._noFldLazy)?_d3fldGrid():null;Gr.name='floodsDress';
-if(s===2&&G&&typeof _d3wlOn==='function'&&_d3wlOn()){
+if(s===2&&G&&typeof _d3wlOn==='function'&&_d3wlOn()&&!(typeof _d3waterFreezes==='function'&&!_d3waterFreezes())){
 var hm=0;(typeof _d3riversAll==='function'?_d3riversAll():[]).forEach(function(r){(r.H||[]).forEach(function(v){if(v>hm)hm=v;});});
 var wm=(typeof _d3riverReachMax==='function')?_d3riverReachMax():0,rc=Math.ceil(Math.max(hm+0.2,wm)+K.icePad+1.5),NR={},near=function(q){if(!(q in NR)){var r=_d3riverNear(-G.ext+(q%G.n)*K.cell,-G.ext+((q/G.n)|0)*K.cell);NR[q]=(r&&isFinite(r.d))?r:null;}return NR[q];},iv=function(q){var r=R2[q]?near(q):null;if(!r)return -1;var v=r.half+0.2+K.icePad-r.d,w=(wm>0)?_d3riverReachAt(-G.ext+(q%G.n)*K.cell,-G.ext+((q/G.n)|0)*K.cell):null;if(w&&w.re+K.icePad-w.d>v)v=w.re+K.icePad-w.d;
 if(v>0&&typeof _d3rpdOpenAt==='function'){var o=_d3rpdOpenAt(-G.ext+(q%G.n)*K.cell,-G.ext+((q/G.n)|0)*K.cell);if(o>0)v=-o;}return v;};
@@ -63391,7 +63395,7 @@ for(var i=0;i<C.length&&L.length<K.pools;i++){var c=C[i],ok=true;for(var a2=0;a2
 if(!ok||L.some(function(o){return Math.hypot(o.x-c.x,o.z-c.z)<15;})||(typeof _d3wetBusy==='function'&&_d3wetBusy(c.x,c.z,2))||(typeof _d3inAnyWater==='function'&&_d3inAnyWater(c.x,c.z)))continue;L.push(c);}
 D._vp={bc:D.buildCount,L:L};return L;
 }
-function _d3fldDue(s){var D=_D3;if(!D||D._building||D._noFloods)return false;var key=D.buildCount+':'+s;if(D._fldKey===key)return false;if(typeof _d3turn==='function'&&!_d3turn('floods'))return false;D._fldKey=key;try{_d3fldDress();}catch(_e){D._fldErr=String(_e&&_e.message||_e);}return true;}
+function _d3fldDue(s){var D=_D3;if(!D||D._building||D._noFloods)return false;var key=D.buildCount+':'+s+':'+((s===2&&typeof _d3waterFreezes==='function'&&!_d3waterFreezes())?0:1);if(D._fldKey===key)return false;if(typeof _d3turn==='function'&&!_d3turn('floods'))return false;D._fldKey=key;try{_d3fldDress();}catch(_e){D._fldErr=String(_e&&_e.message||_e);}return true;}
 function _d3fldStep(dt){
 var D=_D3;if(!D||D._building||D._noFloods)return;dt=dt||0.016;var s=0,rain=0;try{s=(typeof _d3season==='function')?_d3season():0;var X=_d3wx();rain=(X.rain>0&&typeof _d3rainFalls==='function')?_d3rainFalls(X):(X.rain|0);}catch(_s){}
 _d3fldDue(s);
