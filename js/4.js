@@ -573,7 +573,7 @@ var u=Math.max(Math.abs(dx),Math.abs(dz))/half,fd=(st.fade>0)?st.fade:0.12;
 var w=(u<=1-fd)?1:((u>=1)?0:(1-(u-(1-fd))/fd));
 w=w*w*(3-2*w)*_cv9;
 if(mode===2){if(w>h)h=w;continue;}
-if(isFinite(v))h=h+(v-h)*w;
+if(isFinite(v)&&!(T.raise&&v<h))h=h+(v-h)*w;
 if(_sk9!==null&&_sk9>h)h=_sk9;
 }
 return h;
@@ -75769,7 +75769,7 @@ var K9=(typeof _D3_CK!=='undefined')?_D3_CK:null;if(K9&&!K9.inn&&thru==null)retu
 var L=_d3sitePadList(),R=(typeof _d3claimRibbons==='function')?_d3claimRibbons():[];
 if((!L||!L.length)&&!R.length)return 0;
 if(!L)L=[];
-var d=0,b=0,rk=null,bs=0,bw=0,bc=1,ps=0,pn=0,mw=0,mi=0,dw=-1,wt=-1,pl=0,pd=1e9,ri=0,i,wl=(wantW===1)?0:_d3siteWall();
+var d=0,b=0,rk=null,bs=0,bw=0,bc=1,ps=0,pn=0,mw=0,mi=0,dw=-1,wt=-1,pl=0,pd=1e9,ri=0,nb=0,i,wl=(wantW===1)?0:_d3siteWall();
 var I=(typeof _d3sitePadIx==='function')?_d3sitePadIx(L,x,z):null,nI=I?I.length:L.length,k;
 for(k=0;k<=nI;k++){i=I?((k<nI)?I[k]:L.length):k;
 var p=L[i],pr=p?(p.rank||0):1e9;
@@ -75793,7 +75793,7 @@ if(p.shore){if(wt<0)wt=(typeof _d3waterLevelAt==='function'&&_d3waterLevelAt(x,z
 if(p.sea){if(wt<0)wt=(typeof _d3waterLevelAt==='function'&&_d3waterLevelAt(x,z)!=null)?1:0;if(!wt)continue;}
 if(w>=1)pl=1;
 {var ex9=Math.max(0,Math.abs(lx)-p.hx),ez9=Math.max(0,Math.abs(lz)-p.hz),dp9=Math.sqrt(ex9*ex9+ez9*ez9);if(dp9<pd)pd=dp9;}
-if(w>mw)mw=w;
+if(w>mw)mw=w;if(p.onLand)nb=1;
 if(wantW===1)continue;
 var wi=p.bl?w:_d3sitePadW(lx,lz,_d3siteKeepHalf(p,0),_d3siteKeepHalf(p,1),wl);
 if(wi>mi)mi=wi;
@@ -75807,8 +75807,9 @@ if(Math.abs(q)>Math.abs(d))d=q;
 b+=_d3claimFold(d,bs,bw,bc,ps,pn,nat+b);
 if(wantW===1)return mw;
 if(wantW===2)return mi;
-if(above!=null&&above>=_d3claimRank('site')[0])return b+_d3siteLandBack(x,z,mw,mi);
-return b+_d3siteLandBack(x,z,mw,mi)-_d3siteCutAt(x,z);
+var lb=nb?0:_d3siteLandBack(x,z,mw,mi);
+if(above!=null&&above>=_d3claimRank('site')[0])return b+lb;
+return b+lb-_d3siteCutAt(x,z);
 }
 function _d3claimFold(d,bs,bw,bc,ps,pn,base){
 if(!(pn>0)&&!(bw>0))return d;
@@ -82283,7 +82284,7 @@ var ax=top[0]-foot[0],az=top[1]-foot[1],al=Math.hypot(ax,az)||1,sx=-az/al,sz=ax/
 var trails=[],nm=[['Meadow Run','Lone Pine','Avalanche Chute'],['green','blue','black']],side=[1,-1,0.35];
 for(var c=0;c<3;c++){
 var f0=[B[0]+sx*side[c]*3.2,B[1]+sz*side[c]*3.2],g=K.grade[c],gm=K.gmax[c],pts=null,tr;
-for(tr=0;tr<4;tr++){pts=_d3rsTrace(hf,[top[0],top[1]],f0,g,{ok:ok,gmax:gm,avoid:trails.map(function(t){return t.pts;}).concat([[foot,top]])});
+for(tr=0;tr<4;tr++){pts=_d3rsTrace(hf,[top[0],top[1]],f0,g,{ok:ok,gmax:gm,cs:(len>70?1.5:1),avoid:trails.map(function(t){return t.pts;}).concat([[foot,top]])});
 if(!pts||_d3rsRate(pts,hf).cls<=c)break;g*=0.8;gm*=0.85;}
 if(pts)trails.push({pts:pts,nm:nm[0][c]});
 }
@@ -82327,18 +82328,26 @@ return s;
 function _d3rsNextId(R){var n=1,i,B=R.blds||[];for(i=0;i<R.lifts.length;i++)n=Math.max(n,(R.lifts[i].id|0)+1);for(i=0;i<R.trails.length;i++)n=Math.max(n,(R.trails[i].id|0)+1);
 for(i=0;i<B.length;i++)n=Math.max(n,(B[i].id|0)+1);return n;}
 function _d3rsH(x,z){return (typeof _d3rawHillH==='function')?_d3rawHillH(x,z):0;}
+function _d3rsMemoH(){var M=new Map();return function(x,z){var k=Math.round(x*64)*262147+Math.round(z*64),h=M.get(k);if(h===undefined){h=_d3rsH(x,z);M.set(k,h);}return h;};}
 function _d3rsOk(x,z){
-var D=_D3,hl=(D&&D.islandHalf)?D.islandHalf-2:44;if(Math.abs(x)>hl||Math.abs(z)>hl)return false;
+var D=_D3,hl=(D&&D.islandHalf)?D.islandHalf-2:44;
+var RR=D&&D._rs&&D._rs.R;if(RR&&RR.stamp&&RR.stamp.k==='alpine'&&typeof _D3_ISLAND_MAX!=='undefined')hl=Math.max(hl,_D3_ISLAND_MAX-2);
+if(Math.abs(x)>hl||Math.abs(z)>hl)return false;
 try{if(typeof _d3waterLevelAt==='function'){var w=_d3waterLevelAt(x,z);if(typeof w==='number'&&isFinite(w))return false;}}catch(_w){}
 try{if(typeof _d3inAnyWater==='function'&&_d3inAnyWater(x,z))return false;}catch(_a){}
 return true;
 }
 var _D3_RS_PLACE={relief:6,reach:22,scale:0.85,back:0.28};
 function _d3rsStampOf(R){var S=(typeof _da!=='undefined'&&_da)?_da.terrStamps:null,i;if(!R||!R.stamp||!S)return -1;
-for(i=0;i<S.length;i++)if(S[i]&&S[i].k==='mountain'&&Math.abs(S[i].x-R.stamp.x)<0.01&&Math.abs(S[i].z-R.stamp.z)<0.01)return i;return -1;}
+var k=R.stamp.k||'mountain';
+for(i=0;i<S.length;i++)if(S[i]&&S[i].k===k&&Math.abs(S[i].x-R.stamp.x)<0.01&&Math.abs(S[i].z-R.stamp.z)<0.01)return i;return -1;}
 function _d3rsPlace(x,z){
 if(typeof _da==='undefined'||!_da)return null;
 var P=_D3_RS_PLACE,rel=_d3rsRelief(_d3rsH,x,z,P.reach),stamp=null,cx=0,cz=0;
+if(!(_D3&&_D3._noAlpine)&&typeof _d3rsAlpineFor==='function'&&_d3rsRelief(_d3rsH,x,z,_D3_RS_ALP.reach*0.6)<_D3_RS_ALP.proper){
+var F=_d3rsAlpineFor(x,z,null);if(!F)return null;
+var RA={v:1,x:0,z:0,bx:0,bz:0,stamp:null,nm:'Mountain Resort',lifts:[],trails:[],blds:[],price:_D3_RS.price0,bank:_D3_RS.bank0,day:0,clock:0,rep:60,log:[],earn:0,paid:0,inv:0};
+_d3rsAlpineRaise(RA,F);_d3rsPut(RA);return RA;}
 var fx=cx-x,fz=cz-z,fl=Math.hypot(fx,fz);if(fl<1){fx=0;fz=1;fl=1;}fx/=fl;fz/=fl;
 if(rel<P.relief&&window._D3_TERR&&window._D3_TERR.mountain){
 var T=window._D3_TERR.mountain,half=(T.n-1)*T.cs*P.scale*0.5,rot=Math.atan2(-fx,fz);
@@ -82382,7 +82391,7 @@ function _d3rsShut(id,shut){var R=_d3rsGet();if(!R)return null;var T=R.trails.fi
 if(shut)T.closed=1;else delete T.closed;_d3rsPut(R);return T;}
 function _d3rsPlan(){
 var R=_d3rsGet();if(!R)return {ok:false,why:'Place the resort first'};
-var PL=_d3rsAutoPlan(_d3rsH,_d3rsOk,[R.x,R.z,_d3rsH(R.x,R.z)],[R.bx,R.bz]),n=0,spent=0,i,why=null;
+var PL=_d3rsAutoPlan(_d3rsMemoH(),_d3rsOk,[R.x,R.z,_d3rsH(R.x,R.z)],[R.bx,R.bz]),n=0,spent=0,i,why=null;
 for(i=0;i<PL.lifts.length;i++){var a=_d3rsAddLift(PL.lifts[i].k,PL.lifts[i].a,PL.lifts[i].b,PL.lifts[i].nm);if(a.ok){n++;spent+=a.cost;}else why=why||a.why;}
 for(i=0;i<PL.trails.length;i++){var t=_d3rsAddTrail(PL.trails[i].pts,PL.trails[i].nm);if(t.ok){n++;spent+=t.cost;}else why=why||t.why;}
 return {ok:n>0,n:n,spent:spent,why:why};
@@ -82403,7 +82412,7 @@ return {ok:true,amt:amt,bank:R.bank,cash:P.cash};
 }
 function _d3rsIsle(ck){
 var R=_d3rsGet();if(!R||!ck||(typeof _D3!=='undefined'&&_D3&&_D3._noResort))return;var i,j;
-var TT=(typeof window!=='undefined'&&window._D3_TERR)?window._D3_TERR.mountain:null,si=_d3rsStampOf(R),S=(si>=0)?_da.terrStamps[si]:null;
+var si=_d3rsStampOf(R),S=(si>=0)?_da.terrStamps[si]:null,TT=(S&&typeof window!=='undefined'&&window._D3_TERR)?window._D3_TERR[S.k]:null;
 if(S&&TT&&TT.n>1){var half=(TT.n-1)*TT.cs*((S.s>0)?S.s:1)*0.5,r=+S.rot||0;ck(S.x,S.z,half*(Math.abs(Math.cos(r))+Math.abs(Math.sin(r)))+1,'resort');}
 ck(R.x,R.z,2,'resort');if(R.bx!=null)ck(R.bx,R.bz,Math.max(_D3_RS_CLEAR.base[0],_D3_RS_CLEAR.base[1])+2,'resort');
 for(i=0;i<R.lifts.length;i++){ck(R.lifts[i].a[0],R.lifts[i].a[1],2,'resort');ck(R.lifts[i].b[0],R.lifts[i].b[1],2,'resort');}
@@ -82435,13 +82444,88 @@ var hx=_D3_RS_CLEAR.base[0],hz=_D3_RS_CLEAR.base[1],a=_d3rsBaseAng(R),ca=Math.co
 for(j=-2;j<=2;j++)for(k=-2;k<=2;k++){var lx=j*hx*0.5,lz=k*hz*0.5,h=_d3rawHillNoSite(R.bx+ca*lx-sa*lz,R.bz+sa*lx+ca*lz);if(isFinite(h)){sum+=h;n++;}}
 if(!n)return o;
 var sh=(typeof _d3siteShoulder==='function')?_d3siteShoulder():0,sk=Math.max((typeof _D3_SITE_SKIRT_MIN!=='undefined')?_D3_SITE_SKIRT_MIN:2.2,Math.max(hx,hz)*0.42);
-o.push({i:'resort',x:R.bx,z:R.bz,a:a,hx:hx+sh,hz:hz+sh,fx:hx,fz:hz,lv:sum/n,skirt:sk,cx:R.bx,cz:R.bz,cut:null,
+o.push({i:'resort',onLand:(R.stamp&&R.stamp.k==='alpine')?1:0,x:R.bx,z:R.bz,a:a,hx:hx+sh,hz:hz+sh,fx:hx,fz:hz,lv:sum/n,skirt:sk,cx:R.bx,cz:R.bz,cut:null,
 r:Math.sqrt((hx+sh+sk)*(hx+sh+sk)+(hz+sh+sk)*(hz+sh+sk))});
 return o;
 }
-function _d3rsPadSig(){var R=_d3rsGet();if(!R||R.bx==null)return '';return R.bx.toFixed(2)+','+R.bz.toFixed(2)+','+R.x.toFixed(2)+((_D3&&_D3._noResort)?'!':'');}
+function _d3rsPadSig(){var R=_d3rsGet();if(!R||R.bx==null)return '';return R.bx.toFixed(2)+','+R.bz.toFixed(2)+','+R.x.toFixed(2)+((R.stamp&&R.stamp.k==='alpine')?'a':'')+((_D3&&_D3._noResort)?'!':'');}
 function _d3rsBaseAng(R){return Math.atan2(R.z-R.bz,R.x-R.bx)+Math.PI/2;}
 _d3groundClaim({kind:'site',pads:_d3rsPads,sig:_d3rsPadSig});
+var _D3_RS_ALP={reach:96,step:6,dirs:16,maxS:1,minS:0.45,ds:0.05,core:0.97,edge:4,proper:45,
+occR:{bld:4,line:2.5,water:4,pad:0.8}};
+function _d3rsAlpUV(cx,cz,rot,hw,x,z){var dx=x-cx,dz=z-cz,c=Math.cos(-rot),s=Math.sin(-rot);return [(dx*c-dz*s)/hw,(dx*s+dz*c)/hw];}
+function _d3rsAlpXZ(cx,cz,rot,hw,u,v){var c=Math.cos(rot),s=Math.sin(rot),rx=u*hw,rz=v*hw;return [cx+rx*c-rz*s,cz+rx*s+rz*c];}
+function _d3rsAlpR(A,u,v){var dz=v-A.sv,rv=dz/(dz>0?A.front:A.back),ru=u/A.wide;return Math.sqrt(ru*ru+rv*rv);}
+function _d3rsAlpSpur(A,u,v){var S=A.spur,sx=S[2]-S[0],sz=S[3]-S[1],t=Math.max(0,Math.min(1,((u-S[0])*sx+(v-S[1])*sz)/(sx*sx+sz*sz)));
+return [Math.hypot(S[0]+sx*t-u,S[1]+sz*t-v)/A.spurW,t];}
+function _d3rsAlpineFit(tap,occ,cap,A,size,o){
+o=o||_D3_RS_ALP;var mid=o.mid||[0,0],s,k,best=null,lim=cap-(o.edge||0),core=o.core||0.97;
+var ring=[],q;for(q=0;q<32;q++){var th=q/32*Math.PI*2,cu=Math.sin(th),cv=Math.cos(th);ring.push([cu*A.wide*core,A.sv+cv*(cv>0?A.front:A.back)*core]);}
+ring.push([A.spur[2],A.spur[3]]);
+for(s=o.maxS;s>=o.minS-1e-9&&!best;s=Math.round((s-o.ds)*1000)/1000){
+var hw=size*s*0.5,R=o.reach,st=o.step,gx,gz;
+for(k=0;k<o.dirs;k++){var ph=k/o.dirs*Math.PI*2,fx=Math.sin(ph),fz=Math.cos(ph),rot=Math.atan2(-fx,fz);
+var mx=mid[0]-tap[0],mz=mid[1]-tap[1],ml=Math.hypot(mx,mz)||1,face=(fx*mx+fz*mz)/ml;
+for(gx=-R;gx<=R;gx+=st)for(gz=-R;gz<=R;gz+=st){if(gx*gx+gz*gz>R*R)continue;
+var sx=tap[0]+gx,sz=tap[1]+gz,cx=sx-fx*A.sv*hw,cz=sz-fz*A.sv*hw,score=Math.hypot(gx,gz)+30*(1-face);
+if(best&&score>=best.score)continue;
+var bad=false,i;
+for(i=0;i<ring.length&&!bad;i++){var p=_d3rsAlpXZ(cx,cz,rot,hw,ring[i][0],ring[i][1]);if(Math.abs(p[0])>lim||Math.abs(p[1])>lim)bad=true;}
+for(i=0;i<occ.length&&!bad;i++){var c=occ[i],uv=_d3rsAlpUV(cx,cz,rot,hw,c[0],c[1]),pr=(c[2]||0)/hw;
+if(_d3rsAlpR(A,uv[0],uv[1])<core+pr)bad=true;else{var sp=_d3rsAlpSpur(A,uv[0],uv[1]);if(sp[1]<0.97&&sp[0]<2+pr/A.spurW)bad=true;}}
+if(bad)continue;
+best={score:score,x:cx,z:cz,s:s,rot:rot,S:[sx,sz],F:[fx,fz],B:_d3rsAlpXZ(cx,cz,rot,hw,A.shelf[0],A.shelf[1]),foot:_d3rsAlpXZ(cx,cz,rot,hw,A.spur[2],A.spur[3])};}}
+}
+return best;
+}
+function _d3rsOccupied(skip){
+var o=[],K=_D3_RS_ALP.occR,i,j,D=_D3;
+try{var P=(typeof _d3sitePadList==='function')?_d3sitePadList():[];for(i=0;i<P.length;i++){var p=P[i];if(p&&p.i!=='resort')o.push([p.x,p.z,Math.max(K.bld,(p.r||0)*K.pad)]);}}catch(_p){}
+var line=function(L,st){for(var q=0;q<L.length;q+=st){var a=L[q];if(!a)continue;var x=(a.x!=null)?a.x:a[0],z=(a.z!=null)?a.z:a[1];if(isFinite(x)&&isFinite(z))o.push([x,z,K.line]);}};
+try{var RL=D.rdLines||{};for(var kd in RL)if(RL.hasOwnProperty(kd))(RL[kd]||[]).forEach(function(l){if(l&&l.P)line(l.P,3);});}catch(_r){}
+try{(D._hwPts||[]).forEach(function(L){line(L,3);});}catch(_h){}
+try{line(D.railPtsAll||[],4);}catch(_rl){}
+try{var m=D.mapM;if(m&&_da&&_da.pts)line(_da.pts.map(function(q){return [(q.x-m.cx)*m.s,(q.y-m.cy)*m.s];}),4);}catch(_t){}
+try{var H=D.islandHalf||_D3_ISLAND_MAX;for(i=-H;i<=H;i+=8)for(j=-H;j<=H;j+=8){var w=(typeof _d3waterLevelAt==='function')?_d3waterLevelAt(i,j):null;
+if((typeof w==='number'&&isFinite(w))||(typeof _d3inAnyWater==='function'&&_d3inAnyWater(i,j)))o.push([i,j,K.water]);}}catch(_w){}
+try{var TS=_da.terrStamps||[],TB=window._D3_TERR||{};for(i=0;i<TS.length;i++){var st=TS[i];if(!st||st===skip)continue;var T=TB[st.k];if(!T)continue;
+o.push([st.x,st.z,(T.n-1)*T.cs*((st.s>0)?st.s:1)*0.5*1.1]);}}catch(_s){}
+return o;
+}
+function _d3rsAlpineFor(x,z,skip){
+var A=window._D3_ALP,T=window._D3_TERR&&window._D3_TERR.alpine;if(!A||!T)return null;
+var cap=(typeof _D3_ISLAND_MAX!=='undefined')?_D3_ISLAND_MAX:160;
+return _d3rsAlpineFit([x,z],_d3rsOccupied(skip),cap,A,(T.n-1)*T.cs,_D3_RS_ALP);
+}
+function _d3rsAlpineRaise(R,F){
+var st={k:'alpine',x:+F.x.toFixed(2),z:+F.z.toFixed(2),s:F.s,rot:+F.rot.toFixed(4),by:0,fade:0.08};
+if(!Array.isArray(_da.terrStamps))_da.terrStamps=[];_da.terrStamps.push(st);
+try{if(typeof driftLandSave==='function')driftLandSave();}catch(_ls){}
+var S=_d3rsPeak(_d3rsH,F.S[0],F.S[1],6);
+R.x=+S[0].toFixed(2);R.z=+S[1].toFixed(2);R.bx=+F.B[0].toFixed(2);R.bz=+F.B[1].toFixed(2);R.stamp={x:st.x,z:st.z,k:'alpine'};R.foot=[+F.foot[0].toFixed(2),+F.foot[1].toFixed(2)];
+return st;
+}
+function _d3rsAlpWords(top,base,s){var wm=(typeof WORLD_M!=='undefined'&&WORLD_M>0)?WORLD_M:10;
+return 'Summit '+Math.round(top*wm).toLocaleString()+' m · base village '+Math.round(base*wm).toLocaleString()+' m'+(s<0.995?' (as big as the island has room for)':'');}
+function _d3rsMoveUp(){
+var R=_d3rsGet();if(!R)return {ok:false,why:'Place the resort first'};
+var si=_d3rsStampOf(R),old=(si>=0)?_da.terrStamps[si]:null;
+if(old&&old.k==='alpine')return {ok:false,why:'It is on a proper mountain already'};
+var F=_d3rsAlpineFor(R.x,R.z,old);if(!F)return {ok:false,why:'There is no room near it for a proper mountain - the island is too full there'};
+var ob=[R.bx,R.bz],oa=Math.atan2(R.bz-R.z,R.bx-R.x),B0=(R.blds||[]).slice(),n0=R.lifts.length+R.trails.length,bank0=+R.bank||0;
+if(si>=0)_da.terrStamps.splice(si,1);
+_d3rsAlpineRaise(R,F);
+R.lifts=[];R.trails=[];R.blds=[];R.bank=1e12;_d3rsPut(R);
+var pl=_d3rsPlan();R=_d3rsGet();R.bank=bank0;
+var na=Math.atan2(R.bz-R.z,R.bx-R.x),da=na-oa,ca=Math.cos(da),sa=Math.sin(da),moved=0,sold=0;
+for(i=0;i<B0.length;i++){var b=B0[i],rx=b.x-ob[0],rz=b.z-ob[1],x=R.bx+rx*ca-rz*sa,z=R.bz+rx*sa+rz*ca,at=null,r,q;
+if(!_d3rsBldWhy(R,x,z,_d3rsH,_d3rsOk,b.k))at=[x,z];
+for(r=6;!at&&r<=34;r+=3)for(q=0;q<16&&!at;q++){var px=R.bx+Math.cos(q/16*Math.PI*2)*r,pz=R.bz+Math.sin(q/16*Math.PI*2)*r;if(!_d3rsBldWhy(R,px,pz,_d3rsH,_d3rsOk,b.k))at=[px,pz];}
+if(at){var nb=Object.assign({},b,{x:+at[0].toFixed(2),z:+at[1].toFixed(2)});if(typeof _d3rsBldFace==='function')nb.a=+_d3rsBldFace(_d3rsH,nb.x,nb.z,R).toFixed(4);R.blds.push(nb);moved++;}
+else{var K=_d3rsBld(b.k);R.bank+=K?K.cost:0;sold++;}}
+_d3rsPut(R);
+return {ok:true,words:_d3rsAlpWords(_d3rsH(R.x,R.z),_d3rsH(R.bx,R.bz),F.s),laid:pl.n|0,was:n0,moved:moved,sold:sold};
+}
 function _d3rsPart(geo,col,x,y,z,rx,ry,rz,sx,sy,sz){
 var T=window.THREE,m=new T.Matrix4(),q=new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0)),s=new T.Vector3(sx||1,sy||1,sz||1);
 m.compose(new T.Vector3(x||0,y||0,z||0),q,s);return {g:geo,c:col,m:m};
@@ -83589,7 +83673,9 @@ function _d3rsRebuild(){try{if(_da&&_da.view3d&&typeof _d3build==='function')_d3
 function _d3rsTapAt(xy){
 var A=_da&&_da._rsTap;if(!A||!xy)return false;var m=(typeof _d3map==='function')?_d3map():null;if(!m||!m.s)return false;
 var w=[(xy.x-m.cx)*m.s,(xy.y-m.cy)*m.s];
-if(A.m==='place'){_da._rsTap=null;_d3rsPlace(w[0],w[1]);_d3rsSay('⛰ The resort is placed — lay it out, or build its lifts and trails');_d3rsRebuild();}
+if(A.m==='place'){_da._rsTap=null;var Rp=_d3rsPlace(w[0],w[1]);
+if(!Rp)_d3rsSay('⚠️ There is no room near there for a proper mountain — try a corner of the island, away from the town');
+else{_d3rsSay('⛰ The resort is placed'+((Rp.stamp&&Rp.stamp.k==='alpine')?' · '+_d3rsAlpWords(_d3rsH(Rp.x,Rp.z),_d3rsH(Rp.bx,Rp.bz),1):'')+' — lay it out, or build its lifts and trails');_d3rsRebuild();}}
 else if(A.m==='lift'){A.pts.push(w);if(A.pts.length>=2){_da._rsTap=null;var r=_d3rsAddLift(A.k,A.pts[0],A.pts[1]);
 _d3rsSay(r.ok?('🚡 '+r.L.nm+' built · '+_d3rsMoney(r.cost)):('⚠️ '+r.why));if(r.ok)_d3rsRebuild();}
 else _d3rsSay('Now tap where its top station goes');}
@@ -83628,6 +83714,9 @@ if(last)h+='<div class="d3-rsday">Day '+last.day+': '+(last.open?(last.g.toLocal
 (last.notes&&last.notes.length?'<br><i>'+last.notes.map(_d3rsEsc).join(' · ')+'</i>':'')+'</div>';
 else{var f=_d3rsDay(R,sv,0.5,1);h+='<div class="d3-rsday">Expected today: '+(f.open&&f.g?f.g.toLocaleString()+' '+(sv.ski?'skiers':'visitors')+' → '+_d3rsMoney(f.net):'nobody')+(f.notes.length?' · <i>'+f.notes.map(_d3rsEsc).join(' · ')+'</i>':'')+'</div>';}
 if(sv.ski&&S.open&&sv.lifts.some(function(l){return l&&l.on;}))h+='<div class="d3-rsrow">'+_d3rsChip('ski','⛷ Ski it yourself','Ride its lifts and ski its trails as yourself')+'</div>';
+var _ai=_d3rsStampOf(R),_as=(_ai>=0)?_da.terrStamps[_ai]:null;
+if(_as&&_as.k==='alpine')h+='<div class="d3-rshint" data-rsalt>⛰ '+_d3rsAlpWords(_d3rsH(R.x,R.z),_d3rsH(R.bx,R.bz),_as.s)+'</div>';
+else if(!(_D3&&_D3._noAlpine))h+='<div class="d3-rsrow" data-rsmove>'+_d3rsChip('moveUp','⛰ Move to a proper mountain','Raise a real mountain here, its village high up on a shelf: the lifts and trails laid again on it, the buildings, bank and name kept')+'</div>';
 h+='<div class="trk-mapsec">Build</div>';
 if(A&&A.m==='trail')h+='<div class="d3-rshint">Laying a trail: '+A.pts.length+' point'+(A.pts.length===1?'':'s')+(A.pts.length>=2?' · '+_d3rsTrailWord(_d3rsRate(A.pts,_d3rsH))+' · '+_d3rsMoney(_d3rsLen(A.pts)*_D3_RS.trailCost):'')+'</div>'+
 '<div class="d3-rsrow">'+_d3rsChip('trailDone','✔ Done')+_d3rsChip('cancel','✖ Cancel')+'</div>';
@@ -83697,6 +83786,8 @@ if(a.indexOf('lift:')===0){_d3rsArm('lift',a.slice(5));return;}
 if(a.indexOf('bld:')===0){_d3rsArm('bld',a.slice(4));return;}
 if(!R)return;
 if(a==='plan'){p=_d3rsPlan();_d3rsSay(p.ok?('✨ Laid out: '+p.n+' lifts and trails for '+_d3rsMoney(p.spent)):('⚠️ '+(p.why||'Nothing could be laid here')));if(p.ok)_d3rsRebuild();}
+else if(a==='moveUp'){if(typeof confirm==='function'&&!confirm('Move '+R.nm+' onto a proper mountain? A mountain of up to 1,100 m is raised near its summit and the small one taken away; its lifts and trails are laid out again on the new one at no cost, and its buildings stand round the new base village. Its name, bank and reputation are kept.'))return;
+p=_d3rsMoveUp();_d3rsSay(p.ok?('⛰ '+p.words+(p.sold?' · '+p.sold+' building'+(p.sold===1?'':'s')+' found no room and '+(p.sold===1?'was':'were')+' sold':'')):('⚠️ '+p.why));if(p.ok)_d3rsRebuild();}
 else if(a.indexOf('price:')===0){R.price=Math.max(_D3_RS.priceMin,Math.min(_D3_RS.priceMax,(R.price||0)+parseInt(a.slice(6),10)));_d3rsPut(R);}
 else if(a.indexOf('dropLift:')===0){p=_d3rsDrop('lift',parseInt(a.slice(9),10));_d3rsSay('Taken down · '+_d3rsMoney(p)+' back');_d3rsRebuild();}
 else if(a.indexOf('dropBld:')===0){p=_d3rsDrop('bld',parseInt(a.slice(8),10));_d3rsSay('Taken down · '+_d3rsMoney(p)+' back');_d3rsRebuild();}
