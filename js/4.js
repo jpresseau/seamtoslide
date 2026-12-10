@@ -55231,7 +55231,7 @@ requestAnimationFrame(tick);
 return true;
 }catch(_th){return false;}
 }
-var _D3_STICK={r:44,knob:17,dead:0.14,curve:1.7,speed:0.85,gap:16,poll:250,z:9000,rest:0,on:0.9,strip:0.4};
+var _D3_STICK={r:44,knob:17,dead:0.14,curve:1.7,speed:0.85,gap:16,poll:250,z:9000,rest:0,on:0.9,stripPx:156};
 function _d3stickIOSOf(o){
 if(!o)return false;var ua=String(o.ua||'');
 return /iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&!!o.touch&&!o.mac);
@@ -55244,7 +55244,7 @@ return {x:dx/d*m,y:dy/d*m,m:m};
 }
 function _d3stickKnobOf(dx,dy,r){var d=Math.sqrt(dx*dx+dy*dy);return (d>r&&d>0)?{x:dx/d*r,y:dy/d*r}:{x:dx,y:dy};}
 function _d3stickHoldOf(x,z,R){if(!(R>0))return [x,z];return [Math.max(-R,Math.min(R,x)),Math.max(-R,Math.min(R,z))];}
-function _d3stickZoneOf(x,w,side,f){if(!(w>0)||!(f>0))return false;return side===1?x<w*f:(side===2?x>=w*(1-f):false);}
+function _d3stickZoneOf(x,w,side,px){if(!(w>0)||!(px>0))return false;var s=Math.min(px,w/2);return side===1?x<s:(side===2?x>=w-s:false);}
 function _d3stickMayOf(S){return !!(S&&S.ios&&S.on&&S.view3d&&S.mapCam&&!S.follow&&!S.title);}
 function _d3stickIOS(){
 var D=_D3;if(D._stickIOS!=null)return D._stickIOS;
@@ -55282,7 +55282,7 @@ return S;
 function _d3stickTake(e,cv){
 var D=_D3,S=D._stick;if(!S||!S.el||!S.shown||D._noStick||!e||e.pointerType!=='touch')return false;
 if(S.id!=null){if(!S.mv){var id=S.id;_d3stickLet(S);D.pp=D.pp||{};D.pp[id]={x:S.px,y:S.py};}return false;}
-if(!_d3stickZoneOf(e.clientX,window.innerWidth||0,_d3stickSide(),_D3_STICK.strip))return false;
+if(!_d3stickZoneOf(e.clientX,window.innerWidth||0,_d3stickSide(),_D3_STICK.stripPx))return false;
 var K=_D3_STICK;S.id=e.pointerId;S.cx=e.clientX;S.cy=e.clientY;S.t=0;S.mv=0;
 S.el.style.left=(S.cx-K.r).toFixed(1)+'px';S.el.style.top=(S.cy-K.r).toFixed(1)+'px';S.el.style.opacity=String(K.on);
 _d3stickAt(S,e.clientX,e.clientY);_d3stickHintGone(S);
