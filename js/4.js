@@ -82377,6 +82377,7 @@ var f=function(v){return (+v||0).toFixed(2);},s='rs'+f(R.bx)+','+f(R.bz)+(_d3rsS
 for(i=0;i<R.lifts.length;i++){var L=R.lifts[i];s+=L.k+f(L.a[0])+f(L.a[1])+f(L.b[0])+f(L.b[1])+';';}
 for(i=0;i<R.trails.length;i++){var T=R.trails[i];s+='t'+T.pts.length+':'+T.pts.map(function(p){return f(p[0])+f(p[1]);}).join('')+(T.w||'')+(T.closed?'x':'')+';';}
 for(i=0;i<(R.blds||[]).length;i++){var B=R.blds[i];s+='b'+B.k+f(B.x)+f(B.z)+f(B.a)+';';}
+if(R.lot)s+='L'+R.lot.join(',');
 return s;
 }
 function _d3rsSeason(R){
@@ -82421,6 +82422,7 @@ nm:'Mountain Resort',lifts:[],trails:[],blds:[],price:_D3_RS.price0,bank:_D3_RS.
 _d3rsPut(R);return R;
 }
 function _d3rsRemove(){var R=_d3rsGet();if(!R)return;var i=_d3rsStampOf(R);
+if(typeof _d3rsRoadDrop==='function'&&_d3rsRoadDrop()){try{driftBldRoadSave();}catch(_rd){}}
 if(i>=0){_da.terrStamps.splice(i,1);try{if(typeof driftLandSave==='function')driftLandSave();}catch(_ls){}}
 _d3rsPut(null);}
 function _d3rsSpend(R,c){if(!(c>0))return true;if((R.bank||0)<c)return false;R.bank-=c;return true;}
@@ -82454,6 +82456,7 @@ var R=_d3rsGet();if(!R)return {ok:false,why:'Place the resort first'};
 var PL=_d3rsAutoPlan(_d3rsMemoH(),_d3rsOk,[R.x,R.z,_d3rsH(R.x,R.z)],[R.bx,R.bz]),n=0,spent=0,i,why=null;
 for(i=0;i<PL.lifts.length;i++){var a=_d3rsAddLift(PL.lifts[i].k,PL.lifts[i].a,PL.lifts[i].b,PL.lifts[i].nm);if(a.ok){n++;spent+=a.cost;}else why=why||a.why;}
 for(i=0;i<PL.trails.length;i++){var t=_d3rsAddTrail(PL.trails[i].pts,PL.trails[i].nm);if(t.ok){n++;spent+=t.cost;}else why=why||t.why;}
+if(R.stamp&&R.stamp.k==='alpine'&&typeof _d3rsRoadLay==='function'){try{_d3rsRoadLay(_d3rsGet());}catch(_rl){}}
 return {ok:n>0,n:n,spent:spent,why:why};
 }
 function _d3rsPayOut(keep){
@@ -82490,6 +82493,7 @@ for(i=0;i<R.trails.length;i++){var T=R.trails[i];line(T.pts,_d3rsTrailHalf(T,nul
 for(i=0;i<R.lifts.length;i++){var L=R.lifts[i];line([L.a,L.b],C.lift);mark(L.a[0],L.a[1],1.6);mark(L.b[0],L.b[1],1.6);}
 if(R.bx!=null)mark(R.bx,R.bz,Math.max(C.base[0],C.base[1])+1.2);
 for(i=0;i<(R.blds||[]).length;i++){var hb=_d3rsBldHalf(R.blds[i].k);mark(R.blds[i].x,R.blds[i].z,Math.hypot(hb[0],hb[1])+0.6);}
+if(R.lot&&R.lot.length>=5){var lc=Math.cos(R.lot[2]),ls=Math.sin(R.lot[2]),lu;for(lu=-1;lu<=1;lu+=0.5)mark(R.lot[0]+lc*lu*R.lot[3],R.lot[1]+ls*lu*R.lot[3],R.lot[4]+0.8);}
 return m;
 }
 function _d3rsTrailHalf(T,cls){if(T&&T.w>0)return T.w/2;var c=_D3_RS_CLS[(cls==null)?1:cls]||_D3_RS_CLS[1];return c.w/2;}
@@ -82506,9 +82510,11 @@ if(!n)return o;
 var sh=(typeof _d3siteShoulder==='function')?_d3siteShoulder():0,sk=Math.max((typeof _D3_SITE_SKIRT_MIN!=='undefined')?_D3_SITE_SKIRT_MIN:2.2,Math.max(hx,hz)*0.42);
 o.push({i:'resort',onLand:(R.stamp&&R.stamp.k==='alpine')?1:0,x:R.bx,z:R.bz,a:a,hx:hx+sh,hz:hz+sh,fx:hx,fz:hz,lv:sum/n,skirt:sk,cx:R.bx,cz:R.bz,cut:null,
 r:Math.sqrt((hx+sh+sk)*(hx+sh+sk)+(hz+sh+sk)*(hz+sh+sk))});
+if(R.lot&&R.lot.length>=5&&!(_D3&&_D3._noRsRoad)){var la=R.lot[2],lx=R.lot[3],lz=R.lot[4],lsk=(typeof _D3_SITE_SKIRT_MIN!=='undefined')?_D3_SITE_SKIRT_MIN:2.2;
+o.push({i:'resortLot',onLand:1,x:R.lot[0],z:R.lot[1],a:la,hx:lx+sh,hz:lz+sh,fx:lx,fz:lz,lv:_d3rawHillNoSite(R.lot[0],R.lot[1]),skirt:lsk,cx:R.lot[0],cz:R.lot[1],cut:null,r:Math.hypot(lx+sh+lsk,lz+sh+lsk)});}
 return o;
 }
-function _d3rsPadSig(){var R=_d3rsGet();if(!R||R.bx==null)return '';return R.bx.toFixed(2)+','+R.bz.toFixed(2)+','+R.x.toFixed(2)+((R.stamp&&R.stamp.k==='alpine')?'a':'')+((_D3&&_D3._noResort)?'!':'');}
+function _d3rsPadSig(){var R=_d3rsGet();if(!R||R.bx==null)return '';return R.bx.toFixed(2)+','+R.bz.toFixed(2)+','+R.x.toFixed(2)+(R.lot?'L'+R.lot.join(','):'')+((R.stamp&&R.stamp.k==='alpine')?'a':'')+((_D3&&_D3._noResort)?'!':'');}
 function _d3rsBaseAng(R){return Math.atan2(R.z-R.bz,R.x-R.bx)+Math.PI/2;}
 _d3groundClaim({kind:'site',pads:_d3rsPads,sig:_d3rsPadSig});
 var _D3_RS_ALP={reach:96,step:6,dirs:16,maxS:1,minS:0.45,ds:0.05,core:0.97,edge:4,proper:45,
@@ -82540,7 +82546,7 @@ return best;
 }
 function _d3rsOccupied(skip){
 var o=[],K=_D3_RS_ALP.occR,i,j,D=_D3;
-try{var P=(typeof _d3sitePadList==='function')?_d3sitePadList():[];for(i=0;i<P.length;i++){var p=P[i];if(p&&p.i!=='resort')o.push([p.x,p.z,Math.max(K.bld,(p.r||0)*K.pad)]);}}catch(_p){}
+try{var P=(typeof _d3sitePadList==='function')?_d3sitePadList():[];for(i=0;i<P.length;i++){var p=P[i];if(p&&p.i!=='resort'&&p.i!=='resortLot')o.push([p.x,p.z,Math.max(K.bld,(p.r||0)*K.pad)]);}}catch(_p){}
 var line=function(L,st){for(var q=0;q<L.length;q+=st){var a=L[q];if(!a)continue;var x=(a.x!=null)?a.x:a[0],z=(a.z!=null)?a.z:a[1];if(isFinite(x)&&isFinite(z))o.push([x,z,K.line]);}};
 try{var RL=D.rdLines||{};for(var kd in RL)if(RL.hasOwnProperty(kd))(RL[kd]||[]).forEach(function(l){if(l&&l.P)line(l.P,3);});}catch(_r){}
 try{(D._hwPts||[]).forEach(function(L){line(L,3);});}catch(_h){}
@@ -82585,6 +82591,101 @@ if(at){var nb=Object.assign({},b,{x:+at[0].toFixed(2),z:+at[1].toFixed(2)});if(t
 else{var K=_d3rsBld(b.k);R.bank+=K?K.cost:0;sold++;}}
 _d3rsPut(R);
 return {ok:true,words:_d3rsAlpWords(_d3rsH(R.x,R.z),_d3rsH(R.bx,R.bz),F.s),laid:pl.n|0,was:n0,moved:moved,sold:sold};
+}
+var _D3_RS_ROAD={rest:[0.45,0.7],cs:2,margin:18,lowG:0.03,lowMax:0.1,reach:190,lot:[4,2.6],toLot:10,gap:1,bay:[1.0,1.9],fill:[0.3,0.85],
+sw:{g:0.07,st:1.5,Wk:0.8,rh:2.2,flat:0.06,near:3,maxL:1200,back:6,pinMax:1.25,minLeg:3}};
+function _d3rsSwitchOf(hf,ok,a,ax,d,hStop,K,av,sd){
+K=K||_D3_RS_ROAD.sw;av=av||[];var P=[[a[0],a[1]]],p=[a[0],a[1]],e=0.6,n=0,L=0,k0=0,atAx=0,k,nr=[-d[1],d[0]],lt=function(q){return (q[0]-ax[0])*nr[0]+(q[1]-ax[1])*nr[1];};
+var clear=function(q){if(!ok(q[0],q[1]))return false;for(var i=0;i<av.length;i++)if(_d3rsPolyD(q,av[i])<K.near)return false;return true;};
+while(n++<3000&&L<K.maxL){
+var h=hf(p[0],p[1]);if(h<=hStop)break;
+var gx=(hf(p[0]+e,p[1])-hf(p[0]-e,p[1]))/(2*e),gz=(hf(p[0],p[1]+e)-hf(p[0],p[1]-e))/(2*e),s=Math.hypot(gx,gz);
+if(s<K.flat){if(h<hStop+5)break;var tw=Math.hypot(ax[0]-p[0],ax[1]-p[1]);if(tw<=K.st)atAx=1;var tg=atAx?d:[(ax[0]-p[0])/tw,(ax[1]-p[1])/tw],f0=[p[0]+tg[0]*K.st,p[1]+tg[1]*K.st];
+if(!clear(f0))break;P.push(f0);p=f0;L+=K.st;continue;}
+var dn=[-gx/s,-gz/s],c=[-dn[1]*sd,dn[0]*sd],sf=Math.min(1,K.g/s),cf=Math.sqrt(1-sf*sf),hd=[c[0]*cf+dn[0]*sf,c[1]*cf+dn[1]*sf],q=[p[0]+hd[0]*K.st,p[1]+hd[1]*K.st];
+var out=Math.abs(lt(q))>K.W&&(lt(q)-lt(p))*lt(q)>0&&P.length-1-k0>=K.minLeg;
+if(!out&&clear(q)){P.push(q);L+=K.st;p=q;continue;}
+var lg=P.length-1-k0,cand=[],b,U=null;for(b=0;b<=Math.min(K.back,lg-1);b++){var r0=P[P.length-1-b];cand.push([b,_d3rsSlope(hf,r0[0],r0[1])]);}
+cand.sort(function(x,y){return x[1]-y[1];});
+for(var ci=0;ci<cand.length&&!U;ci++){var bk=cand[ci][0],pb=P[P.length-1-bk],pa=P[P.length-2-bk]||pb,hd2=[pb[0]-pa[0],pb[1]-pa[1]],hl=Math.hypot(hd2[0],hd2[1]);if(!(hl>1e-6))hd2=hd;else hd2=[hd2[0]/hl,hd2[1]/hl];
+var gx2=(hf(pb[0]+e,pb[1])-hf(pb[0]-e,pb[1]))/(2*e),gz2=(hf(pb[0],pb[1]+e)-hf(pb[0],pb[1]-e))/(2*e),s2=Math.hypot(gx2,gz2)||1,dn2=[-gx2/s2,-gz2/s2];
+var pd=[-hd2[1],hd2[0]];if(pd[0]*dn2[0]+pd[1]*dn2[1]<0)pd=[-pd[0],-pd[1]];
+var Cc=[pb[0]+pd[0]*K.rh,pb[1]+pd[1]*K.rh],a0=Math.atan2(pb[1]-Cc[1],pb[0]-Cc[0]),rot=(hd2[0]*pd[1]-hd2[1]*pd[0])>0?1:-1,Uc=[],k,good=true,hp=hf(pb[0],pb[1]),q0=pb;
+for(k=1;k<=8&&good;k++){var t=a0+rot*Math.PI*k/8,u=[Cc[0]+Math.cos(t)*K.rh,Cc[1]+Math.sin(t)*K.rh],hu=hf(u[0],u[1]);
+if(!clear(u)||hu>hp+0.3||(hp-hu)/Math.hypot(u[0]-q0[0],u[1]-q0[1])>K.pinMax)good=false;else{Uc.push(u);hp=hu;q0=u;}}
+if(good&&hf(Uc[7][0],Uc[7][1])<hf(pb[0],pb[1])){U=Uc;P.length-=bk;L-=bk*K.st;}}
+if(!U)break;
+for(k=0;k<U.length;k++)P.push(U[k]);L+=Math.PI*K.rh;p=U[U.length-1];sd=-sd;k0=P.length-1;
+}
+return P.length>2?P:null;
+}
+function _d3rsNearestOf(P,p,reach){var b=null,bd=reach,i;for(i=0;i<P.length;i++){var d=Math.hypot(P[i][0]-p[0],P[i][1]-p[1]);if(d<bd){bd=d;b=[P[i][0],P[i][1],d];}}return b;}
+function _d3rsJoin(A,B){if(!A||!A.length)return B||[];if(!B||!B.length)return A;var a=A[A.length-1],b=B[0];return Math.hypot(a[0]-b[0],a[1]-b[1])<0.5?A.concat(B.slice(1)):A.concat(B);}
+function _d3rsRoadGeomOf(A,st,size,side,K){
+K=K||_D3_RS_ROAD;var s=st.s,hw=size*s/2,P=function(u,v){return _d3rsAlpXZ(st.x,st.z,st.rot,hw,u,v);};
+var B=P(A.shelf[0],A.shelf[1]),U1=P(A.shelf[0]+1,A.shelf[1]),V1=P(A.shelf[0],A.shelf[1]+1),uw=Math.hypot(U1[0]-B[0],U1[1]-B[1]),uD=[(U1[0]-B[0])/uw,(U1[1]-B[1])/uw],vD=[(V1[0]-B[0])/uw,(V1[1]-B[1])/uw];
+var k=Math.max(0.6,Math.min(1,s/0.7)),hx=K.lot[0]*k,hz=K.lot[1]*k,room=A.shelf[2]*uw-hx-K.gap,lodge=((typeof _D3_RS_CLEAR!=='undefined')?_D3_RS_CLEAR.base[0]:3.4)+hx+K.gap,d=Math.max(lodge,Math.min(K.toLot*k,room)),lot=[B[0]+uD[0]*side*d,B[1]+uD[1]*side*d];
+var a0=[lot[0]+vD[0]*(hz+K.gap),lot[1]+vD[1]*(hz+K.gap)];
+return {B:B,lot:[lot[0],lot[1],Math.atan2(uD[1],uD[0]),hx,hz],a0:a0,s0:P(A.spur[0],A.spur[1]),f:P(A.spur[2],A.spur[3]),W:A.spurW*hw*K.sw.Wk,rh:K.sw.rh*Math.min(1,s*1.25)};
+}
+function _d3rsRoadPlanOf(hf,ok,G,net,avoid,K){
+K=K||_D3_RS_ROAD;if(!G||!G.a0||!G.f)return null;
+var f=G.f,dx=f[0]-G.s0[0],dz=f[1]-G.s0[1],dl=Math.hypot(dx,dz)||1,hS=hf(f[0],f[1])+1,up=null,best=null,sd,SW={};for(var q in K.sw)SW[q]=K.sw[q];SW.W=G.W;if(G.rh)SW.rh=G.rh;
+for(sd=-1;sd<=1;sd+=2){var S=_d3rsSwitchOf(hf,ok,G.a0,G.s0,[dx/dl,dz/dl],hS,SW,avoid,sd);if(S){var hs=hf(S[S.length-1][0],S[S.length-1][1]);if(!best||hs<best.h-0.5||(hs<best.h+0.5&&S.length<best.S.length))best={S:S,h:hs};}}
+if(best)up=best.S;
+var e0=up?up[up.length-1]:G.a0;
+if(!up||hf(e0[0],e0[1])>hS+3){var rest=_d3rsTrace(hf,e0,[f[0],f[1]],K.rest[0],{ok:ok,gmax:K.rest[1],cs:K.cs,margin:K.margin,avoid:avoid||[]}); if(!rest&&!up)return null;up=_d3rsJoin(up||[],rest||[]);}
+var end=up[up.length-1],j=_d3rsNearestOf(net||[],end,K.reach),low=null;
+if(j&&j[2]>1.5){var hi=hf(end[0],end[1])>=hf(j[0],j[1]);low=_d3rsTrace(hf,hi?[end[0],end[1]]:[j[0],j[1]],hi?[j[0],j[1]]:[end[0],end[1]],K.lowG,{ok:ok,gmax:K.lowMax,cs:K.cs,margin:12});
+if(low&&!hi)low=low.slice().reverse();}
+return {pts:_d3rsJoin(up,low),up:up.length,join:j?[j[0],j[1]]:null,lot:G.lot};
+}
+function _d3rsGradeOf(P,hf,st){st=st||1;var m=0,i;for(i=1;i<P.length;i++){var a=P[i-1],b=P[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/st)),k,h0=hf(a[0],a[1]);
+for(k=1;k<=n;k++){var t=k/n,h=hf(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t);m=Math.max(m,Math.abs(h-h0)/(l/n));h0=h;}}return m;}
+function _d3rsRoadNet(){
+var o=[],D=_D3,RL=D.rdLines||{};
+(RL.street||[]).forEach(function(l){if(l&&l.P)l.P.forEach(function(q){var x=(q.x!=null)?q.x:q[0],z=(q.z!=null)?q.z:q[1];if(isFinite(x)&&isFinite(z))o.push([x,z]);});});
+try{var m=D.mapM,BR=(_da&&_da.bldRoads)||{};if(m)(BR.paths||[]).forEach(function(p){if(p&&!p.rs&&p.pts)p.pts.forEach(function(q){o.push([(q[0]-m.cx)*m.s,(q[1]-m.cy)*m.s]);});});}catch(_b){}
+return o;
+}
+function _d3rsRoadOkOf(){
+var P=[];try{(_d3sitePadList()||[]).forEach(function(p){if(p&&p.i!=='resort'&&p.i!=='resortLot')P.push([p.x,p.z,Math.max(p.hx||0,p.hz||0)+0.6]);});}catch(_p){}
+return function(x,z){if(!_d3rsOk(x,z))return false;for(var i=0;i<P.length;i++)if(Math.hypot(x-P[i][0],z-P[i][1])<P[i][2])return false;return true;};
+}
+function _d3rsRoadDrop(){var BR=_da&&_da.bldRoads;if(!BR||!BR.paths)return 0;var n0=BR.paths.length;BR.paths=BR.paths.filter(function(p){return !(p&&p.rs);});return n0-BR.paths.length;}
+function _d3rsRoadLay(R){
+R=R||_d3rsGet();var D=_D3;if(!R)return {ok:false,why:'Place the resort first'};if(D._noRsRoad)return {ok:false,why:'off'};
+var st=(R.stamp&&R.stamp.k==='alpine')?(_da.terrStamps||[])[_d3rsStampOf(R)]:null,T=window._D3_TERR&&window._D3_TERR.alpine,A=window._D3_ALP;
+if(!st||!T||!A)return {ok:false,why:'Only a resort on a proper mountain has a road up'};
+var m=D.mapM;if(!m||!(m.s>0))return {ok:false,why:'The map is not ready'};
+var av=R.trails.map(function(t){return t.pts;}).concat(R.lifts.map(function(L){return [L.a,L.b];})),size=(T.n-1)*T.cs,G=null,side,i;
+for(side=1;side>=-1&&!G;side-=2){var g=_d3rsRoadGeomOf(A,st,size,side),L=g.lot,r=Math.hypot(L[3],L[4])+0.6,clear=true;
+for(i=0;i<av.length&&clear;i++)if(_d3rsPolyD([L[0],L[1]],av[i])<r+1)clear=false;
+for(i=0;i<(R.blds||[]).length&&clear;i++){var hb=_d3rsBldHalf(R.blds[i].k);if(Math.hypot(R.blds[i].x-L[0],R.blds[i].z-L[1])<r+Math.hypot(hb[0],hb[1]))clear=false;}
+if(clear||side===-1)G=g;}
+_d3rsRoadDrop();var hf=(typeof _d3rsMemoH==='function')?_d3rsMemoH():_d3rsH,PL=_d3rsRoadPlanOf(hf,_d3rsRoadOkOf(),G,_d3rsRoadNet(),av);
+if(!PL||PL.pts.length<2){try{driftBldRoadSave();}catch(_s){}return {ok:false,why:'No way up could be found for a road'};}
+if(!_da.bldRoads)_da.bldRoads={off:[],on:[],wp:{},paths:[]};if(!_da.bldRoads.paths)_da.bldRoads.paths=[];
+_da.bldRoads.paths.push({pts:PL.pts.map(function(p){return [+(m.cx+p[0]/m.s).toFixed(2),+(m.cy+p[1]/m.s).toFixed(2)];}),rs:1});
+R.lot=PL.lot.map(function(v){return +v.toFixed(3);});R.foot=[+G.f[0].toFixed(2),+G.f[1].toFixed(2)];_d3rsPut(R);
+try{if(typeof driftBldRoadSave==='function')driftBldRoadSave();}catch(_s2){}
+return {ok:true,n:PL.pts.length,len:Math.round(_d3rsLen(PL.pts)),grade:+_d3rsGradeOf(PL.pts.slice(0,PL.up),hf,1).toFixed(3),join:!!PL.join};
+}
+function _d3rsLotBuild(grp,R,ski){
+var T=window.THREE;if(!T||!R||!R.lot||(_D3&&_D3._noRsRoad))return 0;
+var K=_D3_RS_ROAD,cx=R.lot[0],cz=R.lot[1],ang=R.lot[2]||0,hx=R.lot[3]||K.lot[0],hz=R.lot[4]||K.lot[1],lv=null;
+try{(_d3sitePadList()||[]).forEach(function(p){if(p&&p.i==='resortLot')lv=p.lv;});}catch(_pl){}
+if(lv==null)lv=_d3rsH(cx,cz);lv+=0.04;
+var g=new T.Group();g.name='resortLot';g.userData.resort=1;g.userData.noMerge=true;g.position.set(cx,lv,cz);g.rotation.y=-ang;
+var slab=new T.Mesh(new T.BoxGeometry(hx*2,0.08,hz*2),new T.MeshStandardMaterial({color:0x34373b,roughness:0.92}));slab.receiveShadow=true;g.add(slab);
+var lm=new T.MeshBasicMaterial({color:0xe8e8e2}),n=Math.max(2,Math.floor(hx*2/K.bay[0])),i,C=[],rows=[-hz+K.bay[1]/2,hz-K.bay[1]/2];
+for(i=0;i<=n;i++){var x=-hx+i*(hx*2/n);[-1,1].forEach(function(s){var ln=new T.Mesh(new T.PlaneGeometry(0.06,K.bay[1]*0.9),lm);ln.rotation.x=-Math.PI/2;ln.position.set(x,0.045,s*(hz-K.bay[1]/2));g.add(ln);});}
+var fill=K.fill[ski?1:0],ca=Math.cos(ang),sa=Math.sin(ang),PAL=(typeof _VPAL!=='undefined')?_VPAL:[0xd23b3b,0x2f6fd0,0xf2f2f2];
+for(var r=0;r<2;r++)for(i=0;i<n;i++){var h=Math.abs(Math.sin((i+1)*12.9898+(r+1)*78.233+(R.day|0))*43758.5453)%1;if(h>fill)continue;
+var lx=-hx+(i+0.5)*(hx*2/n),lz=rows[r];C.push({x:cx+lx*ca-lz*sa,z:cz+lx*sa+lz*ca,y:lv+0.04,yaw:-ang+Math.PI/2+(r?Math.PI:0),col:PAL[Math.floor(h*997)%PAL.length]});}
+grp.add(g);_D3._rsLotN=C.length;
+try{if(C.length&&typeof _d3lotCars==='function')_d3lotCars(grp,C,(typeof _d3realCarL==='function')?_d3realCarL():0.45,(typeof _dsc==='function')?_dsc('traffic'):1);}catch(_c){}
+return C.length;
 }
 function _d3rsPart(geo,col,x,y,z,rx,ry,rz,sx,sy,sz){
 var T=window.THREE,m=new T.Matrix4(),q=new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0)),s=new T.Vector3(sx||1,sy||1,sz||1);
@@ -83259,6 +83360,7 @@ if(Math.hypot(x-R.bx,z-R.bz)<Math.max(_D3_RS_CLEAR.base[0],_D3_RS_CLEAR.base[1])
 for(i=0;i<R.trails.length;i++)if(_d3rsPolyD(p,R.trails[i].pts)<_d3rsTrailHalf(R.trails[i],0)+pad+_D3_RS_BKEEP)return 'That is on a trail';
 for(i=0;i<R.lifts.length;i++)if(_d3rsPolyD(p,[R.lifts[i].a,R.lifts[i].b])<pad+1.0)return 'That is under a lift';
 for(i=0;i<(R.blds||[]).length;i++){var ho=_d3rsBldHalf(R.blds[i].k);if(Math.hypot(x-R.blds[i].x,z-R.blds[i].z)<pad+Math.hypot(ho[0],ho[1])+0.2)return 'That is on another building';}
+if(R.lot&&R.lot.length>=5&&Math.hypot(x-R.lot[0],z-R.lot[1])<pad+Math.hypot(R.lot[3],R.lot[4]))return 'That is on the car park';
 if(hf&&_d3rsSlope(hf,x,z)>0.7)return 'The ground there is too steep to build on';
 return null;
 }
@@ -83644,6 +83746,7 @@ var lv=null;try{var PL=_d3sitePadList(),q;for(q=0;q<PL.length;q++)if(PL[q].i==='
 if(lv==null)lv=_d3rsHDrawn(R.bx,R.bz);
 var lg=new T.Group();_d3rsaBuild('skilodge',_d3rsBldFw(),lg);lg.position.set(R.bx,lv,R.bz);lg.rotation.y=-_d3rsBaseAng(R);lg.name='resortLodge';lg.userData.resort=1;grp.add(lg);
 _d3rsBldsDraw(grp,R);
+try{if(typeof _d3rsLotBuild==='function')_d3rsLotBuild(grp,R,ski);}catch(_lb){}
 var nst=_D3_RS_LIFE.stand[lite?0:1],nse=_D3_RS_LIFE.seat[lite?0:1],pS=_d3rsPerson('ski',ski),pH=ski?null:_d3rsPerson('hike',false),pC=_d3rsPerson('sit',ski);
 var sb=ski?pS:pH,cm=_d3rsVcolMat({r:0.7}),rm=_d3rsVcolMat({r:0.8});
 var stand={coat:_d3rsPool(T,sb.coat,nst,cm,true),rest:_d3rsPool(T,sb.rest,nst,rm,false),cap:nst},seat={coat:_d3rsPool(T,pC.coat,nse,cm,true),rest:_d3rsPool(T,pC.rest,nse,rm,false),cap:nse};
@@ -83735,7 +83838,8 @@ var A=_da&&_da._rsTap;if(!A||!xy)return false;var m=(typeof _d3map==='function')
 var w=[(xy.x-m.cx)*m.s,(xy.y-m.cy)*m.s];
 if(A.m==='place'){_da._rsTap=null;var Rp=_d3rsPlace(w[0],w[1]);
 if(!Rp)_d3rsSay('⚠️ There is no room near there for a proper mountain — try a corner of the island, away from the town');
-else{_d3rsSay('⛰ The resort is placed'+((Rp.stamp&&Rp.stamp.k==='alpine')?' · '+_d3rsAlpWords(_d3rsH(Rp.x,Rp.z),_d3rsH(Rp.bx,Rp.bz),1):'')+' — lay it out, or build its lifts and trails');_d3rsRebuild();}}
+else{if(Rp.stamp&&Rp.stamp.k==='alpine'&&typeof _d3rsRoadLay==='function'){try{_d3rsRoadLay(Rp);}catch(_rl){}}
+_d3rsSay('⛰ The resort is placed'+((Rp.stamp&&Rp.stamp.k==='alpine')?' · '+_d3rsAlpWords(_d3rsH(Rp.x,Rp.z),_d3rsH(Rp.bx,Rp.bz),1):'')+' — lay it out, or build its lifts and trails');_d3rsRebuild();}}
 else if(A.m==='lift'){A.pts.push(w);if(A.pts.length>=2){_da._rsTap=null;var r=_d3rsAddLift(A.k,A.pts[0],A.pts[1]);
 _d3rsSay(r.ok?('🚡 '+r.L.nm+' built · '+_d3rsMoney(r.cost)):('⚠️ '+r.why));if(r.ok)_d3rsRebuild();}
 else _d3rsSay('Now tap where its top station goes');}
@@ -83775,7 +83879,8 @@ if(last)h+='<div class="d3-rsday">Day '+last.day+': '+(last.open?(last.g.toLocal
 else{var f=_d3rsDay(R,sv,0.5,1);h+='<div class="d3-rsday">Expected today: '+(f.open&&f.g?f.g.toLocaleString()+' '+(sv.ski?'skiers':'visitors')+' → '+_d3rsMoney(f.net):'nobody')+(f.notes.length?' · <i>'+f.notes.map(_d3rsEsc).join(' · ')+'</i>':'')+'</div>';}
 if(sv.ski&&S.open&&sv.lifts.some(function(l){return l&&l.on;}))h+='<div class="d3-rsrow">'+_d3rsChip('ski','⛷ Ski it yourself','Ride its lifts and ski its trails as yourself')+'</div>';
 var _ai=_d3rsStampOf(R),_as=(_ai>=0)?_da.terrStamps[_ai]:null;
-if(_as&&_as.k==='alpine')h+='<div class="d3-rshint" data-rsalt>⛰ '+_d3rsAlpWords(_d3rsH(R.x,R.z),_d3rsH(R.bx,R.bz),_as.s)+'</div>';
+if(_as&&_as.k==='alpine'){h+='<div class="d3-rshint" data-rsalt>⛰ '+_d3rsAlpWords(_d3rsH(R.x,R.z),_d3rsH(R.bx,R.bz),_as.s)+'</div>';
+if(!((_da&&_da.bldRoads&&_da.bldRoads.paths)||[]).some(function(p){return p&&p.rs;})&&!(_D3&&_D3._noRsRoad))h+='<div class="d3-rsrow" data-rsroad>'+_d3rsChip('road','🚗 Build the road up','A road from the town up the mountain to the village, in its turns, and a car park beside the lodge')+'</div>';}
 else if(!(_D3&&_D3._noAlpine))h+='<div class="d3-rsrow" data-rsmove>'+_d3rsChip('moveUp','⛰ Move to a proper mountain','Raise a real mountain here, its village high up on a shelf: the lifts and trails laid again on it, the buildings, bank and name kept')+'</div>';
 h+='<div class="trk-mapsec">Build</div>';
 if(A&&A.m==='trail')h+='<div class="d3-rshint">Laying a trail: '+A.pts.length+' point'+(A.pts.length===1?'':'s')+(A.pts.length>=2?' · '+_d3rsTrailWord(_d3rsRate(A.pts,_d3rsH))+' · '+_d3rsMoney(_d3rsLen(A.pts)*_D3_RS.trailCost):'')+'</div>'+
@@ -83846,6 +83951,7 @@ if(a.indexOf('lift:')===0){_d3rsArm('lift',a.slice(5));return;}
 if(a.indexOf('bld:')===0){_d3rsArm('bld',a.slice(4));return;}
 if(!R)return;
 if(a==='plan'){p=_d3rsPlan();_d3rsSay(p.ok?('✨ Laid out: '+p.n+' lifts and trails for '+_d3rsMoney(p.spent)):('⚠️ '+(p.why||'Nothing could be laid here')));if(p.ok)_d3rsRebuild();}
+else if(a==='road'){p=_d3rsRoadLay(R);_d3rsSay(p.ok?('🚗 The road up is built · '+(p.len*10).toLocaleString()+' m of it'+(p.join?', joined to the town’s roads':'')):('⚠️ '+p.why));if(p.ok)_d3rsRebuild();}
 else if(a==='moveUp'){if(typeof confirm==='function'&&!confirm('Move '+R.nm+' onto a proper mountain? A mountain of up to 1,100 m is raised near its summit and the small one taken away; its lifts and trails are laid out again on the new one at no cost, and its buildings stand round the new base village. Its name, bank and reputation are kept.'))return;
 p=_d3rsMoveUp();_d3rsSay(p.ok?('⛰ '+p.words+(p.sold?' · '+p.sold+' building'+(p.sold===1?'':'s')+' found no room and '+(p.sold===1?'was':'were')+' sold':'')):('⚠️ '+p.why));if(p.ok)_d3rsRebuild();}
 else if(a.indexOf('price:')===0){R.price=Math.max(_D3_RS.priceMin,Math.min(_D3_RS.priceMax,(R.price||0)+parseInt(a.slice(6),10)));_d3rsPut(R);}
