@@ -61309,7 +61309,7 @@ for(si=0;si<list.length;si++){
 var ctrl=list[si];if(!ctrl||ctrl.length<2)continue;
 var S=_pre[si];if(!S)continue;
 var P=S.pts,n=P.length,i,half=(_da.streamWs&&_da.streamWs[si]!=null)?_d3streamHalf(_da.streamWs[si]):half0;
-var RS=null;try{if(typeof _d3streamCascade==='function'&&!_D3._noStreamCascade)RS=_d3streamCascade(P,{half:half,film:0.030});}catch(_cs){RS=null;_D3._cascadeErr=String((_cs&&_cs.message)||_cs);}
+var RS=null;try{if(typeof _d3streamCascade==='function'&&!_D3._noStreamCascade)RS=_d3streamCascade(P,{half:half,film:0.030,follow:_D3._noCreekFollow?0:_D3_CASCADE.follow});}catch(_cs){RS=null;_D3._cascadeErr=String((_cs&&_cs.message)||_cs);}
 var _logs=[];try{if(typeof _d3brookLogsOf==='function'&&!_D3._noBrookLogs)_logs=_d3brookLogsOf(P,rr);}catch(_lg){}
 for(i=0;i<n;i++){var p=P[i];
 var p0=P[Math.max(0,i-2)],p1=P[Math.min(n-1,i+2)];
@@ -61504,7 +61504,7 @@ D._creekBridges.push({x:Ln.x,z:Ln.z,kind:kind,len:+B.len.toFixed(3),o:[+B.walls[
 i=j+1;}
 return n;
 }
-var _D3_CASCADE={pool:1.2,poolMin:0.10,flat:0.005,spring:5,thin:0.2,reach:8};
+var _D3_CASCADE={pool:1.2,poolMin:0.10,flat:0.005,spring:5,thin:0.2,reach:8,follow:1.5};
 function _d3streamCascade(P,opt){
 var K=_D3_CASCADE,n=(P&&P.length)|0,O=[];O.pool=Math.max(K.poolMin,K.pool*((opt&&opt.half)||0.115));if(n<2)return O;
 var pl=O.pool,fm=(opt&&opt.film)||0,b=new Float64Array(n),R=[],i,j,k,e=0,s=0,hi=0,lo=0;
@@ -61516,10 +61516,11 @@ for(i=1;i<n;i++){if(b[i]>b[hi])hi=i;if(b[i]<b[lo])lo=i;
 if(s>=0&&b[i]-b[lo]>pl){if(s){k=turn(lo,i);R.push([e,k,1]);e=k;}s=-1;hi=i;}
 else if(s<=0&&b[hi]-b[i]>pl){if(s){k=turn(hi,i);R.push([e,k,-1]);e=k;}s=1;lo=i;}}
 R.push([e,n-1,(s<0)?-1:1]);
-for(j=0;j<R.length;j++){var r=R[j],d=r[2],L=[],m=-Infinity;
-for(k=(d>0)?r[1]:r[0];k>=r[0]&&k<=r[1];k-=d){if(b[k]>m)m=b[k];P[k].wl=m+fm;P[k].dn=d;L.push(P[k]);}
+var fo=+((opt&&opt.follow)||0),FL=R.map(function(r){if(r[2]>0||!(fo>0))return false;var hm=-Infinity,lm=Infinity;for(var q=r[0];q<=r[1];q++){if(b[q]>hm)hm=b[q];if(b[q]<lm)lm=b[q];}return hm-lm<fo;});
+for(j=0;j<R.length;j++){var r=R[j],d=r[2],L=[],m=-Infinity,dw=FL[j]?1:d;
+for(k=(d>0)?r[1]:r[0];k>=r[0]&&k<=r[1];k-=d){if(b[k]>m)m=b[k];P[k].wl=m+fm;P[k].dn=dw;L.push(P[k]);}
 L.reverse();L.i0=r[0];L.i1=r[1];L.dir=d;O.push(L);
-if(j&&r[1]-r[0]>=K.reach&&R[j-1][1]-R[j-1][0]>=K.reach)for(k=1-K.spring;k<K.spring;k++){var w=P[r[0]+k],u=Math.abs(k)/K.spring;if(w){if(d<0)w.pd=1-u;else w.sp=K.thin+(1-K.thin)*u;}}}
+if(j&&!FL[j]&&!FL[j-1]&&r[1]-r[0]>=K.reach&&R[j-1][1]-R[j-1][0]>=K.reach)for(k=1-K.spring;k<K.spring;k++){var w=P[r[0]+k],u=Math.abs(k)/K.spring;if(w){if(d<0)w.pd=1-u;else w.sp=K.thin+(1-K.thin)*u;}}}
 return O;
 }
 var _D3_ROUND={cell:0.3,pad:6,padK:0.6,far:30,cells:30000,low:2,ease:2,levels:6,rejoin:3,rise:0.5};
@@ -63364,7 +63365,8 @@ if(!any)return null;return {lv:_d3seaFloodOf(n,G.hf,seed,new Uint8Array(n*n),new
 function _d3fldDress(){
 var D=_D3,T=window.THREE,K=_D3_FLD;if(D._fldD){_d3groupFree(D._fldD);D._fldD=null;}if(!D.scene||D._noFloods)return;
 var s=0;try{s=(typeof _d3season==='function')?_d3season():0;}catch(_s){}var Gr=new T.Group(),G=(s===2||D._noFldLazy)?_d3fldGrid():null;Gr.name='floodsDress';
-if(s===2&&G&&typeof _d3wlOn==='function'&&_d3wlOn()&&!(typeof _d3waterFreezes==='function'&&!_d3waterFreezes())){
+var frz=(s===2)&&!(typeof _d3waterFreezes==='function'&&!_d3waterFreezes());
+if(frz&&G&&typeof _d3wlOn==='function'&&_d3wlOn()){
 var hm=0;(typeof _d3riversAll==='function'?_d3riversAll():[]).forEach(function(r){(r.H||[]).forEach(function(v){if(v>hm)hm=v;});});
 var wm=(typeof _d3riverReachMax==='function')?_d3riverReachMax():0,rc=Math.ceil(Math.max(hm+0.2,wm)+K.icePad+1.5),NR={},near=function(q){if(!(q in NR)){var r=_d3riverNear(-G.ext+(q%G.n)*K.cell,-G.ext+((q/G.n)|0)*K.cell);NR[q]=(r&&isFinite(r.d))?r:null;}return NR[q];},iv=function(q){var r=R2[q]?near(q):null;if(!r)return -1;var v=r.half+0.2+K.icePad-r.d,w=(wm>0)?_d3riverReachAt(-G.ext+(q%G.n)*K.cell,-G.ext+((q/G.n)|0)*K.cell):null;if(w&&w.re+K.icePad-w.d>v)v=w.re+K.icePad-w.d;
 if(v>0&&typeof _d3rpdOpenAt==='function'){var o=_d3rpdOpenAt(-G.ext+(q%G.n)*K.cell,-G.ext+((q/G.n)|0)*K.cell);if(o>0)v=-o;}return v;};
@@ -63375,7 +63377,7 @@ var ivc=(typeof _d3iceCol==='function'),wa=0;try{wa=((typeof _d3wx==='function')
 if(ivc){var nv=it.p.length/3,IC=new Float32Array(nv*4),vi;for(vi=0;vi<nv;vi++){var cc=_d3iceCol(it.p[vi*3],it.p[vi*3+2],41,wa);IC[vi*4]=cc[0];IC[vi*4+1]=cc[1];IC[vi*4+2]=cc[2];IC[vi*4+3]=cc[3];}ig.setAttribute('color',new T.BufferAttribute(IC,4));}
 var IM=new T.Mesh(ig,new T.MeshStandardMaterial({color:ivc?0xffffff:0xdce9f0,vertexColors:ivc,roughness:0.25,metalness:0.05,transparent:true,opacity:ivc?1:0.92,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));
 try{if(window._d3EnvTex)IM.material.envMap=window._d3EnvTex;}catch(_e){}IM.name='riverIce';Gr.add(IM);}}
-else if(s===2&&G){var ice=[];for(var i=0;i<G.n*G.n;i++)if(G.seed[i]&&G.own[i]<=-2&&G.own[i]!==-3)ice.push(i);if(ice.length){var I=new T.InstancedMesh(new T.PlaneGeometry(K.cell*1.02,K.cell*1.02),_mat(0xe2eef4,{r:0.3,t:true,op:0.9}),ice.length),mx=new T.Matrix4(),q=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2),sc=new T.Vector3(1,1,1),p=new T.Vector3();
+else if(frz&&G){var ice=[];for(var i=0;i<G.n*G.n;i++)if(G.seed[i]&&G.own[i]<=-2&&G.own[i]!==-3)ice.push(i);if(ice.length){var I=new T.InstancedMesh(new T.PlaneGeometry(K.cell*1.02,K.cell*1.02),_mat(0xe2eef4,{r:0.3,t:true,op:0.9}),ice.length),mx=new T.Matrix4(),q=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2),sc=new T.Vector3(1,1,1),p=new T.Vector3();
 ice.forEach(function(j,k){p.set(-G.ext+(j%G.n)*K.cell,G.L[j]+0.015,-G.ext+((j/G.n)|0)*K.cell);mx.compose(p,q,sc);I.setMatrixAt(k,mx);});I.name='riverIce';Gr.add(I);}D._fldIce=ice.length;}else D._fldIce=0;
 var P=_d3vernalPools();P.forEach(function(v){var g=+_d3drawnH(v.x,v.z),full=(s===3),lv=g+(full?Math.min(0.07,v.d*0.7):0.025),M=null;
 if(typeof _d3wlOn==='function'&&_d3wlOn())M=_d3wlPond(v.x,v.z,K.poolR*2.4,0.18,function(){return lv;},'tea',full);
