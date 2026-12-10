@@ -55231,7 +55231,7 @@ requestAnimationFrame(tick);
 return true;
 }catch(_th){return false;}
 }
-var _D3_STICK={r:52,knob:24,dead:0.14,curve:1.7,speed:0.85,gap:16,poll:250,z:9000};
+var _D3_STICK={r:44,knob:17,dead:0.14,curve:1.7,speed:0.85,gap:16,poll:250,z:9000,rest:0.42,on:0.9};
 function _d3stickIOSOf(o){
 if(!o)return false;var ua=String(o.ua||'');
 return /iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&!!o.touch&&!o.mac);
@@ -55270,21 +55270,17 @@ var K=_D3_STICK,R=K.r,k=K.knob,b=document.createElement('div');
 b.id='d3Stick';b.setAttribute('role','application');b.setAttribute('aria-label','Joystick: push to move the map');
 b.style.cssText='position:fixed;z-index:'+K.z+';width:'+(2*R)+'px;height:'+(2*R)+'px;border-radius:50%;display:none;box-sizing:border-box;'+
 'touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;'+
-'background:radial-gradient(circle,rgba(10,16,26,.28) 0,rgba(10,16,26,.58) 100%);border:1.5px solid rgba(230,240,255,.38);'+
-'box-shadow:0 6px 18px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)';
-var c=R,o=R-11,t=5,m='',a;
-for(a=0;a<4;a++){var ang=a*Math.PI/2,ux=Math.sin(ang),uy=-Math.cos(ang),px=-uy,py=ux,tx=c+ux*o,ty=c+uy*o;
-m+='<path d="M'+(tx+ux*t).toFixed(1)+' '+(ty+uy*t).toFixed(1)+'L'+(tx-ux*t+px*t*1.2).toFixed(1)+' '+(ty-uy*t+py*t*1.2).toFixed(1)+'L'+(tx-ux*t-px*t*1.2).toFixed(1)+' '+(ty-uy*t-py*t*1.2).toFixed(1)+'Z"/>';}
-b.innerHTML='<svg width="'+(2*R)+'" height="'+(2*R)+'" style="position:absolute;left:-1.5px;top:-1.5px;pointer-events:none" fill="rgba(230,240,255,.55)">'+m+'</svg>';
+'background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.62);box-shadow:0 0 0 1px rgba(0,0,0,.16);'+
+'opacity:'+K.rest+';transition:opacity .2s ease-out';
 var kn=document.createElement('div');
 kn.style.cssText='position:absolute;left:50%;top:50%;width:'+(2*k)+'px;height:'+(2*k)+'px;margin:-'+k+'px 0 0 -'+k+'px;border-radius:50%;'+
-'background:radial-gradient(circle at 40% 35%,#ffffff,rgba(214,226,246,.92));box-shadow:0 3px 10px rgba(0,0,0,.45);pointer-events:none;'+
+'background:rgba(255,255,255,.8);box-shadow:0 0 0 1px rgba(0,0,0,.18);pointer-events:none;'+
 'transition:transform .12s ease-out;transform:translate(0px,0px)';
 b.appendChild(kn);
 var stop=function(e){if(e.cancelable&&e.preventDefault)e.preventDefault();if(e.stopPropagation)e.stopPropagation();};
 b.addEventListener('pointerdown',function(e){if(S.id!=null)return;S.id=e.pointerId;try{b.setPointerCapture(e.pointerId);}catch(_c){}
 var r=b.getBoundingClientRect();S.cx=r.left+r.width/2;S.cy=r.top+r.height/2;S.t=0;_d3stickAt(S,e.clientX,e.clientY);
-b.style.borderColor='rgba(120,190,255,.85)';_d3stickHintGone(S);if(!S.raf)S.raf=requestAnimationFrame(_d3stickRun);stop(e);},{passive:false});
+b.style.opacity=String(K.on);_d3stickHintGone(S);if(!S.raf)S.raf=requestAnimationFrame(_d3stickRun);stop(e);},{passive:false});
 b.addEventListener('pointermove',function(e){if(e.pointerId!==S.id)return;_d3stickAt(S,e.clientX,e.clientY);stop(e);},{passive:false});
 var end=function(e){if(e.pointerId!==S.id)return;_d3stickLet(S);stop(e);};
 b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end);
@@ -55299,7 +55295,7 @@ if(S.knob){S.knob.style.transition='none';S.knob.style.transform='translate('+p.
 function _d3stickLet(S){
 S.id=null;S.dx=0;S.dy=0;S.t=0;
 if(S.knob){S.knob.style.transition='transform .12s ease-out';S.knob.style.transform='translate(0px,0px)';}
-if(S.el)S.el.style.borderColor='rgba(230,240,255,.38)';
+if(S.el)S.el.style.opacity=String(_D3_STICK.rest);
 }
 function _d3stickRun(t){
 var D=_D3,S=D._stick;if(!S)return;S.raf=0;if(S.id==null)return;
@@ -55338,8 +55334,8 @@ try{if(!_d3stickIOS())return;var S=_d3stickMake();if(!S.iv)S.iv=setInterval(_d3s
 function _d3stickHint(S){
 try{if(__LS.getItem('rcgStickHint')==='1'||S.hint)return;__LS.setItem('rcgStickHint','1');}catch(_l){return;}
 var h=document.createElement('div');h.id='d3StickHint';h.setAttribute('role','status');h.textContent='🕹️ Push to move the map';
-h.style.cssText='position:fixed;z-index:'+(_D3_STICK.z+1)+';padding:7px 11px;border-radius:10px;background:rgba(10,16,26,.86);color:#e6f0ff;'+
-'font:600 13px/1.3 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);pointer-events:none;white-space:nowrap';
+h.style.cssText='position:fixed;z-index:'+(_D3_STICK.z+1)+';padding:5px 9px;border-radius:8px;background:rgba(10,16,26,.62);color:#e6f0ff;'+
+'font:500 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap';
 document.body.appendChild(h);S.hint=h;_d3stickHintAt(S);
 var up=0,last=0,tick=function(t){if(S.hint!==h)return;if(last)up+=Math.min(t-last,100);last=t;if(up>=10000){_d3stickHintGone(S);return;}requestAnimationFrame(tick);};
 requestAnimationFrame(tick);
