@@ -55221,7 +55221,7 @@ h.style.cssText='position:fixed;left:0;right:0;margin:0 auto;width:max-content;t
 'z-index:2147481960;max-width:calc(100vw - 32px);box-sizing:border-box;padding:10px 14px;border-radius:12px;'+
 'background:rgba(10,16,26,.86);color:#e6f0ff;font:600 13.5px/1.45 system-ui,sans-serif;text-align:center;'+
 'box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:auto';
-h.innerHTML='☝️ One finger turns the view<br>✌️ Two fingers move it · pinch to zoom';
+h.innerHTML='☝️ One finger turns the view<br>✌️ Two fingers move it · pinch to zoom'+((typeof _d3stickIOS==='function'&&_d3stickIOS()&&_d3stickSide()>0)?'<br>🕹️ Or push the stick with one thumb':'');
 var gone=function(){try{__LS.setItem('rcg_touchHint','1');}catch(_s){}if(h.parentNode)h.parentNode.removeChild(h);
 document.removeEventListener('pointerdown',gone,true);};
 h.onclick=gone;document.body.appendChild(h);
@@ -55231,6 +55231,125 @@ requestAnimationFrame(tick);
 return true;
 }catch(_th){return false;}
 }
+var _D3_STICK={r:52,knob:24,dead:0.14,curve:1.7,speed:0.85,gap:16,poll:250,z:9000};
+function _d3stickIOSOf(o){
+if(!o)return false;var ua=String(o.ua||'');
+return /iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&!!o.touch&&!o.mac);
+}
+function _d3stickRateOf(dx,dy,r,dead,curve){
+var d=Math.sqrt(dx*dx+dy*dy);if(!(r>0)||!(d>0))return {x:0,y:0,m:0};
+var u=Math.min(1,d/r);if(!(u>dead))return {x:0,y:0,m:0};
+var m=Math.pow((u-dead)/(1-dead),(curve>0)?curve:1);
+return {x:dx/d*m,y:dy/d*m,m:m};
+}
+function _d3stickKnobOf(dx,dy,r){var d=Math.sqrt(dx*dx+dy*dy);return (d>r&&d>0)?{x:dx/d*r,y:dy/d*r}:{x:dx,y:dy};}
+function _d3stickHoldOf(x,z,R){if(!(R>0))return [x,z];return [Math.max(-R,Math.min(R,x)),Math.max(-R,Math.min(R,z))];}
+function _d3stickMayOf(S){return !!(S&&S.ios&&S.on&&S.view3d&&S.mapCam&&!S.follow&&!S.title);}
+function _d3stickIOS(){
+var D=_D3;if(D._stickIOS!=null)return D._stickIOS;
+var ua='',tp=0,mac=false;
+try{ua=navigator.userAgent||'';tp=navigator.maxTouchPoints||0;}catch(_n){}
+try{if(/Macintosh/.test(ua)&&tp>1&&typeof _d3touchMac==='function')mac=_d3touchMac(Math.max(screen.width||0,screen.height||0)||window.innerWidth||1200);}catch(_m){}
+return (D._stickIOS=_d3stickIOSOf({ua:ua,touch:tp>1,mac:mac}));
+}
+function _d3stickSide(){try{var v=__LS.getItem('rcgStick');if(v==='off')return 0;if(v==='right')return 2;}catch(_l){}return 1;}
+function _d3stickSetSide(i){
+try{__LS.setItem('rcgStick',['off','left','right'][i|0]||'left');}catch(_s){}
+var S=_D3._stick;if(S&&S.el&&S.shown)_d3stickPlace(S);_d3stickSync();
+}
+function _d3stickRows(cat,rows){
+try{if(cat!=='more'||!_d3stickIOS()||!rows)return rows;var out=rows.slice(),i,at=-1;
+for(i=0;i<out.length;i++)if(out[i]&&out[i].l==='Top view'){at=i+1;break;}
+var R={i:'🕹️',l:'Joystick',d:'Push the stick with one thumb and the map glides that way',pick:'stick'};
+if(at<0)out.push(R);else out.splice(at,0,R);return out;}catch(_r){return rows;}
+}
+function _d3stickMake(){
+var D=_D3,S=D._stick||(D._stick={el:null,knob:null,id:null,dx:0,dy:0,cx:0,cy:0,raf:0,t:0,shown:false,moved:0,iv:0,hint:null,pt:0,pw:0,ph:0});
+if(S.el)return S;
+var K=_D3_STICK,R=K.r,k=K.knob,b=document.createElement('div');
+b.id='d3Stick';b.setAttribute('role','application');b.setAttribute('aria-label','Joystick: push to move the map');
+b.style.cssText='position:fixed;z-index:'+K.z+';width:'+(2*R)+'px;height:'+(2*R)+'px;border-radius:50%;display:none;box-sizing:border-box;'+
+'touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;'+
+'background:radial-gradient(circle,rgba(10,16,26,.28) 0,rgba(10,16,26,.58) 100%);border:1.5px solid rgba(230,240,255,.38);'+
+'box-shadow:0 6px 18px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)';
+var c=R,o=R-11,t=5,m='',a;
+for(a=0;a<4;a++){var ang=a*Math.PI/2,ux=Math.sin(ang),uy=-Math.cos(ang),px=-uy,py=ux,tx=c+ux*o,ty=c+uy*o;
+m+='<path d="M'+(tx+ux*t).toFixed(1)+' '+(ty+uy*t).toFixed(1)+'L'+(tx-ux*t+px*t*1.2).toFixed(1)+' '+(ty-uy*t+py*t*1.2).toFixed(1)+'L'+(tx-ux*t-px*t*1.2).toFixed(1)+' '+(ty-uy*t-py*t*1.2).toFixed(1)+'Z"/>';}
+b.innerHTML='<svg width="'+(2*R)+'" height="'+(2*R)+'" style="position:absolute;left:-1.5px;top:-1.5px;pointer-events:none" fill="rgba(230,240,255,.55)">'+m+'</svg>';
+var kn=document.createElement('div');
+kn.style.cssText='position:absolute;left:50%;top:50%;width:'+(2*k)+'px;height:'+(2*k)+'px;margin:-'+k+'px 0 0 -'+k+'px;border-radius:50%;'+
+'background:radial-gradient(circle at 40% 35%,#ffffff,rgba(214,226,246,.92));box-shadow:0 3px 10px rgba(0,0,0,.45);pointer-events:none;'+
+'transition:transform .12s ease-out;transform:translate(0px,0px)';
+b.appendChild(kn);
+var stop=function(e){if(e.cancelable&&e.preventDefault)e.preventDefault();if(e.stopPropagation)e.stopPropagation();};
+b.addEventListener('pointerdown',function(e){if(S.id!=null)return;S.id=e.pointerId;try{b.setPointerCapture(e.pointerId);}catch(_c){}
+var r=b.getBoundingClientRect();S.cx=r.left+r.width/2;S.cy=r.top+r.height/2;S.t=0;_d3stickAt(S,e.clientX,e.clientY);
+b.style.borderColor='rgba(120,190,255,.85)';_d3stickHintGone(S);if(!S.raf)S.raf=requestAnimationFrame(_d3stickRun);stop(e);},{passive:false});
+b.addEventListener('pointermove',function(e){if(e.pointerId!==S.id)return;_d3stickAt(S,e.clientX,e.clientY);stop(e);},{passive:false});
+var end=function(e){if(e.pointerId!==S.id)return;_d3stickLet(S);stop(e);};
+b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end);
+b.addEventListener('touchstart',stop,{passive:false});b.addEventListener('touchmove',stop,{passive:false});
+document.body.appendChild(b);S.el=b;S.knob=kn;
+return S;
+}
+function _d3stickAt(S,x,y){
+S.dx=x-S.cx;S.dy=y-S.cy;var p=_d3stickKnobOf(S.dx,S.dy,_D3_STICK.r);
+if(S.knob){S.knob.style.transition='none';S.knob.style.transform='translate('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px)';}
+}
+function _d3stickLet(S){
+S.id=null;S.dx=0;S.dy=0;S.t=0;
+if(S.knob){S.knob.style.transition='transform .12s ease-out';S.knob.style.transform='translate(0px,0px)';}
+if(S.el)S.el.style.borderColor='rgba(230,240,255,.38)';
+}
+function _d3stickRun(t){
+var D=_D3,S=D._stick;if(!S)return;S.raf=0;if(S.id==null)return;
+var dt=S.t?Math.min(0.05,Math.max(0,(t-S.t)/1000)):0;S.t=t;
+if(dt>0&&S.shown&&!D._noStick&&D.target){var K=_D3_STICK,v=_d3stickRateOf(S.dx,S.dy,K.r,K.dead,K.curve);
+if(v.m>0){var cv=D.ren&&D.ren.domElement,h=(cv&&cv.clientHeight)||window.innerHeight||600,p=K.speed*h*dt;
+_d3panBy(-v.x*p,-v.y*p,cv);
+var T=D.target,q=_d3stickHoldOf(T.x,T.z,(D.islandHalf>0)?D.islandHalf:44);
+if(q[0]!==T.x||q[1]!==T.z){T.x=q[0];T.z=q[1];_d3updateCam();}
+D._interT=performance.now();S.moved=(S.moved|0)+1;}}
+S.raf=requestAnimationFrame(_d3stickRun);
+}
+function _d3stickPlace(S){
+var K=_D3_STICK,el=S.el,side=_d3stickSide(),vh=window.innerHeight||600,bot=-1,r;
+try{var bar=document.getElementById('d3RpgBar');if(bar&&getComputedStyle(bar).display!=='none'){r=bar.getBoundingClientRect();if(r.height>0&&r.top<vh)bot=vh-r.top+K.gap;}}catch(_b){}
+if(side===2)try{var ad=document.getElementById('rcgAppInstall');if(ad&&getComputedStyle(ad).display!=='none'){r=ad.getBoundingClientRect();if(r.height>0&&r.top<vh)bot=Math.max(bot,vh-r.top+K.gap/2);}}catch(_a){}
+el.style.bottom=(bot>=0)?Math.round(bot)+'px':'calc('+K.gap+'px + env(safe-area-inset-bottom,0px))';
+var x='calc('+K.gap+'px + env(safe-area-inset-'+(side===2?'right':'left')+',0px))';
+if(side===2){el.style.right=x;el.style.left='auto';}else{el.style.left=x;el.style.right='auto';}
+_d3stickHintAt(S);
+}
+function _d3stickSync(){
+var D=_D3,ok=false;
+try{ok=!D._noStick&&_d3stickMayOf({ios:_d3stickIOS(),on:_d3stickSide()>0,view3d:!!(typeof _da!=='undefined'&&_da&&_da.view3d),
+mapCam:!!(D.inited&&D.cam&&((typeof _d3camNow==='function')?_d3camNow():D.cam)===D.cam),follow:!!D.follow,title:!!document.getElementById('rcgWelcome')});}catch(_o){}
+var S=D._stick;
+if(!ok){if(S&&S.el&&S.shown){if(S.id!=null)_d3stickLet(S);S.el.style.display='none';S.shown=false;_d3stickHintGone(S);}return false;}
+S=_d3stickMake();var now=Date.now(),vw=window.innerWidth,vh=window.innerHeight;
+if(!S.shown||now-S.pt>=1000||S.pw!==vw||S.ph!==vh){S.pt=now;S.pw=vw;S.ph=vh;_d3stickPlace(S);}
+if(!S.shown){S.el.style.display='block';S.shown=true;_d3stickHint(S);}
+return true;
+}
+function _d3stickStart(){
+try{if(!_d3stickIOS())return;var S=_d3stickMake();if(!S.iv)S.iv=setInterval(_d3stickSync,_D3_STICK.poll);_d3stickSync();}catch(_s){}
+}
+function _d3stickHint(S){
+try{if(__LS.getItem('rcgStickHint')==='1'||S.hint)return;__LS.setItem('rcgStickHint','1');}catch(_l){return;}
+var h=document.createElement('div');h.id='d3StickHint';h.setAttribute('role','status');h.textContent='🕹️ Push to move the map';
+h.style.cssText='position:fixed;z-index:'+(_D3_STICK.z+1)+';padding:7px 11px;border-radius:10px;background:rgba(10,16,26,.86);color:#e6f0ff;'+
+'font:600 13px/1.3 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);pointer-events:none;white-space:nowrap';
+document.body.appendChild(h);S.hint=h;_d3stickHintAt(S);
+var up=0,last=0,tick=function(t){if(S.hint!==h)return;if(last)up+=Math.min(t-last,100);last=t;if(up>=10000){_d3stickHintGone(S);return;}requestAnimationFrame(tick);};
+requestAnimationFrame(tick);
+}
+function _d3stickHintAt(S){
+var h=S&&S.hint;if(!h||h===true||!S.el||!S.shown)return;
+var r=S.el.getBoundingClientRect(),vh=window.innerHeight||600;h.style.bottom=Math.round(vh-r.top+8)+'px';
+if(_d3stickSide()===2){h.style.right=Math.round((window.innerWidth||400)-r.right)+'px';h.style.left='auto';}else{h.style.left=Math.round(r.left)+'px';h.style.right='auto';}
+}
+function _d3stickHintGone(S){var h=S&&S.hint;if(h&&h!==true){if(h.parentNode)h.parentNode.removeChild(h);S.hint=true;}}
 var _D3_WATERSYS_ROWS=[{sec:'Under and round the water',i:'\ud83e\udea3',l:'Wells & pumping',d:'Each farm\u2019s well: shallow or deep, how hard it pumps, dry or salty',menu:function(){driftWellsPanel();}},{i:'\ud83e\udda0',l:'Nutrients',d:'What feeds each lake: farms, homes and roads - and the blooms too much brings',menu:function(){driftNutPanel();}},
 {sec:'Life',i:'\ud83e\uddaa',l:'Bays & coves',d:'Sounds, bays and coves: clarity, eelgrass, shellfish, the tide - crab, clam and scallop',menu:function(){driftBaysPanel();}},{i:'\ud83c\udf3e',l:'Wetlands',d:'Swamps, marshes and bogs: the land\u2019s sponge and filter - boardwalks and cranberries',menu:function(){driftWetlandsPanel();}},{i:'\ud83d\udc1f',l:'Dams & runs',d:'Dams, mill dams and culverts; fish ladders and eel passes; the herring and eel runs',menu:function(){driftBarriersPanel();}},{i:'\ud83e\uddab',l:'Keystones',d:'Beavers, herring, eels, mussels, otters, oysters - what each gives, and what goes without it',menu:function(){driftKeystonesPanel();}},
 {sec:'The sea and the years',i:'\ud83c\udf0a',l:'The sea',d:'Sea level, storm surge, seawalls - ghost forests and marshes moving inland',menu:function(){driftSeaPanel();}},{i:'\ud83d\udd73\ufe0f',l:'Karst',d:'Put the map on limestone: streams sink and rise again, sinkholes open, caves',menu:function(){driftKarstPanel();}},{i:'\u23f3',l:'Aging',d:'Let the water age: lakes fill to ponds, ponds to marsh, marsh to meadow',menu:function(){driftAgingPanel();}},{i:'\u2744\ufe0f',l:'Floods & snow',d:'The snowpack and the spring melt, the floodplain, river ice, vernal pools',menu:function(){driftFloodsPanel();}},
@@ -55479,7 +55598,7 @@ menu:(function(){return function(){drift3DDrive(ix);};})()});
 if(!out.length)out.push({i:'\ud83c\udfce\ufe0f',l:'Drive it yourself',d:'Take a car out on the map',menu:function(){drift3DDrive();}});
 return out;})()},
 };
-var C=CATS[cat];if(!C)return;if(typeof _d3gfxHomeRows==='function')C={t:C.t,rows:_d3gfxHomeRows(cat,C.rows)};var d=document.createElement('div'); d.id='grpOpMenu';d.setAttribute('data-cat',cat);
+var C=CATS[cat];if(!C)return;if(typeof _d3gfxHomeRows==='function')C={t:C.t,rows:_d3gfxHomeRows(cat,C.rows)};if(typeof _d3stickRows==='function')C={t:C.t,rows:_d3stickRows(cat,C.rows)};var d=document.createElement('div'); d.id='grpOpMenu';d.setAttribute('data-cat',cat);
 d.style.cssText='position:fixed;z-index:100000;background:#191d2b;border:1px solid #313856;border-radius:12px;padding:8px;width:262px;max-height:64vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.5)';
 var html='<div data-shtop style="font:700 11px system-ui;letter-spacing:.05em;color:#9fb0d8;text-transform:uppercase;margin:2px 3px 8px">'+C.t+'</div>',r;
 var _sec=0,_sg=0;
@@ -56906,16 +57025,17 @@ function _d3pickSet(k,i){var P=_d3pickOf(k);if(!P||!P.set)return;P.set(Math.max(
 var _D3_MORE_TIPS={
 sound:['No sound at all','The weather and the town, softly','Wind, rain, thunder, surf, horns and sirens','All of it, loud'],
 perf:['No readout','Frame time, draw calls and triangles in a strip at the foot of the screen; Copy puts the report on the clipboard'],
-bar:['Along the top of the screen','Down the side of the screen']
+bar:['Along the top of the screen','Down the side of the screen'],
+stick:['No stick','In the bottom-left corner, for the left thumb','In the bottom-right corner, for the right thumb']
 };
 function _d3morePickOf(k,cur){
 var o=null;
-if(k==='sound')o=_D3_SFX_VOL;else if(k==='perf')o=['Off','On'];else if(k==='bar')o=['Top','Side'];
+if(k==='sound')o=_D3_SFX_VOL;else if(k==='perf')o=['Off','On'];else if(k==='bar')o=['Top','Side'];else if(k==='stick')o=['Off','Left','Right'];
 if(!o)return null;
 return {k:k,opts:o.slice(),tips:_D3_MORE_TIPS[k].slice(),cur:Math.max(0,Math.min(o.length-1,cur|0))};
 }
 function _d3morePicks(k){
-var cur=(k==='sound')?_d3sfxLevel():(k==='perf'?(driftPerfLabel()==='On'?1:0):(k==='bar'?(driftBarSideLabel()==='Side'?1:0):0));
+var cur=(k==='sound')?_d3sfxLevel():(k==='perf'?(driftPerfLabel()==='On'?1:0):(k==='bar'?(driftBarSideLabel()==='Side'?1:0):(k==='stick'&&typeof _d3stickSide==='function'?_d3stickSide():0)));
 var P=_d3morePickOf(k,cur);if(!P)return null;
 P.note='';P.set=function(i){_d3morePick(k,i);};
 return P;
@@ -56925,6 +57045,7 @@ var P=_d3morePickOf(k,0);if(!P)return;
 if(k==='sound')driftSfxSet(i);
 else if(k==='perf'){if((i===1)!==(driftPerfLabel()==='On'))driftPerfToggle();}
 else if(k==='bar'){if((i===1)!==(driftBarSideLabel()==='Side'))driftBarSide();return;}
+else if(k==='stick'){if(typeof _d3stickSetSide==='function')_d3stickSetSide(i);}
 drift3DMenuRefresh();
 }
 var _D3_PICK_CSS=
@@ -96753,6 +96874,7 @@ try{document.body.style.overflow='hidden';document.documentElement.style.overflo
 try{_D3._lockScrollY=window.scrollY||document.documentElement.scrollTop||0;document.body.style.position='fixed';document.body.style.top='-'+_D3._lockScrollY+'px';document.body.style.left='0';document.body.style.right='0';document.body.style.width='100%';}catch(_ovl3){}
 if(cv)cv.style.display='block';if(ui)ui.style.display='flex';['trkSvg','trkBgSvg'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});
 var _pb=document.getElementById('d3Pan');if(_pb){_pb.classList.toggle('on',_D3.panMode);_pb.textContent=_D3.panMode?'✋ Panning':'✋ Pan';}
+try{if(typeof _d3stickStart==='function')_d3stickStart();}catch(_stk){}
 try{if(!_D3.panMode&&typeof showToast==='function'){
 var _hn=0;try{_hn=parseInt(__LS.getItem('rcgCamHint')||'0',10)||0;}catch(_h1){}
 if(_hn<3){setTimeout(function(){try{showToast('Drag to orbit \u00b7 scroll to zoom \u00b7 right-drag to pan');}catch(_h2){}},900);
