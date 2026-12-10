@@ -55221,7 +55221,7 @@ h.style.cssText='position:fixed;left:0;right:0;margin:0 auto;width:max-content;t
 'z-index:2147481960;max-width:calc(100vw - 32px);box-sizing:border-box;padding:10px 14px;border-radius:12px;'+
 'background:rgba(10,16,26,.86);color:#e6f0ff;font:600 13.5px/1.45 system-ui,sans-serif;text-align:center;'+
 'box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:auto';
-h.innerHTML='☝️ One finger turns the view<br>✌️ Two fingers move it · pinch to zoom'+((typeof _d3stickIOS==='function'&&_d3stickIOS()&&_d3stickSide()>0)?'<br>🕹️ Or one thumb on the '+(_d3stickSide()===2?'right':'left')+' half, pushed':'');
+h.innerHTML='☝️ One finger turns the view<br>✌️ Two fingers move it · pinch to zoom'+((typeof _d3stickIOS==='function'&&_d3stickIOS()&&_d3stickSide()>0)?'<br>🕹️ Or one thumb down the '+(_d3stickSide()===2?'right':'left')+' edge, pushed':'');
 var gone=function(){try{__LS.setItem('rcg_touchHint','1');}catch(_s){}if(h.parentNode)h.parentNode.removeChild(h);
 document.removeEventListener('pointerdown',gone,true);};
 h.onclick=gone;document.body.appendChild(h);
@@ -55231,7 +55231,7 @@ requestAnimationFrame(tick);
 return true;
 }catch(_th){return false;}
 }
-var _D3_STICK={r:44,knob:17,dead:0.14,curve:1.7,speed:0.85,gap:16,poll:250,z:9000,rest:0,on:0.9};
+var _D3_STICK={r:44,knob:17,dead:0.14,curve:1.7,speed:0.85,gap:16,poll:250,z:9000,rest:0,on:0.9,strip:0.4};
 function _d3stickIOSOf(o){
 if(!o)return false;var ua=String(o.ua||'');
 return /iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&!!o.touch&&!o.mac);
@@ -55244,7 +55244,7 @@ return {x:dx/d*m,y:dy/d*m,m:m};
 }
 function _d3stickKnobOf(dx,dy,r){var d=Math.sqrt(dx*dx+dy*dy);return (d>r&&d>0)?{x:dx/d*r,y:dy/d*r}:{x:dx,y:dy};}
 function _d3stickHoldOf(x,z,R){if(!(R>0))return [x,z];return [Math.max(-R,Math.min(R,x)),Math.max(-R,Math.min(R,z))];}
-function _d3stickHalfOf(x,w,side){if(!(w>0))return false;return side===1?x<w/2:(side===2?x>=w/2:false);}
+function _d3stickZoneOf(x,w,side,f){if(!(w>0)||!(f>0))return false;return side===1?x<w*f:(side===2?x>=w*(1-f):false);}
 function _d3stickMayOf(S){return !!(S&&S.ios&&S.on&&S.view3d&&S.mapCam&&!S.follow&&!S.title);}
 function _d3stickIOS(){
 var D=_D3;if(D._stickIOS!=null)return D._stickIOS;
@@ -55261,7 +55261,7 @@ var S=_D3._stick;if(S&&S.id!=null)_d3stickLet(S);_d3stickSync();_d3stickHintAt(S
 function _d3stickRows(cat,rows){
 try{if(cat!=='more'||!_d3stickIOS()||!rows)return rows;var out=rows.slice(),i,at=-1;
 for(i=0;i<out.length;i++)if(out[i]&&out[i].l==='Top view'){at=i+1;break;}
-var R={i:'🕹️',l:'Joystick',d:'One thumb anywhere on its half of the map, pushed: the map glides that way',pick:'stick'};
+var R={i:'🕹️',l:'Joystick',d:'One thumb anywhere down its edge of the map, pushed: the map glides that way',pick:'stick'};
 if(at<0)out.push(R);else out.splice(at,0,R);return out;}catch(_r){return rows;}
 }
 function _d3stickMake(){
@@ -55282,7 +55282,7 @@ return S;
 function _d3stickTake(e,cv){
 var D=_D3,S=D._stick;if(!S||!S.el||!S.shown||D._noStick||!e||e.pointerType!=='touch')return false;
 if(S.id!=null){if(!S.mv){var id=S.id;_d3stickLet(S);D.pp=D.pp||{};D.pp[id]={x:S.px,y:S.py};}return false;}
-if(!_d3stickHalfOf(e.clientX,window.innerWidth||0,_d3stickSide()))return false;
+if(!_d3stickZoneOf(e.clientX,window.innerWidth||0,_d3stickSide(),_D3_STICK.strip))return false;
 var K=_D3_STICK;S.id=e.pointerId;S.cx=e.clientX;S.cy=e.clientY;S.t=0;S.mv=0;
 S.el.style.left=(S.cx-K.r).toFixed(1)+'px';S.el.style.top=(S.cy-K.r).toFixed(1)+'px';S.el.style.opacity=String(K.on);
 _d3stickAt(S,e.clientX,e.clientY);_d3stickHintGone(S);
@@ -55330,7 +55330,7 @@ try{if(!_d3stickIOS())return;var S=_d3stickMake();if(!S.iv)S.iv=setInterval(_d3s
 function _d3stickHint(S){
 try{if(__LS.getItem('rcgStickHint')==='1'||S.hint)return;__LS.setItem('rcgStickHint','1');}catch(_l){return;}
 var h=document.createElement('div');h.id='d3StickHint';h.setAttribute('role','status');
-h.textContent='🕹️ One thumb anywhere on the '+(_d3stickSide()===2?'right':'left')+' half moves the map';
+h.textContent='🕹️ One thumb anywhere down the '+(_d3stickSide()===2?'right':'left')+' edge moves the map';
 h.style.cssText='position:fixed;z-index:'+(_D3_STICK.z+1)+';padding:5px 9px;border-radius:8px;background:rgba(10,16,26,.62);color:#e6f0ff;'+
 'font:500 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap';
 document.body.appendChild(h);S.hint=h;_d3stickHintAt(S);
@@ -57021,7 +57021,7 @@ var _D3_MORE_TIPS={
 sound:['No sound at all','The weather and the town, softly','Wind, rain, thunder, surf, horns and sirens','All of it, loud'],
 perf:['No readout','Frame time, draw calls and triangles in a strip at the foot of the screen; Copy puts the report on the clipboard'],
 bar:['Along the top of the screen','Down the side of the screen'],
-stick:['No stick','The left half of the map, for the left thumb','The right half of the map, for the right thumb']
+stick:['No stick','Down the left edge of the map, for the left thumb','Down the right edge of the map, for the right thumb']
 };
 function _d3morePickOf(k,cur){
 var o=null;
