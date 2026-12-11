@@ -1181,7 +1181,7 @@ if(y[_si9]>_sg9)y[_si9]=_sg9;
 }
 }
 else if(typeof _d3settledApply==='function'){try{_d3settledApply(pts,y,h);}catch(_sm9){}}
-if((pts._hwLift||pts._hwRamp||pts._hwTerm||pts._hwTee)&&typeof _d3hwApply==='function'){try{_d3hwApply(pts,y);}catch(_hw9){}try{if(y._p0&&!_D3._noSettleP0)_d3hwApply(pts,y._p0);}catch(_hp9){}}
+if((pts._hwLift||pts._hwRamp||pts._hwTerm||pts._hwTee)&&typeof _d3hwApply==='function'){try{_d3hwApply(pts,y);}catch(_hw9){}try{if(y._p0&&!_D3._noSettleP0)_d3hwApply(pts,y._p0);}catch(_hp9){}} if(typeof _d3rsStackWall==='function'){try{_d3rsStackWall(pts,y);}catch(_rw9){}}
 try{Object.defineProperty(y,'_h',{value:h,enumerable:false,configurable:true,writable:true});}catch(_rh9){try{y._h=h;}catch(_rh8){}}
 try{Object.defineProperty(pts,'_d3rp',{value:y,enumerable:false,configurable:true,writable:true});}catch(_rp9){try{pts._d3rp=y;}catch(_rp8){}}
 try{Object.defineProperty(pts,'_d3rpPass',{value:_pss9,enumerable:false,configurable:true,writable:true});}catch(_rq9){try{pts._d3rpPass=_pss9;}catch(_rq8){}}
@@ -43656,12 +43656,12 @@ _d3rsStrip(B,MT.kerb,_d3rsRow(S,sd*hw,0,hw),_d3rsRow(S,sd*hw,top,0),null);
 _d3rsBand(B,MT.pave,S,sd*hw,top,0,sd*po,top,0,ok);
 _d3rsStrip(B,MT.lip,_d3rsRow(S,sd*po,top,0),_d3rsRow(S,sd*po,top-0.05,0),ok);
 st.paved++;
-(_D3._rsEdge=_D3._rsEdge||[]).push({S:S,o:sd*po,y:top,ok:okD,rs:rsp});}
+(_D3._rsEdge=_D3._rsEdge||[]).push({S:S,o:sd*po,y:top,ok:okD,rs:rsp});if(R.Y&&R.Y._rsWall&&!(_D3&&_D3._noRsWall))_D3._rsEdge[_D3._rsEdge.length-1].ramp=1; }
 else if(R.rc.id==='highway'){
 (_D3._rsEdge=_D3._rsEdge||[]).push({S:S,o:sd*(hw+0.05),y:-0.004,ok:okD,rs:rsp,gap:0.05,gr:(typeof _d3hwGuardOf==='function')?_d3hwGuardOf(R,S,via):null});}
 else{var okE=(RC&&sd!==RC.sg)?RC.full:null;
 _d3rsVerge(B,R.mat.e,S,sd,hw,okE,rw);
-(_D3._rsEdge=_D3._rsEdge||[]).push({S:S,o:sd*hw*1.18,y:-0.006,ok:okE?okD.map(function(v,q){return v&&okE[q];}):okD,rs:rsp,ramp:R.ramp?1:0,mid:R.midEnd||null});}}
+(_D3._rsEdge=_D3._rsEdge||[]).push({S:S,o:sd*hw*1.18,y:-0.006,ok:okE?okD.map(function(v,q){return v&&okE[q];}):okD,rs:rsp,ramp:R.ramp?1:0,mid:R.midEnd||null});if(R.Y&&R.Y._rsWall&&!(_D3&&_D3._noRsWall))_D3._rsEdge[_D3._rsEdge.length-1].ramp=1;}}
 if(R.rc.id==='highway'&&typeof _d3hwDress==='function'){
 _d3hwDress(B,R,S,rw,_d3hwGuardOf(R,S,via));st.hw=(st.hw||0)+1;}
 if(typeof _d3rsPaint==='function'){R._clip=RC;_d3rsPaint(B,MT,R,S,rw);}
@@ -45633,7 +45633,7 @@ M.nb=(!D._noSettleNb&&D._rdNow&&D._rdNow.R===M.R)?D._rdNow:null;
 D._rdSettled=M;return M.n;
 }
 function _d3settledOver(Y,k,p){
-if((Y._bore&&Y._bore[k])||(Y._lift&&Y._lift[k])||(Y._via&&Y._via[k])||typeof _d3drawnH!=='function')return false;
+if((Y._bore&&Y._bore[k])||(Y._lift&&Y._lift[k])||(Y._rsWall&&Y._rsWall[k])||(Y._via&&Y._via[k])||typeof _d3drawnH!=='function')return false;
 return Y[k]-_d3drawnH(p.x,p.z)>_D3_SETTLE_BAR;
 }
 function _d3settledLeft(p,y){
@@ -54160,6 +54160,7 @@ for(k=0;k<e.pts.length&&k<e.ys.length;k++){
 if(e.ys._bore&&e.ys._bore[k])continue;
 if(e.ys._lift&&e.ys._lift[k])continue;
 if(e.ys._via&&e.ys._via[k])continue;
+if(e.ys._rsWall&&e.ys._rsWall[k])continue;
 over=e.ys[k]-_d3drawnH(e.pts[k].x,e.pts[k].z);
 if(over>BAR){if(typeof _d3settledLeft==='function'&&_d3settledLeft(e.pts[k],e.ys[k])){left++;continue;}
 n++;if(over>worst)worst=over;}
@@ -82770,6 +82771,31 @@ if(!pos.length)return 0;
 var geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
 var m=new T.Mesh(geo,new T.MeshStandardMaterial({color:0xdfe5ec,roughness:0.95,side:T.DoubleSide}));m.material.userData._rsOwn=1;m.name='resortRoadBanks';m.userData.resort=1;m.userData.noMerge=true;m.receiveShadow=true;grp.add(m);
 D._rsBanks=pos.length/9;return pos.length/9;
+}
+var _D3_RS_WALL={near:1.0,lot:1.5,free:3};
+function _d3rsHoldOf(cum,lot,free){
+var n=cum.length,M=[],L=n?cum[n-1]:0,i;
+for(i=0;i<n;i++)M.push(((lot!==0&&cum[i]<free)||(lot!==1&&L-cum[i]<free))?0:1);
+return M;
+}
+function _d3rsWallLine(){
+var D=_D3,m=D&&D.mapM,P=(_da&&_da.bldRoads&&_da.bldRoads.paths)||[],p=null,i;if(!m)return null;
+for(i=0;i<P.length;i++)if(P[i]&&P[i].rs&&P[i].pts&&P[i].pts.length>1){p=P[i];break;}if(!p)return null;
+var c=D._rsWallLn;if(c&&c.p===p.pts&&c.s===m.s&&c.cx===m.cx&&c.cy===m.cy)return c.L;
+var L=p.pts.map(function(q){return {x:(q[0]-m.cx)*m.s,z:(q[1]-m.cy)*m.s};});D._rsWallLn={p:p.pts,s:m.s,cx:m.cx,cy:m.cy,L:L};return L;
+}
+function _d3rsWallNear(L,x,z){var b=1e9,i;for(i=1;i<L.length;i++)b=Math.min(b,_d3rsPolyD([x,z],[[L[i-1].x,L[i-1].z],[L[i].x,L[i].z]]));return b;}
+function _d3rsStackWall(pts,y){
+var D=_D3;if(!D||D._noRsWall||!pts||!y||pts.length<3)return 0;
+var L=_d3rsWallLine();if(!L)return 0;
+var K=_D3_RS_WALL,n=Math.min(pts.length,y.length),h=Math.floor(n/2),i;
+if(_d3rsWallNear(L,pts[0].x,pts[0].z)>K.near||_d3rsWallNear(L,pts[h].x,pts[h].z)>K.near||_d3rsWallNear(L,pts[n-1].x,pts[n-1].z)>K.near)return 0;
+var cum=[0];for(i=1;i<n;i++)cum.push(cum[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z));
+var dl=function(p){return Math.hypot(p.x-L[0].x,p.z-L[0].z);},lot=(dl(pts[0])<K.lot)?0:((dl(pts[n-1])<K.lot)?1:-1);
+var M=_d3rsHoldOf(cum,lot,K.free),pre=y._pre,c=0;
+for(i=0;i<n;i++)if(M[i]){c++;if(pre&&pre[i]>y[i])y[i]=pre[i];}
+try{Object.defineProperty(y,'_rsWall',{value:M,enumerable:false,configurable:true,writable:true});}catch(_m9){y._rsWall=M;}
+D._rsWallN=c;return c;
 }
 function _d3rsPart(geo,col,x,y,z,rx,ry,rz,sx,sy,sz){
 var T=window.THREE,m=new T.Matrix4(),q=new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0)),s=new T.Vector3(sx||1,sy||1,sz||1);
