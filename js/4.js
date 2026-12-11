@@ -56901,7 +56901,7 @@ try{if(typeof drift3DMenuRefresh==='function')drift3DMenuRefresh();}catch(_r){}
 return true;
 }
 var _D3_MAPS_ID='d3MapsPanel',_D3_BSH_ID='d3BuildSheet';
-var _D3_HWP=':is(#d3MapsPanel,#d3BuildSheet,#d3TunePanel,#d3WildPanel)';
+var _D3_HWP=':is(.d3-hwp,#d3-hwp-none)';
 var _D3_MAPS_CSS=(function(P){return [
 '.d3-hwp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147481990;width:min(420px,94vw);max-height:86vh;overflow:auto;'+
 'background:#141a26;border:1px solid #2c3550;border-radius:14px;padding:14px;color:#e8f2ff;font:600 13px system-ui,sans-serif;box-shadow:0 18px 46px rgba(0,0,0,.55)}',
@@ -84671,58 +84671,70 @@ D.scene.add(g);D._rsPrevG=g;
 function _d3rsClose(){var d=document.getElementById(_D3_RS_PANEL);if(d&&d.parentNode)d.parentNode.removeChild(d);if(_da&&_da._rsTap){_da._rsTap=null;_d3rsPrev();}}
 function _d3rsChip(act,label,title,on){return '<button type="button" class="trk-pat'+(on?' on':'')+'" data-act="'+act+'"'+(title?' title="'+title.replace(/"/g,'&quot;')+'"':'')+'>'+label+'</button>';}
 function _d3rsEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function _d3rsBlk(title,body,extra){return '<div class="d3-rsblk"'+(extra||'')+'>'+(title?'<div class="trk-mapsec">'+title+'</div>':'')+body+'</div>';}
+function _d3rsTile(lbl,val,attr,cls){return '<div class="d3-rstile'+(cls?' '+cls:'')+'"><small>'+lbl+'</small><b'+(attr||'')+'>'+val+'</b></div>';}
+function _d3rsKv(k,v,cls){return '<span>'+k+'</span><b'+(cls?' class="'+cls+'"':'')+'>'+v+'</b>';}
 function _d3rsPanelHTML(R,sv,A){
-var h='',i;
-if(!R){h+='<div class="d3-rshint">A ski hill of your own. In the winter skiers ride its lifts and ski its trails; the rest of the year it carries sightseers and hikers. You build the lifts and lay the trails — each trail is rated by how steep it runs — and set the price of a ticket. The resort opens with '+_d3rsMoney(_D3_RS.bank0)+' and pays its way.</div>';
-h+='<div class="d3-rsrow">'+_d3rsChip('place','⛰ Place the resort','Tap the map where its summit should be',A&&A.m==='place')+
-_d3rsChip('isle','🏝 Make the island bigger','No room for a mountain? Give the island more land: More > Island size')+'</div>';return h;}
-var S=sv.S,last=R.log[0]||null,stars=_d3rsStars(R.rep),st='';for(i=1;i<=5;i++)st+=(stars>=i)?'★':'☆';st+=' '+stars.toFixed(1);
-h+='<div class="d3-rsstat"><b>'+_d3rsEsc(S.mode)+'</b> · Day '+(R.day|0)+' · <span data-rsclock>'+Math.round(100*(R.clock||0)/_D3_RS.dayMs)+'%</span> of today<br>'+
-'Bank <b>'+_d3rsMoney(R.bank)+'</b>'+(_d3rsPayable(R)>0?' · <b data-rspay>'+_d3rsMoney(_d3rsPayable(R))+'</b> earned to pay out':'')+((R.inv>0)?' · <span data-rsinvd>'+_d3rsMoney(R.inv)+' invested</span>':'')+' · <span class="d3-rsstars" title="What people say of it: '+Math.round(R.rep||0)+'/100">'+st+'</span>'+
-(sv.vertM?' · '+sv.vertM+' m vertical':'')+'</div>';
-if(last)h+='<div class="d3-rsday">Day '+last.day+': '+(last.open?(last.g.toLocaleString()+' '+(last.season==='Winter'?'skiers':'visitors')+' at '+_d3rsMoney(last.price*(S.price||1))+' · tickets '+_d3rsMoney(last.tix)+', food '+_d3rsMoney(last.food)+_d3rsDayMore(last)+', running '+_d3rsMoney(-last.cost)+' → <b>'+_d3rsMoney(last.net)+'</b> · happy '+last.sat+'%'):'closed')+
-(last.notes&&last.notes.length?'<br><i>'+last.notes.map(_d3rsEsc).join(' · ')+'</i>':'')+'</div>';
-else{var f=_d3rsDay(R,sv,0.5,(typeof _d3rsXmasNow==='function'&&_d3rsXmasNow(S))?_D3_RS_XMAS.k:1);h+='<div class="d3-rsday">Expected today: '+(f.open&&f.g?f.g.toLocaleString()+' '+(sv.ski?'skiers':'visitors')+' → '+_d3rsMoney(f.net):'nobody')+(f.notes.length?' · <i>'+f.notes.map(_d3rsEsc).join(' · ')+'</i>':'')+'</div>';}
-if(typeof _d3rsXmasNow==='function'&&_d3rsXmasNow(S))h+='<div class="d3-rshint" data-rsxmas>🎄 <b>Christmas Festival</b> - the village is lit, a tree stands by the lodge, and '+Math.round((_D3_RS_XMAS.k-1)*100)+'% more guests come all the ski season</div>';
-if(sv.ski&&S.open&&sv.lifts.some(function(l){return l&&l.on;}))h+='<div class="d3-rsrow">'+_d3rsChip('ski','⛷ Ski it yourself','Ride its lifts and ski its trails as yourself')+'</div>';
-var _ai=_d3rsStampOf(R),_as=(_ai>=0)?_da.terrStamps[_ai]:null;
-if(_as&&_as.k==='alpine'){h+='<div class="d3-rshint" data-rsalt>⛰ '+_d3rsAlpWords(_d3rsH(R.x,R.z),_d3rsH(R.bx,R.bz),_as.s)+'</div>';
-if(!((_da&&_da.bldRoads&&_da.bldRoads.paths)||[]).some(function(p){return p&&p.rs;})&&!(_D3&&_D3._noRsRoad))h+='<div class="d3-rsrow" data-rsroad>'+_d3rsChip('road','🚗 Build the road up','A road from the town up the mountain to the village, in its turns, and a car park beside the lodge')+'</div>';}
-else if(!(_D3&&_D3._noAlpine))h+='<div class="d3-rsrow" data-rsmove>'+_d3rsChip('moveUp','⛰ Move to a proper mountain','Raise a real mountain here, its village high up on a shelf: the lifts and trails laid again on it, the buildings, bank and name kept')+'</div>';
-h+='<div class="trk-mapsec">Build</div>';
-if(A&&A.m==='trail')h+='<div class="d3-rshint">Laying a trail: '+A.pts.length+' point'+(A.pts.length===1?'':'s')+(A.pts.length>=2?' · '+_d3rsTrailWord(_d3rsRate(A.pts,_d3rsH))+' · '+_d3rsMoney(_d3rsLen(A.pts)*_D3_RS.trailCost):'')+'</div>'+
-'<div class="d3-rsrow">'+_d3rsChip('trailDone','✔ Done')+_d3rsChip('cancel','✖ Cancel')+'</div>';
-else if(A&&A.m==='lift')h+='<div class="d3-rshint">Building a '+_d3rsEsc(_d3rsLift(A.k).nm.toLowerCase())+': tap its '+(A.pts.length?'top':'foot')+'</div><div class="d3-rsrow">'+_d3rsChip('cancel','✖ Cancel')+'</div>';
-else if(A&&A.m==='bld')h+='<div class="d3-rshint">Building a '+_d3rsEsc(_d3rsBld(A.k).nm.toLowerCase())+': tap where it goes</div><div class="d3-rsrow">'+_d3rsChip('cancel','✖ Cancel')+'</div>';
-else{h+='<div class="d3-rsrow">'+(R.lifts.length?'':_d3rsChip('plan','✨ Lay it out for me','A lift from the base to the summit, a beginners’ carpet, and a green, a blue and a black down'))+_d3rsChip('trail','⛷ Lay a trail','Tap its top, then each bend down to its foot')+'</div>';
-h+='<div class="d3-rslifts">';for(i=0;i<_D3_RS_LIFTS.length;i++){var K=_D3_RS_LIFTS[i];h+=_d3rsChip('lift:'+K.k,'🚡 '+_d3rsEsc(K.nm)+'<small>'+_d3rsMoney(K.cost)+' +</small>',K.d);}h+='</div>';
-h+='<div class="d3-rslifts" data-rsblds>';for(i=0;i<_D3_RS_BLDS.length;i++){var Kb=_D3_RS_BLDS[i];h+=_d3rsChip('bld:'+Kb.k,'🏠 '+_d3rsEsc(Kb.nm)+'<small>'+_d3rsMoney(Kb.cost)+' · '+_d3rsMoney(Kb.run)+' a day</small>',Kb.d);}h+='</div>';}
-h+='<div class="trk-mapsec">Tickets</div><div class="d3-rsrow">'+_d3rsChip('price:-5','− $5')+'<span class="d3-rsprice">'+_d3rsMoney(R.price)+'<small>'+(S.open?(S.price<1?'half price out of season':'a day'):'closed')+' · fair '+_d3rsMoney(sv.fair)+'</small></span>'+_d3rsChip('price:5','+ $5')+'</div>';
-h+='<div class="trk-mapsec">Lifts</div>';
-if(!R.lifts.length)h+='<div class="d3-rshint">None yet.</div>';
+var h='',i,b;
+if(!R){h+=_d3rsBlk('','<div class="d3-rshint">A ski hill of your own. In the winter skiers ride its lifts and ski its trails; the rest of the year it carries sightseers and hikers. You build the lifts and lay the trails — each trail is rated by how steep it runs — and set the price of a ticket. The resort opens with '+_d3rsMoney(_D3_RS.bank0)+' and pays its way.</div>'+
+'<div class="d3-rsacts">'+_d3rsChip('place','⛰ Place the resort','Tap the map where its summit should be',A&&A.m==='place')+
+_d3rsChip('isle','🏝 Make the island bigger','No room for a mountain? Give the island more land: More > Island size')+'</div>');return h;}
+var S=sv.S,last=R.log[0]||null,stars=_d3rsStars(R.rep),st='',pay=_d3rsPayable(R),xm=(typeof _d3rsXmasNow==='function'&&_d3rsXmasNow(S));for(i=1;i<=5;i++)st+=(stars>=i)?'★':'☆';
+b='<div class="d3-rsstat">'+_d3rsTile(_d3rsEsc(S.mode),'Day '+(R.day|0)+' <i data-rsclock>'+Math.round(100*(R.clock||0)/_D3_RS.dayMs)+'%</i>')+
+_d3rsTile('Bank',_d3rsMoney(R.bank))+(pay>0?_d3rsTile('Earned to pay out',_d3rsMoney(pay),' data-rspay','good'):'')+((R.inv>0)?_d3rsTile('You invested',_d3rsMoney(R.inv),' data-rsinvd'):'')+
+'<div class="d3-rstile" title="What people say of it: '+Math.round(R.rep||0)+'/100"><small>Reputation</small><b><span class="d3-rsstars">'+st+'</span> '+stars.toFixed(1)+'</b></div>'+
+(sv.vertM?_d3rsTile('Vertical',sv.vertM+' m'):'')+'</div>';
+h+=_d3rsBlk('',b);
+if(last){b='<div class="d3-rsday">'+(last.open?'':'<div class="d3-rshead">Closed</div>');
+if(last.open)b+='<div class="d3-rskv">'+_d3rsKv(last.season==='Winter'?'Skiers':'Visitors',last.g.toLocaleString()+' at '+_d3rsMoney(last.price*(S.price||1)))+_d3rsKv('Tickets',_d3rsMoney(last.tix))+_d3rsKv('Food',_d3rsMoney(last.food))+
+(last.shops?_d3rsKv('Shops',_d3rsMoney(last.shops)):'')+(last.drinks?_d3rsKv('Drinks',_d3rsMoney(last.drinks)):'')+(last.rooms?_d3rsKv('Rooms',_d3rsMoney(last.rooms)):'')+
+_d3rsKv('Running costs',_d3rsMoney(-last.cost),'bad')+_d3rsKv('Profit',_d3rsMoney(last.net),last.net>=0?'good':'bad')+_d3rsKv('Happy guests',last.sat+'%')+'</div>';
+b+=_d3rsNotes(last.notes)+'</div>';h+=_d3rsBlk('Day '+last.day+' · how it went',b);}
+else{var f=_d3rsDay(R,sv,0.5,xm?_D3_RS_XMAS.k:1);h+=_d3rsBlk('Today',
+'<div class="d3-rsday"><div class="d3-rskv">'+_d3rsKv(sv.ski?'Skiers expected':'Visitors expected',f.open&&f.g?f.g.toLocaleString():'nobody')+(f.open&&f.g?_d3rsKv('Profit expected',_d3rsMoney(f.net),f.net>=0?'good':'bad'):'')+'</div>'+_d3rsNotes(f.notes)+'</div>');}
+if(xm)h+=_d3rsBlk('','<div class="d3-rscall" data-rsxmas>🎄 <b>Christmas Festival</b><span>The village is lit, a tree stands by the lodge, and '+Math.round((_D3_RS_XMAS.k-1)*100)+'% more guests come all the ski season.</span></div>');
+b='';
+if(sv.ski&&S.open&&sv.lifts.some(function(l){return l&&l.on;}))b+=_d3rsChip('ski','⛷ Ski it yourself','Ride its lifts and ski its trails as yourself');
+var _ai=_d3rsStampOf(R),_as=(_ai>=0)?_da.terrStamps[_ai]:null,alt='';
+if(_as&&_as.k==='alpine'){alt='<div class="d3-rshint" data-rsalt>⛰ '+_d3rsAlpWords(_d3rsH(R.x,R.z),_d3rsH(R.bx,R.bz),_as.s)+'</div>';
+if(!((_da&&_da.bldRoads&&_da.bldRoads.paths)||[]).some(function(p){return p&&p.rs;})&&!(_D3&&_D3._noRsRoad))b+='<span data-rsroad>'+_d3rsChip('road','🚗 Build the road up','A road from the town up the mountain to the village, in its turns, and a car park beside the lodge')+'</span>';}
+else if(!(_D3&&_D3._noAlpine))b+='<span data-rsmove>'+_d3rsChip('moveUp','⛰ Move to a proper mountain','Raise a real mountain here, its village high up on a shelf: the lifts and trails laid again on it, the buildings, bank and name kept')+'</span>';
+if(b||alt)h+=_d3rsBlk('The mountain',alt+(b?'<div class="d3-rsacts">'+b+'</div>':''));
+h+=_d3rsBlk('Ticket price','<div class="d3-rsprow">'+_d3rsChip('price:-5','− $5','Cheaper: more come')+'<span class="d3-rsprice">'+_d3rsMoney(R.price)+'<small>'+(S.open?(S.price<1?'half price out of season':'a day'):'closed')+' · fair price '+_d3rsMoney(sv.fair)+'</small></span>'+_d3rsChip('price:5','+ $5','Dearer: fewer come, each pays more')+'</div>');
+if(A&&A.m==='trail')h+=_d3rsBlk('Build','<div class="d3-rscall on">Laying a trail: tap each bend down to its foot. <b>'+A.pts.length+' point'+(A.pts.length===1?'':'s')+'</b>'+(A.pts.length>=2?'<span>'+_d3rsTrailWord(_d3rsRate(A.pts,_d3rsH))+' · '+_d3rsMoney(_d3rsLen(A.pts)*_D3_RS.trailCost)+'</span>':'')+'</div>'+
+'<div class="d3-rsacts">'+_d3rsChip('trailDone','✔ Done')+_d3rsChip('cancel','✖ Cancel')+'</div>');
+else if(A&&A.m==='lift')h+=_d3rsBlk('Build','<div class="d3-rscall on">Building a '+_d3rsEsc(_d3rsLift(A.k).nm.toLowerCase())+': tap its '+(A.pts.length?'top':'foot')+'</div><div class="d3-rsacts">'+_d3rsChip('cancel','✖ Cancel')+'</div>');
+else if(A&&A.m==='bld')h+=_d3rsBlk('Build','<div class="d3-rscall on">Building a '+_d3rsEsc(_d3rsBld(A.k).nm.toLowerCase())+': tap where it goes</div><div class="d3-rsacts">'+_d3rsChip('cancel','✖ Cancel')+'</div>');
+else{h+=_d3rsBlk('Build','<div class="d3-rsacts">'+(R.lifts.length?'':_d3rsChip('plan','✨ Lay it out for me','A lift from the base to the summit, a beginners’ carpet, and a green, a blue and a black down'))+_d3rsChip('trail','⛷ Lay a trail','Tap its top, then each bend down to its foot')+'</div>');
+b='<div class="d3-rsgrid">';for(i=0;i<_D3_RS_LIFTS.length;i++){var K=_D3_RS_LIFTS[i];b+=_d3rsChip('lift:'+K.k,'<span>🚡 '+_d3rsEsc(K.nm)+'</span><small>'+_d3rsMoney(K.cost)+' +</small>',K.d);}
+h+=_d3rsBlk('A new lift',b+'</div>');
+b='<div class="d3-rsgrid" data-rsblds>';for(i=0;i<_D3_RS_BLDS.length;i++){var Kb=_D3_RS_BLDS[i];b+=_d3rsChip('bld:'+Kb.k,'<span>🏠 '+_d3rsEsc(Kb.nm)+'</span><small>'+_d3rsMoney(Kb.cost)+' · '+_d3rsMoney(Kb.run)+' a day</small>',Kb.d);}
+h+=_d3rsBlk('A new building',b+'</div>');}
 var LL=_d3rsLiftLines(R,sv);
+b=R.lifts.length?'':'<div class="d3-rshint">None yet.</div>';
 for(i=0;i<R.lifts.length;i++){var L=R.lifts[i],ls=sv.lifts[i],lw=_d3rsLineWord(LL.L[i]);
-h+='<div class="d3-rsitem"'+(i===LL.worst?' data-rsworst':'')+'><span>'+(i===LL.worst?'⚠️ ':'')+'🚡 <b>'+_d3rsEsc(L.nm)+'</b><small>'+_d3rsEsc(ls.K.nm)+' · '+Math.round(ls.len*10)+' m long · '+Math.round(ls.vert*10)+' m up · '+ls.cap.toLocaleString()+'/h · '+
-(ls.bad?'<i>'+_d3rsEsc(ls.bad)+'</i>':(ls.on?'running'+(lw?' · <span data-rsline>'+lw+'</span>':''):(!ls.served?'<i>no trail back from its top</i>':(S.open?'closed out of season':'closed'))))+'</small></span>'+_d3rsChip('dropLift:'+L.id,'Take down')+'</div>';}
-h+='<div class="trk-mapsec">Trails</div>';
-if(!R.trails.length)h+='<div class="d3-rshint">None yet.</div>';
+b+='<div class="d3-rsitem"'+(i===LL.worst?' data-rsworst':'')+'><span>'+(i===LL.worst?'⚠️ ':'')+'🚡 <b>'+_d3rsEsc(L.nm)+'</b><small>'+_d3rsEsc(ls.K.nm)+' · '+Math.round(ls.len*10)+' m long · '+Math.round(ls.vert*10)+' m up · '+ls.cap.toLocaleString()+'/h · '+
+(ls.bad?'<i>'+_d3rsEsc(ls.bad)+'</i>':(ls.on?'running'+(lw?' · <span data-rsline>'+lw+'</span>':''):(!ls.served?'<i>no trail back from its top</i>':(S.open?'closed out of season':'closed'))))+'</small></span><span class="d3-rsbtns">'+_d3rsChip('dropLift:'+L.id,'Take down')+'</span></div>';}
+h+=_d3rsBlk('Lifts ('+R.lifts.length+')',b,' data-rslong');
+b=R.trails.length?'':'<div class="d3-rshint">None yet.</div>';
 for(i=0;i<R.trails.length;i++){var T=R.trails[i],r=sv.trails[i],C=_D3_RS_CLS[r.cls];
-h+='<div class="d3-rsitem"><span><b class="d3-rssym" style="color:#'+(r.cls===0?'2e9d46':(r.cls===1?'3b7be6':'eef2f6'))+'">'+C.sym+'</b> <b>'+_d3rsEsc(T.nm)+'</b><small>'+_d3rsTrailWord(r)+' · '+(T.closed?'<i>closed · roped off</i>':(r.on?'open':(r.served?'closed':'<i>no lift to its top or none from its foot</i>')))+'</small></span>'+
+b+='<div class="d3-rsitem'+(T.closed?' off':'')+'"><span><b class="d3-rssym" style="color:#'+(r.cls===0?'2e9d46':(r.cls===1?'3b7be6':'eef2f6'))+'">'+C.sym+'</b> <b>'+_d3rsEsc(T.nm)+'</b><small>'+_d3rsTrailWord(r)+' · '+(T.closed?'<i>closed · roped off</i>':(r.on?'open':(r.served?'closed':'<i>no lift to its top or none from its foot</i>')))+'</small></span>'+
 '<span class="d3-rsbtns">'+(T.closed?_d3rsChip('openTrail:'+T.id,'Open','Open it to skiers again'):_d3rsChip('closeTrail:'+T.id,'Close','Rope it off: nobody skis it or grooms it, and it stays where it is'))+
 _d3rsChip('dropTrail:'+T.id,'Remove','Take the trail away for good: '+_d3rsMoney(_d3rsBack('trail',T))+' of its clearing comes back')+'</span></div>';}
-h+='<div class="trk-mapsec">Buildings</div>';
-if(!(R.blds||[]).length)h+='<div class="d3-rshint">The base lodge. Build a rental shop, a school, a patrol hut, a café, a bar or an inn above.</div>';
+h+=_d3rsBlk('Trails ('+R.trails.length+')',b,' data-rslong');
+b=(R.blds||[]).length?'':'<div class="d3-rshint">The base lodge. Build a rental shop, a school, a patrol hut, a café, a bar or an inn above.</div>';
 for(i=0;i<(R.blds||[]).length;i++){var Bq=R.blds[i],Kq=_d3rsBld(Bq.k);if(!Kq)continue;
-h+='<div class="d3-rsitem"><span>🏠 <b>'+_d3rsEsc(Kq.nm)+'</b><small>'+_d3rsEsc(Kq.d)+' · '+_d3rsMoney(Kq.run)+' a day</small></span>'+_d3rsChip('dropBld:'+Bq.id,'Take down')+'</div>';}
-var pay=_d3rsPayable(R);
-h+='<div class="trk-mapsec">The resort</div>'+_d3rsInvestHTML(R)+'<div class="d3-rsrow">'+_d3rsChip('payout',pay>0?'💰 Pay out '+_d3rsMoney(pay):'💰 Nothing earned to pay out yet','What the resort has earned and not paid out, over the '+_d3rsMoney(_D3_RS.keep)+' it keeps to run on, into your career’s purse. The '+_d3rsMoney(_D3_RS.bank0)+' it opened with is its own: it builds and runs the resort')+
-_d3rsChip('remove','🗑 Take it all down','The lifts, the trails, the lodge and the mountain it raised')+'</div>';
+b+='<div class="d3-rsitem"><span>🏠 <b>'+_d3rsEsc(Kq.nm)+'</b><small>'+_d3rsEsc(Kq.d)+' · '+_d3rsMoney(Kq.run)+' a day</small></span><span class="d3-rsbtns">'+_d3rsChip('dropBld:'+Bq.id,'Take down')+'</span></div>';}
+h+=_d3rsBlk('Buildings ('+(R.blds||[]).length+')',b,' data-rslong');
+h+=_d3rsBlk('Money',_d3rsInvestHTML(R)+'<div class="d3-rsacts">'+_d3rsChip('payout',pay>0?'💰 Pay out '+_d3rsMoney(pay):'💰 Nothing earned to pay out yet','What the resort has earned and not paid out, over the '+_d3rsMoney(_D3_RS.keep)+' it keeps to run on, into your career’s purse. The '+_d3rsMoney(_D3_RS.bank0)+' it opened with is its own: it builds and runs the resort')+'</div>');
+h+=_d3rsBlk('','<div class="d3-rsacts d3-rsdanger">'+_d3rsChip('remove','🗑 Take the whole resort down','The lifts, the trails, the lodge and the mountain it raised')+'</div>');
 return h;
 }
+function _d3rsNotes(N){return (N&&N.length)?'<ul class="d3-rsnotes">'+N.map(function(n){return '<li>'+_d3rsEsc(n)+'</li>';}).join('')+'</ul>':'';}
 var _D3_RS_INV=[10000,50000,250000];
 function _d3rsPurse(){try{return (typeof _d3rpgLoad==='function')?Math.floor(+_d3rpgLoad().cash||0):0;}catch(_p){return 0;}}
 function _d3rsInvestHTML(R){
-var cash=_d3rsPurse(),h='<div class="d3-rshint">Invest from your purse (<b data-rspurse>'+_d3rsMoney(cash)+'</b>) into its bank, to build and run it with'+((R.inv>0)?' · you have put in '+_d3rsMoney(R.inv):'')+'. It is the resort’s own: Pay out pays only what it earns.</div><div class="d3-rsrow" data-rsinv>',i;
+var cash=_d3rsPurse(),h='<div class="d3-rshint">Put money from your purse (<b data-rspurse>'+_d3rsMoney(cash)+'</b>) into the resort’s bank to build and run it with'+((R.inv>0)?' · you have put in '+_d3rsMoney(R.inv):'')+'. Pay out pays back only what it earns.</div><div class="d3-rsgrid d3-rsinv" data-rsinv>',i;
 for(i=0;i<_D3_RS_INV.length;i++)h+=_d3rsChip('invest:'+_D3_RS_INV[i],'➕ '+_d3rsMoney(_D3_RS_INV[i]),cash>=_D3_RS_INV[i]?'Put '+_d3rsMoney(_D3_RS_INV[i])+' of your purse into the resort’s bank':'Your purse has '+_d3rsMoney(cash));
 return h+_d3rsChip('invest:all','➕ All of it','Put all '+_d3rsMoney(cash)+' of your purse into the resort’s bank')+'</div>';
 }
@@ -84738,12 +84750,11 @@ return typeof confirm!=='function'||confirm('Remove '+(X.nm||'this trail')+'? It
 function _d3rsShutSaid(T){return T.closed?('⛔ '+(T.nm||'The trail')+' is closed — roped off, its route kept'):('✔ '+(T.nm||'The trail')+' is open');}
 function _d3rsLiftLines(R,sv){var d=_d3rsDay(R,sv,0.5,1),L=d.lifts||[],w=-1,i;for(i=0;i<L.length;i++)if(L[i]&&L[i].wait>10&&(w<0||L[i].wait>L[w].wait))w=i;return {L:L,worst:w};}
 function _d3rsLineWord(f){return f?(Math.round(f.rho*100)+'% busy · '+(f.wait>=1?Math.round(f.wait)+' min line':'no line')):'';}
-function _d3rsDayMore(d){var o='';if(d.shops)o+=', shops '+_d3rsMoney(d.shops);if(d.drinks)o+=', drinks '+_d3rsMoney(d.drinks);if(d.rooms)o+=', rooms '+_d3rsMoney(d.rooms);return o;}
 function _d3rsTrailWord(r){return _D3_RS_CLS[r.cls].nm+' · '+Math.round(r.len*10)+' m · steepest '+Math.round(r.max*100)+'%';}
 function _d3rsPanelLit(){
 var d=document.getElementById(_D3_RS_PANEL);if(!d)return;var R=_d3rsGet(),sv=R?_d3rsSurvey(R,_d3rsH,_d3rsSeason(R)):null;
 var b=d.querySelector('[data-rsbody]');if(b)b.innerHTML=_d3rsPanelHTML(R,sv,_da&&_da._rsTap);
-var n=d.querySelector('[data-rsnow]');if(n)n.textContent=R?(R.nm+' · '+R.lifts.length+' lift'+(R.lifts.length===1?'':'s')+', '+R.trails.length+' trail'+(R.trails.length===1?'':'s')):'No resort on this map';
+var n=d.querySelector('[data-rsnow]');if(n)n.textContent=R?(((R.nm&&R.nm!=='Mountain Resort')?R.nm+' · ':'')+(sv?sv.S.mode+' · ':'')+R.lifts.length+' lift'+(R.lifts.length===1?'':'s')+' · '+R.trails.length+' trail'+(R.trails.length===1?'':'s')+' · '+(R.blds||[]).length+' building'+((R.blds||[]).length===1?'':'s')):'No resort on this map';
 }
 function _d3rsAct(a){
 var R=_d3rsGet(),p;
@@ -84786,15 +84797,35 @@ return d;
 }
 function driftResortLabel(){var R=null;try{R=_d3rsGet();}catch(_g){}return R?((R.nm||'Mountain Resort')+' · '+R.lifts.length+' lifts · '+R.trails.length+' trails · '+_d3rsMoney(R.bank)):'A ski hill in the winter, a mountain resort the rest of the year';}
 var _D3_RS_CSS=(function(P){return [
-P+' .d3-rsrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;align-items:center}',
-P+' .d3-rslifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:0 0 6px}',
-P+' .d3-rslifts small,'+P+' .d3-rsprice small,'+P+' .d3-rsitem small{display:block;font:600 11px system-ui;color:#9fb3d6;margin-top:2px}',
-P+' .d3-rsstat,'+P+' .d3-rsday{font:600 12.5px system-ui;color:#dfe8f6;margin:4px 0 8px;line-height:1.45}',
-P+' .d3-rsday{color:#b9c8e2}',P+' .d3-rsstars{color:#f2c14e;letter-spacing:1px}',
-P+' .d3-rsprice{flex:1;text-align:center;font:700 16px system-ui;color:#eef4ff}',
-P+' .d3-rsitem{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid rgba(255,255,255,.08);font:600 12.5px system-ui;color:#dfe8f6}',
-P+' .d3-rssym{font-size:14px;text-shadow:0 0 2px #000}',P+' .d3-rsbtns{display:flex;gap:6px;flex-shrink:0}',
-P+' .d3-rshint{font:600 11.5px system-ui;color:#9fb3d6;margin:4px 0 8px;line-height:1.35}'
+P+' .d3-rsblk{break-inside:avoid;margin:0 0 10px}',P+' .d3-rsblk[data-rslong]{break-inside:auto}',P+' .d3-rsblk>.trk-mapsec:first-child{margin-top:2px}',
+P+' .d3-rsstat{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}',
+P+' .d3-rstile{background:#1b2233;border:1px solid #2c3550;border-radius:10px;padding:6px 8px;min-width:0}',
+P+' .d3-rstile small{display:block;font:700 10px system-ui;letter-spacing:.04em;text-transform:uppercase;color:#8ea3c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+P+' .d3-rstile b{display:block;font:800 13.5px system-ui;color:#eef4ff;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}',
+P+' .d3-rstile b i{font:600 11px system-ui;color:#9fb3d6;font-style:normal}',P+' .d3-rstile.good b{color:#7fd88f}',
+P+' .d3-rsstars{color:#f2c14e;letter-spacing:0;font-size:12px}',
+P+' .d3-rshead{font:800 12.5px system-ui;color:#dfe8f6;margin:0 0 4px}',
+P+' .d3-rskv{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font:600 12.5px system-ui;color:#b9c8e2;background:#1b2233;border:1px solid #2c3550;border-radius:10px;padding:7px 10px}',
+P+' .d3-rskv b{color:#eef4ff;text-align:right;font-variant-numeric:tabular-nums}',P+' .d3-rskv b.good{color:#7fd88f}',P+' .d3-rskv b.bad{color:#f08a7e}',
+P+' .d3-rsnotes{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:4px}',
+P+' .d3-rsnotes li{font:600 12px system-ui;color:#f2d08a;background:rgba(242,193,78,.08);border-left:3px solid #f2c14e;border-radius:6px;padding:5px 8px;line-height:1.35}',
+P+' .d3-rscall{font:600 12px system-ui;color:#dfe8f6;background:#1b2a22;border:1px solid #2f5a3c;border-radius:10px;padding:8px 10px;line-height:1.4}',
+P+' .d3-rscall span{display:block;color:#b9c8e2;margin-top:2px}',P+' .d3-rscall.on{background:#16263b;border-color:#4f93dd}',
+P+' .d3-rsacts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 0}',P+' .d3-rsacts>span{display:contents}',
+P+' .d3-rsacts .trk-pat{justify-content:center;text-align:center;white-space:normal}',P+' .d3-rsacts>.trk-pat:only-child,'+P+' .d3-rsacts>span:only-child>.trk-pat{grid-column:1/-1}',
+P+' .d3-rsdanger .trk-pat{grid-column:1/-1;background:#2a1a1e;border-color:#5a2a30;color:#f3b3ab}',
+P+' .d3-rsgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}',
+P+' .d3-rsgrid .trk-pat{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;white-space:normal}',
+P+' .d3-rsgrid .trk-pat>span{white-space:normal;max-width:100%}',
+P+' .d3-rsgrid small,'+P+' .d3-rsprice small,'+P+' .d3-rsitem small{display:block;font:600 11px system-ui;color:#9fb3d6;margin-top:2px}',
+P+' .d3-rsinv .trk-pat{align-items:center}',
+P+' .d3-rsprow{display:grid;grid-template-columns:72px 1fr 72px;gap:6px;align-items:center}',P+' .d3-rsprow .trk-pat{justify-content:center}',
+P+' .d3-rsprice{text-align:center;font:800 18px system-ui;color:#eef4ff;font-variant-numeric:tabular-nums}',
+P+' .d3-rsitem{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid rgba(255,255,255,.08);font:600 12.5px system-ui;color:#dfe8f6;break-inside:avoid}',
+P+' .d3-rsitem:first-of-type{border-top:0}',P+' .d3-rsitem>span:first-child{min-width:0}',P+' .d3-rsitem.off{opacity:.6}',
+P+' .d3-rssym{font-size:14px;text-shadow:0 0 2px #000}',
+P+' .d3-rsbtns{display:flex;gap:4px;flex-shrink:0}',P+' .d3-rsbtns .trk-pat{width:auto;min-height:32px;padding:4px 9px;font-size:11.5px}',
+P+' .d3-rshint{font:600 11.5px system-ui;color:#9fb3d6;margin:2px 0 6px;line-height:1.4}'
 ].join('');})('#d3ResortPanel');
 function _d3rsCss(){if(document.getElementById('d3ResortCss'))return;var s=document.createElement('style');s.id='d3ResortCss';s.textContent=_D3_RS_CSS;document.head.appendChild(s);}
 var _D3_TK_TILE='v4040';
