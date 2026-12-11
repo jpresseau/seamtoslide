@@ -4880,7 +4880,7 @@ var B=function(act,lbl,bg){return '<button type="button" data-act="'+act+'" styl
 'font:700 13px system-ui;cursor:pointer;text-align:left;background:'+(bg||'#232b40')+';color:#eaf2ff">'+lbl+'</button>';};
 var h='<div data-shtop style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">🛬 Runway</b>'+
 '<button type="button" data-act="close" style="background:#232b40;border:0;border-radius:8px;color:#c8d6ee;font:700 13px system-ui;padding:5px 9px;cursor:pointer">Close</button></div>';
-if(!r){h+='<div style="margin-top:8px;color:#94a6c4">A regional airfield: a real-size runway, 30 m wide, graded flat into the ground with its 150 m strip. The aircraft will use it.</div>'+
+if(!r){h+='<div style="margin-top:8px;color:#94a6c4">A regional airfield: a runway 30 m wide, graded flat into the ground with its 150 m strip, at half a real one\u2019s length, as the aircraft\u2019s runs on it are. The aircraft will use it.</div>'+
 B('place','➕ Place a runway in the middle of the view','#2a6f4a');}
 else{var L=_d3rwyLenM(r.L),a=((+r.a||0)%180+180)%180,W=(typeof _d3rwyFrom==='function')?_d3rwyFrom(r,{cx:0,cy:0,s:1},1):null;
 var nm=W?(_d3rwyNum(W.ux,W.uz)+' / '+_d3rwyNum(-W.ux,-W.uz)):'';

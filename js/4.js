@@ -56288,6 +56288,7 @@ if(typeof driftRockHit==='function'&&(i=driftRockHit(xy))>=0)return {kind:'rock'
 if(typeof _d3siteHitMap==='function'&&(i=_d3siteHitMap(xy))>=0)return {kind:'site',i:i,xy:xy};
 var sp=_d3featSpanAt(xy);if(sp){sp.xy=xy;return sp;}
 var rs=(typeof _d3rsFeatAt==='function')?_d3rsFeatAt(w):null;if(rs){rs.xy=xy;return rs;}
+if(typeof _d3inRunway==='function'&&!(_D3&&_D3._noRwyPick)&&_da&&_da.runway&&_d3inRunway(w.x,w.z))return {kind:'runway',xy:xy,w:w};
 var best=null;
 function take(kind,d,half,extra){if(!(half>0)||!(d<=half))return;var r=d/half;
 if(!best||r<best.r){best={kind:kind,r:r,xy:xy};for(var q in extra)best[q]=extra[q];}}
@@ -56409,6 +56410,15 @@ V.push(['✕ Remove this site',function(){_d3siteAct('del:'+i);},1]);
 }
 if(typeof _d3bwVerbs==='function')_d3bwVerbs(f,V);
 if(typeof _d3rpdVerbs==='function')_d3rpdVerbs(f,V);
+if(f.kind==='runway'&&typeof driftRunwayDo==='function'){
+var rL=function(d){var r=_da.runway;if(r)driftRunwayDo('len',_d3rwyLenM(r.L)+d);};
+V.push(['🛬 Runway settings…',function(){if(!document.getElementById('d3RwyPanel'))driftRunwayPanel();}]);
+V.push(['− 100 m shorter',function(){rL(-100);}]);
+V.push(['+ 100 m longer',function(){rL(100);}]);
+V.push(['↻ Turn 15°',function(){var r=_da.runway;if(r)driftRunwayDo('head',(+r.a||0)+15);}]);
+V.push(['✣ Move it to the middle of the view',function(){driftRunwayDo('move');}]);
+V.push(['✕ Remove the airport',function(){driftRunwayDo('del');},1]);
+}
 if(typeof _d3rsVerbs==='function')_d3rsVerbs(f,V);
 return V;
 }
@@ -56417,7 +56427,7 @@ S.splice(i,1);if(_da._landNew){var j=_da._landNew.indexOf(st);if(j>=0)_da._landN
 if(_da._landHold===st)_da._landHold=null;
 if(typeof driftLandSave==='function')driftLandSave();if(typeof _landRebuild==='function')_landRebuild();else _d3featBuild();}catch(_ld){}}
 var _D3_FEAT_NAME={road:'Road',rail:'Railway',river:'River',stream:'Stream',lake:'Lake',ocean:'Ocean',track:'Race track',
-lamp:'Street lamp',sign:'Street sign',rock:'Rock',land:'Landform',site:'Mining site',bridge:'Bridge',tunnel:'Tunnel',home:'Your home',resort:'Mountain Resort'};
+lamp:'Street lamp',sign:'Street sign',rock:'Rock',land:'Landform',site:'Mining site',bridge:'Bridge',tunnel:'Tunnel',home:'Your home',resort:'Mountain Resort',runway:'Airport'};
 function _d3featMenu(cx,cy,f){try{
 if(typeof _d3ctxClose==='function')_d3ctxClose();if(!f)return false;
 f.sx=cx;f.sy=cy;var V=_d3featVerbs(f);if(!V.length)return false;
@@ -80058,9 +80068,10 @@ var _D3_RWY_W=3;
 var _D3_RWY_SHOULDER=0.75;
 var _D3_RWY_STRIP=7.5;
 var _D3_RWY_END=6;
-var _D3_RWY_MIN=600;
-var _D3_RWY_MAX=1800;
-var _D3_RWY_DEF=1000;
+var _D3_RWY_K=0.5;
+var _D3_RWY_MIN=600*_D3_RWY_K;
+var _D3_RWY_MAX=1800*_D3_RWY_K;
+var _D3_RWY_DEF=1000*_D3_RWY_K;
 function _d3rwyM(){return (typeof WORLD_M!=='undefined'&&WORLD_M>0)?WORLD_M:10;}
 function _d3rwyLenM(L){L=+L;if(!isFinite(L))L=_D3_RWY_DEF;return Math.max(_D3_RWY_MIN,Math.min(_D3_RWY_MAX,Math.round(L)));}
 function _d3rwyFrom(r,m,wm){
@@ -87682,8 +87693,9 @@ function _d3airCruiseH(isJet,fk){return _D3_AIR_CRUISE[isJet?1:0]+((fk|0)%5)*_D3
 function _d3airCruiseT(O){var j=O.isJet?1:0,h=Math.max(0,(O.cruiseAlt||0)-(O.Hc||0));
 return 60+((O.fk|0)%5)*18+h/_D3_AIR_CLIMB[j]+h/_D3_AIR_DESC[j];}
 function _d3airNeedM(ft,fleet){
-if(!ft)return 0;if(ft.rwy>0)return ft.rwy;
-if(ft.base&&fleet)for(var i=0;i<fleet.length;i++)if(fleet[i]&&fleet[i].id===ft.base&&fleet[i].rwy>0)return fleet[i].rwy;
+var k=(typeof _D3_RWY_K!=='undefined'&&_D3_RWY_K>0)?_D3_RWY_K:1;
+if(!ft)return 0;if(ft.rwy>0)return Math.round(ft.rwy*k);
+if(ft.base&&fleet)for(var i=0;i<fleet.length;i++)if(fleet[i]&&fleet[i].id===ft.base&&fleet[i].rwy>0)return Math.round(fleet[i].rwy*k);
 return 0;
 }
 function _d3airVr(needM){return Math.sqrt(2*2.5*0.6*Math.max(0,needM||0))/10;}
@@ -87718,10 +87730,10 @@ var T=window.THREE,obj=R2.obj,need=_d3airNeedM(ft,(typeof DRIFT_FLEET!=='undefin
 obj.rotation.order='YZX';
 var pr=_d3airProfile(obj,R2.props||[]),gear=_d3airGearAt(pr.pts,pr.rest);
 var W=(typeof _d3rwyWorld==='function')?_d3rwyWorld():null,Lm=W?W.L*_d3rwyM():0;
-var Vr=Math.max(2.2,_d3airVr(need||900)),isJet=/fighter|bizjet|airliner|regional/.test(ft.base||ft.id);
+var Vr=Math.max(2.2,_d3airVr(need||900*((typeof _D3_RWY_K!=='undefined'&&_D3_RWY_K>0)?_D3_RWY_K:1))),isJet=/fighter|bizjet|airliner|regional/.test(ft.base||ft.id);
 var O={ft:ft,rsig:_d3airRsig(),need:need,Vr:Vr,Vapp:Vr*1.25,Vc:Math.min(14,Vr*2),gear:gear,prof:pr.pts,gp:pr.rest,pt:0,fk:fk,isJet:isJet,
 W:null,y0:0,uses:false,stand:-1,st:'cruise',t:0,v:Math.min(14,Vr*2),hd:(fk*2.39996)%(Math.PI*2),vy:0,
-cruiseAlt:_d3airCruiseH(isJet,fk),Hc:need<800?8:12,vUp:_D3_AIR_CLIMB[isJet?1:0],vDn:_D3_AIR_DESC[isJet?1:0]};
+cruiseAlt:_d3airCruiseH(isJet,fk),Hc:need<800*((typeof _D3_RWY_K!=='undefined'&&_D3_RWY_K>0)?_D3_RWY_K:1)?8:12,vUp:_D3_AIR_CLIMB[isJet?1:0],vDn:_D3_AIR_DESC[isJet?1:0]};
 if(W&&need>0&&need<=Lm&&stand>=0){
 var Ly=_d3aptLayout(W.L),sk=Ly.stands[stand];
 if(sk!=null&&sk<W.L/2-12){O.lay=Ly;O.W=W;O.W0=W;O.d=1;O.y0=_d3rwyLevel()+((typeof _D3_RWY_LIFT!=='undefined')?_D3_RWY_LIFT:0.05);O.uses=true;O.stand=stand;O.sk=sk;
