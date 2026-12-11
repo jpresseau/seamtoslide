@@ -83159,9 +83159,13 @@ return {ok:true,n:PL.pts.length,len:Math.round(_d3rsLen(PL.pts)),grade:+_d3rsGra
 function _d3rsRoadOld(){var P=(_da&&_da.bldRoads&&_da.bldRoads.paths)||[],i;for(i=0;i<P.length;i++)if(P[i]&&P[i].rs&&P[i].rs!==_D3_RS_ROAD.ver)return true;return false;}
 function _d3rsRoadRenew(){
 var R=_d3rsGet(),BR=_da&&_da.bldRoads;if(!R||!BR||!BR.paths||!_d3rsRoadOld()||(_D3&&_D3._noRsRoad))return false;
-var keep=BR.paths.slice(),r=_d3rsRoadLay(R);
-if(!r.ok){BR.paths=keep;try{driftBldRoadSave();}catch(_s){}return false;}
-return true;
+return _d3rsRoadRelay(R).ok;
+}
+function _d3rsRoadRelay(R){
+var BR=_da&&_da.bldRoads,keep=(BR&&BR.paths)?BR.paths.slice():null,r=_d3rsRoadLay(R);
+if(!r.ok&&keep&&keep.some(function(p){return p&&p.rs;})){_da.bldRoads.paths=keep;try{driftBldRoadSave();}catch(_s){}r.kept=true;}
+_D3._rsRelaid=r;_d3rsSay(r.ok?('🚗 The road up is laid again · '+(r.len*10).toLocaleString()+' m of it, in its turns'):('⚠️ The road up could not be laid again: '+r.why+(r.kept?' - the old one is kept':'')));
+return r;
 }
 function _d3rsRoadRenewSoon(){var D=_D3;if(D._rsRenewT)return;D._rsRenewT=1;
 var go=function(){if(typeof _d3buildBusy==='function'&&_d3buildBusy()){setTimeout(go,400);return;}D._rsRenewT=0;if(_d3rsRoadRenew()&&typeof _d3rsRebuild==='function')_d3rsRebuild();};
@@ -85113,7 +85117,8 @@ b='';
 if(sv.ski&&S.open&&sv.lifts.some(function(l){return l&&l.on;}))b+=_d3rsChip('ski','⛷ Ski it yourself','Ride its lifts and ski its trails as yourself');
 var _ai=_d3rsStampOf(R),_as=(_ai>=0)?_da.terrStamps[_ai]:null,alt='';
 if(_as&&_as.k==='alpine'){alt='<div class="d3-rshint" data-rsalt>⛰ '+_d3rsAlpWords(_d3rsH(R.x,R.z),_d3rsH(R.bx,R.bz),_as.s)+'</div>';
-if(!((_da&&_da.bldRoads&&_da.bldRoads.paths)||[]).some(function(p){return p&&p.rs;})&&!(_D3&&_D3._noRsRoad))b+='<span data-rsroad>'+_d3rsChip('road','🚗 Build the road up','A road from the town up the mountain to the village, in its turns, and a car park beside the lodge')+'</span>';}
+if(!((_da&&_da.bldRoads&&_da.bldRoads.paths)||[]).some(function(p){return p&&p.rs;})&&!(_D3&&_D3._noRsRoad))b+='<span data-rsroad>'+_d3rsChip('road','🚗 Build the road up','A road from the town up the mountain to the village, in its turns, and a car park beside the lodge')+'</span>';
+else if(!(_D3&&_D3._noRsRoad))b+='<span data-rsrelay>'+_d3rsChip('road','🚗 Lay the road up again','The road from the town up the mountain laid again, in its turns: the one there now is kept if no way is found')+'</span>';}
 else if(!(_D3&&_D3._noAlpine))b+='<span data-rsmove>'+_d3rsChip('moveUp','⛰ Move to a proper mountain','Raise a real mountain here, its village high up on a shelf: the lifts and trails laid again on it, the buildings, bank and name kept')+'</span>';
 if(b||alt)h+=_d3rsBlk('The mountain',alt+(b?'<div class="d3-rsacts">'+b+'</div>':''));
 h+=_d3rsBlk('Ticket price','<div class="d3-rsprow">'+_d3rsChip('price:-5','− $5','Cheaper: more come')+'<span class="d3-rsprice">'+_d3rsMoney(R.price)+'<small>'+(S.open?(S.price<1?'half price out of season':'a day'):'closed')+' · fair price '+_d3rsMoney(sv.fair)+'</small></span>'+_d3rsChip('price:5','+ $5','Dearer: fewer come, each pays more')+'</div>');
@@ -85185,7 +85190,8 @@ if(a.indexOf('lift:')===0){_d3rsArm('lift',a.slice(5));return;}
 if(a.indexOf('bld:')===0){_d3rsArm('bld',a.slice(4));return;}
 if(!R)return;
 if(a==='plan'){p=_d3rsPlan();_d3rsSay(p.ok?('✨ Laid out: '+p.n+' lifts and trails for '+_d3rsMoney(p.spent)):('⚠️ '+(p.why||'Nothing could be laid here')));if(p.ok)_d3rsRebuild();}
-else if(a==='road'){p=_d3rsRoadLay(R);_d3rsSay(p.ok?('🚗 The road up is built · '+(p.len*10).toLocaleString()+' m of it'+(p.join?', joined to the town’s roads':'')):('⚠️ '+p.why));if(p.ok)_d3rsRebuild();}
+else if(a==='road'){if(((_da&&_da.bldRoads&&_da.bldRoads.paths)||[]).some(function(q){return q&&q.rs;})){p=_d3rsRoadRelay(R);if(p.ok)_d3rsRebuild();}
+else{p=_d3rsRoadLay(R);_d3rsSay(p.ok?('🚗 The road up is built · '+(p.len*10).toLocaleString()+' m of it'+(p.join?', joined to the town’s roads':'')):('⚠️ '+p.why));if(p.ok)_d3rsRebuild();}}
 else if(a==='moveUp'){if(typeof confirm==='function'&&!confirm('Move '+R.nm+' onto a proper mountain? A mountain of up to 1,100 m is raised near its summit and the small one taken away; its lifts and trails are laid out again on the new one at no cost, and its buildings stand round the new base village. Its name, bank and reputation are kept.'))return;
 p=_d3rsMoveUp();_d3rsSay(p.ok?('⛰ '+p.words+(p.sold?' · '+p.sold+' building'+(p.sold===1?'':'s')+' found no room and '+(p.sold===1?'was':'were')+' sold':'')):('⚠️ '+p.why));if(p.ok)_d3rsRebuild();}
 else if(a.indexOf('price:')===0){R.price=Math.max(_D3_RS.priceMin,Math.min(_D3_RS.priceMax,(R.price||0)+parseInt(a.slice(6),10)));_d3rsPut(R);}
