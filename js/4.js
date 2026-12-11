@@ -43657,7 +43657,7 @@ _d3rsStrip(B,MT.kerb,_d3rsRow(S,sd*hw,0,hw),_d3rsRow(S,sd*hw,top,0),null);
 _d3rsBand(B,MT.pave,S,sd*hw,top,0,sd*po,top,0,ok);
 _d3rsStrip(B,MT.lip,_d3rsRow(S,sd*po,top,0),_d3rsRow(S,sd*po,top-0.05,0),ok);
 st.paved++;
-(_D3._rsEdge=_D3._rsEdge||[]).push({S:S,o:sd*po,y:top,ok:okD,rs:rsp});if(R.Y&&R.Y._rsWall&&!(_D3&&_D3._noRsWall))_D3._rsEdge[_D3._rsEdge.length-1].ramp=1; }
+(_D3._rsEdge=_D3._rsEdge||[]).push({S:S,o:sd*po,y:top,ok:okD,rs:rsp});if(R.Y&&R.Y._rsWall&&!(_D3&&_D3._noRsWall)){_D3._rsEdge[_D3._rsEdge.length-1].ramp=1;_D3._rsEdge[_D3._rsEdge.length-1].rsUp=1;} }
 else if(R.rc.id==='highway'){
 (_D3._rsEdge=_D3._rsEdge||[]).push({S:S,o:sd*(hw+0.05),y:-0.004,ok:okD,rs:rsp,gap:0.05,gr:(typeof _d3hwGuardOf==='function')?_d3hwGuardOf(R,S,via):null});}
 else{var okE=(RC&&sd!==RC.sg)?RC.full:null;
