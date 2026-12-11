@@ -43662,7 +43662,7 @@ else if(R.rc.id==='highway'){
 (_D3._rsEdge=_D3._rsEdge||[]).push({S:S,o:sd*(hw+0.05),y:-0.004,ok:okD,rs:rsp,gap:0.05,gr:(typeof _d3hwGuardOf==='function')?_d3hwGuardOf(R,S,via):null});}
 else{var okE=(RC&&sd!==RC.sg)?RC.full:null;
 _d3rsVerge(B,R.mat.e,S,sd,hw,okE,rw);
-(_D3._rsEdge=_D3._rsEdge||[]).push({S:S,o:sd*hw*1.18,y:-0.006,ok:okE?okD.map(function(v,q){return v&&okE[q];}):okD,rs:rsp,ramp:R.ramp?1:0,mid:R.midEnd||null});if(R.Y&&R.Y._rsWall&&!(_D3&&_D3._noRsWall))_D3._rsEdge[_D3._rsEdge.length-1].ramp=1;}}
+(_D3._rsEdge=_D3._rsEdge||[]).push({S:S,o:sd*hw*1.18,y:-0.006,ok:okE?okD.map(function(v,q){return v&&okE[q];}):okD,rs:rsp,ramp:R.ramp?1:0,mid:R.midEnd||null});if(R.Y&&R.Y._rsWall&&!(_D3&&_D3._noRsWall)){_D3._rsEdge[_D3._rsEdge.length-1].ramp=1;_D3._rsEdge[_D3._rsEdge.length-1].rsUp=1;}}}
 if(R.rc.id==='highway'&&typeof _d3hwDress==='function'){
 _d3hwDress(B,R,S,rw,_d3hwGuardOf(R,S,via));st.hw=(st.hw||0)+1;}
 if(typeof _d3rsPaint==='function'){R._clip=RC;_d3rsPaint(B,MT,R,S,rw);}
@@ -44100,6 +44100,7 @@ st.joints=(st.joints|0)+F.v.length;st.courses=(st.courses|0)+F.h.length;
 if((st.jointAt=st.jointAt||[]).length<60)F.v.slice(0,60-st.jointAt.length).forEach(function(v){st.jointAt.push(v.map(function(c){return +c.toFixed(5);}));});
 }
 var _D3_DRESS_SLOPE=2.0;
+var _D3_RS_BANK_SLOPE=1.2;
 function _d3roadDress(g){
 var T=window.THREE,st={quads:0,stations:0,worst:0,banked:0,steep:0,at:[]};
 try{
@@ -44113,21 +44114,21 @@ var B=new Map(),mt=tint?_d3dressGroundMat():_mat(0x76944f,{r:0.97}),maxRun=rw*3.
 var RL=(typeof _d3dressRailNow==='function')?_d3dressRailNow(rw,maxRun*1.3):null;
 var WC=(typeof _d3dressWallOn==='function'&&_d3dressWallOn()&&typeof _d3hwMats==='function')?_d3hwMats().conc:null,WM=RL?WC:null;
 function gnd(x,z){var v=_d3drawnH(x,z);if(typeof _d3waterLevelAt==='function'&&!(_D3&&_D3._noDryBank)){var w=_d3waterLevelAt(x,z);if(w!=null&&!(v>=w))v=w;}return v;}
-R.forEach(function(rec){var S=rec.S,sg=(rec.o>=0)?1:-1,top=[],bot=[],ok=[],hd=[],und=[],wl=[],can=[],cuts=[],wt=[],C={ci:[],co:[],cf:[],gr:rec.gr||null},cl=[],cap=[],F=[],k;
+R.forEach(function(rec){var SLP=(rec.rsUp&&!_D3._noRsBank)?_D3_RS_BANK_SLOPE:_D3_DRESS_SLOPE,S=rec.S,sg=(rec.o>=0)?1:-1,top=[],bot=[],ok=[],hd=[],und=[],wl=[],can=[],cuts=[],wt=[],C={ci:[],co:[],cf:[],gr:rec.gr||null},cl=[],cap=[],F=[],k;
 for(k=0;k<S.length;k++){var s=S[k],x0=s.x+s.nx*rec.o,z0=s.z+s.nz*rec.o,y0=s.y+_D3_RS_LIFT+rec.y-0.05;
 var g0=gnd(x0,z0),dy=y0-g0;st.stations++;
-var mr=(rec.ramp&&isFinite(dy)&&typeof _d3dressRampRun==='function')?_d3dressRampRun(maxRun,dy*_D3_DRESS_SLOPE,x0,z0,s.nx*sg,s.nz*sg,rw):maxRun;
+var mr=(rec.ramp&&isFinite(dy)&&typeof _d3dressRampRun==='function')?_d3dressRampRun(maxRun,dy*SLP,x0,z0,s.nx*sg,s.nz*sg,rw):maxRun;
 if(mr>maxRun)st.roomy=(st.roomy|0)+1;
-var run=(isFinite(dy)&&dy>0.02)?Math.min(mr,dy*_D3_DRESS_SLOPE):0,x1=x0,z1=z0,g1=y0,it;
+var run=(isFinite(dy)&&dy>0.02)?Math.min(mr,dy*SLP):0,x1=x0,z1=z0,g1=y0,it;
 for(it=0;it<4&&run>0;it++){x1=x0+s.nx*sg*run;z1=z0+s.nz*sg*run;g1=gnd(x1,z1);if(!isFinite(g1)){g1=y0;break;}
-var r2=Math.min(mr,Math.max(0,(y0-g1)*_D3_DRESS_SLOPE));if(Math.abs(r2-run)<0.01){run=r2;break;}run=r2;}
-if(run>0&&run<mr)run=Math.min(mr,run+Math.min(0.02,run*0.1)*_D3_DRESS_SLOPE);
+var r2=Math.min(mr,Math.max(0,(y0-g1)*SLP));if(Math.abs(r2-run)<0.01){run=r2;break;}run=r2;}
+if(run>0&&run<mr)run=Math.min(mr,run+Math.min(0.02,run*0.1)*SLP);
 if(run>0){x1=x0+s.nx*sg*run;z1=z0+s.nz*sg*run;g1=gnd(x1,z1);if(!isFinite(g1))g1=y0;}
 var cut=0,dn=Infinity;
 if(RL){if(_d3dressRailOver(RL,x0,z0)){cut=2;run=0;x1=x0;z1=z0;g1=y0;st.railOver=(st.railOver|0)+1;dn=_d3dressRailNear(RL,x0,z0);}
 else if(run>0){var c9=_d3dressRailClip(RL,x0,z0,s.nx*sg,s.nz*sg,run);
 if(c9<run-1e-9){cut=1;run=c9;st.railCut=(st.railCut|0)+1;x1=x0+s.nx*sg*run;z1=z0+s.nz*sg*run;g1=gnd(x1,z1);if(!isFinite(g1))g1=y0;}}}
-var y1=(run>=mr-1e-9||cut)?Math.min(y0,g1-0.02):y0-run/_D3_DRESS_SLOPE;
+var y1=(run>=mr-1e-9||cut)?Math.min(y0,g1-0.02):y0-run/SLP;
 if(run>0&&g1>y0)y1=y0;
 F.push({run:run,cut:cut,dy:dy,x0:x0,y0:y0,z0:z0,x1:x1,y1:y1,z1:z1,mr:mr});
 if(run>maxRun+1e-9&&run<mr-1e-9&&!cut&&(st.roomAt=st.roomAt||[]).length<80)st.roomAt.push([+x0.toFixed(5),+y0.toFixed(5),+z0.toFixed(5),+x1.toFixed(5),+y1.toFixed(5),+z1.toFixed(5)]);
@@ -44136,11 +44137,11 @@ top.push([x0,y0,z0]);bot.push([x1,y1,z1]);ok.push(run>0&&rec.ok[k]);hd.push(cut=
 var up=!!rec.ok[k]&&isFinite(dy)&&dy>0.02&&dn>((RL&&RL.bed)||0);und.push([x0,(isFinite(g0)?Math.min(y0,g0):y0)-0.02,z0]);wl.push(!!WM&&cut===2&&up);can.push(up);
 var yE=y0+0.05,oi=rec.o-sg*(rec.gap||0),oo=rec.o+sg*0.02;cuts.push(cut);wt.push([x0,yE,z0]);
 C.ci.push([s.x+s.nx*oi,yE,s.z+s.nz*oi]);C.co.push([s.x+s.nx*oo,yE,s.z+s.nz*oo]);C.cf.push([s.x+s.nx*oo,yE-0.03,s.z+s.nz*oo]);}
-var rwl=(WC&&rec.ramp&&typeof _d3rampWallOn==='function'&&_d3rampWallOn())?_d3dressRampWallOf(S,cap,can,maxRun):null;
+var rwl=(WC&&rec.ramp&&!(rec.rsUp&&!_D3._noRsBank)&&typeof _d3rampWallOn==='function'&&_d3rampWallOn())?_d3dressRampWallOf(S,cap,can,maxRun):null;
 for(k=0;k<S.length;k++){var f=F[k],run=f.run,cut=f.cut,dy=f.dy,x0=f.x0,y0=f.y0,z0=f.z0,x1=f.x1,y1=f.y1,z1=f.z1;
 if(rwl&&rwl[k]){st.rwalls=(st.rwalls|0)+1;if((st.rwallAt=st.rwallAt||[]).length<60)st.rwallAt.push([+x0.toFixed(5),+y0.toFixed(5),+z0.toFixed(5),+und[k][1].toFixed(5),+(S[k].nx*sg).toFixed(5),+(S[k].nz*sg).toFixed(5),cap[k]?1:0]);continue;}
 if(run>0&&typeof _d3waterLevelAt==='function'){var w1=_d3waterLevelAt(x1,z1);if(w1!=null&&y1<w1-0.1)st.wet=(st.wet|0)+1;}
-if(run>0&&!cut&&dy-run/_D3_DRESS_SLOPE>st.worst)st.worst=dy-run/_D3_DRESS_SLOPE;
+if(run>0&&!cut&&dy-run/SLP>st.worst)st.worst=dy-run/SLP;
 if(run>0&&cut){st.banked++;var sr=(y0-y1)/run;if(sr>(st.railSteep||0))st.railSteep=sr;
 if((st.cutAt=st.cutAt||[]).length<40)st.cutAt.push([+x0.toFixed(6),+y0.toFixed(6),+z0.toFixed(6),+x1.toFixed(6),+y1.toFixed(6),+z1.toFixed(6)]);}
 else if(run>0){st.banked++;var sl=(y0-y1)/run,fl=(run>=f.mr-1e-9)?1:0;if(sl>st.steep){st.steep=sl;st.steepAt=[+x0.toFixed(3),+z0.toFixed(3),rec.ramp?1:0,fl];}
@@ -51913,7 +51914,7 @@ var HL8=_d3shOwnLows(RG8.E,_shN9*_shN9),hw8=0;
 for(ei8=0;ei8<RG8.E.length;ei8++){E8=RG8.E[ei8];P8=E8.pts;Y8=E8.ys;hw8=(HL8&&E8.c==='highway'&&E8.hw!=null)?(E8.hw+1):0;
 if(!P8||P8.length<2||!Y8||Y8.length!==P8.length)continue;
 var _Yh8=Y8._p0||Y8;
-bo8=Y8._bore;var cn8=Y8._cany;var PT8=(bo8&&!_D3._noPortalFace&&typeof _d3hwPortalsOf==='function')?_d3hwPortalsOf(P8,bo8):null;if(PT8&&!PT8.length)PT8=null; var _Lf8=(E8.c==='highway')?null:(Y8._p0&&!_D3._noSettleP0)?Y8._p0._lift:Y8._lift;
+bo8=Y8._bore;var cn8=Y8._cany;var bk8=(Y8._rsWall&&!_D3._noRsBank)?_D3_RS_BANK:0; var PT8=(bo8&&!_D3._noPortalFace&&typeof _d3hwPortalsOf==='function')?_d3hwPortalsOf(P8,bo8):null;if(PT8&&!PT8.length)PT8=null; var _Lf8=(E8.c==='highway')?null:(Y8._p0&&!_D3._noSettleP0)?Y8._p0._lift:Y8._lift;
 for(k8=0;k8<P8.length-1;k8++){
 if(bo8&&(bo8[k8]||bo8[k8+1]))continue;
 if(Y8._ovpW&&!_D3._noHwWaterSpan&&(Y8._ovpW[k8]||Y8._ovpW[k8+1]))continue;
@@ -51932,8 +51933,9 @@ dx8=wx8-(p8.x+vx8*t8);dz8=wz8-(p8.z+vz8*t8);d28=dx8*dx8+dz8*dz8;
 c8=jz8*_shN9+jx8;
 var _sy8=_Yh8[k8]+(_Yh8[k8+1]-_Yh8[k8])*t8;
 if(d28<_shRdD[c8]){_shRdD[c8]=d28;_shRdY[c8]=_sy8;_shRdCn[c8]=(cn8&&(cn8[k8]||cn8[k8+1]))?1:0;if(HL8)HL8.near[c8]=hw8;}
-if(d28<=_cs28&&_sy8<_shRdLo[c8])_shRdLo[c8]=_sy8;
-if(d28<=_pv28&&_sy8<_shPvLo[c8])_shPvLo[c8]=_sy8;
+var _sl8=bk8?_sy8+bk8*Math.max(0,Math.sqrt(d28)-_pvr8+cs8*1.5):_sy8;
+if(d28<=_cs28&&_sl8<_shRdLo[c8])_shRdLo[c8]=_sl8;
+if(d28<=_pv28&&_sl8<_shPvLo[c8])_shPvLo[c8]=_sl8;
 if(HL8){if(d28<=_cs28)_d3shLow(HL8.lo,c8,_sy8,hw8);if(d28<=_pv28)_d3shLow(HL8.pv,c8,_sy8,hw8);}}}}}
 if(HL8){_d3shOwnApply(HL8.lo,HL8.near,_shRdLo);_d3shOwnApply(HL8.pv,HL8.near,_shPvLo);}
 }
@@ -83063,8 +83065,8 @@ _d3rsPut(R);
 return {ok:true,words:_d3rsAlpWords(_d3rsH(R.x,R.z),_d3rsH(R.bx,R.bz),F.s),laid:pl.n|0,was:n0,moved:moved,sold:sold};
 }
 var _D3_RS_ROAD={rest:[null,0.12],cs:2,margin:18,lowG:null,lowMax:0.1,sm:2,reach:190,lot:[4,2.6],toLot:10,gap:1,bay:[1.0,1.9],fill:[0.3,0.85],
-sw:{g:0.07,st:1.5,Wk:0.8,rh:2.2,flat:0.06,near:3,maxL:1200,back:6,pinMax:1.25,minLeg:3},
-ver:4,try:{g:[0.015,0.03],wf:[1,1.15,1.3,1.4,1.5,1.65,1.8],aim:0.10,cap:0.125,cross:5}};
+sw:{g:0.07,st:1.5,Wk:0.8,rh:2.2,rhMin:2.2,flat:0.06,near:3,maxL:1200,back:6,pinMax:1.25,minLeg:3},
+ver:5,try:{g:[0.015,0.03],wf:[1,1.15,1.3,1.4,1.5,1.65,1.8],aim:0.10,cap:0.125,cross:5}};
 function _d3rsSwitchOf(hf,ok,a,ax,d,hStop,K,av,sd){
 K=K||_D3_RS_ROAD.sw;av=av||[];var P=[[a[0],a[1]]],p=[a[0],a[1]],e=0.6,n=0,L=0,k0=0,atAx=0,k,nr=[-d[1],d[0]],lt=function(q){return (q[0]-ax[0])*nr[0]+(q[1]-ax[1])*nr[1];};
 var clear=function(q){if(!ok(q[0],q[1]))return false;for(var i=0;i<av.length;i++)if(_d3rsPolyD(q,av[i])<K.near)return false;return true;};
@@ -83101,6 +83103,12 @@ return head.concat(tail);
 function _d3rsSwitchScore(S,hf,hS,TR){var L=0,i;for(i=1;i<S.length;i++)L+=Math.hypot(S[i][0]-S[i-1][0],S[i][1]-S[i-1][1]);
 var h0=hf(S[0][0],S[0][1]),h1=hf(S[S.length-1][0],S[S.length-1][1]),g=L>0?(h0-h1)/L:1,left=Math.max(0,h1-hS-3);
 return left*10+Math.abs(g-TR.aim)*20+Math.max(0,g-TR.cap)*200;}
+function _d3rsFillet(P,j,r){
+if(!P||j<1||j>=P.length-1)return P;var a=j,b=j,d=0;
+while(a>0&&d<r){d+=Math.hypot(P[a][0]-P[a-1][0],P[a][1]-P[a-1][1]);a--;}d=0;
+while(b<P.length-1&&d<r){d+=Math.hypot(P[b+1][0]-P[b][0],P[b+1][1]-P[b][1]);b++;}
+return P.slice(0,a).concat(_d3rsSmooth(P.slice(a,b+1),3),P.slice(b+1));
+}
 function _d3rsNearestOf(P,p,reach){var b=null,bd=reach,i;for(i=0;i<P.length;i++){var d=Math.hypot(P[i][0]-p[0],P[i][1]-p[1]);if(d<bd){bd=d;b=[P[i][0],P[i][1],d];}}return b;}
 function _d3rsJoin(A,B){if(!A||!A.length)return B||[];if(!B||!B.length)return A;var a=A[A.length-1],b=B[0];return Math.hypot(a[0]-b[0],a[1]-b[1])<0.5?A.concat(B.slice(1)):A.concat(B);}
 function _d3rsRoadGeomOf(A,st,size,side,K){
@@ -83108,7 +83116,7 @@ K=K||_D3_RS_ROAD;var s=st.s,hw=size*s/2,P=function(u,v){return _d3rsAlpXZ(st.x,s
 var B=P(A.shelf[0],A.shelf[1]),U1=P(A.shelf[0]+1,A.shelf[1]),V1=P(A.shelf[0],A.shelf[1]+1),uw=Math.hypot(U1[0]-B[0],U1[1]-B[1]),uD=[(U1[0]-B[0])/uw,(U1[1]-B[1])/uw],vD=[(V1[0]-B[0])/uw,(V1[1]-B[1])/uw];
 var k=Math.max(0.6,Math.min(1,s/0.7)),hx=K.lot[0]*k,hz=K.lot[1]*k,room=A.shelf[2]*uw-hx-K.gap,lodge=((typeof _D3_RS_CLEAR!=='undefined')?_D3_RS_CLEAR.base[0]:3.4)+hx+K.gap,d=Math.max(lodge,Math.min(K.toLot*k,room)),lot=[B[0]+uD[0]*side*d,B[1]+uD[1]*side*d];
 var a0=[lot[0]+vD[0]*(hz+K.gap),lot[1]+vD[1]*(hz+K.gap)];
-return {B:B,lot:[lot[0],lot[1],Math.atan2(uD[1],uD[0]),hx,hz],a0:a0,s0:P(A.spur[0],A.spur[1]),f:P(A.spur[2],A.spur[3]),W:A.spurW*hw*K.sw.Wk,rh:K.sw.rh*Math.min(1,s*1.25)};
+return {B:B,lot:[lot[0],lot[1],Math.atan2(uD[1],uD[0]),hx,hz],a0:a0,s0:P(A.spur[0],A.spur[1]),f:P(A.spur[2],A.spur[3]),W:A.spurW*hw*K.sw.Wk,rh:Math.max(K.sw.rhMin||0,K.sw.rh*Math.min(1,s*1.25))};
 }
 function _d3rsRoadPlanOf(hf,ok,G,net,avoid,K){
 K=K||_D3_RS_ROAD;if(!G||!G.a0||!G.f)return null;
@@ -83122,7 +83130,8 @@ pre=_d3rsTrace(hf,G.a0,G.s0,null,{ok:ok,gmax:K.rest[1],cs:1,margin:6,avoid:[],sm
 if(pre&&pre.length>1){pre[0]=[G.a0[0],G.a0[1]];var a1=pre[pre.length-1],b2=null;
 for(ai=0;ai<AV.length;ai++)for(gi=0;gi<TR.g.length;gi++)for(wi=0;wi<TR.wf.length;wi++)for(sd=-1;sd<=1;sd+=2){var SV2={};for(q in SW)SV2[q]=SW[q];SV2.g=TR.g[gi];SV2.W=G.W*TR.wf[wi];
 var S2=_d3rsSwitchOf(hf,ok,a1,G.s0,[dx/dl,dz/dl],hS,SV2,AV[ai],sd);if(!S2)continue;var sc2=_d3rsSwitchScore(S2,hf,hS,TR)+(ai?(TR.cross||0):0);if(!b2||sc2<b2.sc)b2={S:S2,sc:sc2};}
-if(b2&&(!best||b2.sc<best.sc))best={S:_d3rsJoin(pre,b2.S),sc:b2.sc,thread:1};}}
+if(b2&&(!best||b2.sc<best.sc)){var J=_d3rsJoin(pre,b2.S);var rr=G.rh||SW.rh,FJ=J;for(var fi=0;fi<4;fi++,rr*=0.6){var Fq=_d3rsFillet(J,pre.length-1,rr);if(Fq.every(function(p){return ok(p[0],p[1]);})){FJ=Fq;break;}}
+best={S:FJ,sc:b2.sc,thread:1};}}}
 if(best)up=best.S;
 var e0=up?up[up.length-1]:G.a0;
 if(!up||hf(e0[0],e0[1])>hS+3){var rest=_d3rsTrace(hf,e0,[f[0],f[1]],K.rest[0],{ok:ok,gmax:K.rest[1],cs:K.cs,margin:K.margin,avoid:avoid||[],smooth:K.sm}); if(!rest&&!up)return null;up=_d3rsJoin(up||[],rest||[]);}
@@ -83267,6 +83276,7 @@ var m=new T.Mesh(geo,new T.MeshStandardMaterial({color:0xdfe5ec,roughness:0.95,s
 D._rsBanks=pos.length/9;return pos.length/9;
 }
 var _D3_RS_WALL={near:1.0,lot:1.5,free:3};
+var _D3_RS_BANK=1.5;
 function _d3rsHoldOf(cum,lot,free){
 var n=cum.length,M=[],L=n?cum[n-1]:0,i;
 for(i=0;i<n;i++)M.push(((lot!==0&&cum[i]<free)||(lot!==1&&L-cum[i]<free))?0:1);
