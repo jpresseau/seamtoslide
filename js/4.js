@@ -69923,6 +69923,7 @@ try{if(typeof _d3eventDress==='function')_d3eventDress();}catch(_ed){}
 try{if(typeof _d3projDress==='function')_d3projDress();}catch(_pd){}
 try{if(typeof _d3treasDress==='function')_d3treasDress();}catch(_td){}
 try{if(typeof _d3spiritDress==='function')_d3spiritDress();}catch(_sd){}
+try{if(typeof _d3xmasDress==='function')_d3xmasDress();}catch(_xd){}
 try{if(typeof _d3wantTick==='function')_d3wantTick();}catch(_wt){}
 try{if(typeof _d3ctrTick==='function')_d3ctrTick();}catch(_ct){}
 var P=_d3rpgLoad(),ev=[],save=false,on=_d3careerOn(),k,E=_D3._carEdge=_D3._carEdge||{};
@@ -71148,6 +71149,73 @@ if(D._spG){try{D._spG.traverse(function(o){if(o.geometry)o.geometry.dispose();if
 D._spKey=key;if(!key)return false;
 var B=_d3townDressBuild(D,T,{name:'spirit',lanterns:tier>=2,glow:false,lan:0xffd27a});
 D.scene.add(B.G);D._spG=B.G;D._spN=Object.assign({tier:tier},B.N);return true;
+}
+var _D3_XMAS={
+step:0.055,
+bulb:0.016,
+eave:0.62,
+sag:0.018,
+hook:0.22,
+ins:0.07,
+out:0.012,
+cols:[0xff3030,0x30d050,0x3a7bff,0xffc030,0xfff4e0],
+dim:0.55,
+tree:{every:2,h:0.34,r:0.11,off:0.18,bulbs:14}
+};
+function _d3xmasOn(season,off){return season===2&&!off;}
+function _d3xmasEaveOf(b,K){
+K=K||_D3_XMAS;var y=b.y+(b.top-b.y)*K.eave,ca=Math.cos(b.a||0),sa=Math.sin(b.a||0),out=[],X=b.hx>=b.hz,L=X?b.hx:b.hz,W=(X?b.hz:b.hx)+K.out,s,k;
+var e0=-L*(1-2*K.ins),e1=L*(1-2*K.ins),span=e1-e0,nh=Math.max(1,Math.round(span/K.hook)),n=Math.max(2,Math.round(span/K.step));
+for(s=-1;s<=1;s+=2)for(k=0;k<=n;k++){var t=k/n,u=e0+span*t,f=(t*nh)%1,lx=X?u:s*W,lz=X?s*W:u;
+out.push([b.x+lx*ca-lz*sa,y-K.sag*Math.sin(f*Math.PI),b.z+lx*sa+lz*ca]);}
+return out;
+}
+function _d3xmasTreeBulbs(h,r,n){var o=[],i;for(i=0;i<n;i++){var t=(i+0.5)/n,y=h*(0.12+0.76*t),rr=r*(1-t*0.92)*1.02,a=t*Math.PI*6;o.push([Math.cos(a)*rr,y,Math.sin(a)*rr]);}return o;}
+function _d3xmasBoxes(objs,T){
+var B=[],i;for(i=0;i<objs.length;i++){var o=objs[i];if(!o||!o.parent)continue;var bb=null;
+try{o.updateMatrixWorld(true);bb=_d3solidBB(o,T);}catch(_b){}if(!bb||!isFinite(bb.max.y)||!(bb.max.x>bb.min.x))continue;
+B.push({x:(bb.min.x+bb.max.x)/2,z:(bb.min.z+bb.max.z)/2,hx:(bb.max.x-bb.min.x)/2,hz:(bb.max.z-bb.min.z)/2,a:0,y:bb.min.y,top:bb.max.y});}
+return B;
+}
+function _d3xmasBuild(T,B,opt){
+opt=opt||{};var K=_D3_XMAS,TK=K.tree,P=[],TR=[],i,j;
+for(i=0;i<B.length;i++){var b=B[i],e=_d3xmasEaveOf(b,K);for(j=0;j<e.length;j++)P.push(e[j]);
+if(!opt.noTrees&&i%TK.every===0){var tx=b.x+b.hx+TK.off,tz=b.z+b.hz+TK.off,clear=true;
+for(j=0;j<B.length&&clear;j++)if(Math.abs(tx-B[j].x)<B[j].hx+TK.r&&Math.abs(tz-B[j].z)<B[j].hz+TK.r)clear=false;
+if(clear)TR.push([tx,b.y,tz,TK.h]);}}
+if(opt.bigTree)TR.push(opt.bigTree);
+var G=new T.Group();G.name=opt.name||'xmas';G.userData.noMerge=true;G.userData._noB=1;G.userData._glbFitSkip=1;
+var tb=[];TR.forEach(function(t){var s=t[3]/TK.h;_d3xmasTreeBulbs(t[3],TK.r*s,Math.round(TK.bulbs*Math.sqrt(s))).forEach(function(q){tb.push([t[0]+q[0],t[1]+q[1],t[2]+q[2]]);});});
+var all=P.concat(tb),M=new T.Matrix4(),c=new T.Color();
+if(all.length){var bm=new T.MeshBasicMaterial({color:0xffffff});bm.userData.xmasBulbs=1;
+var im=new T.InstancedMesh(new T.SphereGeometry(K.bulb,8,6),bm,all.length);
+for(i=0;i<all.length;i++){M.makeTranslation(all[i][0],all[i][1],all[i][2]);im.setMatrixAt(i,M);c.setHex(K.cols[i%K.cols.length]);im.setColorAt(i,c);}
+im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;_d3xmasFlat(im,'xmasBulbs');G.add(im);}
+if(TR.length){var cg=_d3xmasFir(T,TK),tg=new T.CylinderGeometry(TK.r*0.14,TK.r*0.16,TK.h*0.16,16),sg=new T.OctahedronGeometry(TK.r*0.32,0);
+tg.translate(0,TK.h*0.08,0);
+var cm=new T.InstancedMesh(cg,_mat(0x1f5a2e,{r:0.9}),TR.length),tm=new T.InstancedMesh(tg,_mat(0x5a3a22,{r:0.9}),TR.length),sm=new T.InstancedMesh(sg,new T.MeshBasicMaterial({color:0xffe27a}),TR.length);
+for(i=0;i<TR.length;i++){var s2=TR[i][3]/TK.h;M.makeScale(s2,s2,s2);M.setPosition(TR[i][0],TR[i][1],TR[i][2]);cm.setMatrixAt(i,M);tm.setMatrixAt(i,M);
+M.makeScale(s2,s2,s2);M.setPosition(TR[i][0],TR[i][1]+TR[i][3]*1.04,TR[i][2]);sm.setMatrixAt(i,M);}
+[cm,tm,sm].forEach(function(o,q){o.instanceMatrix.needsUpdate=true;_d3xmasFlat(o,['xmasTrees','xmasTrunks','xmasStars'][q]);o.castShadow=q<2;G.add(o);});}
+return {G:G,N:{bulbs:all.length,trees:TR.length,buildings:B.length}};
+}
+function _d3xmasFir(T,TK){var P=[],i;for(i=0;i<3;i++){var r=TK.r*(1-i*0.24),h=TK.h*(0.42-i*0.05),g=new T.ConeGeometry(r,h,16,1);g.translate(0,TK.h*(0.16+i*0.24)+h/2,0);P.push(g.index?g.toNonIndexed():g);}
+var n=0;P.forEach(function(g){n+=g.attributes.position.count;});var pos=new Float32Array(n*3),nor=new Float32Array(n*3),o=0;
+P.forEach(function(g){pos.set(g.attributes.position.array,o);nor.set(g.attributes.normal.array,o);o+=g.attributes.position.array.length;g.dispose();});
+var G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(pos,3));G.setAttribute('normal',new T.BufferAttribute(nor,3));return G;}
+function _d3xmasFlat(o,nm){o.name=nm;o.frustumCulled=false;o.userData.noMerge=true;o.userData._noB=1;o.castShadow=false;o.receiveShadow=false;}
+function _d3xmasShine(G,dark){var k=dark?1:_D3_XMAS.dim;if(!G)return;G.traverse(function(o){if(o.isMesh&&o.material&&(o.name==='xmasBulbs'||o.name==='xmasStars'))o.material.color.setScalar(o.name==='xmasStars'?Math.min(1,k*1.1):k);});}
+function _d3xmasDress(){
+var D=(typeof _D3!=='undefined')?_D3:null,T=window.THREE;if(!D||!D.scene||!T)return false;
+var se=0;try{se=_d3season();}catch(_s){}
+var on=_d3xmasOn(se,!!D._noXmas),RS=[];if(on&&!D._noRsXmas)D.scene.traverse(function(o){if(o.name==='resortBld'||o.name==='resortLodge')RS.push(o);});
+var key=on?((D.buildCount|0)+':'+RS.length+':'+((D.bldMeshes||[]).length)):'';
+if(D._xmG&&D._xmKey===key){_d3xmasShine(D._xmG,typeof _d3darkNow==='function'&&_d3darkNow());return false;}
+if(D._xmG){try{D._xmG.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material&&o.material.dispose)o.material.dispose();});}catch(_x){}if(D._xmG.parent)D._xmG.parent.remove(D._xmG);D._xmG=null;D._xmN=null;}
+D._xmKey=key;if(!key)return false;
+var B=_d3xmasBoxes(D.bldMeshes||[],T),RB=_d3xmasBoxes(RS,T),big=(RB.length&&typeof _d3rsXmasTree==='function')?_d3rsXmasTree(RB):null;
+var X=_d3xmasBuild(T,B.concat(RB),{name:'xmas',bigTree:big});
+D.scene.add(X.G);D._xmG=X.G;D._xmN=Object.assign({resort:RB.length,big:!!big},X.N);_d3xmasShine(X.G,typeof _d3darkNow==='function'&&_d3darkNow());return true;
 }
 function _d3festNow(){try{return _d3festIs(_d3jobDay());}catch(_f){return false;}}
 var _D3_FEST_NEAR=9;
@@ -83775,6 +83843,16 @@ var mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:f
 mat.userData._rsOwn=1;var m=new T.Mesh(geo,mat);m.name='resortNightPools';m.userData.resort=1;m.userData.noMerge=1;m.visible=false;m.renderOrder=2;return m;
 }
 function _d3rsNightStep(rec){var pm=rec&&rec.pools;if(!pm)return;var on=!_D3._noRsNight&&((typeof _d3darkNow==='function')?_d3darkNow():!!_D3.dusk);if(pm.visible!==on)pm.visible=on;}
+var _D3_RS_XMAS={k:1.25,h:1.2,out:1.4};
+function _d3rsXmasK(S,off){return (S&&S.ski&&!off)?_D3_RS_XMAS.k:1;}
+function _d3rsXmasNow(S){return _d3rsXmasK(S,!!(_D3&&(_D3._noRsXmas||_D3._noXmas)))>1;}
+function _d3rsXmasTree(B){
+var R=(typeof _d3rsGet==='function')?_d3rsGet():null;if(!R||R.bx==null||!B.length)return null;
+var L=B[0],d=1e9,i;for(i=0;i<B.length;i++){var e=Math.hypot(B[i].x-R.bx,B[i].z-R.bz);if(e<d){d=e;L=B[i];}}
+var dx=R.bx-R.x,dz=R.bz-R.z,l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
+var r=Math.max(L.hx,L.hz)+_D3_RS_XMAS.out,x=L.x+dx*r,z=L.z+dz*r,y=(typeof _d3drawnH==='function')?_d3drawnH(x,z):L.y;
+return [x,isFinite(y)?y:L.y,z,_D3_RS_XMAS.h];
+}
 var _D3_RS_SNOW={cs:0.5,foot:0.002,belt:0.039};
 function _d3rsSnowGrid(pos,idx,cs){
 cs=cs||_D3_RS_SNOW.cs;var nt=(idx&&idx.length/3)|0,x0=1e9,z0=1e9,x1=-1e9,z1=-1e9,i,t,ix,iz;
@@ -83934,6 +84012,7 @@ if(rec.save>15){rec.save=0;try{__LS.setItem(_d3rsKey(),JSON.stringify(R));}catch
 function _d3rsSettle(R){
 var season=_d3rsSeason(R),sv=_d3rsSurvey(R,_d3rsH,season),luck=_d3rsHash((R.day|0)*7.31+(R.x||0));
 var wx=1;try{if(typeof _d3snowNow==='function'&&_d3snowNow()&&_D3._snowHere>0.2)wx=1.15;}catch(_w){}
+if(typeof _d3rsXmasNow==='function'&&_d3rsXmasNow(sv.S))wx*=_D3_RS_XMAS.k;
 var d=_d3rsDay(R,sv,luck,wx);R.day=(R.day|0)+1;d.day=R.day;R.bank=(R.bank||0)+d.net;R.earn=(+R.earn||0)+d.net;R.rep=_d3rsRep(R.rep,d.open&&d.g?d.sat:R.rep);
 R.log.unshift(d);if(R.log.length>_D3_RS.logN)R.log.length=_D3_RS.logN;
 try{__LS.setItem(_d3rsKey(),JSON.stringify(R));}catch(_s){}
@@ -83988,7 +84067,8 @@ h+='<div class="d3-rsstat"><b>'+_d3rsEsc(S.mode)+'</b> · Day '+(R.day|0)+' · <
 (sv.vertM?' · '+sv.vertM+' m vertical':'')+'</div>';
 if(last)h+='<div class="d3-rsday">Day '+last.day+': '+(last.open?(last.g.toLocaleString()+' '+(last.season==='Winter'?'skiers':'visitors')+' at '+_d3rsMoney(last.price*(S.price||1))+' · tickets '+_d3rsMoney(last.tix)+', food '+_d3rsMoney(last.food)+_d3rsDayMore(last)+', running '+_d3rsMoney(-last.cost)+' → <b>'+_d3rsMoney(last.net)+'</b> · happy '+last.sat+'%'):'closed')+
 (last.notes&&last.notes.length?'<br><i>'+last.notes.map(_d3rsEsc).join(' · ')+'</i>':'')+'</div>';
-else{var f=_d3rsDay(R,sv,0.5,1);h+='<div class="d3-rsday">Expected today: '+(f.open&&f.g?f.g.toLocaleString()+' '+(sv.ski?'skiers':'visitors')+' → '+_d3rsMoney(f.net):'nobody')+(f.notes.length?' · <i>'+f.notes.map(_d3rsEsc).join(' · ')+'</i>':'')+'</div>';}
+else{var f=_d3rsDay(R,sv,0.5,(typeof _d3rsXmasNow==='function'&&_d3rsXmasNow(S))?_D3_RS_XMAS.k:1);h+='<div class="d3-rsday">Expected today: '+(f.open&&f.g?f.g.toLocaleString()+' '+(sv.ski?'skiers':'visitors')+' → '+_d3rsMoney(f.net):'nobody')+(f.notes.length?' · <i>'+f.notes.map(_d3rsEsc).join(' · ')+'</i>':'')+'</div>';}
+if(typeof _d3rsXmasNow==='function'&&_d3rsXmasNow(S))h+='<div class="d3-rshint" data-rsxmas>🎄 <b>Christmas Festival</b> - the village is lit, a tree stands by the lodge, and '+Math.round((_D3_RS_XMAS.k-1)*100)+'% more guests come all the ski season</div>';
 if(sv.ski&&S.open&&sv.lifts.some(function(l){return l&&l.on;}))h+='<div class="d3-rsrow">'+_d3rsChip('ski','⛷ Ski it yourself','Ride its lifts and ski its trails as yourself')+'</div>';
 var _ai=_d3rsStampOf(R),_as=(_ai>=0)?_da.terrStamps[_ai]:null;
 if(_as&&_as.k==='alpine'){h+='<div class="d3-rshint" data-rsalt>⛰ '+_d3rsAlpWords(_d3rsH(R.x,R.z),_d3rsH(R.bx,R.bz),_as.s)+'</div>';
