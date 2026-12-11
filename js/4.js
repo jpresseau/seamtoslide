@@ -82993,12 +82993,12 @@ var _D3_RS_ALP={reach:96,step:6,dirs:16,maxS:1,minS:0.45,ds:0.05,core:0.97,edge:
 occR:{bld:4,line:2.5,water:4,pad:0.8}};
 function _d3rsAlpUV(cx,cz,rot,hw,x,z){var dx=x-cx,dz=z-cz,c=Math.cos(-rot),s=Math.sin(-rot);return [(dx*c-dz*s)/hw,(dx*s+dz*c)/hw];}
 function _d3rsAlpXZ(cx,cz,rot,hw,u,v){var c=Math.cos(rot),s=Math.sin(rot),rx=u*hw,rz=v*hw;return [cx+rx*c-rz*s,cz+rx*s+rz*c];}
-function _d3rsAlpR(A,u,v){var dz=v-A.sv,rv=dz/(dz>0?A.front:A.back),ru=u/A.wide;return Math.sqrt(ru*ru+rv*rv);}
+function _d3rsAlpR(A,u,v){var dz=v-A.sv,rv=dz/(dz>0?A.front:A.back),ru=u/(A.foot||A.wide);return Math.sqrt(ru*ru+rv*rv);}
 function _d3rsAlpSpur(A,u,v){var S=A.spur,sx=S[2]-S[0],sz=S[3]-S[1],t=Math.max(0,Math.min(1,((u-S[0])*sx+(v-S[1])*sz)/(sx*sx+sz*sz)));
 return [Math.hypot(S[0]+sx*t-u,S[1]+sz*t-v)/A.spurW,t];}
 function _d3rsAlpineFit(tap,occ,cap,A,size,o){
 o=o||_D3_RS_ALP;var mid=o.mid||[0,0],s,k,best=null,lim=cap-(o.edge||0),core=o.core||0.97;
-var ring=[],q;for(q=0;q<32;q++){var th=q/32*Math.PI*2,cu=Math.sin(th),cv=Math.cos(th);ring.push([cu*A.wide*core,A.sv+cv*(cv>0?A.front:A.back)*core]);}
+var ring=[],q;for(q=0;q<32;q++){var th=q/32*Math.PI*2,cu=Math.sin(th),cv=Math.cos(th);ring.push([cu*(A.foot||A.wide)*core,A.sv+cv*(cv>0?A.front:A.back)*core]);}
 ring.push([A.spur[2],A.spur[3]]);
 for(s=o.maxS;s>=o.minS-1e-9&&!best;s=Math.round((s-o.ds)*1000)/1000){
 var hw=size*s*0.5,R=o.reach,st=o.step,gx,gz;
@@ -83066,7 +83066,7 @@ return {ok:true,words:_d3rsAlpWords(_d3rsH(R.x,R.z),_d3rsH(R.bx,R.bz),F.s),laid:
 }
 var _D3_RS_ROAD={rest:[null,0.12],cs:2,margin:18,lowG:null,lowMax:0.1,sm:2,reach:190,lot:[4,2.6],toLot:10,gap:1,bay:[1.0,1.9],fill:[0.3,0.85],
 sw:{g:0.07,st:1.5,Wk:0.8,rh:2.2,rhMin:2.2,flat:0.06,near:3,maxL:1200,back:6,pinMax:1.25,minLeg:3},
-ver:5,try:{g:[0.015,0.03],wf:[1,1.15,1.3,1.4,1.5,1.65,1.8],aim:0.10,cap:0.125,cross:5}};
+ver:6,try:{g:[0.015,0.03],wf:[1,1.15,1.3,1.4,1.5,1.65,1.8],aim:0.10,cap:0.125,cross:5}};
 function _d3rsSwitchOf(hf,ok,a,ax,d,hStop,K,av,sd){
 K=K||_D3_RS_ROAD.sw;av=av||[];var P=[[a[0],a[1]]],p=[a[0],a[1]],e=0.6,n=0,L=0,k0=0,atAx=0,k,nr=[-d[1],d[0]],lt=function(q){return (q[0]-ax[0])*nr[0]+(q[1]-ax[1])*nr[1];};
 var clear=function(q){if(!ok(q[0],q[1]))return false;for(var i=0;i<av.length;i++)if(_d3rsPolyD(q,av[i])<K.near)return false;return true;};
@@ -83109,6 +83109,18 @@ while(a>0&&d<r){d+=Math.hypot(P[a][0]-P[a-1][0],P[a][1]-P[a-1][1]);a--;}d=0;
 while(b<P.length-1&&d<r){d+=Math.hypot(P[b+1][0]-P[b][0],P[b+1][1]-P[b][1]);b++;}
 return P.slice(0,a).concat(_d3rsSmooth(P.slice(a,b+1),3),P.slice(b+1));
 }
+function _d3rsRoundNear(P,j,rh,ok){
+var k,n,i,d,lo=j,hi=j,cn=[];
+for(d=0;lo>1&&d<rh*3;lo--)d+=Math.hypot(P[lo][0]-P[lo-1][0],P[lo][1]-P[lo-1][1]);
+for(d=0;hi<P.length-2&&d<rh*3;hi++)d+=Math.hypot(P[hi+1][0]-P[hi][0],P[hi+1][1]-P[hi][1]);
+var ang=function(Q,q){var u0=Q[q][0]-Q[q-1][0],u1=Q[q][1]-Q[q-1][1],v0=Q[q+1][0]-Q[q][0],v1=Q[q+1][1]-Q[q][1],l=Math.hypot(u0,u1)*Math.hypot(v0,v1)||1;
+return Math.acos(Math.max(-1,Math.min(1,(u0*v0+u1*v1)/l)));};
+for(i=Math.max(1,lo);i<=hi;i++){var a=ang(P,i);if(a>Math.PI/3)cn.push([a,P[i]]);}
+cn.sort(function(x,y){return y[0]-x[0];});
+for(k=0;k<cn.length&&k<3;k++){var at=P.indexOf(cn[k][1]);if(at<1||at>=P.length-1||ang(P,at)<=Math.PI/3)continue;
+for(n=0,d=rh;n<6;n++,d*=0.7){var F=_d3rsFillet(P,at,d);if(F.every(function(p){return ok(p[0],p[1]);})){P=F;break;}}}
+return P;
+}
 function _d3rsNearestOf(P,p,reach){var b=null,bd=reach,i;for(i=0;i<P.length;i++){var d=Math.hypot(P[i][0]-p[0],P[i][1]-p[1]);if(d<bd){bd=d;b=[P[i][0],P[i][1],d];}}return b;}
 function _d3rsJoin(A,B){if(!A||!A.length)return B||[];if(!B||!B.length)return A;var a=A[A.length-1],b=B[0];return Math.hypot(a[0]-b[0],a[1]-b[1])<0.5?A.concat(B.slice(1)):A.concat(B);}
 function _d3rsRoadGeomOf(A,st,size,side,K){
@@ -83130,7 +83142,7 @@ pre=_d3rsTrace(hf,G.a0,G.s0,null,{ok:ok,gmax:K.rest[1],cs:1,margin:6,avoid:[],sm
 if(pre&&pre.length>1){pre[0]=[G.a0[0],G.a0[1]];var a1=pre[pre.length-1],b2=null;
 for(ai=0;ai<AV.length;ai++)for(gi=0;gi<TR.g.length;gi++)for(wi=0;wi<TR.wf.length;wi++)for(sd=-1;sd<=1;sd+=2){var SV2={};for(q in SW)SV2[q]=SW[q];SV2.g=TR.g[gi];SV2.W=G.W*TR.wf[wi];
 var S2=_d3rsSwitchOf(hf,ok,a1,G.s0,[dx/dl,dz/dl],hS,SV2,AV[ai],sd);if(!S2)continue;var sc2=_d3rsSwitchScore(S2,hf,hS,TR)+(ai?(TR.cross||0):0);if(!b2||sc2<b2.sc)b2={S:S2,sc:sc2};}
-if(b2&&(!best||b2.sc<best.sc)){var J=_d3rsJoin(pre,b2.S);var rr=G.rh||SW.rh,FJ=J;for(var fi=0;fi<4;fi++,rr*=0.6){var Fq=_d3rsFillet(J,pre.length-1,rr);if(Fq.every(function(p){return ok(p[0],p[1]);})){FJ=Fq;break;}}
+if(b2&&(!best||b2.sc<best.sc)){var FJ=_d3rsRoundNear(_d3rsJoin(pre,b2.S),pre.length-1,G.rh||SW.rh,ok);
 best={S:FJ,sc:b2.sc,thread:1};}}}
 if(best)up=best.S;
 var e0=up?up[up.length-1]:G.a0;
