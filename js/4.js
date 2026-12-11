@@ -82780,9 +82780,9 @@ if(D[u]+c<D[v]){D[v]=D[u]+c;P[v]=u;push(v,D[v]);}}}
 if(P[s1]<0&&s1!==s0)return null;
 var path=[],k2=s1;while(k2>=0){path.push([x0+(k2%nx)*cs,z0+Math.floor(k2/nx)*cs]);if(k2===s0)break;k2=P[k2];}
 path.reverse();path[0]=[a[0],a[1]];path[path.length-1]=[b[0],b[1]];
-return _d3rsSimplify(_d3rsSmooth(path,K.smooth),K.eps);
+return _d3rsSimplify(_d3rsSmooth(path,(o.smooth!=null)?o.smooth:K.smooth),K.eps);
 }
-function _d3rsStepK(gr,g,gmax,K){var dg=gr-g;return 1+K.wGrade*dg*dg+(gr>gmax?K.wOver*(gr-gmax):0)+(gr<-0.02?K.wUp*(-gr):0);}
+function _d3rsStepK(gr,g,gmax,K){var dg=(g==null)?0:gr-g; return 1+K.wGrade*dg*dg+(gr>gmax?K.wOver*(gr-gmax):0)+(gr<-0.02?K.wUp*(-gr):0);}
 function _d3rsSimplify(P,eps){
 if(P.length<3)return P.map(function(p){return [Math.round(p[0]*100)/100,Math.round(p[1]*100)/100];});
 var keep=new Uint8Array(P.length),st=[[0,P.length-1]];keep[0]=keep[P.length-1]=1;
@@ -82858,7 +82858,8 @@ return (_d3snowLine()<=c.h)?2:s;
 function _d3rsNextId(R){var n=1,i,B=R.blds||[];for(i=0;i<R.lifts.length;i++)n=Math.max(n,(R.lifts[i].id|0)+1);for(i=0;i<R.trails.length;i++)n=Math.max(n,(R.trails[i].id|0)+1);
 for(i=0;i<B.length;i++)n=Math.max(n,(B[i].id|0)+1);return n;}
 function _d3rsH(x,z){return (typeof _d3rawHillH==='function')?_d3rawHillH(x,z):0;}
-function _d3rsMemoH(){var M=new Map();return function(x,z){var k=Math.round(x*64)*262147+Math.round(z*64),h=M.get(k);if(h===undefined){h=_d3rsH(x,z);M.set(k,h);}return h;};}
+function _d3rsMemoH(f){var M=new Map(),F=f||_d3rsH;return function(x,z){var k=Math.round(x*64)*262147+Math.round(z*64),h=M.get(k);if(h===undefined){h=F(x,z);M.set(k,h);}return h;};}
+function _d3rsBareH(x,z){return (typeof _d3rawHillNoSite==='function')?_d3rawHillNoSite(x,z):_d3rsH(x,z);}
 function _d3rsOk(x,z){
 var D=_D3,hl=(D&&D.islandHalf)?D.islandHalf-2:44;
 var RR=D&&D._rs&&D._rs.R;if(RR&&RR.stamp&&RR.stamp.k==='alpine'&&typeof _D3_ISLAND_MAX!=='undefined')hl=Math.max(hl,_D3_ISLAND_MAX-2);
@@ -83061,8 +83062,9 @@ else{var K=_d3rsBld(b.k);R.bank+=K?K.cost:0;sold++;}}
 _d3rsPut(R);
 return {ok:true,words:_d3rsAlpWords(_d3rsH(R.x,R.z),_d3rsH(R.bx,R.bz),F.s),laid:pl.n|0,was:n0,moved:moved,sold:sold};
 }
-var _D3_RS_ROAD={rest:[0.45,0.7],cs:2,margin:18,lowG:0.03,lowMax:0.1,reach:190,lot:[4,2.6],toLot:10,gap:1,bay:[1.0,1.9],fill:[0.3,0.85],
-sw:{g:0.07,st:1.5,Wk:0.8,rh:2.2,flat:0.06,near:3,maxL:1200,back:6,pinMax:1.25,minLeg:3}};
+var _D3_RS_ROAD={rest:[null,0.12],cs:2,margin:18,lowG:null,lowMax:0.1,sm:2,reach:190,lot:[4,2.6],toLot:10,gap:1,bay:[1.0,1.9],fill:[0.3,0.85],
+sw:{g:0.07,st:1.5,Wk:0.8,rh:2.2,flat:0.06,near:3,maxL:1200,back:6,pinMax:1.25,minLeg:3},
+ver:2,try:{g:[0.015,0.03],wf:[1,1.15,1.3,1.4,1.5,1.65,1.8],aim:0.10,cap:0.125}};
 function _d3rsSwitchOf(hf,ok,a,ax,d,hStop,K,av,sd){
 K=K||_D3_RS_ROAD.sw;av=av||[];var P=[[a[0],a[1]]],p=[a[0],a[1]],e=0.6,n=0,L=0,k0=0,atAx=0,k,nr=[-d[1],d[0]],lt=function(q){return (q[0]-ax[0])*nr[0]+(q[1]-ax[1])*nr[1];};
 var clear=function(q){if(!ok(q[0],q[1]))return false;for(var i=0;i<av.length;i++)if(_d3rsPolyD(q,av[i])<K.near)return false;return true;};
@@ -83088,6 +83090,17 @@ for(k=0;k<U.length;k++)P.push(U[k]);L+=Math.PI*K.rh;p=U[U.length-1];sd=-sd;k0=P.
 }
 return P.length>2?P:null;
 }
+function _d3rsTidy(P,k0,near,turn){
+near=near||1;turn=turn||1.75;k0=Math.max(1,k0|0);var Q=P.slice(0,k0),i,ch=true;
+for(i=k0;i<P.length;i++){var q=Q[Q.length-1];if(i<P.length-1&&Math.hypot(P[i][0]-q[0],P[i][1]-q[1])<near)continue;Q.push(P[i]);}
+while(ch){ch=false;for(i=Math.max(1,k0);i<Q.length-1;i++){var a=Q[i-1],b=Q[i],c=Q[i+1],u=[b[0]-a[0],b[1]-a[1]],v=[c[0]-b[0],c[1]-b[1]],lu=Math.hypot(u[0],u[1]),lv=Math.hypot(v[0],v[1]);
+if(lu<1e-9||lv<1e-9||Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1])/(lu*lv))))>turn){Q.splice(i,1);ch=true;break;}}}
+var head=Q.slice(0,k0-1),tail=(typeof _d3rsSmooth==='function')?_d3rsSmooth(Q.slice(k0-1),2):Q.slice(k0-1);
+return head.concat(tail);
+}
+function _d3rsSwitchScore(S,hf,hS,TR){var L=0,i;for(i=1;i<S.length;i++)L+=Math.hypot(S[i][0]-S[i-1][0],S[i][1]-S[i-1][1]);
+var h0=hf(S[0][0],S[0][1]),h1=hf(S[S.length-1][0],S[S.length-1][1]),g=L>0?(h0-h1)/L:1,left=Math.max(0,h1-hS-3);
+return left*10+Math.abs(g-TR.aim)*20+Math.max(0,g-TR.cap)*200;}
 function _d3rsNearestOf(P,p,reach){var b=null,bd=reach,i;for(i=0;i<P.length;i++){var d=Math.hypot(P[i][0]-p[0],P[i][1]-p[1]);if(d<bd){bd=d;b=[P[i][0],P[i][1],d];}}return b;}
 function _d3rsJoin(A,B){if(!A||!A.length)return B||[];if(!B||!B.length)return A;var a=A[A.length-1],b=B[0];return Math.hypot(a[0]-b[0],a[1]-b[1])<0.5?A.concat(B.slice(1)):A.concat(B);}
 function _d3rsRoadGeomOf(A,st,size,side,K){
@@ -83100,14 +83113,17 @@ return {B:B,lot:[lot[0],lot[1],Math.atan2(uD[1],uD[0]),hx,hz],a0:a0,s0:P(A.spur[
 function _d3rsRoadPlanOf(hf,ok,G,net,avoid,K){
 K=K||_D3_RS_ROAD;if(!G||!G.a0||!G.f)return null;
 var f=G.f,dx=f[0]-G.s0[0],dz=f[1]-G.s0[1],dl=Math.hypot(dx,dz)||1,hS=hf(f[0],f[1])+1,up=null,best=null,sd,SW={};for(var q in K.sw)SW[q]=K.sw[q];SW.W=G.W;if(G.rh)SW.rh=G.rh;
-for(sd=-1;sd<=1;sd+=2){var S=_d3rsSwitchOf(hf,ok,G.a0,G.s0,[dx/dl,dz/dl],hS,SW,avoid,sd);if(S){var hs=hf(S[S.length-1][0],S[S.length-1][1]);if(!best||hs<best.h-0.5||(hs<best.h+0.5&&S.length<best.S.length))best={S:S,h:hs};}}
+var TR=K.try||{g:[SW.g],wf:[1]},gi,wi;
+for(gi=0;gi<TR.g.length;gi++)for(wi=0;wi<TR.wf.length;wi++)for(sd=-1;sd<=1;sd+=2){var SV={};for(q in SW)SV[q]=SW[q];SV.g=TR.g[gi];SV.W=G.W*TR.wf[wi];
+var S=_d3rsSwitchOf(hf,ok,G.a0,G.s0,[dx/dl,dz/dl],hS,SV,avoid,sd);if(!S)continue;var sc=_d3rsSwitchScore(S,hf,hS,TR);if(!best||sc<best.sc)best={S:S,sc:sc,h:hf(S[S.length-1][0],S[S.length-1][1])};}
 if(best)up=best.S;
 var e0=up?up[up.length-1]:G.a0;
-if(!up||hf(e0[0],e0[1])>hS+3){var rest=_d3rsTrace(hf,e0,[f[0],f[1]],K.rest[0],{ok:ok,gmax:K.rest[1],cs:K.cs,margin:K.margin,avoid:avoid||[]}); if(!rest&&!up)return null;up=_d3rsJoin(up||[],rest||[]);}
+if(!up||hf(e0[0],e0[1])>hS+3){var rest=_d3rsTrace(hf,e0,[f[0],f[1]],K.rest[0],{ok:ok,gmax:K.rest[1],cs:K.cs,margin:K.margin,avoid:avoid||[],smooth:K.sm}); if(!rest&&!up)return null;up=_d3rsJoin(up||[],rest||[]);}
 var end=up[up.length-1],j=_d3rsNearestOf(net||[],end,K.reach),low=null;
-if(j&&j[2]>1.5){var hi=hf(end[0],end[1])>=hf(j[0],j[1]);low=_d3rsTrace(hf,hi?[end[0],end[1]]:[j[0],j[1]],hi?[j[0],j[1]]:[end[0],end[1]],K.lowG,{ok:ok,gmax:K.lowMax,cs:K.cs,margin:12});
+if(j&&j[2]>1.5){var hi=hf(end[0],end[1])>=hf(j[0],j[1]);low=_d3rsTrace(hf,hi?[end[0],end[1]]:[j[0],j[1]],hi?[j[0],j[1]]:[end[0],end[1]],K.lowG,{ok:ok,gmax:K.lowMax,cs:K.cs,margin:12,smooth:K.sm});
 if(low&&!hi)low=low.slice().reverse();}
-return {pts:_d3rsJoin(up,low),up:up.length,join:j?[j[0],j[1]]:null,lot:G.lot};
+var all=_d3rsJoin(up,low),k0=best?best.S.length:1;
+return {pts:_d3rsTidy(all,k0),up:up.length,join:j?[j[0],j[1]]:null,lot:G.lot};
 }
 function _d3rsGradeOf(P,hf,st){st=st||1;var m=0,i;for(i=1;i<P.length;i++){var a=P[i-1],b=P[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/st)),k,h0=hf(a[0],a[1]);
 for(k=1;k<=n;k++){var t=k/n,h=hf(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t);m=Math.max(m,Math.abs(h-h0)/(l/n));h0=h;}}return m;}
@@ -83132,14 +83148,24 @@ for(side=1;side>=-1&&!G;side-=2){var g=_d3rsRoadGeomOf(A,st,size,side),L=g.lot,r
 for(i=0;i<av.length&&clear;i++)if(_d3rsPolyD([L[0],L[1]],av[i])<r+1)clear=false;
 for(i=0;i<(R.blds||[]).length&&clear;i++){var hb=_d3rsBldHalf(R.blds[i].k);if(Math.hypot(R.blds[i].x-L[0],R.blds[i].z-L[1])<r+Math.hypot(hb[0],hb[1]))clear=false;}
 if(clear||side===-1)G=g;}
-_d3rsRoadDrop();var hf=(typeof _d3rsMemoH==='function')?_d3rsMemoH():_d3rsH,PL=_d3rsRoadPlanOf(hf,_d3rsRoadOkOf(),G,_d3rsRoadNet(),av);
+_d3rsRoadDrop();var hf=(typeof _d3rsMemoH==='function')?_d3rsMemoH(_d3rsBareH):_d3rsBareH,PL=_d3rsRoadPlanOf(hf,_d3rsRoadOkOf(),G,_d3rsRoadNet(),av);
 if(!PL||PL.pts.length<2){try{driftBldRoadSave();}catch(_s){}return {ok:false,why:'No way up could be found for a road'};}
 if(!_da.bldRoads)_da.bldRoads={off:[],on:[],wp:{},paths:[]};if(!_da.bldRoads.paths)_da.bldRoads.paths=[];
-_da.bldRoads.paths.push({pts:PL.pts.map(function(p){return [+(m.cx+p[0]/m.s).toFixed(2),+(m.cy+p[1]/m.s).toFixed(2)];}),rs:1});
+_da.bldRoads.paths.push({pts:PL.pts.map(function(p){return [+(m.cx+p[0]/m.s).toFixed(2),+(m.cy+p[1]/m.s).toFixed(2)];}),rs:_D3_RS_ROAD.ver});
 R.lot=PL.lot.map(function(v){return +v.toFixed(3);});R.foot=[+G.f[0].toFixed(2),+G.f[1].toFixed(2)];_d3rsPut(R);
 try{if(typeof driftBldRoadSave==='function')driftBldRoadSave();}catch(_s2){}
 return {ok:true,n:PL.pts.length,len:Math.round(_d3rsLen(PL.pts)),grade:+_d3rsGradeOf(PL.pts.slice(0,PL.up),hf,1).toFixed(3),join:!!PL.join};
 }
+function _d3rsRoadOld(){var P=(_da&&_da.bldRoads&&_da.bldRoads.paths)||[],i;for(i=0;i<P.length;i++)if(P[i]&&P[i].rs&&P[i].rs!==_D3_RS_ROAD.ver)return true;return false;}
+function _d3rsRoadRenew(){
+var R=_d3rsGet(),BR=_da&&_da.bldRoads;if(!R||!BR||!BR.paths||!_d3rsRoadOld()||(_D3&&_D3._noRsRoad))return false;
+var keep=BR.paths.slice(),r=_d3rsRoadLay(R);
+if(!r.ok){BR.paths=keep;try{driftBldRoadSave();}catch(_s){}return false;}
+return true;
+}
+function _d3rsRoadRenewSoon(){var D=_D3;if(D._rsRenewT)return;D._rsRenewT=1;
+var go=function(){if(typeof _d3buildBusy==='function'&&_d3buildBusy()){setTimeout(go,400);return;}D._rsRenewT=0;if(_d3rsRoadRenew()&&typeof _d3rsRebuild==='function')_d3rsRebuild();};
+setTimeout(go,0);}
 function _d3rsLotBuild(grp,R,ski){
 var T=window.THREE;if(!T||!R||!R.lot||(_D3&&_D3._noRsRoad))return 0;
 var K=_D3_RS_ROAD,cx=R.lot[0],cz=R.lot[1],ang=R.lot[2]||0,hx=R.lot[3]||K.lot[0],hz=R.lot[4]||K.lot[1],lv=null;
@@ -84936,6 +84962,7 @@ if(lv==null)lv=_d3rsHDrawn(R.bx,R.bz);
 var lg=new T.Group();_d3rsaBuild('skilodge',_d3rsBldFw(),lg);lg.position.set(R.bx,lv,R.bz);lg.rotation.y=-_d3rsBaseAng(R);lg.name='resortLodge';lg.userData.resort=1;grp.add(lg);
 _d3rsBldsDraw(grp,R);
 D._rsLotInfo=null;try{if(typeof _d3rsLotBuild==='function')_d3rsLotBuild(grp,R,ski);}catch(_lb){}
+if(typeof _d3rsRoadOld==='function'&&_d3rsRoadOld())_d3rsRoadRenewSoon();
 try{if(typeof _d3rsBanksBuild==='function')_d3rsBanksBuild(grp,R,ski);}catch(_bk){}
 var nst=_D3_RS_LIFE.stand[lite?0:1],nse=_D3_RS_LIFE.seat[lite?0:1],pS=_d3rsPerson('ski',ski),pH=ski?null:_d3rsPerson('hike',false),pC=_d3rsPerson('sit',ski);
 var sb=ski?pS:pH,cm=_d3rsVcolMat({r:0.7}),rm=_d3rsVcolMat({r:0.8});
