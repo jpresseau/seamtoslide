@@ -2025,6 +2025,8 @@ var out={v:1,app:'rcgaragemap'},i;
 for(i=0;i<KEYS.length;i++)if(a[KEYS[i]]!=null)out[KEYS[i]]=deep(a[KEYS[i]]);
 try{if(typeof driftCurrentWP==='function'){var _wp9=driftCurrentWP(_da.pattern);
 if(_wp9&&_wp9.length>3)out.wp=deep(_wp9);}}catch(_w9){}
+try{if(a.worldO&&isFinite(a.worldO.x)&&isFinite(a.worldO.y))out.worldO=JSON.parse(JSON.stringify(a.worldO));}catch(_o9){}
+try{if(typeof _d3rsGet==='function'){var _rs9=_d3rsGet();if(_rs9)out.resort=JSON.parse(JSON.stringify(_rs9));}}catch(_r9){}
 var txt=JSON.stringify(out),kb=Math.round(txt.length/1024);
 var done=function(){if(typeof showToast==='function')showToast('\ud83d\uddfa\ufe0f Map copied ('+kb+' KB) \u2014 paste it wherever you need it. No parts, photos or prices included.');};
 var fallback=function(){
@@ -2080,6 +2082,8 @@ try{if(typeof _segSig==='function')__LS.setItem('rcgDWPs_'+nid,_segSig(cl[nid].s
 try{if(o.biome!=null)__LS.setItem('rcgBiome_'+nid,''+(o.biome|0));}catch(_bi){}
 try{if(o.sceneDens!=null)__LS.setItem('rcgSceneDens_'+nid,''+o.sceneDens);}catch(_sd){}
 try{if(o.aircraft!=null)__LS.setItem('rcgAircraft_'+nid,o.aircraft?'1':'0');}catch(_ai){}
+try{if(o.worldO&&isFinite(o.worldO.x)&&isFinite(o.worldO.y))__LS.setItem('rcgWorldO_'+nid,JSON.stringify(o.worldO));}catch(_wo){}
+try{if(o.resort&&typeof o.resort==='object')__LS.setItem('rcgResort_'+nid,JSON.stringify(o.resort));}catch(_rs){}
 driftSetTrackMode(nid,'3d');
 }finally{_da.pattern=prev;
 _da._vPat=null;}
