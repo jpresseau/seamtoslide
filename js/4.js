@@ -83064,7 +83064,7 @@ return {ok:true,words:_d3rsAlpWords(_d3rsH(R.x,R.z),_d3rsH(R.bx,R.bz),F.s),laid:
 }
 var _D3_RS_ROAD={rest:[null,0.12],cs:2,margin:18,lowG:null,lowMax:0.1,sm:2,reach:190,lot:[4,2.6],toLot:10,gap:1,bay:[1.0,1.9],fill:[0.3,0.85],
 sw:{g:0.07,st:1.5,Wk:0.8,rh:2.2,flat:0.06,near:3,maxL:1200,back:6,pinMax:1.25,minLeg:3},
-ver:3,try:{g:[0.015,0.03],wf:[1,1.15,1.3,1.4,1.5,1.65,1.8],aim:0.10,cap:0.125,cross:5}};
+ver:4,try:{g:[0.015,0.03],wf:[1,1.15,1.3,1.4,1.5,1.65,1.8],aim:0.10,cap:0.125,cross:5}};
 function _d3rsSwitchOf(hf,ok,a,ax,d,hStop,K,av,sd){
 K=K||_D3_RS_ROAD.sw;av=av||[];var P=[[a[0],a[1]]],p=[a[0],a[1]],e=0.6,n=0,L=0,k0=0,atAx=0,k,nr=[-d[1],d[0]],lt=function(q){return (q[0]-ax[0])*nr[0]+(q[1]-ax[1])*nr[1];};
 var clear=function(q){if(!ok(q[0],q[1]))return false;for(var i=0;i<av.length;i++)if(_d3rsPolyD(q,av[i])<K.near)return false;return true;};
@@ -83116,6 +83116,13 @@ var f=G.f,dx=f[0]-G.s0[0],dz=f[1]-G.s0[1],dl=Math.hypot(dx,dz)||1,hS=hf(f[0],f[1
 var TR=K.try||{g:[SW.g],wf:[1]},gi,wi,ai,AV=(avoid&&avoid.length&&!(typeof _D3!=='undefined'&&_D3&&_D3._noRsCross))?[avoid,[]]:[avoid||[]];
 for(ai=0;ai<AV.length;ai++)for(gi=0;gi<TR.g.length;gi++)for(wi=0;wi<TR.wf.length;wi++)for(sd=-1;sd<=1;sd+=2){var SV={};for(q in SW)SV[q]=SW[q];SV.g=TR.g[gi];SV.W=G.W*TR.wf[wi];
 var S=_d3rsSwitchOf(hf,ok,G.a0,G.s0,[dx/dl,dz/dl],hS,SV,AV[ai],sd);if(!S)continue;var sc=_d3rsSwitchScore(S,hf,hS,TR)+(ai?(TR.cross||0):0);if(!best||sc<best.sc)best={S:S,sc:sc,h:hf(S[S.length-1][0],S[S.length-1][1]),cross:ai};}
+var hE=best?hf(best.S[best.S.length-1][0],best.S[best.S.length-1][1]):1e9,pre=null;
+if(hE>hS+3&&!(typeof _D3!=='undefined'&&_D3&&_D3._noRsThread)){
+pre=_d3rsTrace(hf,G.a0,G.s0,null,{ok:ok,gmax:K.rest[1],cs:1,margin:6,avoid:[],smooth:K.sm});
+if(pre&&pre.length>1){pre[0]=[G.a0[0],G.a0[1]];var a1=pre[pre.length-1],b2=null;
+for(ai=0;ai<AV.length;ai++)for(gi=0;gi<TR.g.length;gi++)for(wi=0;wi<TR.wf.length;wi++)for(sd=-1;sd<=1;sd+=2){var SV2={};for(q in SW)SV2[q]=SW[q];SV2.g=TR.g[gi];SV2.W=G.W*TR.wf[wi];
+var S2=_d3rsSwitchOf(hf,ok,a1,G.s0,[dx/dl,dz/dl],hS,SV2,AV[ai],sd);if(!S2)continue;var sc2=_d3rsSwitchScore(S2,hf,hS,TR)+(ai?(TR.cross||0):0);if(!b2||sc2<b2.sc)b2={S:S2,sc:sc2};}
+if(b2&&(!best||b2.sc<best.sc))best={S:_d3rsJoin(pre,b2.S),sc:b2.sc,thread:1};}}
 if(best)up=best.S;
 var e0=up?up[up.length-1]:G.a0;
 if(!up||hf(e0[0],e0[1])>hS+3){var rest=_d3rsTrace(hf,e0,[f[0],f[1]],K.rest[0],{ok:ok,gmax:K.rest[1],cs:K.cs,margin:K.margin,avoid:avoid||[],smooth:K.sm}); if(!rest&&!up)return null;up=_d3rsJoin(up||[],rest||[]);}
