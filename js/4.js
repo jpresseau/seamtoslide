@@ -85084,6 +85084,35 @@ try{if(typeof showToast==='function'&&d.open)showToast('⛷ '+(R.nm||'The resort
 try{if(typeof _d3rsPanelLit==='function')_d3rsPanelLit();}catch(_p){}
 return d;
 }
+var _D3_RS_ACRE=4046.8564;
+function _d3rsStatsOf(R,sv,hf,m){
+m=m||10;var o={top:null,base:null,vert:0,acres:0,lifts:0,trails:0,longest:null,share:[0,0,0]};if(!R||!hf)return o;
+var i,hi=-1e9,a=[0,0,0],tot=0;
+if(R.bx!=null)o.base=hf(R.bx,R.bz)*m;
+var Ls=R.lifts||[],Ts=R.trails||[];o.lifts=Ls.length;o.trails=Ts.length;
+for(i=0;i<Ls.length;i++){var L=Ls[i];hi=Math.max(hi,hf(L.a[0],L.a[1]),hf(L.b[0],L.b[1]));}
+for(i=0;i<Ts.length;i++){var T=Ts[i],P=T.pts;if(!P||P.length<2)continue;var r=(sv&&sv.trails&&sv.trails[i])||_d3rsRate(P,hf),len=_d3rsLen(P);
+hi=Math.max(hi,hf(P[0][0],P[0][1]));
+var area=len*_d3rsTrailHalf(T,r.cls)*2*m*m,k=(r.cls<=0)?0:((r.cls===1)?1:2);a[k]+=area;tot+=area;
+if(!o.longest||len*m>o.longest.m)o.longest={nm:T.nm||'Trail',m:len*m};}
+if(hi>-1e9)o.top=hi*m;if(o.top!=null&&o.base!=null)o.vert=Math.max(0,o.top-o.base);
+o.acres=tot/_D3_RS_ACRE;
+if(tot>0){for(i=0;i<3;i++)o.share[i]=Math.round(a[i]/tot*100);var d=100-o.share[0]-o.share[1]-o.share[2];if(d){var big=o.share.indexOf(Math.max.apply(null,o.share));o.share[big]+=d;}}
+return o;
+}
+function _d3rsFtM(mm){if(mm==null||!isFinite(mm))return '—';return Math.round(mm*3.28084).toLocaleString()+' ft <small>('+Math.round(mm).toLocaleString()+' m)</small>';}
+function _d3rsMiKm(mm){if(!(mm>0))return '—';var mi=mm/1609.344;return (mi<1?mi.toFixed(2):mi.toFixed(1))+' miles <small>('+(mm/1000).toFixed(1)+' km)</small>';}
+function _d3rsStatsHTML(R,sv){
+if(!R||!((R.lifts||[]).length||(R.trails||[]).length))return '';
+var S=_d3rsStatsOf(R,sv,_d3rsH,(typeof WORLD_M!=='undefined'&&WORLD_M>0)?WORLD_M:10),C=_D3_RS_CLS;
+var t=function(icon,lbl,val,k){return '<div class="d3-rsmst"'+(k?' data-rsst="'+k+'"':'')+'><i>'+icon+'</i><small>'+lbl+'</small><b>'+val+'</b></div>';};
+var b='<div class="d3-rsmstats">'+t('🏔','Highest elevation',_d3rsFtM(S.top),'top')+t('⛰','Base elevation',_d3rsFtM(S.base),'base')+
+t('🎿','Skiable terrain',Math.round(S.acres).toLocaleString()+' acres','acres')+t('🚡','Lifts',S.lifts,'lifts')+t('⛷','Trails',S.trails,'trails')+
+t('📏','Longest run',S.longest?_d3rsMiKm(S.longest.m)+'<small>'+_d3rsEsc(S.longest.nm)+'</small>':'—','longest')+
+t('<span style="color:#2e9d46">'+C[0].sym+'</span>','Beginner terrain',S.share[0]+'%','beg')+t('<span style="color:#3b7be6">'+C[1].sym+'</span>','Intermediate terrain',S.share[1]+'%','int')+
+t('<span>'+C[2].sym+'</span>','Advanced terrain',S.share[2]+'%','adv')+t('↕','Vertical',_d3rsFtM(S.vert),'vert')+'</div>';
+return _d3rsBlk('Mountain statistics',b,' data-rsstats');
+}
 var _D3_RS_PANEL='d3ResortPanel';
 function _d3rsMoney(n){n=Math.round(n||0);return (n<0?'−$':'$')+Math.abs(n).toLocaleString();}
 function _d3rsSay(s){try{if(typeof showToast==='function')showToast(s);}catch(_t){}}
@@ -85134,6 +85163,7 @@ _d3rsTile('Bank',_d3rsMoney(R.bank))+(pay>0?_d3rsTile('Earned to pay out',_d3rsM
 '<div class="d3-rstile" title="What people say of it: '+Math.round(R.rep||0)+'/100"><small>Reputation</small><b><span class="d3-rsstars">'+st+'</span> '+stars.toFixed(1)+'</b></div>'+
 (sv.vertM?_d3rsTile('Vertical',sv.vertM+' m'):'')+'</div>';
 h+=_d3rsBlk('',b);
+h+=_d3rsStatsHTML(R,sv);
 if(last){b='<div class="d3-rsday">'+(last.open?'':'<div class="d3-rshead">Closed</div>');
 if(last.open)b+='<div class="d3-rskv">'+_d3rsKv(last.season==='Winter'?'Skiers':'Visitors',last.g.toLocaleString()+' at '+_d3rsMoney(last.price*(S.price||1)))+_d3rsKv('Tickets',_d3rsMoney(last.tix))+_d3rsKv('Food',_d3rsMoney(last.food))+
 (last.shops?_d3rsKv('Shops',_d3rsMoney(last.shops)):'')+(last.drinks?_d3rsKv('Drinks',_d3rsMoney(last.drinks)):'')+(last.rooms?_d3rsKv('Rooms',_d3rsMoney(last.rooms)):'')+
@@ -85250,6 +85280,12 @@ function driftResortLabel(){var R=null;try{R=_d3rsGet();}catch(_g){}return R?((R
 var _D3_RS_CSS=(function(P){return [
 P+' .d3-rsblk{break-inside:avoid;margin:0 0 10px}',P+' .d3-rsblk[data-rslong]{break-inside:auto}',P+' .d3-rsblk>.trk-mapsec:first-child{margin-top:2px}',
 P+' .d3-rsstat{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}',
+P+' .d3-rsmstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}',
+P+' .d3-rsmst{background:#1b2233;border:1px solid #2c3550;border-radius:10px;padding:6px 8px;text-align:center;min-width:0}',
+P+' .d3-rsmst i{display:block;font-style:normal;font-size:18px;line-height:22px;color:#cfe0ff}',
+P+' .d3-rsmst small{display:block;font:700 9.5px system-ui;letter-spacing:.05em;text-transform:uppercase;color:#7fa6e8}',
+P+' .d3-rsmst b{display:block;font:700 12.5px system-ui;color:#eef4ff;margin-top:2px;font-variant-numeric:tabular-nums}',
+P+' .d3-rsmst b small{display:block;font:600 10.5px system-ui;letter-spacing:0;text-transform:none;color:#9fb3d6}',
 P+' .d3-rstile{background:#1b2233;border:1px solid #2c3550;border-radius:10px;padding:6px 8px;min-width:0}',
 P+' .d3-rstile small{display:block;font:700 10px system-ui;letter-spacing:.04em;text-transform:uppercase;color:#8ea3c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
 P+' .d3-rstile b{display:block;font:800 13.5px system-ui;color:#eef4ff;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}',
