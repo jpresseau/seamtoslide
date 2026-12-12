@@ -7,8 +7,9 @@
 (function(){
 var TB=(window._D3_TERR=window._D3_TERR||{});
 var _ALP=window._D3_ALP={sv:-0.5,front:1.47,back:0.47,wide:0.58,top:110,lv:62,shelf:[0,0.33,0.20,0.10,0.12],spur:[0.1,0.38,0.8,0.8],spurW:0.16,rs:0.56,span:240,foot:0.9,apron:[0.45,0.1],
-peaks:[[0,-0.5,1],[-0.37,-0.53,0.8],[0.36,-0.57,0.74],[-0.3,-0.8,0.66],[0.3,-0.78,0.6],[-0.48,-0.12,0.56],[0.47,-0.2,0.5]],aretes:[[0,1,0.18],[0,2,0.18],[1,3,0.25],[2,4,0.25],[1,5,0.2],[2,6,0.2]],
-sg:[1.2,1.45],ski:[0.2,0.44,-0.55,-0.47]};
+peaks:[[0,-0.5,1],[-0.37,-0.53,0.8],[0.36,-0.57,0.74],[-0.3,-0.8,0.66],[0.3,-0.78,0.6],[-0.48,-0.12,0.8],[0.47,-0.2,0.76],[-0.42,0.3,0.82],[-0.36,0.52,0.76],[-0.12,0.64,0.72],[0.46,0.12,0.8]],aretes:[[0,1,0.18],[0,2,0.18],[1,3,0.25],[2,4,0.25],[1,5,0.2],[2,6,0.2],[5,7,0.12],[7,8,0.14],[8,9,0.12],[6,10,0.12]],
+sg:[1.2,1.45],ski:[0.2,0.44,-0.55,-0.47],
+ring:7,bowl:[0.36,0.26,3,0.15,2.2,1.3]};
 function _alpStruct(A,u,v,h){
 if(window._D3_ALP_PLAIN)return h;
 var au=Math.abs(u),sk=A.ski,band=_sm((au-sk[0])/(sk[1]-sk[0])),back=1-_sm((v-sk[2])/(sk[3]-sk[2]));
@@ -16,14 +17,31 @@ var w=Math.max(band,back)*(1-_sm((v+0.05)/0.3));
 var dz=v-A.sv,rf=Math.sqrt(u*u/(A.foot*A.foot)+dz*dz/((dz>0?A.front:A.back)*(dz>0?A.front:A.back)));
 w*=1-_sm((rf-0.78)/0.2);if(w<=0)return h;
 var P=A.peaks,G=A.span*0.5,top=A.top,k,s=0,best=0;
-for(k=1;k<P.length;k++){var d=Math.hypot(u-P[k][0],v-P[k][1]),c=P[k][2]*top-d*G*A.sg[0]*(1+0.12*(_vn(u*9+k*7,v*9-k*5,60+k)-0.5));if(c>best)best=c;}
-for(k=0;k<A.aretes.length;k++){var a=P[A.aretes[k][0]],b=P[A.aretes[k][1]],ex=b[0]-a[0],ez=b[1]-a[1],el=ex*ex+ez*ez,t=Math.max(0,Math.min(1,((u-a[0])*ex+(v-a[1])*ez)/el));
+for(k=1;k<(A.ring||P.length);k++){var d=Math.hypot(u-P[k][0],v-P[k][1]),c=P[k][2]*top-d*G*A.sg[0]*(1+0.12*(_vn(u*9+k*7,v*9-k*5,60+k)-0.5));if(c>best)best=c;}
+for(k=0;k<A.aretes.length;k++){if(A.ring&&A.aretes[k][1]>=A.ring)continue;var a=P[A.aretes[k][0]],b=P[A.aretes[k][1]],ex=b[0]-a[0],ez=b[1]-a[1],el=ex*ex+ez*ez,t=Math.max(0,Math.min(1,((u-a[0])*ex+(v-a[1])*ez)/el));
 var px=a[0]+ex*t-u,pz=a[1]+ez*t-v,pd=Math.sqrt(px*px+pz*pz),ha=a[2]*top,hb=b[2]*top,crest=ha+(hb-ha)*t-A.aretes[k][2]*Math.min(ha,hb)*Math.sin(Math.PI*t)*(1+0.5*(_vn(t*6+k*3,k,70)-0.5));
 var r=crest-pd*G*A.sg[1];if(r>best)best=r;}
 if(best>h)h+=(best-h)*w;
 var th=Math.atan2(u,dz)+0.35*(_vn(u*3+11,v*3+13,47)-0.5),rr=Math.sqrt(u*u/(A.wide*A.wide)+dz*dz/((dz>0?A.front:A.back)*(dz>0?A.front:A.back)));
 var n1=_vn(th*5.5+31,rr*2.2+37,41),n2=_vn(th*11+53,rr*3.6+59,43),g=Math.pow(Math.max(0,1-Math.abs(2*n1-1)),4)+0.5*Math.pow(Math.max(0,1-Math.abs(2*n2-1)),5);
 h-=g*7*w*_sm((rr-0.12)/0.3)*Math.max(0,1-rr);
+return h;
+}
+function _alpBowl(A,u,v,h){
+if(window._D3_ALP_PLAIN||!A.ring)return h;
+var S=A.spur,sx=S[2]-S[0],sz=S[3]-S[1],t=Math.max(0,Math.min(1,((u-S[0])*sx+(v-S[1])*sz)/(sx*sx+sz*sz))),pd=Math.hypot(S[0]+sx*t-u,S[1]+sz*t-v);
+var gap=_sm((pd-A.spurW*1.15)/(A.spurW*0.8));if(gap<=0)return h;
+var dz=v-A.sv,rf=Math.sqrt(u*u/(A.foot*A.foot)+dz*dz/((dz>0?A.front:A.back)*(dz>0?A.front:A.back))),qu=u-A.shelf[0],qv=v-A.shelf[1],ql=Math.hypot(qu,qv)||1,ft=(rf<1)?_alpFootT(A,u,v-A.sv,qu/ql,qv/ql):0,env=ft*A.span*0.5*(A.bowl[4]||2.2);
+var B=A.bowl,bu=(u-A.shelf[0])/B[0],bv=(v-A.shelf[1])/((v>A.shelf[1])?B[1]:B[0]),eb=Math.sqrt(bu*bu+bv*bv);
+var sk=A.ski,band=_sm((Math.abs(u)-sk[0])/(sk[1]-sk[0])),ski=1-(1-band)*(1-_sm((v-0.22)/0.08));
+var fl=A.lv-B[2]*eb*eb,fw=(1-_sm((eb-0.95)/B[3]))*gap*ski;if(fl>h)h+=(fl-h)*fw;
+var P=A.peaks,G=A.span*0.5,top=A.top,k,best=0;
+for(k=A.ring;k<P.length;k++){var d=Math.hypot(u-P[k][0],v-P[k][1]),c=P[k][2]*top-d*G*A.sg[0]*(1+0.12*(_vn(u*9+k*7,v*9-k*5,60+k)-0.5));if(c>best)best=c;}
+for(k=0;k<A.aretes.length;k++){if(A.aretes[k][1]<A.ring)continue;var a=P[A.aretes[k][0]],b=P[A.aretes[k][1]],ex=b[0]-a[0],ez=b[1]-a[1],el=ex*ex+ez*ez,tt=Math.max(0,Math.min(1,((u-a[0])*ex+(v-a[1])*ez)/el));
+var px=a[0]+ex*tt-u,pz=a[1]+ez*tt-v,pe=Math.sqrt(px*px+pz*pz),ha=a[2]*top,hb=b[2]*top,crest=ha+(hb-ha)*tt-A.aretes[k][2]*Math.min(ha,hb)*Math.sin(Math.PI*tt)*(1+0.5*(_vn(tt*6+k*3,k,70)-0.5));
+var r=crest-pe*G*A.sg[1];if(r>best)best=r;}
+best=Math.min(best,env,A.lv*(1-t)+Math.max(0,pd-A.spurW*1.15)*A.span*0.5*(A.bowl[5]||1.3));
+var w=ski;if(best>h)h+=(best-h)*w;
 return h;
 }
 function _alpFootT(A,su,sz,cu,cv){var k,F,a,b,c,d,t;for(k=0;k<2;k++){F=k?A.back:A.front;
@@ -206,7 +224,7 @@ if(L>0&&dl<L){g=Math.max(apk[0],A.lv/(A.span*0.5*Math.max(0.05,L-apk[1]*0.5))),r
 drop=A.span*0.5*g*(dl<ro?dl*dl/(2*ro):dl-ro*0.5);
 ap=A.lv-drop;}}
 if(ap>=0&&ap>h)h=ap;
-h=_alpStruct(A,u,v,Math.max(0,h));
+h=_alpBowl(A,u,v,_alpStruct(A,u,v,Math.max(0,h)));
 var sx=A.spur[2]-A.spur[0],sz=A.spur[3]-A.spur[1],sl=sx*sx+sz*sz,t=Math.max(0,Math.min(1,((u-A.spur[0])*sx+(v-A.spur[1])*sz)/sl));
 var px=A.spur[0]+sx*t-u,pz=A.spur[1]+sz*t-v,pd=Math.sqrt(px*px+pz*pz),sw=1-_sm((pd-A.spurW)/A.spurW);
 h=h+Math.max(0,(A.lv*(1-t)-h)*sw-pd*6);
