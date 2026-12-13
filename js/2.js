@@ -2822,7 +2822,7 @@ if(best>=0&&bd<170){v.splice(best+1,0,[Math.round(xy.x),Math.round(xy.y)]);_da._
 }
 function driftLakeMove(e){if(_da._dockDrag){var xyd=driftSvgXY(e);if(xyd){_da.lakeDock=driftLakeRimNearest(xyd);driftRenderScene();driftLakeRenderHandles();}if(e.preventDefault)e.preventDefault();return;}if(_da._lakeMoving){var _mx=driftSvgXY(e);if(_mx&&_da._lakeMoveLast&&_da.lake){var _ddx=_mx.x-_da._lakeMoveLast.x,_ddy=_mx.y-_da._lakeMoveLast.y,_mi;for(_mi=0;_mi<_da.lake.length;_mi++){var _p=_da.lake[_mi];if(_p.x!=null){_p.x=Math.round(_p.x+_ddx);_p.y=Math.round(_p.y+_ddy);}else{_p[0]=Math.round(_p[0]+_ddx);_p[1]=Math.round(_p[1]+_ddy);}}_da._lakeMoveLast={x:_mx.x,y:_mx.y};if(_da.view3d){if(_D3)_D3._rMoved=true;if(_D3&&_D3.lakeHandles&&_D3._lakeM){var _LM=_D3._lakeM,_hi2;for(_hi2=0;_hi2<_D3.lakeHandles.length;_hi2++){var _h2=_D3.lakeHandles[_hi2],_lp2=_da.lake[_hi2];if(_h2&&_lp2){var _hx2=(_lp2.x!=null?_lp2.x:_lp2[0]),_hy2=(_lp2.y!=null?_lp2.y:_lp2[1]),_wx2=(_hx2-_LM.cx)*_LM.s,_wz2=(_hy2-_LM.cy)*_LM.s;if(_h2.d)_h2.d.position.set(_wx2,_h2.d.position.y,_wz2);if(_h2.r)_h2.r.position.set(_wx2,_h2.r.position.y,_wz2);}}_D3._rDragging=true;}try{if(typeof _d3wpShow==='function')_d3wpShow(driftLakeIsSalt()?'ocean':'lake',_da.lake);}catch(_wp){} }else{driftRenderScene();driftLakeRenderHandles();}}if(e.preventDefault)e.preventDefault();return;}if(_da._ldrag==null)return;var xy=driftSvgXY(e);if(!xy)return;var b=_da.lake[_da._ldrag];if(b){if(b.x!=null){b.x=Math.round(xy.x);b.y=Math.round(xy.y);}else{b[0]=Math.round(xy.x);b[1]=Math.round(xy.y);}if(_da.view3d){if(_D3)_D3._rMoved=true;var _hm=_D3&&_D3.lakeHandles&&_D3.lakeHandles[_da._ldrag],_M=_D3&&_D3._lakeM;_D3._rDragging=false;if(_hm&&_M){try{var _wx=(xy.x-_M.cx)*_M.s,_wz=(xy.y-_M.cy)*_M.s;if(_hm.d)_hm.d.position.set(_wx,_hm.d.position.y,_wz);if(_hm.r)_hm.r.position.set(_wx,_hm.r.position.y,_wz);_D3._rDragging=true;}catch(_e){_D3._rDragging=false;}}try{if(typeof _d3wpShow==='function')_d3wpShow(driftLakeIsSalt()?'ocean':'lake',_da.lake);}catch(_wp){} }else{driftRenderScene();driftLakeRenderHandles();}}e.preventDefault();}
 function driftLakeUp(e){if(_da._dockDrag){_da._dockDrag=false;driftLakeDockSave();return;}if(_da._lakeMoving){_da._lakeMoving=false;_da._lakeMoveLast=null;driftLakeSave();if(_D3)_D3._rDragging=false;if(_da.view3d&&typeof _d3build==='function'){(typeof _d3buildSoon==='function'?_d3buildSoon:_d3build)();if(typeof _d3mapSig==='function')_D3._sig=_d3mapSig();}return;}if(_da._ldrag==null)return;_da._ldrag=null;driftLakeSave();if(_D3)_D3._rDragging=false;if(_da.view3d&&typeof _d3build==='function'){(typeof _d3buildSoon==='function'?_d3buildSoon:_d3build)();if(typeof _d3mapSig==='function')_D3._sig=_d3mapSig();}}
-var _DRIFT_SHORE={seg:12,hit:40};
+var _DRIFT_SHORE={seg:12,hit:40,px:24};
 function driftLakeShoreTol(){var bw=(typeof driftVillageBW==='function')?driftVillageBW():(_da.vbw||660);return ((typeof driftRiverWidth==='function')?driftRiverWidth(bw):40)*0.8+10;}
 function driftLakeXY(e){
 try{if(_da.view3d&&typeof _D3!=='undefined'&&_D3&&_D3.cam&&window.THREE&&typeof _d3map==='function'){var T=window.THREE,cv=document.getElementById('trk3d'),r=cv&&cv.getBoundingClientRect(),m=_d3map();
@@ -2847,8 +2847,17 @@ function driftLakeDbl(e){
 if(!_da.lmode||_da._lakeMove)return;var xy=driftLakeXY(e);if(!xy)return;var v=_da.lake;if(!v||v.length<3)return;
 var pi=driftLakeDotAt(e,xy,_DRIFT_SHORE.hit);
 if(pi>=0){if(v.length<=3)return;v.splice(pi,1);}
-else{var S=driftLakeShoreAt(xy,driftLakeShoreTol());if(!S)return;var arr=!(v[0]&&v[0].x!=null),nx=Math.round(S.x),ny=Math.round(S.y);v.splice(S.i+1,0,arr?[nx,ny]:{x:nx,y:ny});}
-driftLakeSave();driftRenderScene();driftLakeRenderHandles();if(_da.view3d&&typeof _d3build==='function')_d3build();if(e.preventDefault)e.preventDefault();
+else{var S=driftLakeShoreAt(xy,Math.max(driftLakeShoreTol(),driftLakePxTol(e,_DRIFT_SHORE.px)));if(!S)return;var arr=!(v[0]&&v[0].x!=null),nx=Math.round(S.x),ny=Math.round(S.y);v.splice(S.i+1,0,arr?[nx,ny]:{x:nx,y:ny});}
+driftLakeSave();driftRenderScene();driftLakeRenderHandles();driftLakeHandlesNow();if(_da.view3d&&typeof _d3build==='function')_d3build();if(e.preventDefault)e.preventDefault();
+}
+function driftLakeHandlesNow(){
+try{if(!_da.view3d||typeof _d3lakeHandles3D!=='function'||typeof _D3==='undefined'||!_D3)return false;var H=_D3.lakeHandles||[],par=null,i;
+for(i=0;i<H.length;i++){var h=H[i];if(!h)continue;[h.d,h.r].forEach(function(o){if(!o)return;if(!par&&o.parent)par=o.parent;if(o.parent)o.parent.remove(o);if(o.geometry)o.geometry.dispose();});}
+if(!par)return false;_d3lakeHandles3D(par,_D3._lakeM||_d3map());return true;}catch(_h){return false;}
+}
+function driftLakePxTol(e,px){
+if(!_da.view3d||!(px>0))return 0;var a=driftLakeXY(e),b=driftLakeXY({clientX:e.clientX+px,clientY:e.clientY}),c=driftLakeXY({clientX:e.clientX,clientY:e.clientY+px});
+return a?Math.max(b?Math.hypot(a.x-b.x,a.y-b.y):0,c?Math.hypot(a.x-c.x,a.y-c.y):0):0;
 }
 function driftLakeDelete(){_da._lakeMove=false;_da._lakeMoving=false;
 var _want9=driftLakeKindWant();
