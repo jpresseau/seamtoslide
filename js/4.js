@@ -37022,7 +37022,7 @@ if(iOS||/Android|Mobile/.test(ua))t=(lg<=850||sh<=480)?0:1;
 else if(touch&&!mac&&lg<=1400&&sh<=900)t=1;
 else if((window.innerWidth||1200)<=820)t=1;
 }catch(_te2){}
-try{if(typeof _d3gpuTier==='function')t=_d3gpuTier(t);}catch(_gw){}
+try{if(typeof _d3gpuTier==='function'){_D3._devTierAsk=(t===2&&typeof _d3gpuWeakOf==='function'&&_d3gpuWeakOf(_d3gpuName()));t=_d3gpuTier(t);}}catch(_gw){}
 return (_D3._devTier=t);
 }
 function _d3tier(){
@@ -37438,8 +37438,9 @@ if(gl){var x=gl.getExtension('WEBGL_debug_renderer_info');s=String(gl.getParamet
 return (D._gpuName=s);
 }
 function _d3gpuHarness(){try{if(navigator.webdriver)return true;}catch(_w){}return /SwiftShader|llvmpipe/i.test(_d3gpuName());}
+function _d3gpuPicked(){if(_D3&&_D3._noGpuChoice)return false;var ov=null;try{ov=__LS.getItem('rcg_d3tier');}catch(_o){}return ov==='2';}
 function _d3gpuTier(t){
-if(t!==2||(_D3&&_D3._noGpuWeak))return t;
+if(t!==2||(_D3&&_D3._noGpuWeak)||_d3gpuPicked())return t;
 try{if(__LS.getItem('rcg_d3slow')==='1')return 1;}catch(_l){}
 return _d3gpuWeakOf(_d3gpuName())?1:t;
 }
@@ -56896,7 +56897,7 @@ var _qb=d.querySelector('#d3Qual');if(_qb){_qb.onclick=drift3DQual;drift3DQualUI
 function _d3qualSet(nx){
 try{if(nx==null)__LS.removeItem('rcg_d3tier');else __LS.setItem('rcg_d3tier',nx);}catch(_qe2){}
 try{__LS.removeItem('rcgGfxBoot');}catch(_qe3){}
-_D3._tier=null;drift3DQualUI();_d3qualApply();
+_D3._tier=null;if(_D3._devTierAsk)_D3._devTier=null;drift3DQualUI();_d3qualApply();
 try{if(typeof showToast==='function'){
 var _msg='⚡ Graphics: '+_d3qualName()+(nx==null?' (picked by device)':'');
 if(_d3qual().aa&&_D3._aaOn===false)_msg+=' — refresh for antialiasing';
