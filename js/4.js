@@ -40541,12 +40541,16 @@ var D=_D3,T=window.THREE;if(!IM||!T||!H)return null;
 var cam=D.cam,on=!D._noPoolLod&&cam&&cam.isOrthographicCamera&&cam.zoom>0&&D.ren&&!(D.drive&&D.drive.on)&&!((typeof _d3focus==='function')&&_d3focus().mode!=='map');
 var ppu=on?D.ren.domElement.height/((cam.top-cam.bottom)/cam.zoom):0,made=0,n1=0,n2=0,n3=0,i,hd=!!on&&!D._noPoolHide&&!keep,nh=0;
 var dt=!!on&&!keep&&!D._noDotPool&&typeof _d3dotOk==='function',ndot=0;
+var pc=(!on&&!D._noPoolLod&&!D._noPoolLodPersp&&D.ren&&typeof _d3camNow==='function')?_d3camNow():null;if(!(pc&&pc.isPerspectiveCamera&&pc.fov>0))pc=null;
+var fpx=pc?D.ren.domElement.height/(2*Math.tan(pc.fov*Math.PI/360)):0,cp=pc?pc.getWorldPosition(_D3_POOL_V0):null;
 var K=H.K;
-if(K&&!D._noPoolLodKeep&&K.IM===IM&&K.n===IM.length&&K.on===!!on&&K.ppu===ppu&&K.made===0&&K.tiny===!!D._noPoolLodTiny&&K.hide===hd&&K.dot===dt)return 1;
+if(!pc&&K&&!K.pc&&!D._noPoolLodKeep&&K.IM===IM&&K.n===IM.length&&K.on===!!on&&K.ppu===ppu&&K.made===0&&K.tiny===!!D._noPoolLodTiny&&K.hide===hd&&K.dot===dt)return 1;
 for(i=0;i<IM.length;i++){var im=IM[i],u=im.userData,base=u._lod0||im.geometry;
 if(!u._lod0){if(!base.userData||!(base.userData._rs>0)||!base.boundingSphere){u._lod0=base;u._lodNo=1;}else u._lod0=base;}
 var lv=0,px=Infinity;
 if(on&&!u._lodNo){px=2*base.userData._rs*(u._sm||1)*ppu;lv=_d3poolLodLevel(finer>1?px*finer:px,_D3_POOL_LOD);if(lv>2&&D._noPoolLodTiny)lv=2;}
+else if(pc&&!u._lodNo&&base.boundingSphere&&u._any!==false){var near=_d3poolNearOf(im,base.boundingSphere,cp,pc.near);
+px=Infinity;if(near>0){px=2*base.userData._rs*(u._sm||1)*fpx/near;lv=_d3poolLodLevel(finer>1?px*finer:px,_D3_POOL_LOD);if(lv>2&&D._noPoolLodTiny)lv=2;}}
 var tiny=hd&&px<_D3_POOL_HIDE_PX;if(tiny!==!!u._tinyHid){u._tinyHid=tiny?1:0;im.visible=u._any!==false&&!tiny&&!u._dot;}if(tiny&&u._any!==false)nh++;
 if(lv>0){var L=u._lods||(u._lods=[]);
 while(lv>0&&L[lv]===null)lv--;
@@ -40555,12 +40559,16 @@ if(lv>0&&!L[lv]){var d=lv-1;while(d>0&&!L[d])d--;lv=d;}}
 var g=lv>0?u._lods[lv]:base;if(im.geometry!==g)im.geometry=g;
 var dot=dt&&lv===3&&!tiny&&_d3dotOk(im);if(dot!==!!u._dot){u._dot=dot?1:0;im.visible=u._any!==false&&!tiny&&!dot;}if(dot)ndot++;
 if(lv===1)n1++;else if(lv===2)n2++;else if(lv===3)n3++;}
-H.K={IM:IM,n:IM.length,on:!!on,ppu:ppu,made:made,tiny:!!D._noPoolLodTiny,hide:hd,dot:dt};
-var A={on:!!on,pools:IM.length,lod1:n1,lod2:n2,lod3:n3,hid:nh,made:made};if(keep)A.keep=1;else if(dt)A.dots=ndot;return A;
+H.K={IM:IM,n:IM.length,on:!!on,ppu:ppu,made:made,tiny:!!D._noPoolLodTiny,hide:hd,dot:dt,pc:!!pc};
+var A={on:!!(on||pc),pools:IM.length,lod1:n1,lod2:n2,lod3:n3,hid:nh,made:made};if(pc)A.persp=1;if(keep)A.keep=1;else if(dt)A.dots=ndot;return A;
 }
+var _D3_POOL_V0=null;try{_D3_POOL_V0=new window.THREE.Vector3();}catch(_v0){}
+function _d3poolNearOf(im,bs,cp,nr){var e=im.matrixWorld.elements,c=bs.center,x=e[0]*c.x+e[4]*c.y+e[8]*c.z+e[12],y=e[1]*c.x+e[5]*c.y+e[9]*c.z+e[13],z=e[2]*c.x+e[6]*c.y+e[10]*c.z+e[14];
+var sc=Math.sqrt(Math.max(e[0]*e[0]+e[1]*e[1]+e[2]*e[2],e[4]*e[4]+e[5]*e[5]+e[6]*e[6],e[8]*e[8]+e[9]*e[9]+e[10]*e[10]));
+return Math.max(nr>0?nr:0.01,Math.hypot(x-cp.x,y-cp.y,z-cp.z)-bs.radius*sc);}
 function _d3poolLodLine(P,who){
 if(!P||!P.on)return '';var L=_D3_POOL_LOD;
-return '  '+(who||'the crowd’s pools')+' drawn at their size: '+P.pools+' - '+(P.pools-P.lod1-P.lod2-P.lod3)+' whole, from a copy '+P.lod1+' under '+L[0].px+' px, '+P.lod2
+return '  '+(who||'the crowd’s pools')+' drawn at their size'+(P.persp?' (a perspective view, each at its nearest)':'')+': '+P.pools+' - '+(P.pools-P.lod1-P.lod2-P.lod3)+' whole, from a copy '+P.lod1+' under '+L[0].px+' px, '+P.lod2
 +' under '+L[1].px+', '+P.lod3+' under '+L[2].px+(P.keep?'':'; '+(P.hid|0)+' with something in them under '+_D3_POOL_HIDE_PX+' px, not drawn'+((P.dots|0)?'; '+P.dots+' of those under '+L[2].px+' drawn as specks of one mesh':''));
 }
 function _d3poolLodDrop(){var D=_D3;((D&&D._crowdIM)||[]).forEach(_d3poolLodBack);}
