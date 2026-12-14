@@ -29045,15 +29045,18 @@ if(((b.gate===1||b.gate===-1)?b.gate:0)===want)return;try{if(typeof driftPush===
 if(want)b.gate=want;else delete b.gate;
 if(typeof driftVillageSave==='function')driftVillageSave(true);if(typeof driftVillageRender==='function')driftVillageRender();if(typeof _d3build==='function')_d3build();}catch(e){}}
 function _d3gateNote(b){
-var N=(typeof _da!=='undefined'&&_da)?_da._roadNet:null,nd=null,k;if(!b||!N||!N.nodes)return '';
-for(k=0;k<N.nodes.length;k++)if(N.nodes[k]&&N.nodes[k].id===b.id){nd=N.nodes[k];break;}
+var N=(typeof _da!=='undefined'&&_da)?_da._roadNet:null,nd=null,k,ki=-1;if(!b||!N||!N.nodes)return '';
+for(k=0;k<N.nodes.length;k++)if(N.nodes[k]&&N.nodes[k].id===b.id){nd=N.nodes[k];ki=k;break;}
 if(!nd||b.gate===-1)return '';
-if(b.gate===1)return nd.priv?'':(nd.block?'Not laid: it is part of a block':'Not laid: no road to reach');
+var blk=!!nd.block||N.nodes.some(function(o){return !!(o&&o.block&&o.block.members&&o.block.members.indexOf(ki)>=0);});
+if(b.gate===1)return nd.priv?(_d3gateLaid(b.id)?'':'Not laid: its driveway is too short for a gate'):(blk?'Not laid: it is part of a block':'Not laid: no road to reach');
 if(typeof _driftShoreIsHome!=='function'||!_driftShoreIsHome(b))return '';
-if(nd.priv)return 'Auto: on \u2014 a home on the shore';
-if(nd.shore)return nd.block?'Auto: off \u2014 it is part of a block':'Auto: off \u2014 no road to reach';
+if(nd.priv)return _d3gateLaid(b.id)?'Auto: on \u2014 a home on the shore':'Auto: on \u2014 but its driveway is too short for a gate';
+if(nd.shore)return blk?'Auto: off \u2014 it is part of a block':'Auto: off \u2014 no road to reach';
 return _d3gateWater(nd)?'Auto: off \u2014 a building stands between it and the water':'Auto: off \u2014 not on the shore';
 }
+function _d3gateLaid(id){var D=(typeof _D3!=='undefined')?_D3:null,G=D&&D.gates;if(!D||D._noGates||!Array.isArray(G)||D._gateN==null)return true;
+for(var k=0;k<G.length;k++)if(G[k]&&G[k].id===id)return true;return false;}
 function _d3gateWater(nd){try{var S=_driftShoreNear(nd.box,_driftShoreWaters());
 return !!(S&&S.d<=_DRIFT_SHOREHOME.reach*_driftRoadHalfMap(driftVillageBW())*2);}catch(_w){return false;}}
 function _d3ctxChips(d,id,cap,labels,at,cur,pick,bs){

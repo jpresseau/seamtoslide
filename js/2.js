@@ -7271,6 +7271,10 @@ return V;
 var _DRIFT_SHOREHOME={reach:12,drive:4,wet:4,tol:2.36,seg:6};
 function _driftShoreOn(){return !(typeof _D3!=='undefined'&&_D3&&_D3._noShoreDrive);}
 function _driftShoreKeep(){return !(typeof _D3!=='undefined'&&_D3&&_D3._noShoreKeep);}
+function _driftShoreApartOn(){return _driftShoreKeep()&&!(typeof _D3!=='undefined'&&_D3&&_D3._noShoreApart);}
+function _driftShoreApart(pairs,SH,inBlk){
+return (pairs||[]).filter(function(p){return !((SH[p.a]||SH[p.b])&&!(inBlk&&(inBlk(p.a)||inBlk(p.b))));});
+}
 function _driftShoreWant(b){var g=b&&b.gate;return g===1?1:(g===-1?-1:0);}
 function _driftShoreWaters(){
 if(typeof _da==='undefined'||!_da)return [];
@@ -7338,6 +7342,39 @@ function _driftShoreCrossed(F,A,B){
 for(var k=0;k<(F?F.length:0);k++)if(F[k]&&_driftRoadSegHits(F[k],A,B,0))return true;
 return false;
 }
+function _driftShoreWayIn(B,from,P,max,step,boxes,skip,bad){
+var f,i,k,s,st=Math.max(step,1e-6);
+for(f=0;f<(from?from.length:0);f++){var o=from[f],C=[];if(!o)continue;
+for(i=0;i<(P?P.length:0);i++){var Q=P[i];if(!Q)continue;
+for(k=1;k<Q.length;k++){var ax=Q[k-1][0],ay=Q[k-1][1],dx=Q[k][0]-ax,dy=Q[k][1]-ay,L=Math.hypot(dx,dy),
+T=[L>1e-9?Math.max(0,Math.min(1,((o.x-ax)*dx+(o.y-ay)*dy)/(L*L))):0,1];
+for(s=0;s*st<L;s++)T.push(s*st/L);
+for(s=0;s<T.length;s++){var x=ax+dx*T[s],y=ay+dy*T[s],d=Math.hypot(o.x-x,o.y-y);if(d<=max)C.push({x:x,y:y,d:d});}}}
+C.sort(function(p,q){return p.d-q.d;});
+for(i=0;i<C.length;i++){var c=C[i],w=_driftRoadDrive(B,c),hit=!w;
+for(k=0;!hit&&k<(boxes?boxes.length:0);k++)if(boxes[k]&&!(skip&&skip(k))&&_driftRoadSegHits(boxes[k],[c.x,c.y],[w.x,w.y],0))hit=true;
+if(!hit&&!(bad&&bad(c.x,c.y,w.x,w.y)))return {x:c.x,y:c.y,wx:w.x,wy:w.y};}}
+return null;
+}
+function _driftShoreBarred(W,H,ax,ay,bx,by,step){
+var L=Math.hypot(bx-ax,by-ay),N=Math.max(10,Math.ceil(L/Math.max(step*0.5,1e-6))),k,w;
+for(k=0;k<=N;k++){var x=ax+(bx-ax)*k/N,y=ay+(by-ay)*k/N;
+for(w=0;w<(W?W.length:0);w++)if(W[w]&&W[w].length>=3&&_ptInPoly(x,y,W[w]))return true;}
+for(w=0;w<(H?H.length:0);w++){var P=H[w];for(k=1;P&&k<P.length;k++){var cx=P[k-1][0],cy=P[k-1][1],ex=P[k][0]-cx,ey=P[k][1]-cy,
+rx=bx-ax,ry=by-ay,den=rx*ey-ry*ex;if(Math.abs(den)<1e-12)continue;
+var t=((cx-ax)*ey-(cy-ay)*ex)/den,u=((cx-ax)*ry-(cy-ay)*rx)/den;if(t>=0&&t<=1&&u>=0&&u<=1)return true;}}
+return false;
+}
+function _driftShoreDrawnRoads(paths){
+var P=(paths||[]).filter(function(p){return p&&p.pts&&p.pts.length>=2;}),C,out={roads:[],hw:[]};
+try{C=(typeof _d3roadChains==='function')?_d3roadChains(P):P.map(function(p){return {pts:p.pts,c:p.c};});}catch(_c){C=[];}
+C.forEach(function(ch){if(!ch||!ch.pts||ch.pts.length<2)return;var Q=ch.pts,R=null,cl=!!ch.closed&&Q.length>=4,n=Q.length;
+try{if(cl&&typeof _catmullClosed==='function')R=_catmullClosed(Q.slice(0,-1),12);
+else if(n>=3&&typeof _catmullOpen==='function')R=_catmullOpen([[2*Q[0][0]-Q[1][0],2*Q[0][1]-Q[1][1]]].concat(Q,[[2*Q[n-1][0]-Q[n-2][0],2*Q[n-1][1]-Q[n-2][1]]]),12).slice(12,12*n+1);}catch(_r){R=null;}
+var A=R?R.map(function(e){return [e.x,e.y];}):Q.map(function(p){return [p[0],p[1]];});if(R&&cl)A.push(A[0].slice());
+((ch.c||'lane')==='highway'?out.hw:out.roads).push(A);});
+return out;
+}
 function _ptInPoly(px,py,poly){var inside=false,i,j,n=poly.length;for(i=0,j=n-1;i<n;j=i++){var xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))inside=!inside;}return inside;}
 function _distSegPt(px,py,ax,ay,bx,by){var dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy,t=L2?((px-ax)*dx+(py-ay)*dy)/L2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(ax+dx*t),py-(ay+dy*t));}
 var _SEGWET_IX=(typeof WeakMap==='function')?new WeakMap():null;
@@ -7400,6 +7437,7 @@ if(_driftShoreKeep()&&SB.length){ra=_driftRoadReach(BX[sa],ux,uy,0);rb=_driftRoa
 for(k=0;k<SB.length;k++){var o=SBo[k];if(o===sa||o===sb||(BLK&&BLK.of[o]!=null&&(BLK.of[o]===sa||BLK.of[o]===sb)))continue;if(_driftRoadSegHits(SB[k],[ax+ux*ra,ay+uy*ra],[bx-ux*rb,by-uy*rb],pad*0.99))return true;}
 return false;}
 var D=baseW*1.55,edges=[],_nextDoor=[];
+var _ap=_driftShoreApartOn(),SW=_driftShoreOn()?_driftShoreWaters():[],SH=(_driftShoreOn()&&(SW.length||_ap))?_driftShoreHomes(blds,BX,SW,_driftShoreIsHome,rwH):[],SB=[],SBo=[],SBi={};
 for(i=0;i<n;i++)for(j=i+1;j<n;j++){var d=Math.hypot(nodes[i].bx-nodes[j].bx,nodes[i].by-nodes[j].by);if(d>D)continue;if(_driftRoadStub(d,nodes[i].ww,nodes[j].ww,rwD)||_driftRoadNoRoom(BX[i],BX[j],pad))_nextDoor.push({a:i,b:j});}
 var BX0=BX.slice(),BLK;
 for(var _bi9=0;_bi9<4;_bi9++){BLK=_driftRoadBlocks(n,_nextDoor,BX0);BX=BX0.slice();BLK.list.forEach(function(b){BX[b.rep]=b.box;});
@@ -7408,7 +7446,7 @@ if(Math.hypot(BX[i].x-BX[j].x,BX[i].y-BX[j].y)>D+Math.hypot(BX[i].hx,BX[i].hy)+M
 if(_driftRoadNoRoom(BX[i],BX[j],pad)){_nextDoor.push({a:i,b:j});_more++;}}
 if(!_more)break;}
 BLK.list.forEach(function(b){nodes[b.rep].block=b;});
-var SW=_driftShoreOn()?_driftShoreWaters():[],SH=SW.length?_driftShoreHomes(blds,BX0,SW,_driftShoreIsHome,rwH):[],SB=[],SBo=[],SBi={};
+if(_ap)_nextDoor=_driftShoreApart(_nextDoor,SH,function(q){return BLK.of[q]!=null;});
 SH.forEach(function(S,q){if(S&&S.own){SBi[q]=n+SB.length;SB.push(_driftShoreBox(BX0[q],S,_DRIFT_SHOREHOME.wet*rwH));SBo.push(q);}});
 var BXR=BX.concat(SB);
 function _sh(q){return (SH[q]&&BLK.of[q]==null)?SH[q]:null;}
@@ -7481,9 +7519,14 @@ for(k=0;k<L;k++){var A=ring[k],B=ring[(k+1)%L],ia=A[2]||('blk'+R.id+'c'+k),ib=B[
 if(_driftShoreCrossed(SBm,pts[0],pts[1]))continue;
 edgePaths[bk+'|'+k]={a:ia,b:ib,pts:pts,ring:bk,dr:1};svg+=_roadStrokes('M'+f(A[0])+','+f(A[1])+' L'+f(B[0])+','+f(B[1]));}});
 var _offB={};(BR.off||[]).forEach(function(k){(''+k).split('|').forEach(function(id){if(_idx[id]!=null)_offB[_idx[id]]=1;});});
-var _paths=Object.keys(edgePaths).map(function(k){return edgePaths[k].pts;});
-for(i=0;i<n;i++){if((graph[i].length&&!nodes[i].block)||(_offB[i]&&!(_driftShoreKeep()&&_driftShoreWant(blds[i])>0))||!_paths.length)continue;
+var _paths=Object.keys(edgePaths).map(function(k){return edgePaths[k].pts;}),_wr=null,_wb=null;
+for(i=0;i<n;i++){if((graph[i].length&&!nodes[i].block)||(_offB[i]&&!(_driftShoreKeep()&&_driftShoreWant(blds[i])>0)))continue;
 var _gs=_driftShoreKeep()&&_sh(i),_bk=_gs?_driftShoreDoor(i,_sh(i),BXR,pad,pad,SW,SBi[i]):null,_fr=_bk?[_bk,BX0[i]]:[BX0[i]],_fi2,_ci2;
+if(_ap&&SH[i]){if(!_wr){_wr=_driftShoreDrawnRoads(BR.paths);_wr.roads=_paths.concat(_wr.roads);_wb=BX0.concat(SB);}
+var _wi=_driftShoreWayIn(BX0[i],_fr,_wr.roads,Infinity,rwH*2,_wb,function(k){return k===i;},
+function(ax,ay,bx,by){return _driftShoreBarred(SW,_wr.hw,ax,ay,bx,by,rwH*2)||_segWet(ax,ay,bx,by,null,rvpts,rvw);});
+if(_wi)nodes[i].spur=_wi;continue;}
+if(!_paths.length)continue;
 for(_fi2=0;_fi2<_fr.length&&!nodes[i].spur;_fi2++){var _qs=_driftRoadNearAll(_fr[_fi2].x,_fr[_fi2].y,_paths,D*0.6);if(!_gs)_qs=_qs.slice(0,1);
 for(_ci2=0;_ci2<_qs.length;_ci2++){var _q=_qs[_ci2],_w=_driftRoadDrive(BX0[i],_q);if(!_w)continue;
 var _blk=false;for(j=0;j<n&&!_blk;j++){if(j!==i&&_driftRoadSegHits(BX0[j],[_q.x,_q.y],[_w.x,_w.y],0))_blk=true;}
