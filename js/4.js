@@ -28320,6 +28320,8 @@ if(kind==='rail')return {reach:rr,start:Math.max(((typeof _D3!=='undefined'&&_D3
 var rw=(typeof _D3!=='undefined'&&_D3&&_D3.roadW>0)?_D3.roadW:0.3,hwc=Math.max(rw,ns);
 return {reach:Math.min(Math.max(rr,hwc+ns*1.5),ns*4.5),start:hwc+ns,k:1.0,c0:-0.04};
 }
+function _d3roadOwnR(ns){var rw=(typeof _D3!=='undefined'&&_D3&&_D3.roadW>0)?_D3.roadW:0.3;return Math.max(ns,rw+ns*0.5);}
+function _d3roadPavedR(ns){var D=(typeof _D3!=='undefined'&&_D3)?_D3:{};return ((D.pavedW>0)?D.pavedW:(((D.roadW>0)?D.roadW:0.3)*1.66))+ns*1.5;}
 function _d3claimRibbons(){
 var C=_d3groundClaims(),S=_d3claimRibbons.S,nr=(typeof _D3!=='undefined'&&_D3&&_D3._noClaimRank)?1:0,key=nr,n=0,c,j;
 for(c=0;c<C.length;c++)if(C[c].ribbon){n++;var sg=C[c].sig?C[c].sig():0,sh=0;
@@ -44406,7 +44408,11 @@ try{rc=_d3roadOf(e);}catch(_rc9){}
 var w=(rc&&rc.w)||1,pave=!!(rc&&rc.pave!==false);
 R.push({P:e.pts,Y:Y,hw:rw*w,pv:pave?(rw*1.32*w+Math.max(0.04,rw*0.34)):0,pt:kb,skip:e.pts.map(function(_p,k){return !!((Y._bore&&Y._bore[k])||(Y._lift&&Y._lift[k])||(Y._via&&Y._via[k])||(Y._ovp&&Y._ovp[k]));})});});
 var G={n:n,cs:cs,x0:x0,y:y,y0:y.slice(),lo:lo};
-out=_d3underRoadFix(G,R,(typeof _D3_RS_LIFT==='number')?_D3_RS_LIFT:0.062);
+var lf=(typeof _D3_RS_LIFT==='number')?_D3_RS_LIFT:0.062,nDr=R.length;
+if(!_D3._noDriveUnder)(_D3._driveSegs||[]).forEach(function(s){var P=s&&s.P,Y=s&&s.Y;if(!P||!Y||Y.length!==P.length||P.length<2)return;
+R.push({P:P,Y:Y.map(function(v){return v+0.06-lf;}),hw:rw*0.62,pv:0,pt:kb,skip:null});});
+nDr=R.length-nDr;
+out=_d3underRoadFix(G,R,lf);out.drv=nDr;
 if(out.nodes){
 var CA=S.clampArr,RA=S.railArr,NH=S._nh;
 for(i=0;i<n*n;i++){if(!(y[i]<G.y0[i]-1e-6))continue;
@@ -47752,7 +47758,7 @@ for(ei2=0;ei2<EW.length;ei2++){if(!EW[ei2]||EW[ei2]._bstRendered)continue;var _r
 try{var _by9=(_D3&&_D3._drapeY&&typeof _d3roadProfile==='function')?_d3roadProfile(EW[ei2].pts):null;if(_by9&&_by9._bore&&EW[ei2].c==='highway'&&typeof _d3hwBore==='function')_d3hwBore(EW[ei2].pts,_by9,rwWorld,g);
 else if(_by9&&_by9._bore&&typeof _d3ribbonBore==='function')_d3ribbonBore(EW[ei2].pts,_by9,_hw9*1.18,g);}catch(_bq8){}}
 try{_D3._jCapJoin=_rsOut?_rsOut.join:0;_D3._jCapDead=_rsOut?_rsOut.dead:0;_D3._jCapPlates=_rsOut?_rsOut.plates:0;_D3._jCapMouths=_rsOut?_rsOut.mouths:[];_D3._rsStat=_rsOut;}catch(_jc9){}
-_d3roadDrives(net,m,rwWorld,rmat,emat,g);try{if(typeof _d3roadGates==='function')_d3roadGates(net,m,rwWorld,EW,g);}catch(_gt8){} try{if(typeof _d3frontPaths==='function')_d3frontPaths(net,m,rwWorld,EW,g);}catch(_fp8){} try{if(typeof _d3lots==='function')_d3lots(net,m,rwWorld,EW,g,rmat,emat);}catch(_lt8){}
+_d3roadDrives(net,m,rwWorld,rmat,emat,g,EW);try{if(typeof _d3roadGates==='function')_d3roadGates(net,m,rwWorld,EW,g);}catch(_gt8){} try{if(typeof _d3frontPaths==='function')_d3frontPaths(net,m,rwWorld,EW,g);}catch(_fp8){} try{if(typeof _d3lots==='function')_d3lots(net,m,rwWorld,EW,g,rmat,emat);}catch(_lt8){}
 if(window.console&&console.log)console.log('[RC Garage] _d3roads build #'+(_D3.buildCount||'?')+': road-mesh branch=surface('+((_rsOut&&_rsOut.meshes)||0)+' meshes) | g.children before='+_diagPreChildren+' after='+g.children.length+' (added '+(g.children.length-_diagPreChildren)+')');
 var tsc=(typeof _dsc==='function')?_dsc('traffic'):1;var tn=0;if(!_D3.traffic)_D3.traffic=[];var _trfBsc=(typeof _dsc==='function')?_dsc('bld'):1;var _refLs=Math.max(0.8,(typeof _dsc==='function'?_dsc('life'):1))*1.25*0.75*(m.s/(12/660))*_trfBsc*PEOPLE_SIZE_BASE;var carL=_d3realCarL();
 var _rdCarW9=0;try{var _T9=window.THREE; if(!_D3._roadNoVeh)_rdCarW9=_d3roadRefW(carL);}catch(_rc9){_rdCarW9=0;}try{if(!(_rdCarW9>0)&&!_D3._roadNoVeh&&window.console&&console.warn)console.warn('[RC Garage] vehicle width reference failed - archetypes will not be normalised');}catch(_rw9){}var _GE=[],_GA={},_gi;for(_gi=0;_gi<EW.length;_gi++){var _ge=EW[_gi];if(!_ge.pts||_ge.pts.length<2)continue;if(_ge.c==='highway')continue; var _gp=_ge.pts,_gc=[0],_gt=0,_gk;for(_gk=1;_gk<_gp.length;_gk++){_gt+=Math.hypot(_gp[_gk].x-_gp[_gk-1].x,_gp[_gk].z-_gp[_gk-1].z);_gc.push(_gt);}if(_gt<0.05)continue;var _na=(_ge.a!=null?_ge.a:('s'+_gi+'a')),_nb=(_ge.b!=null?_ge.b:('s'+_gi+'b')),_idx=_GE.length;var _gy=null;try{if(typeof _d3roadProfile==='function')_gy=_d3roadProfile(_gp);}catch(_gy9){_gy=null;} _GE.push({pts:_gp,cum:_gc,len:_gt,a:_na,b:_nb,ys:_gy,c:(_ge.c||'lane'),ow:_ge.ow?1:0,off:_ge.ow?0:undefined,spdK:_d3roadOf(_ge).spd||1,hand:_ge.dr?1:0}); _ge._ge=_idx; (_GA[_na]=_GA[_na]||[]).push(_idx);(_GA[_nb]=_GA[_nb]||[]).push(_idx);}_D3.roadGraph={E:_GE,A:_GA,off:rwWorld*0.5};try{if(typeof _d3hwGraph==='function')_d3hwGraph(EW,_GE,_GA,rwWorld);}catch(_hg9){_D3._hwErr=(_hg9&&(_hg9.stack||_hg9.message))||String(_hg9);} try{_d3rcPlace(g,rwWorld,function(i){return (EW[i]&&EW[i]._ge!=null)?EW[i]._ge:null;});}catch(_sle){_D3._rcErr=(_sle&&(_sle.stack||_sle.message))||String(_sle);} if(_D3._roadNoVeh){_D3._rdSpawn={g:g,carL:carL,tsc:tsc,rw:rwWorld};}else tn=_d3roadSpawn(g,_GE,carL,tsc,rwWorld,_rdCarW9);try{_D3.crossings=[];var _rpaths=(typeof _d3xingRailPaths==='function')?_d3xingRailPaths():[]; if(!_da.railElev&&_rpaths.length&&EW&&EW.length){ function _segX(ax,az,bx,bz,cx,cz,dx,dz){var r1x=bx-ax,r1z=bz-az,r2x=dx-cx,r2z=dz-cz,den=r1x*r2z-r1z*r2x;if(Math.abs(den)<1e-9)return null;var tt=((cx-ax)*r2z-(cz-az)*r2x)/den,uu=((cx-ax)*r1z-(cz-az)*r1x)/den;if(tt>=0&&tt<=1&&uu>=0&&uu<=1)return {x:ax+r1x*tt,z:az+r1z*tt};return null;}_d3levelXings(EW,_rpaths,rwWorld,_segX); function _mkCross(xc){var _xyAt=function(x,z){var v=(xc.e!=null&&typeof _d3xingRoadY==='function')?_d3xingRoadY(EW[xc.e],x,z):null;return (v!=null)?v:0;}; var px=Math.cos(xc.ang+Math.PI/2),pz=Math.sin(xc.ang+Math.PI/2),fx=Math.cos(xc.ang),fz=Math.sin(xc.ang),H=rwWorld*1.7;var _sm=_mat(0xf2f2f2,{r:0.75});var _rr=(xc.rang!=null)?xc.rang:(xc.ang+Math.PI/2);var _rx=Math.cos(_rr),_rz=Math.sin(_rr);var _sinT=Math.abs(_rx*px+_rz*pz); var _gL=Math.min(rwWorld*2.3/Math.max(0.42,_sinT),rwWorld*3.4);
@@ -47837,10 +47843,54 @@ s=x0+Math.max(0,pw-at(x0)),st=Math.max(pw/8,1e-4),g=0;
 while(s<L&&g++<64&&at(s)<pw*0.999)s+=st;return Math.min(s,L);}
 function _d3driveJunction(a,rw){var J=_D3.roadJ||[],i,best=null,bd=rw*0.5;
 for(i=0;i<J.length;i++){var d=Math.hypot(J[i].x-a.x,J[i].z-a.z);if(d<bd){bd=d;best=J[i];}}return best;}
-function _d3roadDrives(net,m,rw,rmat,emat,g){
-var n=0,paved=0,segs=[];
+function _d3driveProfileOf(h,d,y0,y1,G){
+var n=h.length,L=d[n-1]||0,a=(y0!=null&&isFinite(y0))?y0:h[0],b=(y1!=null&&isFinite(y1))?y1:h[n-1],U=h.slice(),Y=new Array(n),i;
+var g=Math.max((G>0)?G:0,(L>0)?Math.abs(b-a)/L:0);
+for(i=1;i<n;i++)U[i]=Math.min(U[i],U[i-1]+g*(d[i]-d[i-1]));
+for(i=n-2;i>=0;i--)U[i]=Math.min(U[i],U[i+1]+g*(d[i+1]-d[i]));
+for(i=0;i<n;i++){var lo=Math.max(a-g*d[i],b-g*(L-d[i])),hi=Math.min(a+g*d[i],b+g*(L-d[i]));Y[i]=Math.max(lo,Math.min(hi,U[i]));}
+Y[0]=a;Y[n-1]=b;return Y;
+}
+function _d3driveRoads(EW,own){
+var R=[];(EW||[]).forEach(function(e){if(!e||!e.pts||e.pts.length<2||e.c==='highway'||e.c==='ramp')return;var Y=e.ys||e.pts._d3rp||null,P=e.pts;
+if(!Y||Y.length!==P.length)return;if(own&&Y._p0&&Y._p0.length===P.length)Y=Y._p0;var x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity;
+P.forEach(function(p){if(p.x<x0)x0=p.x;if(p.x>x1)x1=p.x;if(p.z<z0)z0=p.z;if(p.z>z1)z1=p.z;});R.push({P:P,Y:Y,x0:x0,z0:z0,x1:x1,z1:z1});});
+return R;
+}
+function _d3driveRoadY(a,R,reach){
+var best=null,bd=reach,r,k;
+for(r=0;r<(R?R.length:0);r++){var E=R[r];if(a.x<E.x0-bd||a.x>E.x1+bd||a.z<E.z0-bd||a.z>E.z1+bd)continue;var P=E.P,Y=E.Y;
+for(k=0;k+1<P.length;k++){var vx=P[k+1].x-P[k].x,vz=P[k+1].z-P[k].z,L2=vx*vx+vz*vz||1e-12,t=((a.x-P[k].x)*vx+(a.z-P[k].z)*vz)/L2;t=t<0?0:(t>1?1:t);
+var dd=Math.hypot(a.x-P[k].x-vx*t,a.z-P[k].z-vz*t);if(dd<=bd){bd=dd;best=Y[k]+(Y[k+1]-Y[k])*t;}}}
+return best;
+}
+function _d3driveRoadLo(a,R,r1,r2){
+var lo1=Infinity,lo2=Infinity,r,k,q=Math.max(r1,r2);
+for(r=0;r<(R?R.length:0);r++){var E=R[r];if(a.x<E.x0-q||a.x>E.x1+q||a.z<E.z0-q||a.z>E.z1+q)continue;var P=E.P,Y=E.Y,bo=Y._bore,lf=Y._lift;
+for(k=0;k+1<P.length;k++){if((bo&&(bo[k]||bo[k+1]))||(lf&&(lf[k]||lf[k+1])))continue;
+var vx=P[k+1].x-P[k].x,vz=P[k+1].z-P[k].z,L2=vx*vx+vz*vz||1e-12,t=((a.x-P[k].x)*vx+(a.z-P[k].z)*vz)/L2;t=t<0?0:(t>1?1:t);
+var dd=Math.hypot(a.x-P[k].x-vx*t,a.z-P[k].z-vz*t),y=Y[k]+(Y[k+1]-Y[k])*t;if(dd<=r1&&y<lo1)lo1=y;if(dd<=r2&&y<lo2)lo2=y;}}
+return (lo1<Infinity)?[lo1,(lo2<Infinity)?lo2:lo1]:null;
+}
+function _d3driveHeldOf(t,lo1,lo2,near,c0,kp){var cl=Math.min(lo1,(near!=null)?near:lo1)+c0;return Math.max(Math.min(lo1+c0,lo2+kp,(near!=null)?near+0.04:Infinity),Math.min(t,cl));}
+function _d3driveStepOf(h,a,lv){var lo=Math.min(a,lv),hi=Math.max(a,lv);return h.map(function(v){return v<lo?lo:(v>hi?hi:v);});}
+function _d3driveGroundOf(t,r,a,C){return (a==null||!C||!(C.start>=0))?t:Math.min(t,a+Math.max(0,r-C.start)*(C.k>0?C.k:1));}
+function _d3driveLevels(pl,d0,ni,R,rw,kb,G,RS){
+var n=pl.length,h=[],d=[0],i,ry=_d3driveRoadY(d0,R,rw*1.5),lv=(typeof _d3sitePadLv==='function')?_d3sitePadLv('b'+ni):NaN,a=(ry!=null)?ry+kb:null;
+var ns=(typeof _d3sheetQuadNow==='function')?_d3sheetQuadNow():0,C=(ns>0&&!_D3._noDriveApron&&typeof _d3lineCeilOf==='function')?_d3lineCeilOf('road',ns):null;
+var Z=(ns>0&&a!=null&&!_D3._noDriveZone)?_d3roadOwnR(ns):0,PV=Z?_d3roadPavedR(ns):0,c0=C?C.c0:-0.04,kp=((_D3.kerbY>0)?_D3.kerbY:0.091)-0.02,nz=0,t,lo;
+if(Z>0)while(nz<n&&_d3driveRoadY(pl[nz],R,Z)!=null)nz++;
+for(i=0;i<n;i++){t=_d3terrainTarget(pl[i].x,pl[i].z);lo=(i<nz)?_d3driveRoadLo(pl[i],RS||R,Z,PV):null;
+h.push(lo?_d3driveHeldOf(t,lo[0],lo[1],_d3driveRoadY(pl[i],R,Z),c0,kp)-c0:_d3driveGroundOf(t,Math.hypot(pl[i].x-d0.x,pl[i].z-d0.z),a,C));if(i)d.push(d[i-1]+Math.hypot(pl[i].x-pl[i-1].x,pl[i].z-pl[i-1].z));}
+if(nz>=n&&a!=null&&isFinite(lv)&&!_D3._noDriveStep)h=_d3driveStepOf(h,a,lv);
+var Y=_d3driveProfileOf(h,d,a,(nz<n&&isFinite(lv))?lv:null,G);Y.nz=nz;return Y;
+}
+function _d3roadDrives(net,m,rw,rmat,emat,g,EW){
+var n=0,paved=0,segs=[],lines=[];
+try{_D3._driveLines=lines;}catch(_dl){}
 try{
 if(!net||!net.nodes||!m)return 0;
+var R=_D3._noDriveLevel?null:_d3driveRoads(EW),R0=(R&&!_D3._noSettleP0&&(EW||[]).some(function(e){var Y=e&&(e.ys||(e.pts&&e.pts._d3rp));return !!(Y&&Y._p0);}))?_d3driveRoads(EW,1):null,kb=Math.max(0,((_D3.kerbY>0)?_D3.kerbY:0.062)-0.06),G=(typeof _d3tunGrade==='function')?_d3tunGrade('road'):0.22;
 net.nodes.forEach(function(nd,ni){
 if(!nd)return;var a,b;
 if(typeof _d3lotTakes==='function'&&_d3lotTakes(nd,ni,m))return;
@@ -47858,13 +47908,16 @@ var sg={d:d0,a:a,b:b,from:nd.door&&nd.drive?'door':'spur',cut:s0,ni:ni};segs.pus
 var k=Math.max(1,Math.ceil(L/(rw*1.6))),pl=[],q,I9=(typeof _d3isleAt==='function')?_d3isleAt(b.x,b.z,rw*2.5):null;
 for(q=0;q<=k;q++)pl.push({x:a.x+(b.x-a.x)*q/k,z:a.z+(b.z-a.z)*q/k});
 if(I9)pl.forEach(function(p){p.y=I9.y;});
+else if(R){var Y=_d3driveLevels(pl,d0,ni,R,rw,kb,G,R0),Y0=R0?_d3driveLevels(pl,d0,ni,R0,rw,kb,G,R0):null;
+if(Y0&&Y0.some(function(v,i){return v!==Y[i];})){try{Object.defineProperty(Y,'_p0',{value:Y0,enumerable:false,configurable:true,writable:true});}catch(_p9){Y._p0=Y0;}}
+pl.forEach(function(p,i){p.y=Y[i];});if(!(Y.nz>=pl.length))lines.push({pts:pl,ys:Y});sg.Y=Y;sg.P=pl;}
 _d3ribbon(pl,rw*0.62*1.18,0.044,emat,g,true);
 var tm=_d3ribbon(pl,rw*0.62,0.06,rmat,g);
 try{var pa=tm&&tm.geometry.attributes.position.array;if(pa&&pa.length>=12){sg.y0=pa[1];sg.y1=pa[7];sg.st=L/k;}}catch(_ty){}
 n++;
 });
 }catch(_dr){}
-try{_D3._drives=n;_D3._drivesPaved=paved;_D3._driveSegs=segs;}catch(_d9){}
+try{_D3._drives=n;_D3._drivesPaved=paved;_D3._driveSegs=segs;_D3._driveLines=lines;}catch(_d9){}
 return n;
 }
 var _D3_GATE={open:1.75,secs:1.6,near:3.4,lead:1.3,bars:9};
@@ -52339,14 +52392,16 @@ var _shPvLo=new Float32Array(_shN9*_shN9);
 function _d3psSheetRoads(){
 var i8;for(i8=0;i8<_shRdD.length;i8++){_shRdD[i8]=1e18;_shRdLo[i8]=1e18;_shPvLo[i8]=1e18;}
 var RG8=_D3.roadGraph;if(!RG8||!RG8.E||!RG8.E.length)return;
+var DL8=_D3._noDriveLevel?null:_D3._driveLines,nR8=RG8.E.length,EE8=(DL8&&DL8.length)?RG8.E.concat(DL8):RG8.E,RD8=null,dv8;
 var cs8=(2*_bx9)/seg,rch8=cs8*4.5,
 ei8,E8,P8,Y8,bo8,k8,p8,q8,vx8,vz8,L28;
-var _lor8=Math.max(cs8,((_D3.roadW>0)?_D3.roadW:0.3)+cs8*0.5),_cs28=_lor8*_lor8;
-var _pvr8=((_D3.pavedW>0)?_D3.pavedW:(((_D3.roadW>0)?_D3.roadW:0.3)*1.66))+cs8*1.5,_pv28=_pvr8*_pvr8;
+var _lor8=_d3roadOwnR(cs8),_cs28=_lor8*_lor8;
+var _pvr8=_d3roadPavedR(cs8),_pv28=_pvr8*_pvr8;
 _D3._shCS=cs8;_D3._shLoR=_lor8;
 var jx8,jz8,x08,x18,z08,z18,wx8,wz8,t8,dx8,dz8,d28,c8;
 var HL8=_d3shOwnLows(RG8.E,_shN9*_shN9),hw8=0;
-for(ei8=0;ei8<RG8.E.length;ei8++){E8=RG8.E[ei8];P8=E8.pts;Y8=E8.ys;hw8=(HL8&&E8.c==='highway'&&E8.hw!=null)?(E8.hw+1):0;
+for(ei8=0;ei8<EE8.length;ei8++){E8=EE8[ei8];P8=E8.pts;Y8=E8.ys;dv8=(ei8>=nR8);hw8=(HL8&&E8.c==='highway'&&E8.hw!=null)?(E8.hw+1):0;
+if(dv8&&!RD8&&!_D3._noDriveZone)RD8=_shRdD.slice();
 if(!P8||P8.length<2||!Y8||Y8.length!==P8.length)continue;
 var _Yh8=Y8._p0||Y8;
 bo8=Y8._bore;var cn8=Y8._cany;var bk8=(Y8._rsWall&&!_D3._noRsBank)?_D3_RS_BANK:0; var PT8=(bo8&&!_D3._noPortalFace&&typeof _d3hwPortalsOf==='function')?_d3hwPortalsOf(P8,bo8):null;if(PT8&&!PT8.length)PT8=null; var _Lf8=(E8.c==='highway')?null:(Y8._p0&&!_D3._noSettleP0)?Y8._p0._lift:Y8._lift;
@@ -52367,7 +52422,8 @@ t8=((wx8-p8.x)*vx8+(wz8-p8.z)*vz8)/L28;if(t8<0)t8=0;else if(t8>1)t8=1;
 dx8=wx8-(p8.x+vx8*t8);dz8=wz8-(p8.z+vz8*t8);d28=dx8*dx8+dz8*dz8;
 c8=jz8*_shN9+jx8;
 var _sy8=_Yh8[k8]+(_Yh8[k8+1]-_Yh8[k8])*t8;
-if(d28<_shRdD[c8]){_shRdD[c8]=d28;_shRdY[c8]=_sy8;_shRdCn[c8]=(cn8&&(cn8[k8]||cn8[k8+1]))?1:0;if(HL8)HL8.near[c8]=hw8;}
+if(d28<_shRdD[c8]&&!(RD8&&RD8[c8]<=_cs28)){_shRdD[c8]=d28;_shRdY[c8]=_sy8;_shRdCn[c8]=(cn8&&(cn8[k8]||cn8[k8+1]))?1:0;if(HL8)HL8.near[c8]=hw8;}
+if(dv8)continue;
 var _sl8=bk8?_sy8+bk8*Math.max(0,Math.sqrt(d28)-_pvr8+cs8*1.5):_sy8;
 if(d28<=_cs28&&_sl8<_shRdLo[c8])_shRdLo[c8]=_sl8;
 if(d28<=_pv28&&_sl8<_shPvLo[c8])_shPvLo[c8]=_sl8;
@@ -54810,9 +54866,11 @@ try{
 _D3._regradeBc=_D3.buildCount;
 var S=_D3&&_D3.hillSheet;if(!S||!S.cs||!S.railArr)return 0;
 var E=(_D3.roadGraph&&_D3.roadGraph.E)||[];if(!E.length)return 0;
+var nR=E.length;if(!_D3._noDriveLevel&&_D3._driveLines&&_D3._driveLines.length)E=E.concat(_D3._driveLines);
 var N=S.n,cs=S.cs,x0=S.x0;
+var Zr=_d3roadOwnR(cs),Z2=(_D3._noDriveZone?-1:Zr*Zr),rdD=(E.length>nR)?new Float32Array(N*N).fill(1e18):null;
 var hwN=((_D3.roadW>0)?_D3.roadW:0.3)+cs*0.5;
-var pvR=((_D3.pavedW>0)?_D3.pavedW:(((_D3.roadW>0)?_D3.roadW:0.3)*1.66))+cs*1.5;
+var pvR=_d3roadPavedR(cs);
 var kb=((_D3.kerbY>0)?_D3.kerbY:0.091)-0.02;
 var rN2=hwN*hwN,rP2=pvR*pvR,i;
 var nrD=new Float32Array(N*N),nrY=new Float32Array(N*N),loP=new Float32Array(N*N),nrE=new Int32Array(N*N);
@@ -54836,8 +54894,9 @@ if(d2>rP2)continue;
 fn(ei,jz*N+jx,d2,Y[k]+(Y[k+1]-Y[k])*t);
 }}
 }}}
-walk(function(ei,c,d2,y){if(y<loP[c])loP[c]=y;if(d2<=rN2&&d2<nrD[c]){nrD[c]=d2;nrY[c]=y;nrE[c]=ei;}});
-walk(function(ei,c,d2,y){if(ei===nrE[c])return;if(y<loPo[c])loPo[c]=y;
+walk(function(ei,c,d2,y){if(ei>=nR){if(rdD[c]>Z2&&d2<=rN2&&d2<nrD[c]){nrD[c]=d2;nrY[c]=y;nrE[c]=ei;}return;}
+if(rdD&&d2<rdD[c])rdD[c]=d2;if(y<loP[c])loP[c]=y;if(d2<=rN2&&d2<nrD[c]){nrD[c]=d2;nrY[c]=y;nrE[c]=ei;}});
+walk(function(ei,c,d2,y){if(ei>=nR||ei===nrE[c])return;if(y<loPo[c])loPo[c]=y;
 if(d2<=rN2){if(y<loN[c])loN[c]=y;if(y>hiN[c])hiN[c]=y;}});
 function contN(c){return nrD[c]<1e17&&((hiN[c]>-1e17&&hiN[c]-nrY[c]>0.3)||(loN[c]<1e17&&nrY[c]-loN[c]>0.3));}
 var CA=S.clampArr,hwC=((_D3.roadW>0)?_D3.roadW:0.3),cut=0;
