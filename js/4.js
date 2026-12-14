@@ -40593,9 +40593,10 @@ if(!pc&&K&&!K.pc&&!D._noPoolLodKeep&&K.IM===IM&&K.n===IM.length&&K.on===!!on&&K.
 for(i=0;i<IM.length;i++){var im=IM[i],u=im.userData,base=u._lod0||im.geometry;
 if(!u._lod0){if(!base.userData||!(base.userData._rs>0)||!base.boundingSphere){u._lod0=base;u._lodNo=1;}else u._lod0=base;}
 var lv=0,px=Infinity;
-if(on&&!u._lodNo){px=2*base.userData._rs*(u._sm||1)*ppu;lv=_d3poolLodLevel(finer>1?px*finer:px,_D3_POOL_LOD);if(lv>2&&D._noPoolLodTiny)lv=2;}
+var fi=(u._lodFiner>1)?u._lodFiner:finer;
+if(on&&!u._lodNo){px=2*base.userData._rs*(u._sm||1)*ppu;lv=_d3poolLodLevel(fi>1?px*fi:px,_D3_POOL_LOD);if(lv>2&&D._noPoolLodTiny)lv=2;}
 else if(pc&&!u._lodNo&&base.boundingSphere&&u._any!==false){var near=_d3poolNearOf(im,base.boundingSphere,cp,pc.near);
-px=Infinity;if(near>0){px=2*base.userData._rs*(u._sm||1)*fpx/near;lv=_d3poolLodLevel(finer>1?px*finer:px,_D3_POOL_LOD);if(lv>2&&D._noPoolLodTiny)lv=2;}}
+px=Infinity;if(near>0){px=2*base.userData._rs*(u._sm||1)*fpx/near;lv=_d3poolLodLevel(fi>1?px*fi:px,_D3_POOL_LOD);if(lv>2&&D._noPoolLodTiny)lv=2;}}
 var tiny=hd&&px<_D3_POOL_HIDE_PX;if(tiny!==!!u._tinyHid){u._tinyHid=tiny?1:0;im.visible=u._any!==false&&!tiny&&!u._dot;}if(tiny&&u._any!==false)nh++;
 if(lv>0){var L=u._lods||(u._lods=[]);
 while(lv>0&&L[lv]===null)lv--;
@@ -40652,12 +40653,12 @@ var A=_d3poolLodOf(L,_D3_INSTLOD_H,1,_D3_INSTLOD_FINER);D._instLodOn=1;if(A&&A!=
 }
 function _d3instLodLine(A){
 if(!A||!A.on)return '';var L=_D3_POOL_LOD,f=_D3_INSTLOD_FINER,p=function(x){return +(x/f).toFixed(3);};
-return '  the lamps’, poles’ and Christmas lights’ shapes drawn at their size: '+A.pools+' - '+(A.pools-A.lod1-A.lod2-A.lod3)+' whole, from a copy '+A.lod1
+return '  the lamps’, poles’, Christmas lights’, parked cars’ and the ski resort’s shapes drawn at their size: '+A.pools+' - '+(A.pools-A.lod1-A.lod2-A.lod3)+' whole, from a copy '+A.lod1
 +' under '+p(L[0].px)+' px, '+A.lod2+' under '+p(L[1].px)+', '+A.lod3+' under '+p(L[2].px)+' (every cell under 1/'+f+' of a pixel)';
 }
 function _d3instLodAbParts(P){
 var D=_D3;if(!D._instLodOn||D._noInstLod)return;
-if(typeof _D3_PFAB_NAMES!=='undefined')_D3_PFAB_NAMES.instLod='the lamps’, poles’ and Christmas lights’ shapes drawn whole (off: every piece whole at the map’s view)';
+if(typeof _D3_PFAB_NAMES!=='undefined')_D3_PFAB_NAMES.instLod='the lamps’, poles’, Christmas lights’, parked cars’ and the ski resort’s shapes drawn whole (off: every piece whole at the map’s view)';
 P.push({k:'instLod',off:function(){D._noInstLod=1;return function(){D._noInstLod=0;};}});
 }
 var _D3_DOT=null;
@@ -47916,7 +47917,7 @@ var body=new T.InstancedMesh(geo(K.body,false),new T.MeshStandardMaterial({rough
 rest=new T.InstancedMesh(geo(K.rest,true),new T.MeshStandardMaterial({vertexColors:true,roughness:0.6,metalness:0.1}),C.length);
 for(k=0;k<C.length;k++){var c=C[k];q.setFromAxisAngle(ax,c.yaw);P.set(c.x,c.y-K.y0*tsc,c.z);M4.compose(P,q,S);body.setMatrixAt(k,M4);rest.setMatrixAt(k,M4);
 body.setColorAt(k,new T.Color(_rwDeepCol(c.col)));}
-[body,rest].forEach(function(o){o.frustumCulled=false;o.castShadow=true;o.receiveShadow=true;o.userData.noMerge=true;o.userData.lotCars=1;g.add(o);});
+[body,rest].forEach(function(o){o.frustumCulled=false;o.castShadow=true;o.receiveShadow=true;o.userData.noMerge=true;o.userData.lotCars=1;o.userData._instLod=1;g.add(o);});
 return C.length;
 }
 function _d3lots(net,m,rw,EW,g,rmat,emat){
@@ -84874,7 +84875,7 @@ _D3_RS_WGEO={sheave:_d3rsMerge(S),bull:_d3rsMerge(B)};_D3_RS_WGEO.sheave._rsShar
 function _d3rsWheels(g,W,wu){
 if(!W||(!W.bull.length&&!W.sheave.length))return null;
 var T=window.THREE,geo=_d3rsWheelGeo(),mat=_d3rsVcolMat({r:0.55,m:0.35}),out={W:W,wu:wu},M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(0,0,0,'YXZ'),p=new T.Vector3(),s=new T.Vector3();
-var mk=function(gg,n,nm,sh){var m=new T.InstancedMesh(gg,mat,Math.max(1,n));m.count=n;m.frustumCulled=false;m.castShadow=sh;m.receiveShadow=true;m.userData.noMerge=1;m.userData.resort=1;m.name=nm;
+var mk=function(gg,n,nm,sh){var m=new T.InstancedMesh(gg,mat,Math.max(1,n));m.count=n;m.frustumCulled=false;m.castShadow=sh;m.receiveShadow=true;m.userData.noMerge=1;m.userData.resort=1;m.userData._instLod=1;m.name=nm;
 m.instanceMatrix.setUsage(T.DynamicDrawUsage);g.add(m);return m;};
 out.bull=mk(geo.bull,W.bull.length,'resortBullWheels',true);out.sheave=mk(geo.sheave,W.sheave.length,'resortSheaves',false);
 out.t={M:M,q:q,e:e,p:p,s:s};_d3rsWheelsAt(out,null,true);return out;
@@ -85700,7 +85701,7 @@ function _d3rsYou(){var K=(typeof _D3!=='undefined'&&_D3)?_D3.ski:null;if(K&&_D3
 var _D3_RS_LIFE={stand:[48,140],seat:[64,200],hang:{double:2.4,quad:2.4,gondola:3.1}};
 function _d3rsHash(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
 function _d3rsCrowdN(g,cap){return Math.max(8,Math.min(cap,Math.round((g||0)/5)));}
-function _d3rsPool(T,geo,n,mat,tint){var m=new T.InstancedMesh(geo,mat,Math.max(1,n));m.count=0;m.frustumCulled=false;m.castShadow=true;m.userData.noMerge=1;m.userData.resort=1;
+function _d3rsPool(T,geo,n,mat,tint){var m=new T.InstancedMesh(geo,mat,Math.max(1,n));m.count=0;m.frustumCulled=false;m.castShadow=true;m.userData.noMerge=1;m.userData.resort=1;m.userData._instLod=1;
 m.instanceMatrix.setUsage(T.DynamicDrawUsage);if(tint){var ca=new Float32Array(Math.max(1,n)*3);ca.fill(1);m.instanceColor=new T.InstancedBufferAttribute(ca,3);}return m;}
 function _d3resortClear(){var D=_D3,g=D.resortGrp;if(g&&g.parent)g.parent.remove(g);
 if(g)g.traverse(function(o){if(o.isInstancedMesh&&o.dispose)try{o.dispose();}catch(_im){}
@@ -85716,7 +85717,7 @@ var grp=new T.Group();grp.name='resort';grp.userData.resort=1;var parts=[],lifts
 for(i=0;i<R.lifts.length;i++){var L=R.lifts[i],K=_d3rsLift(L.k),hang=K.surface?Math.max(1,K.hc*10-0.9):(_D3_RS_LIFE.hang[L.k]||2.4);
 var P=_d3rsTowers(_d3rsHDrawn,L.a,L.b,K,k,hang);P.surf=!!K.surface;_d3rsLiftParts(L,P,parts,1);W.cur=i;_d3rsLiftKit(KB,L,P,wu,W);
 var gap=Math.max(0.05,_d3rsGap(K)),Lp=_d3rsLoopLen(P),n=K.span?Math.max(2,Math.floor(Lp/gap)):Math.max(2,Math.floor(P.len/gap)),im=null;
-if(K.span){var geo=(L.k==='gondola')?_d3rsCabin(hang):(K.surface?_d3rsTbar(hang):_d3rsChair(K.seat,hang));im=_d3rsPool(T,geo,n,vm,false);im.name='resortCarriers';grp.add(im);}
+if(K.span){var geo=(L.k==='gondola')?_d3rsCabin(hang):(K.surface?_d3rsTbar(hang):_d3rsChair(K.seat,hang));im=_d3rsPool(T,geo,n,vm,false);im.name='resortCarriers';im.userData._lodFiner=8;grp.add(im);}
 lifts.push({L:L,K:K,P:P,im:im,n:n,gap:(K.span?Lp:P.len)/n,hang:hang,on:!!(sv.lifts[i]&&sv.lifts[i].on)});}
 var tm=_d3rsTrails(grp,R,sv,ski,parts),snow=(tm&&tm.pos)?_d3rsSnowGrid(tm.pos,tm.idx):null;
 if(parts.length){var sm=new T.Mesh(_d3rsMerge(parts),vm);sm.castShadow=true;sm.receiveShadow=true;sm.name='resortSteel';grp.add(sm);}
