@@ -50221,6 +50221,17 @@ if(G)for(i=0;i<G.children.length;i++){if(on)G.children[i].layers.enable(L);else 
 if(typeof _d3bareFarU==='function')_d3bareFarU().uBFarHold.value=0;
 K.cards=on;
 }
+function _d3fhdCardsHeld(){var D=(typeof _D3!=='undefined')?_D3:null;return !!(D&&!D._noFhdCardSkip&&typeof _d3bareFarU==='function'&&_d3bareFarU().uBFarHold.value>0.5);}
+function _d3fhdCardsHook(o){
+if(!o||!o.userData||o.userData._fhdCard)return false;o.userData._fhdCard=1;var ob=o.onBeforeRender,oa=o.onAfterRender,held=null;
+o.onBeforeRender=function(r,s,c,geo){
+if(geo&&_d3fhdCardsHeld()){var dr=geo.drawRange,K=_D3._fhd;held=[geo,dr.count];dr.count=0;if(K)K.cardSkips=(K.cardSkips|0)+1;}
+if(ob)return ob.apply(this,arguments);};
+o.onAfterRender=function(){
+if(held){held[0].drawRange.count=held[1];held=null;}
+if(oa)return oa.apply(this,arguments);};
+return true;
+}
 function _d3fhdTrunksOn(D){var Tr=D&&D.parkTrunks,ts=Tr&&Tr.userData&&Tr.userData.forestCells;return !!(ts&&ts.length&&!D._noFhdTrunks&&_d3fhdShown(Tr));}
 function _d3fhdTrunksKey(D){
 if(!_d3fhdTrunksOn(D))return 'notrunks';
@@ -50420,7 +50431,7 @@ function _d3fhdLine(K,off){
 if(off)return 'the forest kept while the view holds: switched off - drawn live every frame';
 if(!K||!K.ok)return 'the forest kept while the view holds: not on this graphics (WebGL1)';
 var B=K.liveBy||{},W=Object.keys(B).filter(function(k){return B[k]>0;}).sort(function(a,b){return B[b]-B[a]||(a<b?-1:1);});
-return 'the forest kept while the view holds: '+(K.kept|0)+' frames from its picture, '+(K.live|0)+' drawn live'+(W.length?' ('+W.map(function(k){return k+' '+B[k];}).join(', ')+')':'')+', the picture made '+(K.bakes|0)+' times'+((K.shadeBakes|0)>0?', '+(K.shadeBakes|0)+' of them for the clouds’ shade moving':'')+' ('+(K.samples|0)+' samples a pixel'+(K.px>0?', a blob '+K.px+' px across':'')+')'+((K.cardsKept|0)>0?'; the bare trees’ cards from it in '+(K.cardsKept|0)+' frames, '+(K.cardsAlone|0)+' of them the cards alone':'')+((K.trunkFrames|0)>0?'; its trunks from it in '+(K.trunkFrames|0)+' frames':'')+((K.letGo|0)>0?'; its targets let go '+(K.letGo|0)+' times for a camera in the world':'')+'; now '+(K.why||'-')+(K.mode==='cards'?', the cards kept':'');
+return 'the forest kept while the view holds: '+(K.kept|0)+' frames from its picture, '+(K.live|0)+' drawn live'+(W.length?' ('+W.map(function(k){return k+' '+B[k];}).join(', ')+')':'')+', the picture made '+(K.bakes|0)+' times'+((K.shadeBakes|0)>0?', '+(K.shadeBakes|0)+' of them for the clouds’ shade moving':'')+' ('+(K.samples|0)+' samples a pixel'+(K.px>0?', a blob '+K.px+' px across':'')+')'+((K.cardsKept|0)>0?'; the bare trees’ cards from it in '+(K.cardsKept|0)+' frames, '+(K.cardsAlone|0)+' of them the cards alone'+((K.cardSkips|0)>0?', '+(K.cardSkips|0)+' of their draws not sent':''):'')+((K.trunkFrames|0)>0?'; its trunks from it in '+(K.trunkFrames|0)+' frames':'')+((K.letGo|0)>0?'; its targets let go '+(K.letGo|0)+' times for a camera in the world':'')+'; now '+(K.why||'-')+(K.mode==='cards'?', the cards kept':'');
 }
 var _D3_FV={px:4,margin:0.3,shrink:0.8,worth:0.8};
 function _d3fvBoxOf(e,l,r,t,b,z){
@@ -51211,7 +51222,8 @@ for(var k=0;k<L.n;k++){for(var d=0;d<3;d++){var v=L.pos[k*4+d];if(v<lo[d])lo[d]=
 var ext=top*rch;lo[0]-=ext;lo[2]-=ext;hi[0]+=ext;hi[2]+=ext;hi[1]+=ext;
 g.boundingSphere=_d3forestSphere(T,lo,hi);g.boundingBox=new T.Box3(new T.Vector3(lo[0],lo[1],lo[2]),new T.Vector3(hi[0],hi[1],hi[2]));g.computeBoundingSphere=function(){};g.computeBoundingBox=function(){};
 var mesh=new T.Mesh(g,M.m);mesh.customDepthMaterial=M.dm;mesh.castShadow=(D._shadows!==false);mesh.receiveShadow=false;mesh.frustumCulled=true;mesh.matrixAutoUpdate=false;
-mesh.raycast=function(){};mesh.userData.noMerge=true;mesh.userData._noB=1;mesh.userData.bareFar=L.n;G.add(mesh);n+=L.n;}
+mesh.raycast=function(){};mesh.userData.noMerge=true;mesh.userData._noB=1;mesh.userData.bareFar=L.n;G.add(mesh);n+=L.n;
+if(typeof _d3fhdCardsHook==='function')_d3fhdCardsHook(mesh);}
 G.userData.n=n;G.userData.builds=(G.userData.builds|0)+1;return n;
 }
 function _d3bareFarPick(cs,on){
