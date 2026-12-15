@@ -738,8 +738,15 @@ try{if(window._noPrebuild||(typeof __LS!=='undefined'&&__LS.getItem('rcgNoPrebui
 try{if(navigator.webdriver&&!window.__RCG_PREBUILD)return false;}catch(_w){}
 var w=document.getElementById('driftWelcome');return !!(w&&w.style.display!=='none'&&!window._driftMapUp);
 }
-function hwLoadMem(){try{var v=JSON.parse(__LS.getItem(_HW_LOAD.key)||'null'),m=__LS.getItem('rcgDriftPattern');return (v&&v.m===m&&v.ms>0)?v.ms:0;}catch(_e){return 0;}}
-function hwLoadKeep(ms){try{__LS.setItem(_HW_LOAD.key,JSON.stringify({m:__LS.getItem('rcgDriftPattern'),ms:Math.round(ms)}));}catch(_e){}}
+function hwLoadMem(){try{var v=JSON.parse(__LS.getItem(_HW_LOAD.key)||'null'),m=__LS.getItem('rcgDriftPattern');return (v&&v.v===2&&v.m===m&&v.ms>0)?v.ms:0;}catch(_e){return 0;}}
+function hwLoadKeep(ms){try{__LS.setItem(_HW_LOAD.key,JSON.stringify({m:__LS.getItem('rcgDriftPattern'),ms:Math.round(ms),v:2}));}catch(_e){}}
+function hwLoadEl(S,now){var a=S.away||0;if(S.goneAt!=null)a+=now-S.goneAt;return now-S.t0-a;}
+function hwLoadVis(){
+var S=window._hwLoad;if(!S||S.over)return;var now=performance.now();
+if(document.hidden){if(S.goneAt==null)S.goneAt=now;S.left=1;}
+else if(S.goneAt!=null){S.away=(S.away||0)+(now-S.goneAt);S.goneAt=null;}
+}
+try{document.addEventListener('visibilitychange',hwLoadVis);}catch(_v){}
 function hwLoadState(){
 var D=(typeof _D3!=='undefined')?_D3:null,s={on:!!window._driftPre,phase:'',builds:0,busy:false,reef:false,done:false,tune:null};
 if(!D)return s;
@@ -751,7 +758,7 @@ return s;
 }
 function hwLoadEnd(){var S=window._hwLoad;if(S){if(S.iv)clearInterval(S.iv);S.iv=0;S.over=1;}try{document.body.classList.remove('hw-loading');}catch(_b){}}
 function hwLoadTick(){
-var S=window._hwLoad,K=_HW_LOAD;if(!S||S.over)return;var now=performance.now(),el=now-S.t0;
+var S=window._hwLoad,K=_HW_LOAD;if(!S||S.over)return;var now=performance.now(),el=hwLoadEl(S,now);
 var w=document.getElementById('driftWelcome');
 if(window._driftMapUp||!w||w.style.display==='none'||window._HW_NO_LOAD){hwLoadEnd();return;}
 var live=document.body.classList.contains('hw-live'),st=hwLoadState();
@@ -766,12 +773,13 @@ if(a&&a.textContent!==sg[0])a.textContent=sg[0];if(b&&b.textContent!==sg[1])b.te
 if(c&&c.textContent!==pc+'%')c.textContent=pc+'%';
 if(n&&!n.textContent){var m=document.getElementById('dwMapName');n.textContent=(m&&m.textContent&&m.textContent!=='Open the map')?m.textContent:'HighWall';}
 }catch(_d){}
-if(live){hwLoadKeep(el);hwLoadEnd();return;}
+if(live){if(!S.left)hwLoadKeep(el);hwLoadEnd();return;}
 if(S.doneAt&&now-S.doneAt>K.after)hwLoadEnd();
 }
 function hwLoadStart(){
 if(window._hwLoad||!hwLoadWill())return false;
-window._hwLoad={t0:performance.now(),f:0,last:hwLoadMem(),doneAt:0,over:0,iv:0};
+var t0=performance.now(),hid=!!document.hidden;
+window._hwLoad={t0:t0,f:0,last:hwLoadMem(),doneAt:0,over:0,iv:0,away:0,goneAt:hid?t0:null,left:hid?1:0};
 try{document.body.classList.add('hw-loading');}catch(_b){}
 window._hwLoad.iv=setInterval(hwLoadTick,_HW_LOAD.every);hwLoadTick();return true;
 }
