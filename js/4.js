@@ -50555,7 +50555,7 @@ if(held&&D._renderLoop){K.cardsKept=(K.cardsKept|0)+1;if(K.mode==='cards')K.card
 }
 function _d3fhdCardsBake(D,K){
 var G=D._bareFarG,on=_d3fhdCardsOn(D),L=_D3_FHD_LAYER,i;
-if(G)for(i=0;i<G.children.length;i++){if(on)G.children[i].layers.enable(L);else G.children[i].layers.disable(L);}
+if(G)for(i=0;i<G.children.length;i++){var o=G.children[i],ch=o.children||[];for(var j=-1;j<ch.length;j++){var x=j<0?o:ch[j];if(on)x.layers.enable(L);else x.layers.disable(L);}}
 if(typeof _d3bareFarU==='function')_d3bareFarU().uBFarHold.value=0;
 K.cards=on;
 }
@@ -51620,19 +51620,33 @@ function _d3bareFarMats(){
 var D=_D3;if(D._bareFarM)return D._bareFarM;var T=window.THREE,F=_D3_BARE_FAR,U=_d3bareFarU(),TL=_d3treeLookU(),B=_d3bareU(),vs=_d3bareFarVs(),f=function(v){return (+v).toFixed(4);};
 var fsPre='uniform sampler2D uBFarTex;\nuniform vec4 uBareR;\nvarying vec2 vBUv;\nvarying vec2 vBBase;\n',
 cut='  vec4 bfT=texture2D(uBFarTex,vBUv); vec2 bfQ=vBBase-uBareR.xy; if(uBareR.w>0.5&&dot(bfQ,bfQ)<uBareR.z*uBareR.z) discard;\n';
-var hook=function(sh,depth){sh.uniforms.uBFarHold=depth?U.uBFarCast:U.uBFarHold;sh.uniforms.uBV=U.uBV;sh.uniforms.uBF=U.uBF;sh.uniforms.uBPal=U.uBPal;sh.uniforms.uBFarTex=U.uBFarTex;sh.uniforms.uBareR=B.uBareR;sh.uniforms.uTreeSnow=TL.uTreeSnow;
+var hook=function(sh,depth,pre){sh.uniforms.uBFarHold=depth?U.uBFarCast:U.uBFarHold;sh.uniforms.uBV=U.uBV;sh.uniforms.uBF=U.uBF;sh.uniforms.uBPal=U.uBPal;sh.uniforms.uBFarTex=U.uBFarTex;sh.uniforms.uBareR=B.uBareR;sh.uniforms.uTreeSnow=TL.uTreeSnow;
 sh.vertexShader=vs.pre+sh.vertexShader.replace('#include <begin_vertex>',vs.body);
 sh.fragmentShader=fsPre+(depth?'':'uniform float uTreeSnow;\nvarying vec3 vBCol;\n')+sh.fragmentShader;
 if(depth){sh.fragmentShader=sh.fragmentShader.replace('void main() {','void main() {\n'+cut+'  if(bfT.a<0.5) discard;\n');return;}
 sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+cut+
 '  float bfD=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))));\n'+
 '  if(bfT.a<max('+f(F.a0)+',bfD)) discard;\n'+
+(pre?'  gl_FragColor=vec4(0.0); return;\n':'')+
 '  diffuseColor.rgb=mix(vBCol*bfT.r,vBCol*'+f(F.twig)+',clamp(bfT.b,0.0,1.0));\n'+
 '  diffuseColor.rgb=mix(diffuseColor.rgb,vec3('+F.snow.map(f).join(',')+'),clamp(bfT.g,0.0,1.0)*uTreeSnow*'+f(F.snowK)+');\n')
 .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n  normal=normalize((viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz*0.75+vec3(0.0,0.0,0.45));');};
 var m=new T.MeshStandardMaterial({color:0xffffff,roughness:0.95,metalness:0,side:T.DoubleSide});m.onBeforeCompile=function(sh){hook(sh,false);};m.customProgramCacheKey=function(){return 'rcgBareFar';};
 var dm=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});dm.onBeforeCompile=function(sh){hook(sh,true);};dm.customProgramCacheKey=function(){return 'rcgBareFarDepth';};
-return (D._bareFarM={m:m,dm:dm});
+var mk=function(){return new T.MeshStandardMaterial({color:0xffffff,roughness:0.95,metalness:0,side:T.DoubleSide});};
+var col=mk();col.onBeforeCompile=m.onBeforeCompile;col.customProgramCacheKey=m.customProgramCacheKey;col.depthFunc=T.EqualDepth;col.depthWrite=false;
+var pre=mk();pre.onBeforeCompile=function(sh){hook(sh,false,true);};pre.customProgramCacheKey=function(){return 'rcgBareFarPre';};pre.colorWrite=false;
+return (D._bareFarM={m:m,dm:dm,col:col,pre:pre});
+}
+function _d3bareFarPreOf(mesh,M){
+var dp=new window.THREE.Mesh(mesh.geometry,M.pre);dp.renderOrder=-1;dp.castShadow=false;dp.receiveShadow=false;dp.frustumCulled=true;dp.matrixAutoUpdate=false;
+dp.raycast=function(){};dp.userData.noMerge=true;dp.userData._noB=1;dp.userData.bareFarPre=1;dp.userData.pfPart='depth';mesh.add(dp);return dp;
+}
+function _d3bareFarPass(G,M,two){
+if(!G||!M||!M.col)return 0;var k=0,i,j;
+for(i=0;i<G.children.length;i++){var o=G.children[i],w=two?M.col:M.m;if(o.material!==w)o.material=w;
+for(j=0;j<o.children.length;j++){var c=o.children[j];if(c.userData&&c.userData.bareFarPre){c.visible=!!two;if(two)k++;}}}
+return k;
 }
 function _d3bareFarBuild(cs){
 var D=_D3,T=window.THREE,M=_d3bareFarMats(),pn=_d3bareFarPal(),mix=_d3treeShape()==='mixed',G=D._bareFarG,i,n=0;
@@ -51651,7 +51665,8 @@ var ext=top*rch;lo[0]-=ext;lo[2]-=ext;hi[0]+=ext;hi[2]+=ext;hi[1]+=ext;
 g.boundingSphere=_d3forestSphere(T,lo,hi);g.boundingBox=new T.Box3(new T.Vector3(lo[0],lo[1],lo[2]),new T.Vector3(hi[0],hi[1],hi[2]));g.computeBoundingSphere=function(){};g.computeBoundingBox=function(){};
 var mesh=new T.Mesh(g,M.m);mesh.customDepthMaterial=M.dm;mesh.castShadow=(D._shadows!==false);mesh.receiveShadow=false;mesh.frustumCulled=true;mesh.matrixAutoUpdate=false;
 mesh.raycast=function(){};mesh.userData.noMerge=true;mesh.userData._noB=1;mesh.userData.bareFar=L.n;G.add(mesh);n+=L.n;
-if(typeof _d3fhdCardsHook==='function')_d3fhdCardsHook(mesh);}
+var dp=_d3bareFarPreOf(mesh,M);
+if(typeof _d3fhdCardsHook==='function'){_d3fhdCardsHook(mesh);_d3fhdCardsHook(dp);}}
 G.userData.n=n;G.userData.builds=(G.userData.builds|0)+1;return n;
 }
 function _d3bareFarPick(cs,on){
@@ -51663,7 +51678,8 @@ var key=(D.parkBlobs?D.parkBlobs.uuid:'')+':'+cs.length+':'+_d3treeShape()+':'+(
 if((!G||G.userData.key!==key)&&(!G||!G.children.length||typeof _d3turn!=='function'||_d3turn('bare'))){_d3bareFarBuild(cs);G=D._bareFarG;G.userData.key=key;}
 if(G.parent!==D.scene)D.scene.add(G);
 var cast=(D._shadows!==false);if(G.userData.cast!==cast){G.userData.cast=cast;G.children.forEach(function(o){o.castShadow=cast;});}
-G.visible=G.userData.n>0;return (D._bareFar={on:true,n:G.userData.n,meshes:G.children.length,builds:G.userData.builds});
+var two=!D._noBareFarPre,pre=_d3bareFarPass(G,D._bareFarM,two);
+G.visible=G.userData.n>0;return (D._bareFar={on:true,n:G.userData.n,meshes:G.children.length,builds:G.userData.builds,two:two&&pre>0,pre:pre});
 }
 var _D3_BARESKIP_SEEN=(typeof WeakSet!=='undefined')?new WeakSet():null,_D3_BARESKIP_NOT=(typeof WeakSet!=='undefined')?new WeakSet():null,_D3_BARESKIP_PART=(typeof WeakMap!=='undefined')?new WeakMap():null;
 function _d3bareSkipAll(c,T,bareOn){return !!bareOn&&typeof c==='number'&&c<0.001*T;}
@@ -98793,7 +98809,7 @@ if(rr==null)rr=O.reg.get(p)||null;
 if(p.parent===D.trackG||p.parent===D.scene){var r=rr,u=p.userData||{},F=Object.keys(u).filter(function(k){return u[k]===1||u[k]===true;});
 var nm=p.name||u.tag||u.kind||(F.length?F.slice(0,2).join('+')+(F.every(function(k){return _D3_PF_HOW.test(k);})?' '+(p.isMesh||p.isSprite?_d3pfDesc(p):_d3pfInside(p).replace(/^ \(|\)$/g,'')):''):'')
 ||('#'+p.parent.children.indexOf(p)+' '+p.type+(p.isMesh&&p.material&&p.material.type?' '+p.material.type:'')+_d3pfInside(p));
-return (p.parent===D.scene?'scene ':'')+(r?r+': ':'')+nm;}
+return (p.parent===D.scene?'scene ':'')+(r?r+': ':'')+nm+((o.userData&&typeof o.userData.pfPart==='string')?' '+o.userData.pfPart:'');}
 p=p.parent;}
 return 'other';
 }
@@ -99331,6 +99347,7 @@ var by=function(k){for(var i=0;i<P.length;i++)if(P[i].k===k)return P[i].off;retu
 if(oc)live('forestLiveOcta',oc);if(fl)live('forestLiveFlat',fl);
 live('forestLiveCells',function(){var v=D._noForestView;D._noForestView=1;return function(){D._noForestView=v;};});
 live('forestLiveNoNear',function(){var h=D._canopyHiOff;D._canopyHiOff=1;return function(){D._canopyHiOff=h;};});
+if(D._bareFar&&D._bareFar.on&&D._bareFar.two&&!D._noBareFarPre)live('forestLiveCardsOne',function(){var v=D._noBareFarPre;D._noBareFarPre=1;return function(){D._noBareFarPre=v;};});
 }
 }
 var _D3_PFAB_FOREST_NAMES={forestTrunks:'the forest’s trunks',forestShadow:'the forest’s shadow (it casts none)',
@@ -99340,7 +99357,8 @@ forestLiveOcta:'the forest live, its blobs at 8 triangles',forestLiveFlat:'the f
 forestLiveCells:'the forest live, its cells drawn whole (not the view’s own list)',forestLiveNoNear:'the forest live, no near list of lumpy blobs',
 forestBare:'the winter’s bare trees near the view as cards (as they are past it)',
 forestHoldDepth:'the ground shaded under the kept forest (its picture’s depth not laid first)',
-forestHoldTiles:'the kept forest laid back over the whole screen (not its tiles alone)'};
+forestHoldTiles:'the kept forest laid back over the whole screen (not its tiles alone)',
+forestLiveCardsOne:'the forest live, the bare trees’ cards in one pass (not their depth first)'};
 (function(){var k;for(k in _D3_PFAB_FOREST_NAMES)_D3_PFAB_NAMES[k]=_D3_PFAB_FOREST_NAMES[k];})();
 function _d3pfAbShadowParts(P){
 var D=_D3,sm=D.ren&&D.ren.shadowMap,i;
