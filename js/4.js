@@ -45219,7 +45219,7 @@ H.forEach(function(hi){var E=EW[hi],cH=_d3rjCum(E.pts),LH=cH[cH.length-1];
 for(j=0;j<EW.length;j++){var R=EW[j];if(j===hi||!R||!R.pts||R.pts.length<2||R.c==='ramp')continue;
 if(R.c==='highway'&&j<hi)continue;
 var cR=_d3rjCum(R.pts),X=_d3rjCrossings(E.pts,cH,R.pts,cR);
-X=X.filter(function(x,q){for(var q2=0;q2<q;q++)if(Math.hypot(X[q2].x-x.x,X[q2].z-x.z)<rw*2)return false;return true;});
+X=X.filter(function(x,q){for(var q2=0;q2<q;q2++)if(Math.hypot(X[q2].x-x.x,X[q2].z-x.z)<rw*2)return false;return true;});
 for(k=0;k<X.length;k++){var x=X[k],hp=_d3hwAt(E.pts,cH,x.sp),rp=_d3hwAt(R.pts,cR,x.sq),LR=cR[cR.length-1];
 var site={x:x.x,z:x.z,he:hi,re:j,sh:x.sp,sr:x.sq,u:{x:hp.tx,z:hp.tz},v:{x:rp.tx,z:rp.tz},hwOver:R.c==='highway'};
 _D3._hwSites.push(site);st.sites++;
