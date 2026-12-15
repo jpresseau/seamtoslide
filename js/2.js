@@ -7291,8 +7291,14 @@ try{
 if(!salt)return (typeof _catmullClosed==='function')?_catmullClosed(Q,n).map(function(e){return [e.x,e.y];}):Q;
 if(typeof _catmullOpen!=='function'||typeof _d3seaShape!=='function'||!m||!(m.s>0))return Q;
 var W=_catmullOpen(Q,n).map(function(e){return {x:(e.x-m.cx)*m.s,z:(e.y-m.cy)*m.s};});
-return _d3seaShape(W).map(function(e){return [m.cx+e.x/m.s,m.cy+e.z/m.s];});
+return _d3seaShape(W,_driftShoreIsle()).map(function(e){return [m.cx+e.x/m.s,m.cy+e.z/m.s];});
 }catch(_e){return Q;}
+}
+function _driftShoreIsle(){
+var D=(typeof _D3!=='undefined')?_D3:null,me=(typeof _ns==='function')?_ns():'';
+if(!D||D._noShoreIsle)return 0;
+if(D.islandHalf>0&&D._isleOf===me)return D.islandHalf;
+return (typeof _D3_SEA_FAR!=='undefined')?_D3_SEA_FAR:400;
 }
 function _driftShoreIsHome(b){
 if(!b||typeof BLD_TYPES==='undefined'||typeof _d3lotIsHouse!=='function')return false;
@@ -7357,13 +7363,24 @@ if(!hit&&!(bad&&bad(c.x,c.y,w.x,w.y)))return {x:c.x,y:c.y,wx:w.x,wy:w.y};}}
 return null;
 }
 function _driftShoreBarred(W,H,ax,ay,bx,by,step){
-var L=Math.hypot(bx-ax,by-ay),N=Math.max(10,Math.ceil(L/Math.max(step*0.5,1e-6))),k,w;
+var L=Math.hypot(bx-ax,by-ay),N=Math.max(10,Math.ceil(L/Math.max(step*0.5,1e-6))),k,w,B,
+x0=Math.min(ax,bx),x1=Math.max(ax,bx),y0=Math.min(ay,by),y1=Math.max(ay,by),all=!_driftShoreBoxOn();
+for(w=0;w<(W?W.length:0);w++){var Q=W[w];if(!Q||Q.length<3)continue;B=all?null:_driftShoreBoxOf(Q);
+if(B&&(B[0]>x1||B[2]<x0||B[1]>y1||B[3]<y0))continue;
 for(k=0;k<=N;k++){var x=ax+(bx-ax)*k/N,y=ay+(by-ay)*k/N;
-for(w=0;w<(W?W.length:0);w++)if(W[w]&&W[w].length>=3&&_ptInPoly(x,y,W[w]))return true;}
-for(w=0;w<(H?H.length:0);w++){var P=H[w];for(k=1;P&&k<P.length;k++){var cx=P[k-1][0],cy=P[k-1][1],ex=P[k][0]-cx,ey=P[k][1]-cy,
+if(B&&(x<B[0]||x>B[2]||y<B[1]||y>B[3]))continue;if(_ptInPoly(x,y,Q))return true;}}
+for(w=0;w<(H?H.length:0);w++){var P=H[w];if(!P)continue;B=all?null:_driftShoreBoxOf(P);if(B&&(B[0]>x1||B[2]<x0||B[1]>y1||B[3]<y0))continue;
+for(k=1;k<P.length;k++){var cx=P[k-1][0],cy=P[k-1][1],ex=P[k][0]-cx,ey=P[k][1]-cy,
 rx=bx-ax,ry=by-ay,den=rx*ey-ry*ex;if(Math.abs(den)<1e-12)continue;
 var t=((cx-ax)*ey-(cy-ay)*ex)/den,u=((cx-ax)*ry-(cy-ay)*rx)/den;if(t>=0&&t<=1&&u>=0&&u<=1)return true;}}
 return false;
+}
+function _driftShoreBoxOn(){return !(typeof _D3!=='undefined'&&_D3&&_D3._noShoreBox);}
+function _driftShoreBoxOf(P){
+var x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity,i;
+for(i=0;i<P.length;i++){var x=P[i][0],y=P[i][1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+var e=1e-6*(1+Math.max(x1-x0,y1-y0,Math.abs(x0),Math.abs(x1),Math.abs(y0),Math.abs(y1)));
+return [x0-e,y0-e,x1+e,y1+e];
 }
 function _driftShoreDrawnRoads(paths){
 var P=(paths||[]).filter(function(p){return p&&p.pts&&p.pts.length>=2;}),C,out={roads:[],hw:[]};
