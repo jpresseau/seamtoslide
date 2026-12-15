@@ -50636,6 +50636,94 @@ var o=K.occ;if(!o)return;
 o.visible=!!(K.quad&&K.quad.visible&&!D._noFhdOcclude);
 if(o.visible&&D._renderLoop)K.occFrames=(K.occFrames|0)+1;
 }
+var _D3_FHD_TILE=8;
+var _D3_FHD_TILE_WAIT=240;
+var _D3_FHD_TILE_FS=['precision highp float;','uniform sampler2D tCol;uniform sampler2D tDep;uniform vec2 uRes;uniform int uT;',
+'void main(){ivec2 o=ivec2(gl_FragCoord.xy)*uT,R=ivec2(uRes);float a=0.0,w=0.0;',
+'  for(int j=0;j<uT;j++){for(int i=0;i<uT;i++){ivec2 p=o+ivec2(i,j);if(p.x<R.x&&p.y<R.y){float c=texelFetch(tCol,p,0).a;if(c>0.0)a=1.0;if(c>=1.0&&texelFetch(tDep,p,0).r<1.0)w=1.0;}}}',
+'  gl_FragColor=vec4(a,w,0.0,1.0);}'].join('\n');
+var _fhdTileMat=null;
+function _d3fhdTileRuns(m,tw,th,c){
+var R=[],i,j,a;
+for(j=0;j<th;j++){a=-1;for(i=0;i<=tw;i++){var on=i<tw&&m[(j*tw+i)*4+c]>127;if(on&&a<0)a=i;else if(!on&&a>=0){R.push(j,a,i);a=-1;}}}
+return R;
+}
+function _d3fhdTileTris(R,w,h,S){
+var p=new Float32Array(R.length*6),k=0,q,px=0;
+for(q=0;q<R.length;q+=3){var y0=R[q]*S,y1=Math.min(h,(R[q]+1)*S),x0=R[q+1]*S,x1=Math.min(w,R[q+2]*S),X0=x0/w*2-1,X1=x1/w*2-1,Y0=y0/h*2-1,Y1=y1/h*2-1;
+p[k++]=X0;p[k++]=Y0;p[k++]=0;p[k++]=X1;p[k++]=Y0;p[k++]=0;p[k++]=X1;p[k++]=Y1;p[k++]=0;
+p[k++]=X0;p[k++]=Y0;p[k++]=0;p[k++]=X1;p[k++]=Y1;p[k++]=0;p[k++]=X0;p[k++]=Y1;p[k++]=0;px+=(x1-x0)*(y1-y0);}
+return {pos:p,px:px};
+}
+function _d3fhdTileGeo(pos){
+var T=window.THREE,g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));
+g.boundingBox=new T.Box3();g.boundingSphere=new T.Sphere(new T.Vector3(),1e9);g.computeBoundingSphere=function(){};g.computeBoundingBox=function(){};
+return g;
+}
+function _d3fhdTileMat(q){
+var T=window.THREE,U=q.material.uniforms;if(_fhdTileMat&&_fhdTileMat.uniforms.tCol===U.tCol)return _fhdTileMat;
+if(_fhdTileMat)_fhdTileMat.dispose();
+_fhdTileMat=new T.ShaderMaterial({uniforms:{tCol:U.tCol,tDep:U.tDep,uRes:U.uRes,uT:{value:_D3_FHD_TILE}},vertexShader:_D3_FHD_VS,fragmentShader:_D3_FHD_TILE_FS,
+depthTest:false,depthWrite:false,fog:false,lights:false,toneMapped:false});
+return _fhdTileMat;
+}
+function _d3fhdTilesOff(K){
+var L=K&&K.tl;if(!L)return;
+if(L.full&&K.quad&&K.quad.geometry!==L.full){K.quad.geometry=L.full;if(K.occ)K.occ.geometry=L.full;}
+L.on=0;
+}
+function _d3fhdTilesDrop(L,gl){if(L.pend){try{gl.deleteSync(L.pend.sync);}catch(_d){}L.pend=null;}}
+function _d3fhdTilesFree(L){if(L.gC){L.gC.dispose();L.gC=null;}if(L.gD){L.gD.dispose();L.gD=null;}L.bake=-1;}
+function _d3fhdTilesAsk(K){
+var D=_D3,T=window.THREE,ren=D.ren,gl=ren&&ren.getContext();if(!K||!K.quad||!gl)return false;
+var L=K.tl||(K.tl={on:0,full:null,pend:null,bake:-1,asked:-1,gC:null,gD:null,share:1,dshare:1,frames:0,asks:0,got:0,late:0,dead:null});
+if(!L.full)L.full=K.quad.geometry;
+_d3fhdTilesOff(K);_d3fhdTilesDrop(L,gl);_d3fhdTilesFree(L);
+L.off=!!D._noFhdTiles;if(L.off||L.dead||!K.rtC||!K.rtD||!(K.w>0&&K.h>0))return false;
+var S=_D3_FHD_TILE,tw=Math.ceil(K.w/S),th=Math.ceil(K.h/S),sm=ren.shadowMap,au=sm.autoUpdate,nu=sm.needsUpdate,rt0=ren.getRenderTarget(),lp=D._renderLoop,rf=null,rfs=false;
+try{
+if(!L.rt||L.rt.width!==tw||L.rt.height!==th){if(L.rt)L.rt.dispose();
+L.rt=new T.WebGLRenderTarget(tw,th,{format:T.RGBAFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:false,stencilBuffer:false,generateMipmaps:false});}
+if(!L.sc){L.sc=new T.Scene();L.cam=new T.Camera();L.tm=new T.Mesh(L.full,null);L.tm.frustumCulled=false;L.tm.matrixAutoUpdate=false;L.sc.add(L.tm);L.sc.autoUpdate=false;}
+L.tm.material=_d3fhdTileMat(K.quad);L.tm.material.uniforms.uT.value=S;
+sm.autoUpdate=false;sm.needsUpdate=false;D._renderLoop=0;
+ren.setRenderTarget(L.rt);(ren._r3||ren.render).call(ren,L.sc,L.cam);
+var n=tw*th*4;if(!L.pbo)L.pbo=gl.createBuffer();gl.bindBuffer(gl.PIXEL_PACK_BUFFER,L.pbo);if(L.pboN!==n){gl.bufferData(gl.PIXEL_PACK_BUFFER,n,gl.STREAM_READ);L.pboN=n;}
+rf=gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);rfs=true;gl.bindFramebuffer(gl.READ_FRAMEBUFFER,ren.properties.get(L.rt).__webglFramebuffer);
+gl.readPixels(0,0,tw,th,gl.RGBA,gl.UNSIGNED_BYTE,0);
+L.pend={sync:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),bake:K.bakes,w:K.w,h:K.h,tw:tw,th:th,S:S,n:0};gl.flush();L.asks++;L.asked=K.bakes;
+}catch(_e){L.dead=(_e&&_e.message)||String(_e);L.pend=null;}
+finally{if(rfs)try{gl.bindFramebuffer(gl.READ_FRAMEBUFFER,rf);}catch(_r){}try{gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);}catch(_b){}
+ren.setRenderTarget(rt0);sm.autoUpdate=au;sm.needsUpdate=nu;D._renderLoop=lp;}
+return !!L.pend;
+}
+function _d3fhdTilesPoll(K){
+var L=K&&K.tl,D=_D3;if(!L)return;var gl=D.ren.getContext(),P=L.pend,cur=L.bake===K.bakes&&!!K.rtC;
+L.off=!!D._noFhdTiles;if(L.off){if(L.on)_d3fhdTilesOff(K);return;}
+if(!L.on&&cur&&L.gC&&!P){K.quad.geometry=L.gC;if(K.occ)K.occ.geometry=L.gD;L.on=1;return;}
+if(!P){if(!L.on&&!L.dead&&L.asked!==K.bakes&&K.valid&&K.rtC)_d3fhdTilesAsk(K);return;}
+if(P.bake!==K.bakes||P.w!==K.w||P.h!==K.h||!K.rtC){_d3fhdTilesDrop(L,gl);return;}
+try{
+if(gl.getSyncParameter(P.sync,gl.SYNC_STATUS)!==gl.SIGNALED){if(++P.n>_D3_FHD_TILE_WAIT){_d3fhdTilesDrop(L,gl);L.late++;}return;}
+gl.deleteSync(P.sync);L.pend=null;
+var m=new Uint8Array(P.tw*P.th*4);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,L.pbo);try{gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,m);}finally{gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);}
+var C=_d3fhdTileTris(_d3fhdTileRuns(m,P.tw,P.th,0),P.w,P.h,P.S),Z=_d3fhdTileTris(_d3fhdTileRuns(m,P.tw,P.th,1),P.w,P.h,P.S),a=P.w*P.h;
+_d3fhdTilesFree(L);L.gC=_d3fhdTileGeo(C.pos);L.gD=_d3fhdTileGeo(Z.pos);L.bake=P.bake;L.share=C.px/a;L.dshare=Z.px/a;L.got++;L.waited=P.n;
+K.quad.geometry=L.gC;if(K.occ)K.occ.geometry=L.gD;L.on=1;
+}catch(_e){L.dead=(_e&&_e.message)||String(_e);_d3fhdTilesDrop(L,gl);_d3fhdTilesOff(K);}
+}
+function _d3fhdTilesShow(D,K){var L=K.tl;if(L&&L.on&&K.quad.visible&&D._renderLoop)L.frames++;}
+function _d3fhdTilesPhrase(L){
+if(!L)return '';if(L.off)return '; laid back over the whole screen (its tiles switched off)';if(L.dead)return '; laid back over the whole screen (its tiles failed: '+L.dead+')';
+if(!(L.frames>0))return '';
+var pc=function(x){return Math.round(x*1000)/10+'%';};
+return '; laid back over its tiles alone in '+L.frames+' frames, '+pc(L.share)+' of the screen (its depth '+pc(L.dshare)+')'+(L.late>0?', '+L.late+' answers too late':'');
+}
+function _d3fhdTilesPre(D,ren,q){
+var T=window.THREE,rt=new T.WebGLRenderTarget(1,1),S=new T.Scene(),r0=ren.getRenderTarget(),m=new T.Mesh(q.geometry,_d3fhdTileMat(q));
+m.frustumCulled=false;S.add(m);try{ren.setRenderTarget(rt);ren.compile(S,new T.Camera());}finally{ren.setRenderTarget(r0);rt.dispose();}
+return true;
+}
 function _d3fhdArm(){
 var D=(typeof _D3!=='undefined')?_D3:null,T=window.THREE,ren=D&&D.ren;if(!D||!ren||!T||!D.scene||D._fhd)return false;
 var ok=!!(ren.capabilities&&ren.capabilities.isWebGL2);
@@ -50687,6 +50775,7 @@ if(keep){for(i=0;i<cs.length;i++)cs[i].visible=false;K.quad.visible=true;if(D._r
 else{if(cs)for(i=0;i<cs.length;i++)cs[i].visible=true;K.quad.visible=pic;
 if(cs&&cs.length&&D._renderLoop){K.live++;var w=(K.why==='kept'||!K.why)?(K.baking?'baking':'another camera'):K.why;(K.liveBy||(K.liveBy={}))[w]=((K.liveBy[w])|0)+1;}}
 _d3fhdOccShow(D,K);
+_d3fhdTilesShow(D,K);
 if(typeof _d3fvShow==='function')_d3fvShow();
 }
 function _d3fhdKey(cam,D,cs,B){
@@ -50710,6 +50799,7 @@ u._fhdReach=(a.normalized?m/255:m);u._fhdReachV=a.version;return u._fhdReach;
 }
 function _d3fhdFrame(cam){
 var D=_D3,K=D._fhd;if(!K){_d3fhdArm();K=D._fhd;}if(!K||!K.ok||!K.quad||!cam)return;
+_d3fhdTilesPoll(K);
 var B=D.parkBlobs,cs=B&&B.userData&&B.userData.forestCells,ren=D.ren;
 var sh=!!(ren.shadowMap&&ren.shadowMap.enabled&&B.castShadow&&D.sun&&D.sun.castShadow),standIn=!!(D._fsh&&D._fsh.H===B&&D._fsh.mesh&&!D._noForestShadowCut);
 var on=!D._noForestHold&&cs&&cs.length&&_d3fhdShown(B)&&!D._building&&(!sh||standIn);
@@ -50723,7 +50813,7 @@ var S=_d3fhdStep(K,K.key!==k,L?L.px:0,_D3_FHD_PX,_D3_FHD_STILL,K.swayPx,_D3_FHD_
 var C=_d3fhdStep({valid:!!K.cv,still:K.cstill|0},K.key!==k,1,2,_D3_FHD_STILL,0,1),M=_d3fhdMode(S.valid,C.valid,_d3fhdCardsOn(D)||_d3fhdNearOn(D)),mb=_d3fhdModeBake(M,K.mode,S.bake,C.bake);
 var ck=((typeof _d3cloudShadeHold==='function')?_d3cloudShadeHold(ppu):'')+((typeof _D3_SNLU!=='undefined'&&_D3_SNLU)?'|sn'+_D3_SNLU.value.y+':'+Math.round(_D3_SNLU.value.x):''),re= !!M&&!mb&&K.ck!=null&&K.ck!==ck;
 K.key=k;K.valid=S.valid;K.still=S.still;K.why=S.why;K.ck=ck;K.cv=C.valid;K.cstill=C.still;K.mode=M;S={valid:S.valid,bake:mb};
-if(S.bake||re){try{_d3fhdBake(cam,ppu,re&&!S.bake&&K.grow>0&&!D._noFhdShadeColour);K.bakes++;K.cam=cam;if(M==='cards')K.cardBakes=(K.cardBakes|0)+1;if(re&&M==='all'){K.why='shade';K.shadeBakes=(K.shadeBakes|0)+1;}if(typeof _d3pfOnce==='function')_d3pfOnce(re?'forestShade':'forest');}catch(_b){K.valid=false;K.mode=null;K.cv=false;K.why='bake failed';}}
+if(S.bake||re){try{_d3fhdBake(cam,ppu,re&&!S.bake&&K.grow>0&&!D._noFhdShadeColour);K.bakes++;K.cam=cam;_d3fhdTilesAsk(K);if(M==='cards')K.cardBakes=(K.cardBakes|0)+1;if(re&&M==='all'){K.why='shade';K.shadeBakes=(K.shadeBakes|0)+1;}if(typeof _d3pfOnce==='function')_d3pfOnce(re?'forestShade':'forest');}catch(_b){K.valid=false;K.mode=null;K.cv=false;K.why='bake failed';}}
 }
 var _D3_FHD_FREE_N=1;
 function _d3fhdLetGo(K){
@@ -50769,7 +50859,7 @@ function _d3fhdLine(K,off){
 if(off)return 'the forest kept while the view holds: switched off - drawn live every frame';
 if(!K||!K.ok)return 'the forest kept while the view holds: not on this graphics (WebGL1)';
 var B=K.liveBy||{},W=Object.keys(B).filter(function(k){return B[k]>0;}).sort(function(a,b){return B[b]-B[a]||(a<b?-1:1);});
-return 'the forest kept while the view holds: '+(K.kept|0)+' frames from its picture, '+(K.live|0)+' drawn live'+(W.length?' ('+W.map(function(k){return k+' '+B[k];}).join(', ')+')':'')+', the picture made '+(K.bakes|0)+' times'+((K.shadeBakes|0)>0?', '+(K.shadeBakes|0)+' of them for the clouds’ shade moving':'')+' ('+(K.samples|0)+' samples a pixel'+(K.px>0?', a blob '+K.px+' px across':'')+')'+((K.cardsKept|0)>0?'; the bare trees’ cards from it in '+(K.cardsKept|0)+' frames, '+(K.cardsAlone|0)+' of them the cards alone'+((K.cardSkips|0)>0?', '+(K.cardSkips|0)+' of their draws not sent':''):'')+((K.trunkFrames|0)>0?'; its trunks from it in '+(K.trunkFrames|0)+' frames':'')+((K.letGo|0)>0?'; its targets let go '+(K.letGo|0)+' times for a camera in the world':'')+'; now '+(K.why||'-')+(K.mode==='cards'?', the cards kept':'');
+return 'the forest kept while the view holds: '+(K.kept|0)+' frames from its picture, '+(K.live|0)+' drawn live'+(W.length?' ('+W.map(function(k){return k+' '+B[k];}).join(', ')+')':'')+', the picture made '+(K.bakes|0)+' times'+((K.shadeBakes|0)>0?', '+(K.shadeBakes|0)+' of them for the clouds’ shade moving':'')+' ('+(K.samples|0)+' samples a pixel'+(K.px>0?', a blob '+K.px+' px across':'')+')'+((K.cardsKept|0)>0?'; the bare trees’ cards from it in '+(K.cardsKept|0)+' frames, '+(K.cardsAlone|0)+' of them the cards alone'+((K.cardSkips|0)>0?', '+(K.cardSkips|0)+' of their draws not sent':''):'')+((K.trunkFrames|0)>0?'; its trunks from it in '+(K.trunkFrames|0)+' frames':'')+((K.letGo|0)>0?'; its targets let go '+(K.letGo|0)+' times for a camera in the world':'')+((typeof _d3fhdTilesPhrase==='function')?_d3fhdTilesPhrase(K.tl):'')+'; now '+(K.why||'-')+(K.mode==='cards'?', the cards kept':'');
 }
 var _D3_FV={px:4,margin:0.3,shrink:0.8,worth:0.8};
 function _d3fvBoxOf(e,l,r,t,b,z){
@@ -55826,6 +55916,7 @@ try{if(!D._sky&&!D._skyPre&&typeof _d3skyMesh==='function'){D._skyPre=_d3skyMesh
 try{if(!D._fhd&&!D._fhdQPre&&ren.capabilities&&ren.capabilities.isWebGL2&&typeof _d3fhdQuadMesh==='function')D._fhdQPre=_d3fhdQuadMesh();if(D._fhdQPre){main.push(D._fhdQPre);made.push('forest picture');}}catch(_f){}
 try{if(D._fhdQPre&&typeof _d3fhdOccMesh==='function'&&!_d3fhdOccFor(D._fhdOPre,D._fhdQPre))D._fhdOPre=_d3fhdOccMesh(D._fhdQPre);if(D._fhdOPre){main.push(D._fhdOPre);made.push('forest picture\'s depth');}}catch(_fo){}
 try{if(_d3preGrow(D,ren))made.push('forest grown');}catch(_fg){}
+try{if(D._fhdQPre&&typeof _d3fhdTilesPre==='function'&&_d3fhdTilesPre(D,ren,D._fhdQPre))made.push('forest picture\'s tiles');}catch(_ft){}
 try{if(!D.tire&&D.cars&&D.cars.length&&window._da&&_da.playing!==false&&typeof _d3tireEnsure==='function'){_d3tireEnsure();if(D._tireIM)made.push('tyre smoke');}}catch(_ts){}
 try{var TC=(typeof _d3tbPreMerge==='function')?_d3tbPreMerge(D):null;
 if(TC){TC.L.forEach(function(x){if(x.gr.f)main.push(new T.Mesh(x.M.gv,x.mt));});made.push('town batch merged '+TC.L.length+' ('+TC.ms+' ms)');}
@@ -97939,11 +98030,11 @@ sh.fragmentShader='uniform sampler2D uBluffStone;uniform float uBluffDressOn;uni
 'uniform float uBluffMean;uniform vec3 uBluffMoss;uniform float uBluffLo;uniform float uBluffHi;varying float vBluffD;varying vec3 vBluffP;varying vec3 vBluffN;\n'+
 '#define BLUFF_TRI(p,w) (sRGBToLinear(texture2D(uBluffStone,(p).zy)).rgb*(w).x+sRGBToLinear(texture2D(uBluffStone,(p).xz)).rgb*(w).y+sRGBToLinear(texture2D(uBluffStone,(p).xy)).rgb*(w).z)\n'+
 sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+
-'  if(uBluffDressOn>0.5&&vBluffD>0.01){ vec3 bN=normalize(vBluffN); float bR=1.0-smoothstep(uBluffLo,uBluffHi,abs(bN.y));'+
+'  if(uBluffDressOn>0.5){ if(vBluffD>0.01){ vec3 bN=normalize(vBluffN); float bR=1.0-smoothstep(uBluffLo,uBluffHi,abs(bN.y));'+
 ' vec3 bW=pow(abs(bN),vec3(4.0)); bW/=(bW.x+bW.y+bW.z+1e-5);'+
 ' vec3 bS=BLUFF_TRI(vBluffP*uBluffStoneS,bW), bM=BLUFF_TRI(vBluffP*uBluffMacroS,bW);'+
 ' float bL=clamp(dot(bM,vec3(0.2126,0.7152,0.0722))/max(uBluffMean,1e-3),0.45,1.8);'+
-' diffuseColor.rgb=mix(diffuseColor.rgb,mix(uBluffMoss,bS*bL*uBluffTone,bR),clamp(vBluffD,0.0,1.0)); }');
+' diffuseColor.rgb=mix(diffuseColor.rgb,mix(uBluffMoss,bS*bL*uBluffTone,bR),clamp(vBluffD,0.0,1.0)); } }');
 mat.userData._bluffDressShader=sh;};
 var ck=mat.customProgramCacheKey;mat.customProgramCacheKey=function(){return (ck?ck.call(this):'')+'bluffDress';};
 mat.needsUpdate=true;return true;
@@ -99216,6 +99307,7 @@ return function(){D._canopyHiOff=h0;cs.forEach(function(c,i){c.material=m0[i];})
 if(D._bare&&D._bare.on&&!D._noBareNear)P.push({k:'forestBare',off:function(){D._noBareNear=1;return function(){D._noBareNear=0;};}});
 if(D._fhd&&D._fhd.ok&&!D._noForestHold)P.push({k:'forestHold',off:function(){D._noForestHold=1;return function(){D._noForestHold=0;};}});
 if(D._fhd&&D._fhd.ok&&D._fhd.occ&&!D._noForestHold&&!D._noFhdOcclude)P.push({k:'forestHoldDepth',off:function(){D._noFhdOcclude=1;return function(){D._noFhdOcclude=0;};}});
+if(D._fhd&&D._fhd.ok&&D._fhd.tl&&!D._noForestHold&&!D._noFhdTiles)P.push({k:'forestHoldTiles',off:function(){D._noFhdTiles=1;return function(){D._noFhdTiles=0;};}});
 if(D._fhd&&D._fhd.ok&&!D._noForestHold){
 var live=function(k,inner){P.push({k:k,off:function(){D._noForestHold=1;var put=inner();return function(){try{put();}finally{D._noForestHold=0;}};}});};
 var by=function(k){for(var i=0;i<P.length;i++)if(P[i].k===k)return P[i].off;return null;},oc=by('forestOcta'),fl=by('forestFlat');
@@ -99230,7 +99322,8 @@ forestFlat:'the forest’s blobs unlit (no lighting worked out per pixel)',fores
 forestLiveOcta:'the forest live, its blobs at 8 triangles',forestLiveFlat:'the forest live, its blobs unlit',
 forestLiveCells:'the forest live, its cells drawn whole (not the view’s own list)',forestLiveNoNear:'the forest live, no near list of lumpy blobs',
 forestBare:'the winter’s bare trees near the view as cards (as they are past it)',
-forestHoldDepth:'the ground shaded under the kept forest (its picture’s depth not laid first)'};
+forestHoldDepth:'the ground shaded under the kept forest (its picture’s depth not laid first)',
+forestHoldTiles:'the kept forest laid back over the whole screen (not its tiles alone)'};
 (function(){var k;for(k in _D3_PFAB_FOREST_NAMES)_D3_PFAB_NAMES[k]=_D3_PFAB_FOREST_NAMES[k];})();
 function _d3pfAbShadowParts(P){
 var D=_D3,sm=D.ren&&D.ren.shadowMap,i;
