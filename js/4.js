@@ -59103,6 +59103,15 @@ var _D3_CSHEET_VS=[
 '  vec4 mvPosition=viewMatrix*vec4(wp,1.0);vV=mvPosition.xyz;gl_Position=projectionMatrix*mvPosition;',
 '  #include <fog_vertex>',
 '}'].join('\n');
+var _D3_CSHEET_ST=[
+'    float t3=texture2D(uSheet,vUv*9.0+0.71).r,te=max(uThr,0.18);a=smoothstep(uThr,uThr+uSw,n);float tk=smoothstep(te,te+0.42,n+(t3-0.5)*0.1);',
+'    vec2 g=(t1.gb-0.5)*48.0*0.68+(t2.gb-0.5)*144.0*0.32;g=vec2(g.x*uWd.x-g.y*uWd.y,g.x*uWd.y+g.y*uWd.x);',
+'    if(above){vec3 nr=normalize(vec3(-g.x*0.11,1.0,-g.y*0.11));f=smoothstep(-0.25,0.95,dot(nr,uL))*mix(0.55,1.0,tk)*mix(0.86,1.0,t3);}',
+'    else f=mix(0.9,0.0,pow(tk,0.8))*mix(0.8,1.0,t3);'].join('\n');
+var _D3_CSHEET_CI=[
+'    float wv=texture2D(uSheet,vUv*0.7+0.29).r-0.5;vec2 q=vec2(vUv.x*0.8,vUv.y*2.6+wv*2.2);',
+'    float s1=texture2D(uSheet,q+0.17).r,s2=texture2D(uSheet,q*vec2(1.7,2.3)+0.61).r,p=smoothstep(uThr,uThr+0.3,n);',
+'    a=p*(max(smoothstep(0.5,0.82,s1),smoothstep(0.55,0.85,s2)*0.75)*0.72+0.12*p);f=0.92;'].join('\n');
 var _D3_CSHEET_FS=[
 'uniform sampler2D uSheet;uniform float uThr;uniform vec3 uSunC;uniform vec3 uCol;uniform vec3 uShade;uniform vec2 uDark;uniform vec3 uLr;uniform vec3 uL;uniform vec2 uRim;',
 'uniform vec3 uEye;uniform vec3 uVd;uniform float uOrtho;uniform vec2 uWd;uniform vec4 uHole;uniform vec3 uTv;uniform float uFogK;uniform float uSw;',
@@ -59112,16 +59121,13 @@ var _D3_CSHEET_FS=[
 'void main(){',
 '  vec4 t1=texture2D(uSheet,vUv),t2=texture2D(uSheet,vUv*3.0+0.37);float n=t1.r*0.68+t2.r*0.32,a,f;',
 '  bool above=uOrtho>0.5?uVd.y>0.0:uEye.y>vA.w;',
-'  if(vA.y<0.5){',
-'    float t3=texture2D(uSheet,vUv*9.0+0.71).r,te=max(uThr,0.18);a=smoothstep(uThr,uThr+uSw,n);float tk=smoothstep(te,te+0.42,n+(t3-0.5)*0.1);',
-'    vec2 g=(t1.gb-0.5)*48.0*0.68+(t2.gb-0.5)*144.0*0.32;g=vec2(g.x*uWd.x-g.y*uWd.y,g.x*uWd.y+g.y*uWd.x);',
-'    if(above){vec3 nr=normalize(vec3(-g.x*0.11,1.0,-g.y*0.11));f=smoothstep(-0.25,0.95,dot(nr,uL))*mix(0.55,1.0,tk)*mix(0.86,1.0,t3);}',
-'    else f=mix(0.9,0.0,pow(tk,0.8))*mix(0.8,1.0,t3);',
-'  }else{',
-'    float wv=texture2D(uSheet,vUv*0.7+0.29).r-0.5;vec2 q=vec2(vUv.x*0.8,vUv.y*2.6+wv*2.2);',
-'    float s1=texture2D(uSheet,q+0.17).r,s2=texture2D(uSheet,q*vec2(1.7,2.3)+0.61).r,p=smoothstep(uThr,uThr+0.3,n);',
-'    a=p*(max(smoothstep(0.5,0.82,s1),smoothstep(0.55,0.85,s2)*0.75)*0.72+0.12*p);f=0.92;',
-'  }',
+'#if defined(CSHEET_ST)',
+'  {',_D3_CSHEET_ST,'  }',
+'#elif defined(CSHEET_CI)',
+'  {',_D3_CSHEET_CI,'  }',
+'#else',
+'  if(vA.y<0.5){',_D3_CSHEET_ST,'  }else{',_D3_CSHEET_CI,'  }',
+'#endif',
 '  a*=vA.x*(1.0-smoothstep(uRim.x,uRim.y,vA.z+(n-0.5)*70.0));',
 '  if(uHole.x>0.0){vec2 hd=vV.xy-uTv.xy;hd.x/=uHole.w;a*=1.0-uHole.x*(1.0-smoothstep(uHole.y,uHole.z,length(hd)));}',
 '  if(a<0.004)discard;',
@@ -59137,7 +59143,7 @@ var _D3_CSHEET_FS=[
 '  #endif',
 '  #endif',
 '}'].join('\n');
-function _d3cloudSheetArm(U){
+function _d3cloudSheetArm(U,v){
 var D=_D3,T=window.THREE;if(!D||!D.scene||!T)return null;
 var M=D._cloudSheets;if(M&&M.parent===D.scene)return M;
 if(M){try{if(M.parent)M.parent.remove(M);M.geometry.dispose();}catch(_d){}}
@@ -59146,13 +59152,24 @@ var a=new T.InstancedBufferAttribute(new Float32Array(16),4);a.setUsage(T.Dynami
 var C=_D3_CLOUD_SHEET;
 if(!D._cloudSheetTex){var d=_d3cloudSheetTex(C.S),tx=new T.DataTexture(d,C.S,C.S,T.RGBAFormat);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.generateMipmaps=true;
 tx.minFilter=T.LinearMipmapLinearFilter;tx.magFilter=T.LinearFilter;tx.needsUpdate=true;D._cloudSheetTex=tx;D._cloudSheetData=d;}
-var mat=D._cloudSheetMat;
-if(!mat){var u=Object.assign({},T.UniformsUtils.clone(T.UniformsLib.fog),U,{uSheet:{value:D._cloudSheetTex},uThr:{value:0.5},uSw:{value:C.w},uCiMapY:{value:40},
+if(!D._cloudSheetU)D._cloudSheetU=Object.assign({},T.UniformsUtils.clone(T.UniformsLib.fog),U,{uSheet:{value:D._cloudSheetTex},uThr:{value:0.5},uSw:{value:C.w},uCiMapY:{value:40},
 uWd:{value:new T.Vector2(1,0)},uSc:{value:new T.Vector4(C.ci[0],C.ci[1],C.st[0],C.st[1])},uCiX:{value:C.ciX}});
-mat=D._cloudSheetMat=new T.ShaderMaterial({uniforms:u,vertexShader:_D3_CSHEET_VS,fragmentShader:_D3_CSHEET_FS,fog:true,lights:false,transparent:true,depthWrite:false,side:T.DoubleSide});}
-M=new T.Mesh(g,mat);M.name='cloudSheets';M.frustumCulled=false;M.castShadow=false;M.receiveShadow=false;M.matrixAutoUpdate=false;
-M.raycast=function(){};M.userData.noMerge=true;M.userData._noB=1;M.userData._glbFitSkip=1;
+v=v||'both';M=new T.Mesh(g,_d3cloudSheetMatOf(v));M.name='cloudSheets';M.frustumCulled=false;M.castShadow=false;M.receiveShadow=false;M.matrixAutoUpdate=false;
+M.raycast=function(){};M.userData.noMerge=true;M.userData._noB=1;M.userData._glbFitSkip=1;M.userData.mv=v;
 D.scene.add(M);D._cloudSheets=M;return M;
+}
+function _d3cloudSheetMatOf(v){
+var D=_D3,T=window.THREE,K=D._cloudSheetMats||(D._cloudSheetMats={});if(K[v])return K[v];
+var df={};if(v==='st')df.CSHEET_ST=1;else if(v==='ci')df.CSHEET_CI=1;
+return (K[v]=new T.ShaderMaterial({uniforms:D._cloudSheetU,defines:df,vertexShader:_D3_CSHEET_VS,fragmentShader:_D3_CSHEET_FS,fog:true,lights:false,transparent:true,depthWrite:false,side:T.DoubleSide}));
+}
+function _d3cloudSheetVar(S,both){
+if(both||!S||!S.length)return 'both';var k=S[0].kind,i;for(i=1;i<S.length;i++)if(S[i].kind!==k)return 'both';
+return k===0?'st':(k===1?'ci':'both');
+}
+function _d3cloudSheetUse(M,S){
+var v=_d3cloudSheetVar(S,!!_D3._noCloudSheetKind);if(M.userData.mv!==v){M.material=_d3cloudSheetMatOf(v);M.userData.mv=v;}
+return v;
 }
 function _d3cloudSheetOrder(M,ey){
 var L=M&&M.userData.sheets;if(!L)return;var o=L.slice().sort(function(a,b){return Math.abs(b.y-ey)-Math.abs(a.y-ey);}),k=o.map(function(s){return s.y;}).join(',');
@@ -59195,8 +59212,8 @@ var tier=(typeof _d3tier==='function')?_d3tier():2,ti=Math.max(0,Math.min(2,tier
 var sig=[L.dial,L.kind,L.base.toFixed(2),L.top.toFixed(2),L.peak.toFixed(2),ti,(typeof _d3cloudPkSig==='function')?_d3cloudPkSig(L):''].join('|');
 var lost=!!P&&((P.n>0&&(!Mp||Mp.parent!==D.scene))||(P.sheets.length>0&&(!Ms||Ms.parent!==D.scene)));
 if((D._cloudSig!==sig||!P||lost)&&(!P||lost||typeof _d3turn!=='function'||_d3turn('clouds'))){
-var ns=_d3cloudSheetsOf(L,L.kind).length>0;if(ns){Ms=_d3cloudSheetArm(U);if(!Ms)return;}
-P=_d3cloudSkyOf(L,ti,ns?D._cloudSheetData:null);D._cloudPlan=P;
+var ns=_d3cloudSheetsOf(L,L.kind);if(ns.length){Ms=_d3cloudSheetArm(U,_d3cloudSheetVar(ns,!!D._noCloudSheetKind));if(!Ms)return;}
+P=_d3cloudSkyOf(L,ti,ns.length?D._cloudSheetData:null);D._cloudPlan=P;
 try{if(typeof _d3cloudPkAdd==='function')_d3cloudPkAdd(P,L,ti);}catch(_pk){D._cloudErr=(_pk&&_pk.message)||String(_pk);}
 if(P.n>0)Mp=_d3cloudPuffFill(P.bill||P.puffs,U);else if(Mp){Mp.userData.plan=null;Mp.geometry.instanceCount=0;}
 if(Ms){Ms.userData.sheets=P.sheets;Ms.userData.order=null;Ms.material.uniforms.uThr.value=P.thr;Ms.geometry.instanceCount=0;}
@@ -59211,7 +59228,7 @@ _d3cloudLifeStep(now,dt,P,U,w,D._wxAt||{x:0,z:0});
 try{if(typeof _d3cloudShadeStep==='function')_d3cloudShadeStep(L,P);}catch(_cs1){D._cloudErr=(_cs1&&_cs1.message)||String(_cs1);}
 var sh=!!(D.scene&&D.fog&&D.scene.fog===D.fog),cam=(typeof _d3camNow==='function')?_d3camNow():D.cam,k=0;
 if(Mp)Mp.visible=sh&&P.n>0;if(Ms)Ms.visible=sh&&P.sheets.length>0;
-if(Ms&&Ms.visible)_d3cloudSheetOrder(Ms,(cam&&!cam.isOrthographicCamera)?cam.position.y:1e9);
+if(Ms&&Ms.visible){_d3cloudSheetUse(Ms,P.sheets);_d3cloudSheetOrder(Ms,(cam&&!cam.isOrthographicCamera)?cam.position.y:1e9);}
 var grd=!!((D.me&&D.me.on)||(D.drive&&D.drive.on)||(D.ski&&D.ski.on));
 if(sh&&cam&&!cam.isOrthographicCamera&&!grd){var cp=cam.position;k=_d3cloudIn(L,P,cp.x-D._cloudOff.x,cp.y,cp.z-D._cloudOff.z);if(P.mtn)k=Math.max(k,_d3cloudPkIn(P.mtn,cp.x,cp.y,cp.z));}
 _d3cloudFog(k,L);
@@ -99343,11 +99360,14 @@ var _D3_PFAB_SHADOW_NAMES={shadowHalf:'the sun’s shadow map drawn every other 
 (function(){var k;for(k in _D3_PFAB_SHADOW_NAMES)_D3_PFAB_NAMES[k]=_D3_PFAB_SHADOW_NAMES[k];})();
 function _d3pfAbLookParts(P){
 var D=_D3;
+var Ms=D._cloudSheets;if(Ms&&Ms.visible&&Ms.parent&&!D._noCloudSheetKind&&Ms.userData.mv&&Ms.userData.mv!=='both')
+P.push({k:'cloudKind',off:function(){D._noCloudSheetKind=1;return function(){D._noCloudSheetKind=0;};}});
 if(D._sky&&!D._noSky)P.push({k:'sky',off:function(){D._noSky=1;return function(){D._noSky=0;};}});
 if(typeof _d3postAbParts==='function')_d3postAbParts(P);
 }
 var _D3_PFAB_LOOK_NAMES={sky:'the sky (off: the flat colour, as before)',fxsharp:'the sharpening pass (switched the other way: on, whatever the resolution)',
-fxglow:'the lights\' glow (switched the other way)',fxao:'the shade in the corners (switched the other way)'};
+fxglow:'the lights\' glow (switched the other way)',fxao:'the shade in the corners (switched the other way)',
+cloudKind:'the cloud sheets drawn by the one program for stratus and cirrus (not each kind its own)'};
 (function(){var k;for(k in _D3_PFAB_LOOK_NAMES)_D3_PFAB_NAMES[k]=_D3_PFAB_LOOK_NAMES[k];})();
 function _d3handleScale(){
 try{
