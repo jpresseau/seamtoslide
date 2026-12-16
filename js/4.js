@@ -72522,7 +72522,7 @@ function _d3xrTri(ix,e,lim){
 var T=window.THREE,n=e.n,g=n.geometry,I=g.index,P=g.attributes.position,NY=ix.Y.length,V=_d3xrTools(),h,w,k;
 if(e.p===undefined){
 var dr=g.drawRange,inv=new T.Matrix4().copy(n.matrixWorld).invert(),q=inv.elements;e.p=Math.max(0,dr.start);e.pe=Math.min(I!==null?I.count:P.count,dr.start+dr.count);
-if(!(q[1]===0&&q[9]===0&&q[3]===0&&q[7]===0&&q[11]===0&&q[15]===1)||!_d3xrFin(q)){e.kind='whole';return true;}
+if(!(q[1]===0&&q[9]===0&&q[3]===0&&q[7]===0&&q[11]===0&&Math.abs(q[15]-1)<1e-6)||!_d3xrFin(q)){e.kind='whole';return true;}
 e.D=[[1,0],[-1,0],[0,1],[0,-1]].map(function(d){return new T.Vector3(d[0],0,d[1]).transformDirection(inv);});
 if(e.D.some(function(d){return d.y!==0;})){e.kind='whole';return true;}
 e.ly=ix.Y.map(function(y){return new T.Vector3(0,y,0).applyMatrix4(inv).y;});
