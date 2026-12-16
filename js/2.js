@@ -406,6 +406,7 @@ pop.innerHTML='<div style="font-weight:700;margin-bottom:6px">💽 Local data &a
 +'<button class="btn" style="width:100%;margin-bottom:6px" onclick="optimizePhotos()">🧹 Shrink photos</button>'
 +(_tc.bytes>102400?('<button class="btn" style="width:100%;margin-bottom:8px" onclick="clearThumbCache()">🗑️ Clear thumbnail cache &mdash; frees '+_fmtBytes(_tc.bytes)+'</button>'):'')
 +'<div style="margin-bottom:6px;color:#888">Last backup: <b>'+_bkLastLabel()+'</b></div>'
++'<button class="btn" id="bkLedgerCloud" style="width:100%;margin-bottom:8px" onclick="rcgLcOpen()">☁️ Ledger Cloud backup…</button>'
 +'<div style="margin-bottom:5px">Remind me to back up every:</div>'
 +'<div class="bk-chiprow" style="display:flex;gap:5px;flex-wrap:wrap">'+_bkChipsHtml()+'</div>';
 document.body.appendChild(pop);
@@ -1105,14 +1106,19 @@ rcgSyncNow(true);
 function rcgSyncClick(){if(!_rcgSyncReady()){rcgAlert('Cloud sync isn\'t set up in this copy of the app yet (needs a Firebase project connected). See the RCG_SYNC_CONFIG comment near the top of the file for setup steps.');return;}if(!rcgSyncGetPass())rcgSyncSetup();else rcgSyncNow(true);}
 function rcgSyncRepairMenu(){
 var pass=rcgSyncGetPass();
-if(!pass){rcgSyncSetup();return;}
+if(!pass)return rcgChoose('Cloud sync is not set up on this device.',[
+{label:'Set up cloud sync',sub:'Type the passphrase your other devices use.',value:'s'},
+{label:'Ledger Cloud backup',sub:'Back up to your own Ledger Cloud, or restore from it.',value:'4'}]).then(function(pick){
+if(pick==='s')rcgSyncSetup();else if(pick==='4')rcgLcOpen();});
 return rcgChoose('Sync repair. This device\'s sync id is '+(_rcgSyncFp||'?')+'.',[
 {label:'What is different?',sub:'Compare this device with the cloud. Start here: it says which of the others you need.',value:'1'},
 {label:'Pull the cloud\'s copy down',sub:'When the wrong map or old data shows here but another device is right.',value:'2'},
-{label:'Re-enter the sync passphrase',sub:'When this device shows no data at all, or a different sync id from your others.',value:'3'}]).then(function(pick){
+{label:'Re-enter the sync passphrase',sub:'When this device shows no data at all, or a different sync id from your others.',value:'3'},
+{label:'Ledger Cloud backup',sub:'Back up to your own Ledger Cloud, or restore from it.',value:'4'}]).then(function(pick){
 if(pick==='1')rcgSyncDiagnose();
 else if(pick==='2')rcgSyncPullNow();
 else if(pick==='3')rcgSyncChangePass();
+else if(pick==='4')rcgLcOpen();
 });
 }
 (function(){
@@ -1311,7 +1317,7 @@ try{if(typeof applySyncRefPhotos==='function'){
 var _rt9=await applySyncRefPhotos(data);
 for(var _ri9=0;_ri9<_rt9.length;_ri9++)_refOk9[_rt9[_ri9]]=1;}}catch(_rfe9){}
 var _fail9=[],_wrote9=0;
-for(var k in data){if(Object.prototype.hasOwnProperty.call(data,k)&&k!=='rcgSyncPass'&&!_rcgForeign(k)&&_rcgOwnKey(k)){
+for(var k in data){if(Object.prototype.hasOwnProperty.call(data,k)&&k!=='rcgSyncPass'&&!_rcgSecret(k)&&!_rcgForeign(k)&&_rcgOwnKey(k)){
 if(_phOk9&&(k==='rcgarage_buildimages'||k==='rcgarage_partimages'))continue;
 if(_refOk9[k])continue;
 if(typeof _rcgDevicePref==='function'&&_rcgDevicePref(k))continue;
@@ -1870,6 +1876,308 @@ if(rcgSyncGetPass())rcgSyncNow(false,'open');},1500);
 if(document.readyState==='complete')setTimeout(rcgSyncUI,0);
 else window.addEventListener('load',function(){setTimeout(rcgSyncUI,0);});
 })();
+var _RCG_LC_KEY='rcgLedgerCloud';
+var _RCG_LC_STATE='rcgLedgerCloudState';
+var _RCG_LC_APP='rcgarage';
+var _RCG_LC_SCOPE='app:rcgarage';
+var _RCG_LC_DOC='backup';
+var _RCG_LC_EVERY=600000;
+var _RCG_LC_UPDATE='Your Ledger Cloud needs its update before RC Garage can back up there.';
+function _rcgLcBase(s){
+s=String(s==null?'':s).trim();
+if(!s)return {err:'Type your Ledger Cloud\'s address.'};
+if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(s))s='https://'+s;
+var u;try{u=new URL(s);}catch(_e){return {err:'That is not a web address.'};}
+var local=u.hostname==='localhost'||u.hostname==='127.0.0.1';
+if(u.protocol!=='https:'&&!(u.protocol==='http:'&&local))return {err:'The address must start with https://'};
+if(u.username||u.password)return {err:'The address cannot carry a name or password.'};
+var p=u.pathname.replace(/\/+$/,'').replace(/\/v1$/,'');
+return {url:u.protocol+'//'+u.host+p};
+}
+function _rcgLcIdOk(s,max){return typeof s==='string'&&s.length>=1&&s.length<=(max||100)&&/^[A-Za-z0-9_-]+$/.test(s);}
+function _rcgLcDocPath(doc,part){return '/v1/doc/appBackup/'+_RCG_LC_APP+'/'+doc+(part!=null?'/parts/'+part:'');}
+function _rcgLcManifestOk(m){
+if(!m||typeof m!=='object'||m.v!==1||!Array.isArray(m.parts)||!m.parts.length||m.parts.length>1000)return false;
+for(var i=0;i<m.parts.length;i++)if(!_rcgLcIdOk(m.parts[i],64))return false;
+var e=m.enc;return !!e&&typeof e==='object'&&e.v===2&&typeof e.iv==='string'&&e.iv.length>0&&e.iv.length<64&&typeof m.at==='number';
+}
+function _rcgLcKeyTakes(k){
+if(typeof k!=='string'||!_rcgOwnKey(k)||_rcgSecret(k)||_rcgForeign(k))return false;
+if(typeof _rcgDevicePref==='function'&&_rcgDevicePref(k))return false;
+return k.indexOf('rcgSync')!==0&&k!=='rcgCrumb'&&k!=='rcgLastError';
+}
+function _rcgLcPayload(dump){
+var out={},k;dump=dump||{};
+for(k in dump){if(Object.prototype.hasOwnProperty.call(dump,k)&&_rcgLcKeyTakes(k)&&typeof dump[k]==='string')out[k]=dump[k];}
+return out;
+}
+function _rcgLcErrWords(status,detail,retryAfter){
+var d=(typeof detail==='string'&&detail.trim())?detail.trim().slice(0,300):'';
+var ra=parseInt(retryAfter,10),wait=(isFinite(ra)&&ra>0)?ra:0;
+function w(msg,o){o=o||{};o.msg=msg;return o;}
+if(status===0)return w('Could not reach Ledger Cloud. Check the connection and the address.',{pause:300000});
+if(status===401)return w('Ledger Cloud has signed RC Garage out (from the Ledger\'s list of devices, a sign-out everywhere, a new password, or 30 days unused). Sign in again.',{signOut:true});
+if(status===402)return w((d||'The Ledger Cloud membership has lapsed.')+' Backups are paused; a restore still works.',{pause:21600000});
+if(status===403)return w(d||'Ledger Cloud refused that (outside RC Garage\'s own backups).',{pause:3600000});
+if(status===412)return w('Another device backed up at the same moment. Try again.',{pause:60000});
+if(status===413)return w(d||'This backup is too large for Ledger Cloud.',{pause:21600000});
+if(status===429)return w((d||'Too many tries.')+(wait?' Try again in '+(wait>=120?Math.ceil(wait/60)+' minutes':wait+' seconds')+'.':''),{pause:Math.max(wait*1000,60000)});
+if(status===507)return w(d||'Ledger Cloud is full (the account\'s 200 MB, shared with the Ledger\'s book, or the service\'s disk).',{pause:3600000});
+return w((d||'Ledger Cloud answered '+status+'.'),{pause:600000});
+}
+function _rcgLcFmtBytes(n){n=+n||0;return n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?Math.round(n/1024)+' KB':n+' bytes';}
+function _rcgLcRead(key){try{var v=JSON.parse(__LS.getItem(key)||'null');return v&&typeof v==='object'?v:null;}catch(_e){return null;}}
+function _rcgLcCreds(){var c=_rcgLcRead(_RCG_LC_KEY);if(!c||typeof c.url!=='string')return null;
+var b=_rcgLcBase(c.url);if(b.err)return null;
+return {url:b.url,email:typeof c.email==='string'?c.email:'',token:typeof c.token==='string'?c.token:''};}
+function _rcgLcSetCreds(c){try{if(c)__LS.setItem(_RCG_LC_KEY,JSON.stringify({url:c.url,email:c.email||'',token:c.token||''}));else __LS.removeItem(_RCG_LC_KEY);}catch(_e){}}
+function _rcgLcState(){return _rcgLcRead(_RCG_LC_STATE)||{};}
+function _rcgLcSetState(patch){var s=_rcgLcState(),k;for(k in patch)if(Object.prototype.hasOwnProperty.call(patch,k)){if(patch[k]===undefined)delete s[k];else s[k]=patch[k];}
+try{__LS.setItem(_RCG_LC_STATE,JSON.stringify(s));}catch(_e){}return s;}
+var _rcgLcBusy=false,_rcgLcMemPass='',_rcgLcLastCheck=0;
+async function _rcgLcReq(c,method,path,body,hdr){
+var h={},k;if(c&&c.token)h.Authorization='Bearer '+c.token;
+if(body!=null)h['Content-Type']='application/json';
+for(k in (hdr||{}))h[k]=hdr[k];
+var r;try{r=await fetch(c.url+path,{method:method,headers:h,body:body==null?undefined:JSON.stringify(body),credentials:'omit',cache:'no-store',mode:'cors',redirect:'error'});}
+catch(_n){return {status:0,json:null,retry:null};}
+var j=null;if(r.status!==204){try{j=await r.json();}catch(_j){j=null;}}
+return {status:r.status,json:j,retry:r.headers.get('Retry-After')};
+}
+function _rcgLcFail(res,quiet){
+var w=_rcgLcErrWords(res.status,res.json&&res.json.detail,res.retry),c=_rcgLcCreds();
+if(w.signOut&&c){c.token='';_rcgLcSetCreds(c);}
+_rcgLcSetState({err:w.msg,errAt:Date.now(),pausedUntil:w.pause?Date.now()+w.pause:undefined});
+return {err:w.msg,status:res.status};
+}
+function _rcgLcPass(){return rcgSyncGetPass()||_rcgLcMemPass||'';}
+async function _rcgLcAskPass(why){
+if(_rcgLcPass())return _rcgLcPass();
+var p=await rcgSyncAskPass(why+' Type your sync passphrase: the backup is sealed with it, and only it opens the backup.','','Use it');
+if(p==null)return '';
+_rcgLcMemPass=String(p).trim().toLowerCase();
+return _rcgLcMemPass;
+}
+async function rcgLcSignIn(addr,email,password){
+var b=_rcgLcBase(addr);if(b.err)return {err:b.err};
+email=String(email||'').trim();if(!email||!password)return {err:'Type the email and password of your Ledger Cloud account.'};
+var c={url:b.url,email:email,token:''};
+var h=await _rcgLcReq(c,'GET','/v1/health');
+if(h.status===0)return {err:'Could not reach '+new URL(b.url).host+'. Check the address and the connection.'};
+if(h.status!==200||!h.json||h.json.ok!==true)return {err:'That address did not answer as a Ledger Cloud ('+h.status+').'};
+if(!Array.isArray(h.json.apps)||h.json.apps.indexOf(_RCG_LC_APP)<0)return {err:_RCG_LC_UPDATE,update:true};
+var r=await _rcgLcReq(c,'POST','/v1/login',{email:email,password:String(password),scope:_RCG_LC_SCOPE});
+password=null;
+if(r.status!==200||!r.json)return {err:_rcgLcErrWords(r.status,r.json&&r.json.detail,r.retry).msg,status:r.status};
+var tok=typeof r.json.token==='string'?r.json.token:'';
+if(r.json.scope!==_RCG_LC_SCOPE){
+if(tok)await _rcgLcReq({url:b.url,token:tok},'POST','/v1/logout');
+return {err:_RCG_LC_UPDATE,update:true};
+}
+if(!tok||tok.length>4096)return {err:'Ledger Cloud did not hand back a session.'};
+c.token=tok;_rcgLcSetCreds(c);
+var a=r.json.account||{};
+_rcgLcSetState({used:+a.used_bytes||0,quota:+a.quota_bytes||0,acctAt:Date.now(),err:undefined,pausedUntil:undefined});
+return {ok:true};
+}
+async function rcgLcSignOut(){
+var c=_rcgLcCreds();if(!c)return {ok:true};
+if(c.token)await _rcgLcReq(c,'POST','/v1/logout');
+c.token='';_rcgLcSetCreds(c);
+_rcgLcSetState({err:undefined,pausedUntil:undefined,pending:undefined});
+return {ok:true};
+}
+async function _rcgLcManifest(c){
+var r=await _rcgLcReq(c,'GET',_rcgLcDocPath(_RCG_LC_DOC));
+if(r.status===404)return {m:null,rev:null};
+if(r.status!==200||!r.json)return {fail:r};
+var m=r.json.data,rev=r.json.rev;
+return {m:_rcgLcManifestOk(m)?m:null,rev:(typeof rev==='number'||typeof rev==='string')?String(rev):null,bad:!_rcgLcManifestOk(m)};
+}
+async function _rcgLcDropParts(c,ids){for(var i=0;i<ids.length;i++){if(_rcgLcIdOk(ids[i],64))await _rcgLcReq(c,'DELETE',_rcgLcDocPath(_RCG_LC_DOC,ids[i]));}}
+async function rcgLcBackup(why,_again){
+if(_rcgLcBusy&&!_again)return {err:'A backup is already running.'};
+var c=_rcgLcCreds();if(!c||!c.token)return {err:'Sign in to Ledger Cloud first.'};
+var pass=why==='auto'?_rcgLcPass():await _rcgLcAskPass('Back up to Ledger Cloud.');
+if(!pass)return {err:'A backup needs your sync passphrase, which seals it.'};
+_rcgLcBusy=true;
+try{
+var json=_rcgSyncCanonicalJSON(_rcgLcPayload(_rcgSyncTrimDump())),hash=await _rcgSyncHash(pass+'\u0000'+json),st=_rcgLcState();
+if(why==='auto'&&st.hash===hash)return {ok:true,same:true};
+var cur=await _rcgLcManifest(c);if(cur.fail)return _rcgLcFail(cur.fail);
+if(st.pending&&st.pending.g&&!(cur.m&&cur.m.enc.g===st.pending.g)){
+var torn=[],i;for(i=0;i<(st.pending.n|0)&&i<1000;i++)torn.push(st.pending.g+'-'+i);
+await _rcgLcDropParts(c,torn);
+}
+var seal=await _rcgSyncSeal(pass,json),ids=seal.chunks.map(function(_x,j){return seal.enc.g+'-'+j;}),bytes=0,done=[];
+_rcgLcSetState({pending:{g:seal.enc.g,n:ids.length}});
+for(i=0;i<ids.length;i++){
+var pr=await _rcgLcReq(c,'PUT',_rcgLcDocPath(_RCG_LC_DOC,ids[i]),{d:seal.chunks[i]});
+if(pr.status!==204&&pr.status!==200){await _rcgLcDropParts(c,done);_rcgLcSetState({pending:undefined});return _rcgLcFail(pr);}
+done.push(ids[i]);bytes+=seal.chunks[i].length;
+}
+var man={v:1,at:Date.now(),parts:ids,enc:seal.enc,bytes:bytes};
+var mr=await _rcgLcReq(c,'PUT',_rcgLcDocPath(_RCG_LC_DOC),man,cur.rev!=null?{'If-Match':'"'+cur.rev+'"'}:{'If-None-Match':'*'});
+if(mr.status!==204&&mr.status!==200){
+await _rcgLcDropParts(c,ids);_rcgLcSetState({pending:undefined});
+if(mr.status===412&&!_again)return await rcgLcBackup(why,true);
+return _rcgLcFail(mr);
+}
+var gone=cur.m?cur.m.parts.filter(function(p){return ids.indexOf(p)<0;}):[];
+_rcgLcSetState({pending:undefined,at:man.at,bytes:bytes,hash:hash,err:undefined,pausedUntil:undefined});
+await _rcgLcDropParts(c,gone);
+return {ok:true,at:man.at,bytes:bytes,parts:ids.length};
+}catch(e){
+var msg='The backup did not finish: '+String((e&&e.message)||e).slice(0,160);
+_rcgLcSetState({err:msg,errAt:Date.now()});return {err:msg};
+}finally{_rcgLcBusy=false;}
+}
+async function rcgLcPeek(){
+var c=_rcgLcCreds();if(!c||!c.token)return {err:'Sign in to Ledger Cloud first.'};
+var cur=await _rcgLcManifest(c);if(cur.fail)return _rcgLcFail(cur.fail);
+if(!cur.m)return cur.bad?{err:'The backup in Ledger Cloud was not written by RC Garage.'}:{none:true};
+return {at:cur.m.at,bytes:+cur.m.bytes||0};
+}
+async function _rcgLcFetchBackup(c,pass){
+var cur=await _rcgLcManifest(c);if(cur.fail)return _rcgLcFail(cur.fail);
+if(!cur.m)return {err:cur.bad?'The backup in Ledger Cloud was not written by RC Garage. Nothing was applied.':'There is no backup in Ledger Cloud yet.'};
+var parts=[],i;
+for(i=0;i<cur.m.parts.length;i++){
+var r=await _rcgLcReq(c,'GET',_rcgLcDocPath(_RCG_LC_DOC,cur.m.parts[i]));
+if(r.status===404)return {err:'Part of the backup is missing (another device was backing up just then). Try again. Nothing was applied.'};
+if(r.status!==200||!r.json)return _rcgLcFail(r);
+var d=r.json.data&&r.json.data.d;if(typeof d!=='string')return {err:'Part of the backup is damaged. Nothing was applied.'};
+parts.push(d);
+}
+var json;try{json=await _rcgSyncOpen(pass,{enc:cur.m.enc},parts.join(''),false);}
+catch(_o){return {err:'The backup could not be opened with this passphrase: it is not the one it was sealed with, or the backup was changed. Nothing was applied.',pass:true};}
+var data;try{data=JSON.parse(json);}catch(_p){data=null;}
+if(!data||typeof data!=='object'||Array.isArray(data))return {err:'The backup is not RC Garage\'s. Nothing was applied.'};
+return {data:data,at:cur.m.at};
+}
+async function _rcgLcApply(data){
+var phOk=false,refOk={},fail=[],wrote=0,k;
+try{if((data.rcgarage_buildimages||data.rcgarage_partimages)&&typeof applySyncPhotos==='function')
+phOk=await applySyncPhotos(typeof data.rcgarage_buildimages==='string'?data.rcgarage_buildimages:null,typeof data.rcgarage_partimages==='string'?data.rcgarage_partimages:null);}catch(_ph){}
+try{if(typeof applySyncRefPhotos==='function'){var rt=await applySyncRefPhotos(data);for(var j=0;j<rt.length;j++)refOk[rt[j]]=1;}}catch(_rf){}
+for(k in data){
+if(!Object.prototype.hasOwnProperty.call(data,k)||!_rcgLcKeyTakes(k)||typeof data[k]!=='string')continue;
+if(phOk&&(k==='rcgarage_buildimages'||k==='rcgarage_partimages'))continue;
+if(refOk[k])continue;
+try{__LS.setItem(k,data[k]);if(__LS.getItem(k)!==data[k])fail.push(k);else wrote++;}catch(_w){fail.push(k);}
+}
+return {wrote:wrote,failed:fail};
+}
+async function rcgLcRestore(){
+var c=_rcgLcCreds();if(!c||!c.token)return {err:'Sign in to Ledger Cloud first.'};
+var pass=await _rcgLcAskPass('Restore from Ledger Cloud.');if(!pass)return {err:'A restore needs the sync passphrase the backup was sealed with.'};
+var got=await _rcgLcFetchBackup(c,pass);
+if(got.err){if(got.pass&&!rcgSyncGetPass())_rcgLcMemPass='';return got;}
+if(typeof _rcgSnapTake==='function'){try{_rcgSnapTake('Before a restore from Ledger Cloud');}catch(_s){}}
+var r=await _rcgLcApply(got.data);
+if(r.failed.length)return {err:'Restored '+r.wrote+' items, but '+r.failed.length+' would not save on this device (storage is full). Not saved, first few: '
++r.failed.slice(0,6).join(', ')+'. '+_rcgSyncPullFixText()+' The app has not been reloaded.',wrote:r.wrote,failed:r.failed};
+_rcgLcSetState({restoredAt:Date.now(),restoredFrom:got.at});
+return {ok:true,wrote:r.wrote,at:got.at};
+}
+async function _rcgLcAutoTick(leaving){
+try{
+if(window._RCG_LC_NO_AUTO||_rcgLcBusy)return null;
+var c=_rcgLcCreds();if(!c||!c.token||!_rcgLcPass())return null;
+var st=_rcgLcState(),now=Date.now();
+if((st.pausedUntil||0)>now||now-(st.at||0)<_RCG_LC_EVERY)return null;
+if(!leaving&&now-_rcgLcLastCheck<_RCG_LC_EVERY/2)return null;
+_rcgLcLastCheck=now;
+return await rcgLcBackup('auto');
+}catch(_a){return null;}
+}
+(function(){
+try{
+setInterval(function(){_rcgLcAutoTick(false);},60000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')_rcgLcAutoTick(true);});
+window.addEventListener('pagehide',function(){_rcgLcAutoTick(true);});
+}catch(_i){}
+})();
+function _rcgLcEl(tag,css,text){var e=document.createElement(tag);if(css)e.style.cssText=css;if(text!=null)e.textContent=String(text);return e;}
+function _rcgLcWhen(ms){try{return new Date(ms).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}catch(_e){return new Date(ms).toISOString().slice(0,16).replace('T',' ');}}
+function _rcgLcBtn(label,primary){var b=_rcgLcEl('button','min-height:40px;padding:8px 14px;border-radius:9px;font:600 13.5px system-ui,-apple-system,sans-serif;cursor:pointer;'
++(primary?'background:#1D9E75;border:1px solid #1D9E75;color:#fff':'background:#fff;border:1px solid #d0d0cc;color:#1a1a18'),label);b.type='button';return b;}
+function rcgLcOpen(){
+var old=document.getElementById('rcgLcOv');if(old)old.remove();
+var ov=_rcgLcEl('div','position:fixed;inset:0;z-index:2147482600;background:rgba(15,15,12,.42);display:flex;align-items:center;justify-content:center;padding:16px');
+ov.id='rcgLcOv';ov.className='rcg-lc-ov';
+var card=_rcgLcEl('div','width:min(460px,100%);max-height:100%;overflow:auto;box-sizing:border-box;border-radius:16px;padding:16px 18px;background:#fff;color:#1a1a18;font:13.5px/1.55 system-ui,-apple-system,sans-serif;box-shadow:0 18px 48px rgba(0,0,0,.28)');
+card.id='rcgLcCard';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');
+ov.appendChild(card);document.body.appendChild(ov);
+ov.addEventListener('click',function(e){if(e.target===ov)rcgLcClose();});
+_rcgLcRender();
+return ov;
+}
+function rcgLcClose(){var o=document.getElementById('rcgLcOv');if(o)o.remove();}
+function _rcgLcSay(msg,bad){var m=document.getElementById('rcgLcMsg');if(!m)return;m.textContent=msg||'';m.style.color=bad?'#C8433E':'#2E7D5B';}
+function _rcgLcRender(){
+var card=document.getElementById('rcgLcCard');if(!card)return;
+card.textContent='';
+var c=_rcgLcCreds(),st=_rcgLcState(),signed=!!(c&&c.token);
+card.appendChild(_rcgLcEl('h2','margin:0 0 4px;font-size:17px','Ledger Cloud backup'));
+card.appendChild(_rcgLcEl('div','color:#5a584f;font-size:12.5px;margin-bottom:10px','A backup of RC Garage and HighWall\'s maps in your own Ledger Cloud, sealed with your sync passphrase so the service only ever holds ciphertext. Cloud sync carries on as it is.'));
+if(!signed){
+var f=_rcgLcEl('form','display:flex;flex-direction:column;gap:8px');f.id='rcgLcForm';
+var field=function(id,label,type,ac,val){var l=_rcgLcEl('label','font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#9a988f',label);l.htmlFor=id;
+var i=_rcgLcEl('input','width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #d0d0cc;border-radius:8px;font-size:14px');
+i.id=id;i.type=type;i.autocomplete=ac;i.value=val||'';if(type!=='password')i.spellcheck=false;i.setAttribute('autocapitalize','none');f.appendChild(l);f.appendChild(i);return i;};
+var a=field('rcgLcUrl','Address','url','url',c?c.url:''),e=field('rcgLcEmail','Email','email','username',c?c.email:''),p=field('rcgLcPw','Password','password','current-password','');
+a.placeholder='https://';
+if(st.err&&c&&!c.token)f.appendChild(_rcgLcEl('div','font-size:12px;color:#C8433E',st.err));
+var go=_rcgLcBtn('Sign in',true);go.id='rcgLcSignIn';
+var row=_rcgLcEl('div','display:flex;gap:8px;justify-content:flex-end;margin-top:6px');var x=_rcgLcBtn('Close');x.addEventListener('click',rcgLcClose);
+row.appendChild(x);row.appendChild(go);f.appendChild(row);
+var submit=async function(ev){if(ev)ev.preventDefault();go.disabled=true;_rcgLcSay('Signing in…');
+var pw=p.value;p.value='';
+var r=await rcgLcSignIn(a.value,e.value,pw);pw='';
+go.disabled=false;
+if(r.err){_rcgLcSay(r.err,true);return;}
+_rcgLcRender();_rcgLcSay('Signed in. Back up now, or a backup goes up by itself after changes.');};
+go.addEventListener('click',submit);f.addEventListener('submit',submit);
+card.appendChild(f);
+}else{
+var host='';try{host=new URL(c.url).host;}catch(_h){}
+var info=_rcgLcEl('div','border:1px solid #eceadf;border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:3px;font-size:12.5px');info.id='rcgLcInfo';
+info.appendChild(_rcgLcEl('div','','Signed in as '+c.email+' at '+host));
+info.appendChild(_rcgLcEl('div','',st.at?('Last backup: '+_rcgLcWhen(st.at)+' · '+_rcgLcFmtBytes(st.bytes)):'No backup from this device yet.'));
+if(st.quota)info.appendChild(_rcgLcEl('div','','Account storage: '+_rcgLcFmtBytes(st.used)+' of '+_rcgLcFmtBytes(st.quota)+' (at sign-in)'));
+if(st.restoredAt)info.appendChild(_rcgLcEl('div','color:#2E7D5B','Restored from Ledger Cloud on '+_rcgLcWhen(st.restoredAt)+' (the backup of '+_rcgLcWhen(st.restoredFrom||st.restoredAt)+').'));
+if(!_rcgLcPass())info.appendChild(_rcgLcEl('div','color:#B26B00','No sync passphrase on this device: Back up now asks for it, and a backup goes up by itself only once ☁️ Sync is set up.'));
+if(st.err)info.appendChild(_rcgLcEl('div','color:#C8433E',st.err));
+card.appendChild(info);
+var btns=_rcgLcEl('div','display:flex;gap:8px;flex-wrap:wrap;margin-top:10px');
+var bk=_rcgLcBtn('Back up now',true),rs=_rcgLcBtn('Restore from Ledger Cloud'),so=_rcgLcBtn('Sign out'),cl=_rcgLcBtn('Close');
+bk.id='rcgLcBackup';rs.id='rcgLcRestore';so.id='rcgLcSignOut';
+bk.addEventListener('click',async function(){bk.disabled=true;_rcgLcSay('Backing up…');var r=await rcgLcBackup('now');bk.disabled=false;
+_rcgLcRender();if(r.err)_rcgLcSay(r.err,true);else _rcgLcSay('Backed up: '+_rcgLcFmtBytes(r.bytes)+' in '+r.parts+' part'+(r.parts===1?'':'s')+'.');});
+rs.addEventListener('click',function(){_rcgLcRestoreAsk();});
+so.addEventListener('click',async function(){await rcgLcSignOut();_rcgLcRender();_rcgLcSay('Signed out. RC Garage keeps no Ledger Cloud session now.');});
+cl.addEventListener('click',rcgLcClose);
+btns.appendChild(bk);btns.appendChild(rs);btns.appendChild(so);btns.appendChild(cl);card.appendChild(btns);
+}
+var m=_rcgLcEl('div','font-size:12.5px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere');m.id='rcgLcMsg';card.appendChild(m);
+}
+async function _rcgLcRestoreAsk(){
+_rcgLcSay('Looking in Ledger Cloud…');
+var p=await rcgLcPeek();
+if(p.err){_rcgLcRender();_rcgLcSay(p.err,true);return;}
+if(p.none){_rcgLcSay('There is no backup in Ledger Cloud yet.',true);return;}
+_rcgLcSay('');
+var yes=await rcgConfirm('Restore from Ledger Cloud?\n\nThe backup is from '+_rcgLcWhen(p.at)+' ('+_rcgLcFmtBytes(p.bytes)+').\n\n'
++'Everything the backup holds replaces the same item on this device: parts, builds, photos, maps. Anything on this device the backup '
++'does not hold is kept. This device\'s sync passphrase and settings are not touched. The app reloads when it is done.','Restore','Cancel');
+if(!yes)return;
+_rcgLcSay('Restoring…');
+var r=await rcgLcRestore();
+if(r.err){_rcgLcRender();_rcgLcSay(r.err,true);return;}
+_rcgLcSay('Restored '+r.wrote+' items. Reloading…');
+setTimeout(function(){location.reload();},300);
+}
 var _da={raf:null,pts:[],head:[],drift:[],len:[],total:0,dist:0,trail:[],pattern:'circle',speed:1,maxDA:50,playing:true,last:0,car:0,smoke:[],editing:false,wp:[],drag:-1,vbw:660,vbh:520,vbx:0,vby:0,sx:1,sy:1,stretchDragging:false,kerb:false,roadMode:0,lineMode:0,scene:false,_goLights:true};
 var DRIFT_CARS=[{"name":"Touge","body":"<path d=\"M0,-44 C12,-44 21,-33 22,-16 L22,32 C22,41 14,44 0,44 C-14,44 -22,41 -22,32 L-22,-16 C-22,-33 -12,-44 0,-44 Z\" fill=\"#5fa12f\" stroke=\"#2c4a16\" stroke-width=\"2.2\"/><path d=\"M-22,22 L22,22 L22,32 C22,41 14,44 0,44 C-14,44 -22,41 -22,32 Z\" fill=\"#E8920C\"/><rect x=\"6\" y=\"-1\" width=\"2.6\" height=\"20\" fill=\"#fff\" opacity=\"0.85\" transform=\"skewX(-12)\"/><rect x=\"10\" y=\"-1\" width=\"2.6\" height=\"20\" fill=\"#fff\" opacity=\"0.7\" transform=\"skewX(-12)\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#cfe4f2\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#1c1d20\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#cfe4f2\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#5fa12f\" stroke=\"#2c4a16\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#5fa12f\" stroke=\"#2c4a16\" stroke-width=\"1\"/><rect x=\"-16\" y=\"-43\" width=\"6.5\" height=\"3.4\" rx=\"1.5\" fill=\"#fff7cf\"/><rect x=\"9.5\" y=\"-43\" width=\"6.5\" height=\"3.4\" rx=\"1.5\" fill=\"#fff7cf\"/><rect x=\"-16\" y=\"40.5\" width=\"6.5\" height=\"3\" rx=\"1.3\" fill=\"#d23b2e\"/><rect x=\"9.5\" y=\"40.5\" width=\"6.5\" height=\"3\" rx=\"1.3\" fill=\"#d23b2e\"/>"},{"name":"Rosso","body":"<path d=\"M0,-44 C12,-44 21,-33 22,-16 L22,32 C22,41 14,44 0,44 C-14,44 -22,41 -22,32 L-22,-16 C-22,-33 -12,-44 0,-44 Z\" fill=\"#f3f3ef\" stroke=\"#23211e\" stroke-width=\"2.2\"/><path d=\"M-22,18 L-22,32 C-22,41 -14,44 0,44 L0,18 Z\" fill=\"#c0392b\"/><path d=\"M-22,-16 L-22,18 L-12,18 L-12,-16 Z\" fill=\"#c0392b\" opacity=\"0.9\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#cfe0ee\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#1c1d20\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#cfe0ee\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#f3f3ef\" stroke=\"#23211e\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#f3f3ef\" stroke=\"#23211e\" stroke-width=\"1\"/><rect x=\"-16\" y=\"-43\" width=\"6.5\" height=\"3.4\" rx=\"1.5\" fill=\"#fff7cf\"/><rect x=\"9.5\" y=\"-43\" width=\"6.5\" height=\"3.4\" rx=\"1.5\" fill=\"#fff7cf\"/><rect x=\"-16\" y=\"40.5\" width=\"6.5\" height=\"3\" rx=\"1.3\" fill=\"#d23b2e\"/><rect x=\"9.5\" y=\"40.5\" width=\"6.5\" height=\"3\" rx=\"1.3\" fill=\"#d23b2e\"/>"},{"name":"Apex GT","body":"<path d=\"M0,-44 C13,-44 22,-32 22,-15 L22,33 C22,41 14,44 0,44 C-14,44 -22,41 -22,33 L-22,-15 C-22,-32 -13,-44 0,-44 Z\" fill=\"#3a4654\" stroke=\"#11161c\" stroke-width=\"2.2\"/><rect x=\"-5\" y=\"-44\" width=\"3.4\" height=\"34\" fill=\"#27e0c8\"/><rect x=\"1.6\" y=\"-44\" width=\"3.4\" height=\"34\" fill=\"#27e0c8\"/><rect x=\"-20\" y=\"34\" width=\"40\" height=\"5\" rx=\"2\" fill=\"#10161d\"/><rect x=\"-20\" y=\"32\" width=\"3.5\" height=\"9\" fill=\"#10161d\"/><rect x=\"16.5\" y=\"32\" width=\"3.5\" height=\"9\" fill=\"#10161d\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#27e0c8\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#10161d\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#27e0c8\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#3a4654\" stroke=\"#11161c\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#3a4654\" stroke=\"#11161c\" stroke-width=\"1\"/><rect x=\"-16\" y=\"-43\" width=\"6.5\" height=\"3.4\" rx=\"1.5\" fill=\"#dffbf6\"/><rect x=\"9.5\" y=\"-43\" width=\"6.5\" height=\"3.4\" rx=\"1.5\" fill=\"#dffbf6\"/><rect x=\"-16\" y=\"40.5\" width=\"6.5\" height=\"3\" rx=\"1.3\" fill=\"#e23b2e\"/><rect x=\"9.5\" y=\"40.5\" width=\"6.5\" height=\"3\" rx=\"1.3\" fill=\"#e23b2e\"/>"},{"name":"Carrera","body":"<path d=\"M0,-43 C14,-43 23,-30 23,-12 L22,30 C22,41 14,44 0,44 C-14,44 -22,41 -22,30 L-23,-12 C-23,-30 -14,-43 0,-43 Z\" fill=\"#cdd0d6\" stroke=\"#23211e\" stroke-width=\"2.2\"/><rect x=\"-22\" y=\"26\" width=\"44\" height=\"6\" rx=\"3\" fill=\"#e8b73d\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#b9d4ea\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#3a3a36\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#b9d4ea\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#cdd0d6\" stroke=\"#23211e\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#cdd0d6\" stroke=\"#23211e\" stroke-width=\"1\"/><rect x=\"-16\" y=\"-42\" width=\"7\" height=\"3.5\" rx=\"1.5\" fill=\"#fff7cf\"/><rect x=\"9\" y=\"-42\" width=\"7\" height=\"3.5\" rx=\"1.5\" fill=\"#fff7cf\"/><rect x=\"-15\" y=\"33\" width=\"6\" height=\"3\" rx=\"1.3\" fill=\"#d23b2e\"/><rect x=\"9\" y=\"33\" width=\"6\" height=\"3\" rx=\"1.3\" fill=\"#d23b2e\"/>"},{"name":"Widebody","body":"<path d=\"M-24,-34 Q-24,-42 -16,-42 L16,-42 Q24,-42 24,-34 L24,34 Q24,44 14,44 L-14,44 Q-24,44 -24,34 Z\" fill=\"#2a2c2e\" stroke=\"#0c0d0e\" stroke-width=\"2.2\"/><rect x=\"-24\" y=\"-20\" width=\"6\" height=\"14\" rx=\"2\" fill=\"#15b9a6\"/><rect x=\"18\" y=\"-20\" width=\"6\" height=\"14\" rx=\"2\" fill=\"#15b9a6\"/><path d=\"M-22,-42 L22,-42 L22,-37 L-22,-37 Z\" fill=\"#15b9a6\"/><rect x=\"-21\" y=\"36\" width=\"42\" height=\"5\" rx=\"2\" fill=\"#15b9a6\"/><rect x=\"-21\" y=\"34\" width=\"3.5\" height=\"9\" fill=\"#15171a\"/><rect x=\"17.5\" y=\"34\" width=\"3.5\" height=\"9\" fill=\"#15171a\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#bfe9e3\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#15171a\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#bfe9e3\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#2a2c2e\" stroke=\"#0c0d0e\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#2a2c2e\" stroke=\"#0c0d0e\" stroke-width=\"1\"/><rect x=\"-15\" y=\"-41\" width=\"6.5\" height=\"3.2\" rx=\"1.3\" fill=\"#dffbf6\"/><rect x=\"8.5\" y=\"-41\" width=\"6.5\" height=\"3.2\" rx=\"1.3\" fill=\"#dffbf6\"/>"},{"name":"Stang","body":"<path d=\"M-20,-43 Q-21,-44 -17,-44 L17,-44 Q21,-44 20,-43 L22,33 C22,41 14,44 0,44 C-14,44 -22,41 -22,33 Z\" fill=\"#E8730C\" stroke=\"#23211e\" stroke-width=\"2.2\"/><rect x=\"-7.5\" y=\"-44\" width=\"5.5\" height=\"52\" fill=\"#1f1e1a\"/><rect x=\"2\" y=\"-44\" width=\"5.5\" height=\"52\" fill=\"#1f1e1a\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#cfe0ee\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#1b1a17\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#cfe0ee\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#E8730C\" stroke=\"#23211e\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#E8730C\" stroke=\"#23211e\" stroke-width=\"1\"/><rect x=\"-19\" y=\"-43\" width=\"8\" height=\"3.5\" rx=\"1.3\" fill=\"#fff2c4\"/><rect x=\"11\" y=\"-43\" width=\"8\" height=\"3.5\" rx=\"1.3\" fill=\"#fff2c4\"/><rect x=\"-18\" y=\"40.5\" width=\"8\" height=\"3\" rx=\"1.3\" fill=\"#e23b2e\"/><rect x=\"10\" y=\"40.5\" width=\"8\" height=\"3\" rx=\"1.3\" fill=\"#e23b2e\"/>"},{"name":"Kaido","body":"<path d=\"M0,-44 L20,-30 L22,33 C22,41 14,44 0,44 C-14,44 -22,41 -22,33 L-20,-30 Z\" fill=\"#7A4F9A\" stroke=\"#2c1c3a\" stroke-width=\"2.2\"/><rect x=\"-22\" y=\"-31\" width=\"44\" height=\"3.2\" fill=\"#e8c34a\"/><rect x=\"-2\" y=\"-30\" width=\"4\" height=\"64\" fill=\"#e8c34a\"/><rect x=\"-22\" y=\"35\" width=\"44\" height=\"6\" rx=\"2\" fill=\"#2c1c3a\"/><rect x=\"-22\" y=\"32\" width=\"3.5\" height=\"11\" fill=\"#2c1c3a\"/><rect x=\"18.5\" y=\"32\" width=\"3.5\" height=\"11\" fill=\"#2c1c3a\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#d9c8ea\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#2c1c3a\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#d9c8ea\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#7A4F9A\" stroke=\"#2c1c3a\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#7A4F9A\" stroke=\"#2c1c3a\" stroke-width=\"1\"/><rect x=\"-16\" y=\"-40\" width=\"7\" height=\"3.2\" rx=\"1.3\" fill=\"#fff7cf\"/><rect x=\"9\" y=\"-40\" width=\"7\" height=\"3.2\" rx=\"1.3\" fill=\"#fff7cf\"/>"}];
 function driftBodyMarkup(idx){var c=DRIFT_CARS[idx]||DRIFT_CARS[0];var m=c.body.match(/d="([^"]+)"/);if(!m)return c.body;var cid='cargl'+idx;return c.body+'<clipPath id="'+cid+'"><path d="'+m[1]+'"/></clipPath>'+'<g clip-path="url(#'+cid+')" style="pointer-events:none">'+'<ellipse cx="-5" cy="-16" rx="20" ry="30" fill="url(#rcgSheen)"/>'+'<ellipse cx="2" cy="40" rx="24" ry="16" fill="#000" opacity="0.13"/>'+'</g>';}

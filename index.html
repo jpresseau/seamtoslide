@@ -231,7 +231,7 @@ window._rcgCrumb=function(t){try{__LS.setItem('rcgCrumb',new Date().toISOString(
 window.addEventListener('error',function(ev){try{var _pc=(function(){try{return __LS.getItem('rcgCrumb')||'(none)';}catch(e){return '?';}})();var _msg=(ev&&ev.message)||'?';var _loc=(ev&&ev.filename)?(ev.filename.slice(-40)+':'+ev.lineno+':'+ev.colno):'no-loc';var _es=new Date().toISOString().slice(11,19)+' UNCAUGHT: '+_msg+' @'+_loc+' | prevCrumb='+_pc;__LS.setItem('rcgLastError',_es);try{if(window.console&&console.error)console.error('[RC Garage located] '+_es);}catch(_ce){}if(window._rcgCrumb)_rcgCrumb('error-caught: '+_msg.slice(0,60));}catch(_eh){}});
 window.rcgAppName=function(){try{var m=document.querySelector('meta[name="apple-mobile-web-app-title"]');var n=(m&&m.content||'').trim()||(document.title||'').trim();return n||'this app';}catch(e){return 'this app';}};
 function _rcgForeign(k){return !!k&&k.indexOf('pfLedger')===0;}
-function _rcgSecret(k){return k==='rcgSyncPass';}
+function _rcgSecret(k){return k==='rcgSyncPass'||(typeof k==='string'&&k.indexOf('rcgLedgerCloud')===0);}
 function _rcgDevicePref(k){return k==='rcg_d3tier'||k==='rcg_d3facet'||k==='rcg_d3rockShade'||k==='rcg_d3rockStyle'||k==='rcg_d3shadow'||(typeof k==='string'&&k.indexOf('rcgCam3d_')===0);}
 function _rcgOwnKey(k){return typeof k==='string'&&k.indexOf('rcg')===0;}
 function _rcgDumpAllLS(){var dump={},i,k;for(i=0;;i++){k=__LS.key(i);if(k==null)break;if(!_rcgOwnKey(k)||k==='rcgCrumb'||k==='rcgLastError'||_rcgSecret(k)||_rcgForeign(k)||_rcgDevicePref(k))continue;var v=__LS.getItem(k);if(v!=null)dump[k]=v;}return dump;}
@@ -3045,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='735db14';
+var RCG_BUILD='b2b6919';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -3203,7 +3203,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 
 <script defer src="vendor/js/GLTFLoader.js"></script>
 <script defer src="vendor/js/meshopt_decoder.js"></script>
-<script src="js/2.js?v=5f029b08c8"></script>
+<script src="js/2.js?v=bf9d065780"></script>
 <script src="js/3.js?v=7429776bad"></script>
 <script src="js/4.js?v=60f217ec82"></script>
 
