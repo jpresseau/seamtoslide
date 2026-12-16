@@ -3644,7 +3644,7 @@ var e=(window.D3_CARS||[])[_sel[k]||0];if(e&&e.glb)want.push(e);});}catch(_ws){w
 (window.D3_CARS||[]).forEach(function(c){
 if(c&&c.glb&&want&&want.indexOf(c)<0)return;
 if(c&&c.glb&&!_d3carState(c))_d3carLoad(c,function(){
-try{if(window._D3&&_D3.scene&&!(typeof _d3carSwap==='function'&&_d3carSwap(c))&&typeof _d3buildNow==='function')_d3buildNow(true);}catch(_e){}
+try{if(typeof _d3carLanded==='function')_d3carLanded(c);}catch(_e){}
 _d3carGlbThumbDrop(c);
 });});
 if(!all)_d3carGlbWarm();
@@ -55264,6 +55264,15 @@ if(D._carGeo)for(var gk in D._carGeo){var gl=D._carGeo[gk];if(gl&&gl.length&&!gl
 try{D._carPruned=(D._carPruned||0)+_d3carRegPrune(olds);}catch(_rp){}
 try{if(typeof _D3_TINY!=='undefined'&&_D3_TINY)_D3_TINY.bc=-1;}catch(_tl){}
 }
+function _d3carLanded(C){
+var D=window._D3,how='none';
+try{if(D&&D.scene){
+if(typeof _d3carSwap==='function'&&_d3carSwap(C))how='swap';
+else if(!D._builtSig&&!D._noCarLandWait&&typeof _d3build==='function'){how='build';_d3build();}
+else if(typeof _d3buildNow==='function'){how='now';_d3buildNow(true);}}}catch(_cl){}
+try{if(D){var N=D._carLand||(D._carLand={swap:0,build:0,now:0,none:0});N[how]++;}}catch(_n){}
+return how;
+}
 function _d3carRegPrune(olds){var D=window._D3,n=0,k;if(!D||!olds||!olds.size)return 0;
 var under=function(x){var p=x,d=0;while(p&&d++<64){if(olds.has(p))return true;p=p.parent;}return false;};
 var gone=function(e){if(!e)return false;if(e.isObject3D)return under(e);
@@ -55379,21 +55388,26 @@ if(left&&now-E.t0<cap)return true;
 E.held=Math.round(now-E.t0);E.left=left;return false;
 }
 function _d3bldGlbEarlyWait(){
-try{return _d3bldGlbEarlyHold(_D3._early,(typeof _D3GLB!=='undefined')?_D3GLB:{},performance.now(),_D3_EARLY_HOLD);}
+try{return _d3bldGlbEarlyHold(_D3._early,(typeof _D3GLB!=='undefined')?_D3GLB:{},performance.now(),(window.__RCG_EARLY_HOLD>0)?window.__RCG_EARLY_HOLD:_D3_EARLY_HOLD);}
 catch(_ew){return false;}
 }
 var _D3_SETTLE_HOLD=60000;
 function _d3settleQueue(why){
 var D=_D3,P=D._settleP;
 if(P&&!D._noSettleFold){P.why.push(why);return P;}
-P={why:[why]};if(!D._noSettleFold)D._settleP=P;
+P={why:[why],N:D._bgen?(D._sliceN||{}):null};if(!D._noSettleFold)D._settleP=P;
 D._settleQ=(D._settleQ|0)+1;
-setTimeout(function(){
+var slices=function(){return !!P.N&&!P.N.flushed&&!D._noSettleSlice&&typeof _d3buildSliced==='function'&&typeof _d3sliceOn==='function'&&_d3sliceOn();};
+setTimeout(function _d3settleRun(){
+if(slices()&&D._bgen&&typeof _d3afterBuild==='function'&&_d3afterBuild(function(){setTimeout(_d3settleRun,0);}))return;
 if(D._settleP===P)D._settleP=null;
-var seat=P.why.indexOf('seat')>=0;
+var seat=P.why.indexOf('seat')>=0,held=false,how='whole';
+var done=function(){D._settleWhy=null;if(seat)D._bldSettling=0;try{_D3._settleQ=Math.max(0,(_D3._settleQ|0)-1);}catch(_d){}};
 try{(D._settleRuns=D._settleRuns||[]).push(P.why.slice());if(D._settleRuns.length>40)D._settleRuns.shift();}catch(_r){}
-try{if(seat)D._bldSettling=1;D._settleWhy=P.why;if(typeof _d3buildNow==='function')_d3buildNow(true);}catch(_f){}
-finally{D._settleWhy=null;if(seat)D._bldSettling=0;try{_D3._settleQ=Math.max(0,(_D3._settleQ|0)-1);}catch(_d){}}},0);
+try{if(seat)D._bldSettling=1;D._settleWhy=P.why;
+if(slices()&&!D._bgen&&_d3buildSliced(true)){how='slices';held=(typeof _d3afterBuild==='function')&&_d3afterBuild(done);}
+else if(typeof _d3buildNow==='function')_d3buildNow(true);}catch(_f){}
+finally{try{(D._settleHow=D._settleHow||[]).push(how);if(D._settleHow.length>40)D._settleHow.shift();}catch(_h){}if(!held)done();}},0);
 return P;
 }
 function _d3warmPrograms(){
@@ -98762,7 +98776,7 @@ var b={at:t0-_RCGLR.t0,ms:ms,prof:String(prof||'').replace(/\s*TOT:\d+\s*$/,''),
 _RCGLR.builds.push(b);_RCGLR.cur=b;
 }
 function _d3lrRan(N,why){var b=_RCGLR.cur,w;_RCGLR.cur=null;if(!b)return;if(N)b.ran=N;else b.one=why||((w=_d3lrWho())?'asked by '+w:'');}
-var _D3_LR_OWN=/^(_d3lrWho|_d3lrWhoOf|_d3lrRan|_d3buildNow|_d3buildFlush|_d3buildRun|_d3buildSliced|_d3build|go|Object\.|new |<anonymous>|anonymous)/;
+var _D3_LR_OWN=/^(_d3lrWho|_d3lrWhoOf|_d3lrRan|_d3buildNow|_d3buildFlush|_d3buildRun|_d3buildSliced|_d3build|_d3settleRun|go|Object\.|new |<anonymous>|anonymous)/;
 function _d3lrWhoOf(stack,n){
 var L=String(stack||'').split('\n'),o=[],i;
 for(i=0;i<L.length&&o.length<(n||2);i++){var m=/^\s*at\s+(?:async\s+)?([^\s(]+)\s*\(/.exec(L[i])||/^\s*([^@\s]+)@/.exec(L[i]);
