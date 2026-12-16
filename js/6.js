@@ -729,6 +729,7 @@ if(T&&!T.done)return ['Tuning the game to this device','Timing '+(T.n|0)+' frame
 if(T&&T.med!=null)return ['Ready',(T.lvl>0?'Tuned to this graphics card: '+T.cap+' frames a second':'Tuned to this graphics card: every frame the screen shows')];
 return ['Ready',''];}
 if(s.reef&&!s.busy)return ['Growing the reef','Coral, kelp and what lives among them'];
+if(s.progs&&!s.busy)return ['Warming up the graphics','Its shaders compiled: '+Math.max(0,s.progs.all-s.progs.left)+' of '+s.progs.all];
 if(s.builds>0)return s.busy?['Seating the town on its ground','']:['Warming up the graphics','Every shader and buffer the map draws with'];
 return [P[s.phase]||'Building the map',''];
 }
@@ -753,6 +754,7 @@ if(!D)return s;
 try{var L=D._sliceN&&D._sliceN.log,i;if(L)for(i=L.length-1;i>=0;i--)if(typeof L[i]==='string'){s.phase=L[i];break;}}catch(_l){}
 s.busy=!!(D._building||D._buildPending||(D._settleQ|0)>0);s.builds=Math.max(0,(D.buildCount|0)-(D._building?1:0));
 s.reef=!!(D._pre&&D._pre.reefT0&&D._pre.done==null);s.done=!!(D._pre&&D._pre.done!=null);
+try{if(typeof _d3preWaiting==='function'&&_d3preWaiting(D)){var W=D._pre.fin.wait;s.progs={all:W.all,left:W.left};}}catch(_pw){}
 var T=D._tune;if(T)s.tune={done:T.done,n:T.n,med:T.med,lvl:T.lvl,cap:(typeof _D3_PACE!=='undefined')?_D3_PACE.caps[T.lvl|0]:0};
 return s;
 }
