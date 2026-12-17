@@ -93712,6 +93712,17 @@ var s=Math.min(d,_D3_AB_WALK*1.6*(H.W.vu||u)*dt);
 if(!_d3abMove(G,P,dx/d*s,dz/d*s)){P.x=w.x;P.z=w.z;P.y=w.y;}
 H.goStep=1;
 }
+var _D3_AB_DRY=0.3;
+function _d3abDryOf(ty,wy,wl,m){
+if(wl==null||!(wy<wl+m))return 1;
+var top=ty-(wl+m);return top>0?top/(ty-wy):0;
+}
+function _d3abDry(M,tg,w,mu){
+if(_D3._noAbDry||typeof _d3waterLevelAt!=='function')return 1;
+var v=_d3abS.set(tg[0],tg[1],tg[2]).applyMatrix4(M),ty=v.y,l1=_d3waterLevelAt(v.x,v.z);
+v=_d3abS.set(w[0],w[1],w[2]).applyMatrix4(M);var l2=_d3waterLevelAt(v.x,v.z);
+return _d3abDryOf(ty,v.y,(l1==null)?l2:((l2==null)?l1:Math.max(l1,l2)),_D3_AB_DRY*mu);
+}
 var _d3abV=null,_d3abV2=null,_d3abQ=null,_d3abQ2=null,_d3abS=null,_d3abUp=null;
 function _d3abPlace(dt,t){
 var H=_D3.aboard,T=window.THREE,W=H.W,G=W.G,P=H.P,u=W.u;if(!H.root)return;
@@ -93731,6 +93742,7 @@ else{var tg=[P.x,P.y+Math.min(1.5*u,cl),P.z],back=3.6*u,want=[tg[0]-Math.cos(yaw
 var n=Math.ceil(back/(0.2*u)),f=1,i;
 for(i=1;i<=n;i++){var s=i/n,x=tg[0]+(want[0]-tg[0])*s,y=tg[1]+(want[1]-tg[1])*s,z=tg[2]+(want[2]-tg[2])*s;
 if(!_d3abAir(G,x,y,z,0.15*u)){f=Math.max(0.12,(i-1.5)/n);break;}}
+f=Math.min(f,Math.max(0.12,_d3abDry(M,tg,want,u*sM)));
 var lag=H.lag||(H.lag={f:f});lag.f+=(f-lag.f)*(f<lag.f?1:Math.min(1,(dt||0)*3));
 eye=[tg[0]+(want[0]-tg[0])*lag.f,tg[1]+(want[1]-tg[1])*lag.f,tg[2]+(want[2]-tg[2])*lag.f];look=tg;}
 cam.position.set(eye[0],eye[1],eye[2]).applyMatrix4(M);
