@@ -3211,7 +3211,14 @@ if(!Array.isArray(_da.terrEdits))_da.terrEdits=[];
 _da.tmode=false;_da._terrDrag=false;
 if(_da.terrDir==null)_da.terrDir=1;
 if(_da.terrR==null)_da.terrR=4.5;
+if(_da.terrSpd==null){var _sp9=null;try{_sp9=__LS.getItem('rcg_terrSpeed');}catch(e){}_da.terrSpd=_terrSpdKey(_sp9);}
 }
+var _D3_TERR_SPEEDS=[['slow',1,'Slow','Slow - each drag raises or lowers the ground a little, as the brush always did'],
+['medium',2,'Medium','Medium - twice as far a drag'],
+['fast',4,'Fast','Fast - four times as far a drag: a mountain in a few presses']];
+function _terrSpdKey(v){for(var i=0;i<_D3_TERR_SPEEDS.length;i++)if(_D3_TERR_SPEEDS[i][0]===v)return v;return _D3_TERR_SPEEDS[0][0];}
+function _terrSpdOf(v){var k=_terrSpdKey(v);for(var i=0;i<_D3_TERR_SPEEDS.length;i++)if(_D3_TERR_SPEEDS[i][0]===k)return _D3_TERR_SPEEDS[i][1];return 1;}
+function driftTerrSpeed(v){_da.terrSpd=_terrSpdKey(v);try{__LS.setItem('rcg_terrSpeed',_da.terrSpd);}catch(e){}driftTerrUI();}
 function driftTerrSave(){
 try{if(typeof driftPush==='function')driftPush();}catch(_p){}
 try{
@@ -3254,6 +3261,11 @@ if(up)up.classList.toggle('on',md===1);
 if(dn)dn.classList.toggle('on',md===-1);
 if(lv)lv.classList.toggle('on',md===0);
 if(sm)sm.classList.toggle('on',md===2);
+var sp=document.getElementById('trkTerrSpd');
+if(sp){if(!sp.querySelector('[data-ts]'))_D3_TERR_SPEEDS.forEach(function(q){var t=document.createElement('button');t.type='button';t.className='trk-ovbtn';
+t.setAttribute('data-ts',q[0]);t.textContent=q[2];t.title=q[3];t.onclick=function(){driftTerrSpeed(q[0]);};sp.appendChild(t);});
+var ck=_terrSpdKey(_da.terrSpd),tb=sp.querySelectorAll('[data-ts]');
+for(var ti=0;ti<tb.length;ti++){var on=tb[ti].getAttribute('data-ts')===ck;tb[ti].classList.toggle('on',on);tb[ti].setAttribute('aria-pressed',on?'true':'false');}}
 var rs=document.getElementById('trkTerrR');if(rs&&document.activeElement!==rs)rs.value=(_da.terrR||4.5);
 var rv=document.getElementById('trkTerrRV');if(rv)rv.textContent=(_da.terrR||4.5).toFixed(1);
 var un=document.getElementById('trkTerrUndo');
@@ -3282,10 +3294,10 @@ if(isFinite(c))s+=c;
 }
 return s;
 }
-function _terrGestFull(E,i0,x,z,dy){
+function _terrGestFull(E,i0,x,z,dy,cap){
 if(!E||!(i0>=0)||!dy)return false;
-var s=_terrGestRaise(E,i0,x,z);
-return (dy>0)?(s>=_D3_TERR_GEST):(s<=-_D3_TERR_GEST);
+var s=_terrGestRaise(E,i0,x,z),c=(cap>0)?cap:_D3_TERR_GEST;
+return (dy>0)?(s>=c):(s<=-c);
 }
 function _terrUndoFrom(E){
 if(!E||!E.length)return 0;
@@ -3322,12 +3334,12 @@ if(last&&last.sm==null&&last.lv!=null&&Math.abs(last.lv-lv)<1e-6&&Math.abs(last.
 _terrPush(E,_g0,{x:+p.x.toFixed(2),z:+p.z.toFixed(2),r:+r.toFixed(2),lv:+lv.toFixed(3)});
 return true;
 }
-var dy=(_da.terrDir<0?-1:1)*0.55;
-if(_da._terrGest0!=null&&_terrGestFull(E,_g0,p.x,p.z,dy))return false;
+var sf=_terrSpdOf(_da.terrSpd),dy=(_da.terrDir<0?-1:1)*0.55*sf,cap=9*sf;
+if(_da._terrGest0!=null&&_terrGestFull(E,_g0,p.x,p.z,dy,_D3_TERR_GEST*sf))return false;
 if(last&&last.sm==null&&last.dy!=null&&Math.hypot(last.x-p.x,last.z-p.z)<r*0.34&&Math.abs(last.r-r)<1e-6
 &&((last.dy<0)===(dy<0))){
 last.dy+=dy;
-if(Math.abs(last.dy)>9)last.dy=(last.dy<0?-9:9);
+if(Math.abs(last.dy)>cap)last.dy=(last.dy<0?-cap:cap);
 return true;
 }
 _terrPush(E,_g0,{x:+p.x.toFixed(2),z:+p.z.toFixed(2),r:+r.toFixed(2),dy:+dy.toFixed(3)});
