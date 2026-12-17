@@ -48604,13 +48604,14 @@ if(mesh===_D3.parkBlobs&&typeof _d3floorMark==='function')_d3floorMark();}
 continue;
 }
 var pa=mesh.geometry.attributes&&mesh.geometry.attributes.position;if(!pa||!pa.array)continue;
-var arr=pa.array;
+var arr=pa.array,gpu=!arr.length&&!!cv.p0,G9=[];
 for(i=0;i<n;i++){
 var x=xz[i*2],z=xz[i*2+1],dx=x-o.x,dz=z-o.z,inside=false;
 var lx=o.c*dx-o.s*dz,lz=o.s*dx+o.c*dz;
 inside=(o.hx!=null)?(Math.abs(lx-o.ox)<o.hx&&Math.abs(lz-o.oz)<o.hz)
 :(Math.abs(lx)<o.h&&Math.abs(lz)<o.h);
 if(!inside)continue;
+if(gpu){if(!cv.cut[i])G9.push(i);continue;}
 var p0=i*vc*3;
 if(arr[p0]===arr[p0+3]&&arr[p0+1]===arr[p0+4]&&arr[p0+2]===arr[p0+5])continue;
 var ax=arr[p0],ay=arr[p0+1],az=arr[p0+2];
@@ -48618,6 +48619,7 @@ for(v=1;v<vc;v++){arr[p0+v*3]=ax;arr[p0+v*3+1]=ay;arr[p0+v*3+2]=az;}
 if(p0<lo)lo=p0;if(p0+vc*3>hi)hi=p0+vc*3;
 cut++;
 }
+if(gpu){cut+=_d3trunkCarveGpu(pa,cv,G9);continue;}
 if(hi>lo){
 try{pa.updateRange={offset:lo,count:hi-lo};}catch(_ur){}
 pa.needsUpdate=true;
@@ -48676,13 +48678,15 @@ if(mesh===_D3.parkBlobs&&typeof _d3floorMark==='function')_d3floorMark();}
 continue;
 }
 var pa=mesh.geometry.attributes&&mesh.geometry.attributes.position;if(!pa||!pa.array)continue;
-var arr=pa.array;
+var arr=pa.array,gpu=!arr.length&&!!cv.p0,G9=[];
 for(i=0;i<n;i++){if(!_d3carveBinsHit(G,xz[i*2],xz[i*2+1]))continue;
+if(gpu){if(!cv.cut[i])G9.push(i);continue;}
 var p0=i*vc*3;
 if(arr[p0]===arr[p0+3]&&arr[p0+1]===arr[p0+4]&&arr[p0+2]===arr[p0+5])continue;
 var ax=arr[p0],ay=arr[p0+1],az=arr[p0+2];
 for(v=1;v<vc;v++){arr[p0+v*3]=ax;arr[p0+v*3+1]=ay;arr[p0+v*3+2]=az;}
 if(p0<lo)lo=p0;if(p0+vc*3>hi)hi=p0+vc*3;cut++;}
+if(gpu){cut+=_d3trunkCarveGpu(pa,cv,G9);continue;}
 if(hi>lo){try{pa.updateRange={offset:lo,count:hi-lo};}catch(_ur){}pa.needsUpdate=true;}
 }
 }catch(_e){}
@@ -50023,15 +50027,42 @@ return function(){for(j=0;j<cc.length;j+=2)cc[j].count=cc[j+1];for(j=0;j<tc.leng
 }
 function _d3trunkIxAt(P,j){var t=Math.floor(j/P.tic);return t*P.vc+P.pat[j-t*P.tic];}
 function _d3trunkIx(P,count){return {count:count,itemSize:1,isBufferAttribute:true,getX:function(j){return _d3trunkIxAt(P,j);}};}
+function _d3trunkPosUp(){
+var a=this,cv=a._tCv,P=a.array,gl=null,b=null;
+if(cv&&P&&P.length===cv.n*cv.vc*3&&!a._tBuf){
+try{gl=_D3.ren.getContext();b=gl.getParameter(gl.ARRAY_BUFFER_BINDING);}catch(_g){b=null;}
+if(!b)return;
+var vc=cv.vc,n=cv.n,p0=new Float32Array(n*3),cut=new Uint8Array(n),i,o;
+for(i=0;i<n;i++){o=i*vc*3;p0[i*3]=P[o];p0[i*3+1]=P[o+1];p0[i*3+2]=P[o+2];if(P[o]===P[o+3]&&P[o+1]===P[o+4]&&P[o+2]===P[o+5])cut[i]=1;}
+cv.p0=p0;cv.cut=cut;a._tBuf=b;a._tGl=gl;
+}
+return _d3reefLetGoUp.call(a);
+}
+function _d3trunkCarveGpu(pa,cv,L){
+var gl=pa&&pa._tGl,b=pa&&pa._tBuf,n=L?L.length:0,vc=cv.vc,p0=cv.p0,i=0,k,v,prev=null;
+if(!n||!gl||!b||!p0)return 0;
+try{if(gl.isContextLost()||!gl.isBuffer(b))return 0;prev=gl.getParameter(gl.ARRAY_BUFFER_BINDING);}catch(_l){return 0;}
+gl.bindBuffer(gl.ARRAY_BUFFER,b);
+while(i<n){var j=i;while(j+1<n&&L[j+1]===L[j]+1)j++;
+var F=new Float32Array((j-i+1)*vc*3),q=0;
+for(k=i;k<=j;k++){var t=L[k],x=p0[t*3],y=p0[t*3+1],z=p0[t*3+2];for(v=0;v<vc;v++){F[q++]=x;F[q++]=y;F[q++]=z;}cv.cut[t]=1;}
+gl.bufferSubData(gl.ARRAY_BUFFER,L[i]*vc*12,F);i=j+1;}
+gl.bindBuffer(gl.ARRAY_BUFFER,prev);
+try{pa.updateRange={offset:0,count:-1};}catch(_u){}
+pa.needsUpdate=true;
+return n;
+}
 function _d3trunkLetGo(tim,tix,tic,vc){
 var D=(typeof _D3!=='undefined')?_D3:null,g=tim&&tim.geometry;if(!D||D._noTrunkLetGo||!g||!g.index||!tix||!(tic>0)||!(vc>0))return 0;
 if(typeof _d3ownLetGoAttrs!=='function')return 0;
-var a=g.attributes,P={tic:tic,vc:vc,pat:new Uint32Array(tix)},I=g.index,n;
+var a=g.attributes,P={tic:tic,vc:vc,pat:new Uint32Array(tix)},I=g.index,n,cv=g.userData.carve,pa=a.position;
 n=_d3ownLetGoAttrs([I,a.color,a.swayAP,a.barkAP].filter(function(x){return !!x;}),'forest');
 if(!n)return 0;
+if(!D._noTrunkPosLetGo&&cv&&cv.vc===vc&&vc>1&&pa&&!pa.isInterleavedBufferAttribute&&pa.array&&pa.array.length===cv.n*vc*3&&g.boundingBox&&g.boundingSphere&&_d3ownLetGoAttrs([pa],'forest')){
+pa._tCv=cv;pa.onUploadCallback=_d3trunkPosUp;n++;}
 g.userData.trunkIx=P;
 var base=tim.raycast;
-tim.raycast=function(rc,out){var ix=g.index;if(!ix||ix.array.length)return base.call(this,rc,out);
+tim.raycast=function(rc,out){var ix=g.index;if(!g.attributes.position.array.length)return;if(!ix||ix.array.length)return base.call(this,rc,out);
 g.index=_d3trunkIx(P,ix.count);try{return base.call(this,rc,out);}finally{g.index=ix;}};
 return n;
 }
@@ -64089,7 +64120,7 @@ if(typeof _d3carveScatterMany==='function')c=_d3carveScatterMany(B);
 else for(i=0;i<B.length;i++)try{c+=_d3carveScatter({x:B[i].x,z:B[i].z,c:1,s:0,h:B[i].h})|0;}catch(_e){}
 if(c)_d3wlUploadAll();
 return c;}
-function _d3wlUploadAll(){if(typeof _D3==='undefined'||!_D3)return;{[_D3.parkTrunks,_D3.parkBlobs].forEach(function(m){if(!m||!m.geometry)return;var a=m.isInstancedMesh?m.instanceMatrix:m.geometry.attributes.position;if(!a)return;try{a.updateRange={offset:0,count:-1};}catch(_u){}a.needsUpdate=true;
+function _d3wlUploadAll(){if(typeof _D3==='undefined'||!_D3)return;{[_D3.parkTrunks,_D3.parkBlobs].forEach(function(m){if(!m||!m.geometry)return;var a=m.isInstancedMesh?m.instanceMatrix:m.geometry.attributes.position;if(!a||a._rGone)return; try{a.updateRange={offset:0,count:-1};}catch(_u){}a.needsUpdate=true;
 var cs=m.userData&&m.userData.forestCells;if(cs)cs.forEach(function(f){if(f.instanceMatrix){try{f.instanceMatrix.updateRange={offset:0,count:-1};}catch(_v){}f.instanceMatrix.needsUpdate=true;}});});}}
 function _d3wlOn(){return !(typeof _D3!=='undefined'&&_D3&&_D3._noWsLook);}
 function _d3wlCarveDisc(x,z,r){var n=Math.ceil(r/0.3),st=r/n,N=2*n+1,L=new Float32Array(N*N),H=new Float32Array(N*N);for(var i=0;i<N*N;i++){var dx=-r+(i%N)*st,dz=-r+((i/N)|0)*st;L[i]=(dx*dx+dz*dz<=r*r)?1:0;H[i]=0;}
