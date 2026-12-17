@@ -43532,7 +43532,7 @@ _RCTT=_VTYPES.filter(function(v){return _RC_BIG.indexOf(v)<0;});
 if(!_RCTT.length)_RCTT=_VTYPES;
 return _RCTT;}
 var _D3_ROAD_JOIN=50;
-function _d3roadChains(P){
+function _d3roadChains(P,reach){
 var _mpt2=P||[],_mch2=[],_mu2=[];
 for(var _i2=0;_i2<_mpt2.length;_i2++)_mu2.push(false);
 for(var _i2=0;_i2<_mpt2.length;_i2++){
@@ -43548,7 +43548,51 @@ var _cl2=_ch2.length>=4&&Math.hypot(_ch2[0][0]-_ch2[_ch2.length-1][0],_ch2[0][1]
 if(_cl2)_ch2[_ch2.length-1]=_ch2[0].slice();
 _mch2.push(_cl2?{pts:_ch2,c:_cc2,closed:true}:{pts:_ch2,c:_cc2});
 }
+var _rg2=(reach!=null)?reach:((typeof _d3hwGapReachNow==='function')?_d3hwGapReachNow():0);
+if(_rg2>0&&typeof _d3hwGapJoin==='function')_mch2=_d3hwGapJoin(_mch2,_rg2);
 return _mch2;
+}
+var _D3_HWGAP={cos:0.7071,k:2};
+function _d3hwGapReach(rwMap){return ((typeof _d3hwTeeAhead==='function')?_d3hwTeeAhead(rwMap):rwMap*20)*_D3_HWGAP.k;}
+function _d3hwGapReachNow(){
+if(typeof _D3!=='undefined'&&_D3&&_D3._noHwGap)return 0;
+if(typeof _driftRoadHalfMap!=='function'||typeof driftVillageBW!=='function')return 0;
+var u=0;try{u=_driftRoadHalfMap(driftVillageBW());}catch(_e){u=0;}
+return (u>0)?_d3hwGapReach(u):0;
+}
+function _d3hwGapJoin(C,reach){
+if(!(reach>0)||!C||!C.length)return C;
+var out=C.slice(),cs=_D3_HWGAP.cos,J=(typeof _D3_ROAD_JOIN!=='undefined')?_D3_ROAD_JOIN:50,D=reach/_D3_HWGAP.k;
+function open(o){return !!(o&&o.c==='highway'&&!o.closed&&o.pts&&o.pts.length>=2);}
+function crossed(p,q){var rx=q[0]-p[0],rz=q[1]-p[1],h,k;
+for(h=0;h<out.length;h++){var o=out[h];if(!o||o.c!=='highway'||!o.pts||o.pts.length<2)continue;var P=o.pts,L=0,s=0;
+for(k=1;k<P.length;k++)L+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);
+for(k=1;k<P.length;k++){var a=P[k-1],b=P[k],vx=b[0]-a[0],vz=b[1]-a[1],sl=Math.hypot(vx,vz),dn=rx*vz-rz*vx;
+if(Math.abs(dn)>1e-9){var ax=a[0]-p[0],az=a[1]-p[1],t=(ax*vz-az*vx)/dn,u=(ax*rz-az*rx)/dn;
+if(t>1e-6&&t<1-1e-6&&u>=0&&u<=1){var sc=s+u*sl;if(o.closed||(sc>D&&sc<L-D))return true;}}
+s+=sl;}}
+return false;}
+function dir(P,e){var n=P.length,a=e?P[n-1]:P[0],j;
+for(j=1;j<n;j++){var b=e?P[n-1-j]:P[j],dx=a[0]-b[0],dz=a[1]-b[1],L=Math.hypot(dx,dz);if(L>1e-6)return [dx/L,dz/L];}
+return null;}
+for(;;){var best=null,i,j,ei,ej;
+for(i=0;i<out.length;i++){if(!open(out[i]))continue;var A=out[i].pts;
+for(j=i;j<out.length;j++){if(!open(out[j]))continue;var B=out[j].pts;
+for(ei=0;ei<2;ei++)for(ej=0;ej<2;ej++){
+if(i===j&&(ei>=ej||A.length<3))continue;
+var p=ei?A[A.length-1]:A[0],q=ej?B[B.length-1]:B[0],wx=q[0]-p[0],wz=q[1]-p[1],L=Math.hypot(wx,wz);
+if(!(L>0)||L>reach)continue;
+var da=dir(A,ei),db=dir(B,ej);if(!da||!db)continue;
+var fa=(da[0]*wx+da[1]*wz)/L,fb=-(db[0]*wx+db[1]*wz)/L;if(fa<cs||fb<cs)continue;
+var sc=2-fa-fb;if((!best||sc<best.sc)&&!crossed(p,q))best={sc:sc,i:i,j:j,ei:ei,ej:ej};}}}
+if(!best)break;
+var o=out[best.i];
+if(best.i===best.j){out[best.i]={pts:o.pts.concat([o.pts[0].slice()]),c:o.c,closed:true,gap:1};continue;}
+var ob=out[best.j],pa=best.ei?o.pts.slice():o.pts.slice().reverse(),pb=best.ej?ob.pts.slice().reverse():ob.pts.slice(),P=pa.concat(pb);
+var shut=P.length>=4&&Math.hypot(P[0][0]-P[P.length-1][0],P[0][1]-P[P.length-1][1])<J;
+if(shut)P[P.length-1]=P[0].slice();
+out[best.i]=shut?{pts:P,c:o.c,closed:true,gap:1}:{pts:P,c:o.c,gap:1};out.splice(best.j,1);}
+return out;
 }
 var _D3_WELD_EPS=1e-6;
 function _d3rjCum(P){var c=[0],i;for(i=1;i<P.length;i++)c.push(c[i-1]+Math.hypot(P[i].x-P[i-1].x,P[i].z-P[i-1].z));return c;}
@@ -46363,7 +46407,7 @@ return n;
 function _d3hwTeeWhy(t){if(t.link)return 'No room for a junction here \u2014 so the new highway is laid as '+((t.link>1)?'two slip roads, one each way,':'a one-way slip road')+' on and off the other with right turns only';
 var m=(typeof WORLD_M!=='undefined')?WORLD_M:10,so=t.drop?', and the new highway is too short to stand on its own, so it is left out':(t.cut>0?', so the new highway stops short of it':'');
 if(t.no==='room B')return (t.need!=null&&t.have!=null)?'No room for a junction here \u2014 '+(t.ang?'at this angle ':'')+'the new highway needs '+Math.ceil(t.need*m/10)*10+' m of its own before it meets the other (it has '+Math.floor(t.have*m)+' m)'+so:'No room for a junction here \u2014 the new highway is too short for one'+so;
-if(t.no==='round')return 'No room for a junction here \u2014 the other highway comes round too near it'+so;
+if(t.no==='round')return 'No room for a junction here \u2014 the two highways come round too near each other'+so;
 if(t.no==='room A')return 'No room for a junction here \u2014 the other highway ends too near it'+so;
 if(t.no==='rail')return 'No room for a junction here \u2014 the railway runs too close for its ramps'+so;
 return 'No junction fits where these two highways meet'+so;}
