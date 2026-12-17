@@ -59079,6 +59079,97 @@ else{if(h>c.H)continue;var e=c.e||0,u=(dx*(c.ax==null?1:c.ax)+dz*(c.az||0))/(1+e
 if(q<1)best=Math.max(best,Math.min(1,(1-q)*2.2));}
 return best;
 }
+var _D3_CLOUD_COVER={reach:[0.45,40,100,200],
+band:45,fray:60,pad:10,
+ring:[0.27,0.43],ringFray:50,
+nf:[1/230,1/120],nw:[0.62,0.38],
+cut:0.004};
+function _d3cloudTilesOf(H,P,C){
+C=C||_D3_CLOUD_COVER;P=(+P>0)?+P:420;var h=Math.max(1,+H||0),R=C.reach,out=C.fray/2+C.pad;
+var reach=Math.max(R[2],Math.min(R[3],R[0]*h+R[1])),T=Math.max(1,Math.min(3,Math.ceil(2*(h+R[2]+out)/P-0.02)));
+var E=Math.min(T*P/2-out,h+reach),m=Math.floor((T-1)/2),c0=(T%2)?0:-P/2,offs=[],i,j;
+for(i=0;i<T;i++)for(j=0;j<T;j++)offs.push((i-m)*P,(j-m)*P);
+var inn=E-C.band-C.fray/2,k=Math.max(0,Math.min(E-C.band,(Math.SQRT2*h-inn)/(Math.SQRT2-1)));
+return {T:T,m:m,c0:c0,offs:offs,E:E,k:k,band:C.band,fray:C.fray,h:h,reach:E-h,P:P};
+}
+function _d3cloudTurnOf(t,T){var i=Math.floor(t/T),j=t-i*T;return (i+j)&1;}
+function _d3cloudFrayRnd(ix,iz,o){
+var M=function(a){return a-257*Math.floor((a+0.5)/257);},a=M(ix*31+iz*57+o*13+101);
+a=M(a*(a+29)+17);a=M(a*(a+71)+3+o*7);return a/256;
+}
+function _d3cloudFray(x,z,C){
+C=C||_D3_CLOUD_COVER;var t=0,o;
+for(o=0;o<2;o++){var f=C.nf[o],gx=x*f+o*17.3,gz=z*f+o*5.1,ix=Math.floor(gx),iz=Math.floor(gz),fx=gx-ix,fz=gz-iz,u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz);
+var a=_d3cloudFrayRnd(ix,iz,o),b=_d3cloudFrayRnd(ix+1,iz,o),c=_d3cloudFrayRnd(ix,iz+1,o),e=_d3cloudFrayRnd(ix+1,iz+1,o);
+t+=C.nw[o]*((a*(1-u)+b*u)*(1-v)+(c*(1-u)+e*u)*v);}
+return t;
+}
+function _d3cloudEdgeD(x,z,tl,cx,cz){
+if(tl){var qx=Math.max(0,Math.abs(x)-tl.k),qz=Math.max(0,Math.abs(z)-tl.k);return Math.sqrt(qx*qx+qz*qz)+tl.k;}
+return Math.sqrt((x-cx)*(x-cx)+(z-cz)*(z-cz));
+}
+function _d3cloudKeepOf(e,s,r0,r1){
+var t=(e-r0)/Math.max(1e-6,r1-r0);t=t<0?0:(t>1?1:t);var env=t*t*(3-2*t)*1.24-0.12,u=(s-env+0.12)/0.24;
+u=u<0?0:(u>1?1:u);return u*u*(3-2*u);
+}
+function _d3cloudRuleOf(tl,P,cx,cz,old,C){
+C=C||_D3_CLOUD_COVER;P=(+P>0)?+P:420;
+if(old)return {tl:null,r0:P*0.38,r1:P*0.49,fray:0,cx:cx,cz:cz,old:true,sx:0,sz:0};
+if(tl)return {tl:tl,r0:tl.E-tl.band,r1:tl.E,fray:tl.fray,cx:0,cz:0,old:false,sx:0,sz:0};
+return {tl:null,r0:P*C.ring[0],r1:P*C.ring[1],fray:C.ringFray,cx:cx,cz:cz,old:false,sx:0,sz:0};
+}
+function _d3cloudKeepAt(x,z,s,Q,C){
+x-=Q.sx||0;z-=Q.sz||0;var d=_d3cloudEdgeD(x,z,Q.tl,Q.cx,Q.cz);
+if(Q.old){var t=(d-Q.r0)/(Q.r1-Q.r0);t=t<0?0:(t>1?1:t);return 1-t*t*(3-2*t);}
+return _d3cloudKeepOf(d+Q.fray*(_d3cloudFray(x,z,C)-0.5),s,Q.r0,Q.r1);
+}
+function _d3cloudCidOf(P){
+var S=_D3_CLOUD_PSTRIDE,d=P.data,n=P.n,cid=new Uint32Array(n),R=[],M=[],k=-1,px=NaN,pz=NaN,i,lo=Infinity,hi=-Infinity;
+for(i=0;i<n;i++){var b=i*S;if(d[b+5]!==px||d[b+6]!==pz){k++;px=d[b+5];pz=d[b+6];R.push(d[b+9]);M.push(d[b+11]>2.5?1:0);}cid[i]=k;}
+for(i=0;i<R.length;i++)if(!M[i]){if(R[i]<lo)lo=R[i];if(R[i]>hi)hi=R[i];}
+var s=new Float32Array(R.length),mt=new Uint8Array(M);for(i=0;i<R.length;i++)s[i]=(M[i]||!(hi>lo))?1:(R[i]-lo)/(hi-lo);
+return {cid:cid,s:s,mt:mt,n:R.length};
+}
+function _d3cloudCopies(P,o,eye,vd,wc,off,m,Q,C){
+C=C||_D3_CLOUD_COVER;var K=_D3_CLOUD,S=_D3_CLOUD_PSTRIDE,d=P.data,n=P.n,G=P._cid||(P._cid=_d3cloudCidOf(P)),i,t;
+var ix=_d3cloudOrder(P,o,eye,vd,wc,off,m,K),key=ix.key,bx=new Float64Array(G.n),bz=new Float64Array(G.n),fx=new Float64Array(G.n),fz=new Float64Array(G.n);
+for(i=0;i<n;i++){var c=G.cid[i];if(i>0&&G.cid[i-1]===c)continue;var b=i*S,cx=d[b+5],cz=d[b+6],an=G.mt[c]===1;fx[c]=cx;fz[c]=cz;
+bx[c]=an?cx:wc.x+_d3cloudWrap(cx+off.x-wc.x,K.P);bz[c]=an?cz:wc.z+_d3cloudWrap(cz+off.z-wc.z,K.P);}
+var tl=(o&&Q&&Q.tl)?Q.tl:null,nt=tl?tl.offs.length/2:1,keep=new Float32Array(G.n*nt);
+var old=Q?_d3cloudRuleOf(null,K.P,Q.cx,Q.cz,true,C):null;
+for(t=0;t<nt;t++){var ox=tl?tl.offs[t*2]:0,oz=tl?tl.offs[t*2+1]:0;
+for(i=0;i<G.n;i++)keep[i*nt+t]=!Q?1:(G.mt[i]?((ox===0&&oz===0)?(tl?1:_d3cloudKeepAt(bx[i],bz[i],1,old,C)):0):_d3cloudKeepAt(bx[i]+ox,bz[i]+oz,G.s[i],Q,C));}
+var ou=(Q&&Q.ou)||off,nx=new Int32Array(G.n),nz=new Int32Array(G.n),tu=new Uint8Array(G.n);
+if(tl)for(i=0;i<G.n;i++){if(G.mt[i])continue;nx[i]=Math.round((bx[i]+tl.offs[0]-fx[i]-ou.x)/K.P);nz[i]=Math.round((bz[i]+tl.offs[1]-fz[i]-ou.z)/K.P);tu[i]=(nx[i]+nz[i])&1;}
+var ON=new Uint32Array(n*nt),OT=new Uint8Array(n*nt),OK=new Float32Array(n*nt),OW=new Float32Array(n*nt),w=0;
+var twOf=function(c,t){if(!tl||G.mt[c])return 0;var ii=Math.floor(t/tl.T),jj=t-ii*tl.T,a=nx[c]+ii,e=nz[c]+jj;return ((((a*37+e*91)%61)+61)%61)+(((a+e)&1)?0.5:0);};
+if(!tl){for(i=0;i<n;i++){var c1=G.cid[ix[i]],kk=keep[c1];if(kk<C.cut)continue;ON[w]=ix[i];OT[w]=0;OK[w]=kk;OW[w]=0;w++;}}
+else{
+var mm=m||1,kA=new Float32Array(n),kB=new Float32Array(n),iA=new Uint32Array(n),iB=new Uint32Array(n),tq=new Uint8Array(nt),cc=new Float32Array(nt),p=new Uint32Array(nt);
+for(i=0;i<n;i++){var b2=i*S,cu=d[b2+11]<0.5,tk=key[i]-2*mm*((d[b2]-d[b2+5])*vd.x+(d[b2+2]-d[b2+6])*vd.z),q2=tu[G.cid[i]];
+iA[i]=i;iB[i]=i;kA[i]=(cu&&q2)?tk:key[i];kB[i]=(cu&&!q2)?tk:key[i];}
+iA.sort(function(a,c){return kA[a]-kA[c];});iB.sort(function(a,c){return kB[a]-kB[c];});
+for(t=0;t<nt;t++){cc[t]=tl.offs[t*2]*vd.x+tl.offs[t*2+1]*vd.z;tq[t]=_d3cloudTurnOf(t,tl.T);}
+for(;;){var bt=-1,bk=Infinity;for(t=0;t<nt;t++){if(p[t]>=n)continue;var v=tq[t]?kB[iB[p[t]]]:kA[iA[p[t]]];v+=cc[t];if(v<bk){bk=v;bt=t;}}
+if(bt<0)break;var j=tq[bt]?iB[p[bt]++]:iA[p[bt]++],cj=G.cid[j],kp=keep[cj*nt+bt];if(kp<C.cut)continue;ON[w]=j;OT[w]=bt;OK[w]=kp;OW[w]=twOf(cj,bt);w++;}
+}
+return {ix:ON,ct:OT,kp:OK,tw:OW,n:w,nt:nt};
+}
+var _D3_CLOUD_FRAY_GLSL=(function(C){var g=function(v){var t=String(v);return /[.e]/.test(t)?t:t+'.0';};return [
+'float d3cvm(float a){return a-257.0*floor((a+0.5)/257.0);}',
+'float d3cvh(vec2 i,float o){float a=d3cvm(i.x*31.0+i.y*57.0+o*13.0+101.0);a=d3cvm(a*(a+29.0)+17.0);a=d3cvm(a*(a+71.0)+3.0+o*7.0);return a/256.0;}',
+'float d3cvn(vec2 p,float o){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);',
+'  return mix(mix(d3cvh(i,o),d3cvh(i+vec2(1.0,0.0),o),f.x),mix(d3cvh(i+vec2(0.0,1.0),o),d3cvh(i+vec2(1.0,1.0),o),f.x),f.y);}',
+'float d3cvFray(vec2 w){return d3cvn(w*'+g(C.nf[0])+',0.0)*'+g(C.nw[0])+'+d3cvn(w*'+g(C.nf[1])+'+vec2(17.3,5.1),1.0)*'+g(C.nw[1])+';}'].join('\n');})(_D3_CLOUD_COVER);
+var _D3_CLOUD_EDGE_GLSL=[_D3_CLOUD_FRAY_GLSL,
+'float d3CloudEdgeD(vec2 w){',
+'  float d=uEdge.x>1.5?length(max(abs(w)-vec2(uEdge.y),0.0))+uEdge.y:length(w-uCam.xz);',
+'  if(uEdge.x>0.5)d+=uEdge.z*(d3cvFray(w)-0.5);',
+'  return d;}'].join('\n');
+var _D3_CLOUD_KEEP_GLSL=[
+'float d3CloudKeep(vec2 w,float s){',
+'  float t=clamp((d3CloudEdgeD(w)-uRim.x)/max(1e-3,uRim.y-uRim.x),0.0,1.0),env=t*t*(3.0-2.0*t)*1.24-0.12;',
+'  return smoothstep(env-0.12,env+0.12,s);}'].join('\n');
 function _d3cloudLumps(v){
 var R=function(k){return _d3cloudRnd(v,k,911);},y0=-0.1,B=0.54,L=[{x:0,y:y0,r:B}],k,a,d,r,n=5+(v&1),m=4+(v>>1);
 for(k=0;k<n;k++){a=0.22+(k+0.5)/n*(Math.PI-0.44)+(R(k)-0.5)*0.32;d=0.4+0.1*R(10+k);r=0.26+0.1*R(20+k);L.push({x:Math.cos(a)*d,y:y0+Math.sin(a)*d*0.95,r:r});}
@@ -59115,17 +59206,19 @@ return out;
 }
 var _D3_CPUFF_VS=[
 'attribute vec4 aP;attribute vec4 aQ;attribute vec4 aC;',
+'attribute vec4 aT;uniform vec4 uEdge;uniform vec2 uFlW;',
 'uniform vec3 uCam;uniform vec2 uOff;uniform float uP;uniform vec2 uRim;uniform vec3 uEye;uniform vec3 uVd;uniform vec3 uUp;uniform float uOrtho;',
 'uniform vec2 uMap;uniform vec3 uL;uniform vec3 uSunDir;uniform vec3 uShade;uniform vec2 uDark;uniform vec3 uLr;uniform float uNear;',
 'uniform vec4 uLife;uniform vec4 uFlash;',
 'varying vec2 vUv;varying vec3 vLt;varying vec4 vNm;varying vec3 vSh;varying vec3 vLr;varying vec4 vX;varying vec3 vV;varying float vFg;',
 '#include <fog_pars_vertex>',
 'void main(){',
-'  float an=step(2.5,aQ.z);vec2 cc=aC.xy,d=cc+uOff*(1.0-an)-uCam.xz;d=mix(mod(d+0.5*uP,uP)-0.5*uP,d,an);vec2 c2=uCam.xz+d;',
-'  float b=aC.z,H=aC.w,R=aQ.w,rx=aP.w,ry=aQ.x,kind=aQ.z*(1.0-an);vec3 pc=vec3(aP.x-cc.x+c2.x,aP.y,aP.z-cc.y+c2.y);',
+'  float an=step(2.5,aQ.z);vec2 cc=aC.xy,d=cc+uOff*(1.0-an)-uCam.xz;d=mix(mod(d+0.5*uP,uP)-0.5*uP,d,an);vec2 c2=uCam.xz+d+aT.xy*(1.0-an);',
+'  float b=aC.z,H=aC.w,R=aQ.w,rx=aP.w,ry=aQ.x,kind=aQ.z*(1.0-an);',
+'  float tf=floor(aT.w+0.01),rq=(aT.w-tf>0.25&&kind<0.5)?-1.0:1.0,tc=tf*(1.0-an);vec3 pc=vec3(rq*(aP.x-cc.x)+c2.x,aP.y,rq*(aP.z-cc.y)+c2.y);',
 '  float lk=uLife.y,lt=uLife.x*0.005235988;vec3 q0=pc-vec3(c2.x,b,c2.y);',
-'  float hs=fract(sin(dot(aP.xyz-vec3(cc.x,0.0,cc.y),vec3(12.9898,78.233,37.719)))*43758.5453),h2=fract(hs*7.31),h3=fract(hs*13.17);',
-'  float hc=fract(sin(dot(cc,vec2(41.37,17.93)))*24634.63),hf=clamp(q0.y/max(H,1.0),0.0,1.0);',
+'  float hs=fract(sin(dot(aP.xyz-vec3(cc.x,0.0,cc.y),vec3(12.9898,78.233,37.719)))*43758.5453+tc*0.371),h2=fract(hs*7.31),h3=fract(hs*13.17);',
+'  float hc=fract(sin(dot(cc,vec2(41.37,17.93)))*24634.63+tc*0.613),hf=clamp(q0.y/max(H,1.0),0.0,1.0);',
 '  float s1=sin(lt*(40.0+floor(hs*25.0))+hs*6.2832),wa=lt*(55.0+floor(h2*30.0)),s3=sin(lt*(24.0+floor(h3*14.0))+h3*6.2832);',
 '  vec4 Am=lk*(kind<0.5?vec4(0.1,0.1,0.16,0.35):(kind<1.5?vec4(0.12,0.12,0.0,0.4):vec4(0.1,0.08,0.0,0.1)));',
 '  float sw=1.0+Am.x*s1;pc+=vec3(sin(wa+h2*6.2832),0.0,cos(wa+h3*6.2832))*rx*Am.y;pc.y+=rx*Am.z*smoothstep(0.08,0.4,hf)*(0.5+0.5*s1);',
@@ -59150,11 +59243,12 @@ var _D3_CPUFF_VS=[
 '  nm=normalize(nm);vLt=vec3(dot(uL,E1),dot(uL,E2),dot(uL,ax));vNm.xyz=vec3(dot(nm,E1),dot(nm,E2),dot(nm,ax));',
 '  vNm.w=mix(0.42,1.0,smoothstep(-0.05,0.55,(wp.y-b)/max(H,1.0)));',
 '  float sd=1.0-0.12*smoothstep(0.2,-0.6,nm.y);vSh=uShade*sd*uDark.y;vLr=uLr-log2(sd);',
-'  float fade=1.0-smoothstep(uRim.x,uRim.y,length(c2-uCam.xz));',
+'  float fade=aT.z;',
 '  if(uOrtho<0.5){float rr=max(rx,hy)*1.3;fade*=smoothstep(rr*0.5,rr*1.4+uNear,length(uEye-pc));}',
 '  vec3 vv=uOrtho>0.5?uVd:normalize(uEye-pc);float sl=max(dot(-vv,uSunDir),0.0);sl*=sl;sl*=sl;',
 '  vX=vec4(fade,wp.y,b,sl*sl*0.7);',
 '  vec2 fd=aP.xz-uFlash.xy;fd=mod(fd+0.5*uP,uP)-0.5*uP;vFg=uFlash.z*exp(-dot(fd,fd)/max(1.0,uFlash.w*uFlash.w))*(1.0-0.5*hf);',
+'  if(uEdge.x>1.5)vFg*=step(max(abs(c2.x-uFlW.x),abs(c2.y-uFlW.y)),0.5*uP);',
 '  vec4 mvPosition=viewMatrix*vec4(wp,1.0);vV=mvPosition.xyz;gl_Position=projectionMatrix*mvPosition;',
 '  #include <fog_vertex>',
 '}'].join('\n');
@@ -59189,7 +59283,7 @@ var D=_D3,T=window.THREE;if(!D||!D.scene||!T)return null;
 var M=D._cloudPuffs;if(M&&M.parent===D.scene&&M.userData.cap>=n)return M;
 if(M){try{if(M.parent)M.parent.remove(M);M.geometry.dispose();}catch(_d){}}
 var cap=Math.max(16,n),g=new T.InstancedBufferGeometry(),A=function(k){var a=new T.InstancedBufferAttribute(new Float32Array(cap*4),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);};
-g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);A('aP');A('aQ');A('aC');g.instanceCount=0;
+g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);A('aP');A('aQ');A('aC');A('aT');g.instanceCount=0;
 g.boundingSphere=new T.Sphere(new T.Vector3(),1e9);
 if(!D._cloudPuffTex){var S=128,tx=new T.DataTexture(_d3cloudPuffTex(S),2*S,2*S,T.RGBAFormat);tx.generateMipmaps=true;tx.minFilter=T.LinearMipmapLinearFilter;tx.magFilter=T.LinearFilter;tx.needsUpdate=true;D._cloudPuffTex=tx;}
 var mat=D._cloudPuffMat;
@@ -59209,20 +59303,26 @@ for(i=0;i<n;i++){var b=i*S,cx=d[b+5],cz=d[b+6],an=d[b+11]>2.5,bx=an?cx:cam.x+_d3
 var x=bx+(d[b]-cx)*ma,y=bs+(d[b+1]-bs)*ma,z=bz+(d[b+2]-cz)*ma;ix[i]=i;
 key[i]=o?(x*vd.x+y*vd.y+z*vd.z):-((x-eye.x)*(x-eye.x)+(y-eye.y)*(y-eye.y)+(z-eye.z)*(z-eye.z));}
 ix.sort(function(a,c){return key[a]-key[c];});
-return ix;
+ix.key=key;return ix;
 }
-function _d3cloudSort(M,o,eye,vd,cam,off,m){
-var P=M&&M.userData.plan;if(!P||!P.n)return;
-var k=[o?1:0,eye.x,eye.y,eye.z,vd.x,vd.y,vd.z,cam.x,cam.z,off.x,off.z,m],s=M.userData.sortKey,mv=!s;
-if(s){var dp=Math.abs(k[1]-s[1])+Math.abs(k[2]-s[2])+Math.abs(k[3]-s[3])+Math.abs(k[7]-s[7])+Math.abs(k[8]-s[8])+Math.abs(k[9]-s[9])+Math.abs(k[10]-s[10]),dv=Math.abs(k[4]-s[4])+Math.abs(k[5]-s[5])+Math.abs(k[6]-s[6]);
-mv=k[0]!==s[0]||k[11]!==s[11]||dp>(o?0.5:0.15)||dv>0.004;}
-if(!mv)return;M.userData.sortKey=k;
-var ix=_d3cloudOrder(P,o,eye,vd,cam,off,m),S=_D3_CLOUD_PSTRIDE,d=P.data,g=M.geometry,ap=g.attributes.aP,aq=g.attributes.aQ,ac=g.attributes.aC,j;
-for(j=0;j<P.n;j++){var b=ix[j]*S,q=j*4;
+function _d3cloudSort(M,o,eye,vd,cam,off,m,Q){
+var P=M&&M.userData.plan;if(!P||!P.n)return M;
+var tl=(o&&Q&&Q.tl)?Q.tl:null,k=[o?1:0,eye.x,eye.y,eye.z,vd.x,vd.y,vd.z,cam.x,cam.z,off.x,off.z,m,Q?(Q.old?1:(tl?2:3)):0,tl?tl.T:0,tl?tl.E:0,tl?tl.k:0],s=M.userData.sortKey,mv=!s;
+if(s){var dp=(o?0:Math.abs(k[1]-s[1])+Math.abs(k[2]-s[2])+Math.abs(k[3]-s[3]))+Math.abs(k[7]-s[7])+Math.abs(k[8]-s[8])+Math.abs(k[9]-s[9])+Math.abs(k[10]-s[10]),dv=Math.abs(k[4]-s[4])+Math.abs(k[5]-s[5])+Math.abs(k[6]-s[6]);
+mv=k[0]!==s[0]||k[11]!==s[11]||k[12]!==s[12]||k[13]!==s[13]||k[14]!==s[14]||k[15]!==s[15]||dp>(o?0.5:0.15)||dv>0.004;}
+if(!mv)return M;M.userData.sortKey=k;
+var R=_d3cloudCopies(P,o,eye,vd,cam,off,m,Q);
+if(R.n>M.userData.cap){var M2=_d3cloudPuffArm(Math.ceil(R.n*1.25),_d3cloudU());if(!M2)return M;
+M2.userData.plan=P;M2.userData.sortKey=k;M2.userData.sorts=M.userData.sorts|0;M2.visible=M.visible;M2.renderOrder=M.renderOrder;M=M2;}
+var S=_D3_CLOUD_PSTRIDE,d=P.data,g=M.geometry,ap=g.attributes.aP,aq=g.attributes.aQ,ac=g.attributes.aC,at=g.attributes.aT,j;
+for(j=0;j<R.n;j++){var b=R.ix[j]*S,q=j*4,t=R.ct[j];
 ap.array[q]=d[b];ap.array[q+1]=d[b+1];ap.array[q+2]=d[b+2];ap.array[q+3]=d[b+3];
 aq.array[q]=d[b+4];aq.array[q+1]=Math.min(7,Math.floor(d[b+7]*8));aq.array[q+2]=d[b+11];aq.array[q+3]=d[b+9];
-ac.array[q]=d[b+5];ac.array[q+1]=d[b+6];ac.array[q+2]=d[b+8];ac.array[q+3]=d[b+10];}
-ap.needsUpdate=true;aq.needsUpdate=true;ac.needsUpdate=true;M.userData.sorts=(M.userData.sorts|0)+1;
+ac.array[q]=d[b+5];ac.array[q+1]=d[b+6];ac.array[q+2]=d[b+8];ac.array[q+3]=d[b+10];
+at.array[q]=tl?tl.offs[t*2]:0;at.array[q+1]=tl?tl.offs[t*2+1]:0;at.array[q+2]=R.kp[j];at.array[q+3]=R.tw[j];}
+g.instanceCount=R.n;ap.needsUpdate=true;aq.needsUpdate=true;ac.needsUpdate=true;at.needsUpdate=true;M.userData.sorts=(M.userData.sorts|0)+1;
+M.userData.copies=R.nt;M.userData.drawn=R.n;
+return M;
 }
 var _D3_CLOUD_SHEET={S:128,w:0.12,thick:1.4,gap:3.5,stK:0.78,ciOver:50,ciMap:6,ciX:2.5,ci:[1.1,0.5],st:[0.45,0.3]};
 function _d3cloudSheetOct(S,f,h){
@@ -59273,14 +59373,18 @@ return best;
 var _D3_CSHEET_VS=[
 'attribute vec4 aL;',
 'uniform vec3 uCam;uniform vec2 uOff;uniform float uP;uniform vec2 uMap;uniform float uCiMapY;uniform vec2 uWd;uniform vec4 uSc;uniform float uCiX;',
-'varying vec2 vUv;varying vec4 vA;varying vec3 vV;',
+'uniform vec4 uEdge;uniform vec4 uTile;uniform vec3 uVd;',
+'varying vec2 vUv;varying vec4 vA;varying vec3 vV;varying float vE;',
+_D3_CLOUD_EDGE_GLSL,
 '#include <fog_pars_vertex>',
 'void main(){',
 '  float ci=aL.z>0.5?1.0:0.0,ex=mix(1.0,uCiX,ci),y=(uMap.x>0.5&&ci>0.5)?uCiMapY:aL.x;',
-'  vec3 wp=vec3(uCam.x+position.x*uP*ex,y,uCam.z-position.y*uP*ex);vec2 w=wp.xz-uOff;',
+'  vec3 wp=vec3(uCam.x+position.x*uP*ex,y,uCam.z-position.y*uP*ex);vec2 sh=vec2(0.0);',
+'  if(uEdge.x>1.5){sh=uVd.xz*(y/max(uVd.y,0.05));wp.xz=sh+vec2(position.x,-position.y)*uP*uTile.x;}',
+'  vec2 w=wp.xz-uOff;',
 '  vec2 al=vec2(dot(w,uWd),dot(w,vec2(-uWd.y,uWd.x)));vec2 sc=ci>0.5?uSc.xy:uSc.zw;',
 '  vUv=al/(uP*sc)+aL.y;',
-'  vA=vec4(aL.w,ci,length(wp.xz-uCam.xz)/ex,y);',
+'  vA=vec4(aL.w,ci,length(wp.xz-uCam.xz)/ex,y);vE=d3CloudEdgeD(wp.xz-sh)/(uEdge.x>1.5?1.0:ex);',
 '  vec4 mvPosition=viewMatrix*vec4(wp,1.0);vV=mvPosition.xyz;gl_Position=projectionMatrix*mvPosition;',
 '  #include <fog_vertex>',
 '}'].join('\n');
@@ -59294,9 +59398,9 @@ var _D3_CSHEET_CI=[
 '    float s1=texture2D(uSheet,q+0.17).r,s2=texture2D(uSheet,q*vec2(1.7,2.3)+0.61).r,p=smoothstep(uThr,uThr+0.3,n);',
 '    a=p*(max(smoothstep(0.5,0.82,s1),smoothstep(0.55,0.85,s2)*0.75)*0.72+0.12*p);f=0.92;'].join('\n');
 var _D3_CSHEET_FS=[
-'uniform sampler2D uSheet;uniform float uThr;uniform vec3 uSunC;uniform vec3 uCol;uniform vec3 uShade;uniform vec2 uDark;uniform vec3 uLr;uniform vec3 uL;uniform vec2 uRim;',
+'uniform sampler2D uSheet;uniform float uThr;uniform vec3 uSunC;uniform vec3 uCol;uniform vec3 uShade;uniform vec2 uDark;uniform vec3 uLr;uniform vec3 uL;uniform vec2 uRim;uniform vec4 uEdge;',
 'uniform vec3 uEye;uniform vec3 uVd;uniform float uOrtho;uniform vec2 uWd;uniform vec4 uHole;uniform vec3 uTv;uniform float uFogK;uniform float uSw;',
-'varying vec2 vUv;varying vec4 vA;varying vec3 vV;',
+'varying vec2 vUv;varying vec4 vA;varying vec3 vV;varying float vE;',
 '#include <common>',
 '#include <fog_pars_fragment>',
 'void main(){',
@@ -59309,7 +59413,8 @@ var _D3_CSHEET_FS=[
 '#else',
 '  if(vA.y<0.5){',_D3_CSHEET_ST,'  }else{',_D3_CSHEET_CI,'  }',
 '#endif',
-'  a*=vA.x*(1.0-smoothstep(uRim.x,uRim.y,vA.z+(n-0.5)*70.0));',
+'  if(uEdge.x>0.5){float th=max(uThr,0.0),nn=clamp((n-th)/max(0.05,1.0-th),0.0,1.0),te=smoothstep(uRim.x,uRim.y,vE+(n-0.5)*24.0),env=te*1.24-0.12;a*=vA.x*smoothstep(env-0.12,env+0.12,nn);}',
+'  else a*=vA.x*(1.0-smoothstep(uRim.x,uRim.y,vA.z+(n-0.5)*70.0));',
 '  if(uHole.x>0.0){vec2 hd=vV.xy-uTv.xy;hd.x/=uHole.w;a*=1.0-uHole.x*(1.0-smoothstep(uHole.y,uHole.z,length(hd)));}',
 '  if(a<0.004)discard;',
 '  vec3 col=uCol*uShade*uDark.y*exp2(f*uLr);',
@@ -59371,7 +59476,8 @@ D._cloudU={uCam:V(0,0,0),uOff:{value:new T.Vector2()},uP:{value:_D3_CLOUD.P},uRi
 uEye:V(0,0,0),uVd:V(0,1,0),uUp:V(0,1,0),uOrtho:{value:0},uMap:{value:new T.Vector2(0,1)},uNear:{value:3},
 uL:V(0,1,0),uSunDir:V(0,1,0),uSunC:{value:new T.Color(1,1,1)},uShade:{value:new T.Color(0.7,0.7,0.8)},uCol:{value:new T.Color(1,1,1)},
 uDark:{value:new T.Vector2(1,1)},uLr:V(1,1,1),uHole:{value:new T.Vector4(0,1,2,3)},uTv:V(0,0,0),uFogK:{value:1},
-uLife:{value:new T.Vector4(0,0,1,0)},uFlash:{value:new T.Vector4(0,0,0,1)}};
+uLife:{value:new T.Vector4(0,0,1,0)},uFlash:{value:new T.Vector4(0,0,0,1)},
+uEdge:{value:new T.Vector4(0,0,0,0)},uTile:{value:new T.Vector4(1,0,0,0)},uFlW:{value:new T.Vector2()}};
 return D._cloudU;
 }
 function _d3cloudSkyOf(L,ti,tex,K){
@@ -59402,7 +59508,8 @@ _d3cloudHook(D.scene);D._cloudSig=sig;
 }
 D._cloudN=P.n+P.sheets.length;D._cloudShare=P.share;
 var w=D.wind||((typeof _d3wxWind==='function')?_d3wxWind():{x:1,z:0,s:0.6}),v=_d3cloudDriftOf(w.s);
-D._cloudOff=D._cloudOff||{x:0,z:0};D._cloudOff.x=(D._cloudOff.x+(w.x||0)*v*dt)%_D3_CLOUD.P;D._cloudOff.z=(D._cloudOff.z+(w.z||0)*v*dt)%_D3_CLOUD.P;D._cloudDrift=+v.toFixed(3);
+D._cloudOff=D._cloudOff||{x:0,z:0};var dW=D._cloudOffW||(D._cloudOffW={x:0,z:0}),dx=D._cloudOff.x+(w.x||0)*v*dt,dz=D._cloudOff.z+(w.z||0)*v*dt;
+dW.x+=Math.trunc(dx/_D3_CLOUD.P);dW.z+=Math.trunc(dz/_D3_CLOUD.P);D._cloudOff.x=dx%_D3_CLOUD.P;D._cloudOff.z=dz%_D3_CLOUD.P;D._cloudDrift=+v.toFixed(3);
 var a=((typeof _d3wxRaw==='function')?_d3wxRaw().dir:35)*Math.PI/180;P.wd={x:Math.cos(a),z:Math.sin(a)};
 if(Ms)Ms.material.uniforms.uWd.value.set(P.wd.x,P.wd.z);
 _d3cloudLifeStep(now,dt,P,U,w,D._wxAt||{x:0,z:0});
@@ -59416,14 +59523,23 @@ _d3cloudFog(k,L);
 }
 function _d3cloudPre(ren,scene,cam){
 var D=_D3,L=D._cloudL,P=D._cloudPlan,U=D._cloudU,Mp=D._cloudPuffs,Ms=D._cloudSheets;
-if(!L||!P||!U||!cam||scene!==D.scene)return;var vp=!!(Mp&&Mp.visible&&Mp.parent===scene),vs=!!(Ms&&Ms.visible&&Ms.parent===scene);if(!vp&&!vs)return;
-var o=!!cam.isOrthographicCamera,c=(o&&D.target)?D.target:cam.position,vd=U.uVd.value,K=_D3_CLOUD_LIT;
+if(!L||!P||!U||!cam||scene!==D.scene)return;var vp=!!(Mp&&Mp.visible&&Mp.parent===scene),vs=!!(Ms&&Ms.visible&&Ms.parent===scene);
+var o=!!cam.isOrthographicCamera,CP=_D3_CLOUD.P,tl=(o&&cam===D.cam&&!D._noCloudCover&&D.islandHalf>0)?_d3cloudTilesOf(D.islandHalf,CP):null,CC=_D3_CLOUD_COVER,sx=0,sz=0;
+var CU=(typeof _D3_CSU!=='undefined'&&_D3_CSU&&_D3_CSU.c)?_D3_CSU:null;if(CU){if(tl)CU.c.value.set(tl.k,tl.E-tl.band,tl.E,tl.fray);else CU.c.value.set(0,0,0,0);}
+if(!vp&&!vs)return;
+var c=(o&&D.target)?D.target:cam.position,vd=U.uVd.value,K=_D3_CLOUD_LIT;
 cam.updateMatrixWorld();U.uOrtho.value=o?1:0;U.uEye.value.setFromMatrixPosition(cam.matrixWorld);cam.getWorldDirection(vd);vd.negate();
 U.uUp.value.set(cam.matrixWorld.elements[4],cam.matrixWorld.elements[5],cam.matrixWorld.elements[6]).normalize();
 var zk=0,ho=null,ht=Math.max(1e-6,cam.top||1),asp=o?Math.max(1e-6,(cam.right-cam.left)/Math.max(1e-6,cam.top-cam.bottom)):1;
 if(o&&cam===D.cam&&D.target){var vh=D.viewH||ht,fit=(typeof _d3viewFit==='function'&&D.worldR>0)?_d3viewFit(D.worldR,(cam.right-cam.left)/(2*ht),D.az,D.el,(typeof _D3_FIT_PAD!=='undefined')?_D3_FIT_PAD:1):vh;
 ho=_d3cloudHole(vh,fit);zk=ho.k;}
 var lean=_D3_CLOUD.P*0.15*zk,off=D._cloudOff||{x:0,z:0};U.uCam.value.set(c.x+vd.x*lean,0,c.z+vd.z*lean);U.uOff.value.set(off.x,off.z);
+if(tl){var yb=L.base+(L.top-L.base)*0.25*_D3_CLOUD.mapM,vy=Math.max(0.05,vd.y);sx=vd.x*yb/vy;sz=vd.z*yb/vy;
+U.uCam.value.set(tl.c0+sx,0,tl.c0+sz);U.uEdge.value.set(2,tl.k,tl.fray,0);U.uRim.value.set(tl.E-tl.band,tl.E);U.uTile.value.set(tl.T,tl.m,sx,sz);}
+else if(!D._noCloudCover){U.uEdge.value.set(1,0,CC.ringFray,0);U.uRim.value.set(CP*CC.ring[0],CP*CC.ring[1]);U.uTile.value.set(1,0,0,0);}
+else{U.uEdge.value.set(0,0,0,0);U.uRim.value.set(CP*0.38,CP*0.49);U.uTile.value.set(1,0,0,0);}
+D._cloudTl=tl;var Q=_d3cloudRuleOf(tl,CP,U.uCam.value.x,U.uCam.value.z,!!D._noCloudCover),oW=D._cloudOffW||{x:0,z:0};
+Q.sx=sx;Q.sz=sz;Q.ou={x:off.x+oW.x*CP,z:off.z+oW.z*CP};
 U.uMap.value.set(o?1:0,_D3_CLOUD.mapM);U.uFogK.value=o?K.fogMap:K.fogSky;
 var hk=0;
 if(ho&&!D._noCloudHole){hk=ho.k;U.uHole.value.set(hk,ho.r0*ht,ho.r1*ht,asp);U.uTv.value.copy(D.target).applyMatrix4(cam.matrixWorldInverse);}
@@ -59431,7 +59547,8 @@ if(!(hk>0))U.uHole.value.x=0;D._cloudHoleK=+hk.toFixed(3);
 _d3cloudLight(U,L);
 if(vs)Ms.material.uniforms.uCiMapY.value=L.peak+_D3_CLOUD_SHEET.ciMap;
 var ey=o?(vd.y>0?1e9:-1e9):U.uEye.value.y;
-if(vp)_d3cloudSort(Mp,o,U.uEye.value,vd,{x:U.uCam.value.x,z:U.uCam.value.z},off,o?_D3_CLOUD.mapM:1);
+if(vp)_d3cloudSort(Mp,o,U.uEye.value,vd,{x:U.uCam.value.x,z:U.uCam.value.z},off,o?_D3_CLOUD.mapM:1,Q);
+if(vp){Mp=D._cloudPuffs;D._cloudCopiesN=Mp.userData.drawn|0;}
 if(vs)_d3cloudSheetOrder(Ms,ey);
 var it=[],i;if(vp)it.push({m:Mp,y:L.base+(P.kind==='cu'?8:30)});
 if(vs){var sy=0;for(i=0;i<P.sheets.length;i++)sy+=P.sheets[i].y;it.push({m:Ms,y:sy/P.sheets.length});}
@@ -59477,19 +59594,21 @@ near.sort(function(a,b){return a[0]-b[0];});var r=Math.max(0,Math.min(0.999999,+
 var c2=plan.clouds[near[Math.floor(r*r*near.length)][1]];
 return {i:plan.clouds.indexOf(c2),x:c2.x,z:c2.z,R:c2.R,base:c2.base};
 }
-function _d3cloudFlash(c,now){if(c)_D3._cloudFl={x:c.x,z:c.z,r:c.R*_D3_CLOUD_LIFE.flash.r,t0:now};}
+function _d3cloudFlash(c,now,ax,az){if(!c)return;var o=_D3._cloudOff||{x:0,z:0},P=_D3_CLOUD.P,f=_D3._cloudFl={x:c.x,z:c.z,r:c.R*_D3_CLOUD_LIFE.flash.r,t0:now};
+if(typeof ax==='number'&&typeof az==='number'){f.wx=ax+_d3cloudWrap(c.x+o.x-ax,P);f.wz=az+_d3cloudWrap(c.z+o.z-az,P);}}
 function _d3cloudLifeStep(now,dt,P,U,w,at){
 var D=_D3,F=_D3_CLOUD_LIFE.flash,on=!D._noCloudLife,v=U.uLife.value;
 v.set(_d3cloudLifeT(now),on?1:0,(w&&w.x)||0,(w&&w.z)||0);
 var cb=on&&P&&(P.kind==='cb'||P.kind==='storm')&&P.puffs;
 if(cb){D._cloudFlNext=(D._cloudFlNext==null)?F.gap[0]*Math.random():D._cloudFlNext-dt;
 if(D._cloudFlNext<=0){D._cloudFlNext=F.gap[0]+Math.random()*(F.gap[1]-F.gap[0]);
-_d3cloudFlash(_d3cloudFlashAt(P.puffs,at.x,at.z,D._cloudOff,Math.random()),now);}}
+_d3cloudFlash(_d3cloudFlashAt(P.puffs,at.x,at.z,D._cloudOff,Math.random()),now,at.x,at.z);}}
 else D._cloudFlNext=null;
 var fl=D._cloudFl,k=0;
 if(fl&&on){k=_d3cloudFlashK((now-fl.t0)/(F.dur*1000));if(!(k>0)&&now-fl.t0>F.dur*1000)D._cloudFl=null;}
 else if(!on)D._cloudFl=null;
 U.uFlash.value.set(fl?fl.x:0,fl?fl.z:0,k*F.k,fl?fl.r:1);D._cloudFlK=+k.toFixed(3);
+if(fl&&U.uFlW){var o=D._cloudOff||{x:0,z:0},Pp=_D3_CLOUD.P;U.uFlW.value.set(typeof fl.wx==='number'?fl.wx:at.x+_d3cloudWrap(fl.x+o.x-at.x,Pp),typeof fl.wz==='number'?fl.wz:at.z+_d3cloudWrap(fl.z+o.z-at.z,Pp));}
 }
 function _d3cloudStrikeAt(cx,cz){
 var D=_D3,P=D._cloudPlan,L=D._cloudL,off=D._cloudOff||{x:0,z:0};
@@ -59497,7 +59616,7 @@ if(!P||!L||!P.puffs||D._noCloudLife)return null;
 var c=_d3cloudFlashAt(P.puffs,cx,cz,off,Math.random());if(!c)return null;
 var a=Math.random()*6.2832,r=c.R*0.55*Math.sqrt(Math.random()),K=_D3_CLOUD;
 var x=cx+_d3cloudWrap(c.x+off.x-cx,K.P)+Math.cos(a)*r,z=cz+_d3cloudWrap(c.z+off.z-cz,K.P)+Math.sin(a)*r;
-_d3cloudFlash(c,(typeof performance!=='undefined')?performance.now():Date.now());
+_d3cloudFlash(c,(typeof performance!=='undefined')?performance.now():Date.now(),cx,cz);
 return {x:x,z:z,y:c.base};
 }
 var _D3_CLOUD_PK={st:2,gmax:170,win:9,dropR:12,minK:0.7,prom:[6,0.3],sep:18,max:[3,5,8],levelK:0.82,nd:16,maxR:30,
@@ -59591,22 +59710,36 @@ var _D3_CSHADE={N:256,k:0.85,soft:0.5,anvil:0.55,hCu:6,hCb:20,holdPx:2};
 var _D3_CSU=null;
 function _d3cloudShadeTex(clouds,N,mapM,K,C){
 K=K||_D3_CLOUD;C=C||_D3_CSHADE;N=(N|0)||C.N;mapM=(mapM>0)?mapM:1;
-var P=K.P,st=P/N,fr=new Float32Array(N*N),fg=new Float32Array(N*N),d=new Uint8Array(N*N*4),c,i;
-var lay=function(F,q,r0,op){if(!(r0>0))return;var e=q.e||0,ax=(q.ax==null)?1:q.ax,az=q.az||0,ra=r0*(1+e),rc=r0*(1-0.25*e),
+var P=K.P,st=P/N,fr=new Float32Array(N*N),fg=new Float32Array(N*N),fb=new Float32Array(N*N),d=new Uint8Array(N*N*4),c,i,lo=Infinity,hi=-Infinity;
+var lay=function(F,q,r0,op,B,sv){if(!(r0>0))return;var e=q.e||0,ax=(q.ax==null)?1:q.ax,az=q.az||0,ra=r0*(1+e),rc=r0*(1-0.25*e),
 i0=Math.floor((q.x-ra+P/2)/st-0.5),i1=Math.ceil((q.x+ra+P/2)/st-0.5),j0=Math.floor((q.z-ra+P/2)/st-0.5),j1=Math.ceil((q.z+ra+P/2)/st-0.5),ii,jj;
 for(ii=i0;ii<=i1;ii++)for(jj=j0;jj<=j1;jj++){var dx=-P/2+(ii+0.5)*st-q.x,dz=-P/2+(jj+0.5)*st-q.z,u=(dx*ax+dz*az)/ra,v=(-dx*az+dz*ax)/rc,t=Math.sqrt(u*u+v*v);
 if(t>=1)continue;var s=Math.min(1,(1-t)/(1-C.soft));s=s*s*(3-2*s)*op;
-var p=(((jj%N)+N)%N)*N+(((ii%N)+N)%N);if(s>F[p])F[p]=s;}};
-for(c=0;c<(clouds?clouds.length:0);c++){var q=clouds[c];
-lay(fr,q,q.R,1);lay(fg,q,q.R*mapM,1);
-if(q.kind===1&&q.Ra>q.R){lay(fr,q,q.Ra,C.anvil);lay(fg,q,q.Ra*mapM,C.anvil);}}
-var sr=0,sg=0;for(i=0;i<N*N;i++){d[i*4]=Math.round(fr[i]*255);d[i*4+1]=Math.round(fg[i]*255);d[i*4+3]=255;sr+=fr[i];sg+=fg[i];}
+var p=(((jj%N)+N)%N)*N+(((ii%N)+N)%N);if(s>F[p]){F[p]=s;if(B)B[p]=sv;}}};
+for(c=0;c<(clouds?clouds.length:0);c++){var q0=clouds[c];if(q0.kind===3)continue;if(q0.R<lo)lo=q0.R;if(q0.R>hi)hi=q0.R;}
+for(c=0;c<(clouds?clouds.length:0);c++){var q=clouds[c],sv=(q.kind===3||!(hi>lo))?1:(q.R-lo)/(hi-lo);
+lay(fr,q,q.R,1);lay(fg,q,q.R*mapM,1,fb,sv);
+if(q.kind===1&&q.Ra>q.R){lay(fr,q,q.Ra,C.anvil);lay(fg,q,q.Ra*mapM,C.anvil,fb,sv);}}
+var sr=0,sg=0;for(i=0;i<N*N;i++){d[i*4]=Math.round(fr[i]*255);d[i*4+1]=Math.round(fg[i]*255);d[i*4+2]=Math.round(fb[i]*255);d[i*4+3]=255;sr+=fr[i];sg+=fg[i];}
 return {d:d,mean:[sr/(N*N),sg/(N*N)]};
 }
 function _d3cloudShadeDimOf(d,m){if(!(m>0)||!(m<1))return d;return Math.max(d,Math.min(1,d/(1-m)));}
 function _d3cloudShadeDim(d){var D=_D3,S=D&&D._cs;return (S&&!D._noCloudShade)?_d3cloudShadeDimOf(d,S.mean):d;}
 function _d3cloudShadeSun(){var D=_D3;if(D&&D.sun&&D._wxSun0!=null&&D._wxDim!=null)D.sun.intensity=D._wxSun0*_d3cloudShadeDim(D._wxDim);}
-var _D3_CS_GLSL=['#define D3_CS 1','uniform sampler2D d3CsTex;','uniform vec4 d3CsA;','uniform vec4 d3CsB;',
+function _d3cloudShadeKeepOf(x,z,s,c){
+if(!c||!(c.z>0))return 1;var qx=Math.max(0,Math.abs(x)-c.x),qz=Math.max(0,Math.abs(z)-c.x),d=Math.sqrt(qx*qx+qz*qz)+c.x;
+if(d<c.y-0.5*c.w)return 1;if(d>c.z+0.5*c.w)return 0;
+return _d3cloudKeepOf(d+c.w*(_d3cloudFray(x,z)-0.5),s,c.y,c.z);
+}
+var _D3_CS_KEEP_GLSL=['float d3CsKeep( vec2 w, float s ) {',
+'  float d = length( max( abs( w ) - d3CsC.x, 0.0 ) ) + d3CsC.x;',
+'  if ( d < d3CsC.y - 0.5 * d3CsC.w ) return 1.0;',
+'  if ( d > d3CsC.z + 0.5 * d3CsC.w ) return 0.0;',
+'  d += d3CsC.w * ( d3cvFray( w ) - 0.5 );',
+'  float t = clamp( ( d - d3CsC.y ) / max( 1e-3, d3CsC.z - d3CsC.y ), 0.0, 1.0 ), env = t * t * ( 3.0 - 2.0 * t ) * 1.24 - 0.12;',
+'  return smoothstep( env - 0.12, env + 0.12, s );',
+'}'].join('\n');
+var _D3_CS_GLSL=['#define D3_CS 1','uniform sampler2D d3CsTex;','uniform vec4 d3CsA;','uniform vec4 d3CsB;','uniform vec4 d3CsC;',_D3_CLOUD_FRAY_GLSL,_D3_CS_KEEP_GLSL,
 'float d3CloudShade( vec3 ldv, vec3 pv ) {',
 '  if ( d3CsB.x <= 0.0 ) return 1.0;',
 '  mat3 R = mat3( viewMatrix );',
@@ -59614,17 +59747,19 @@ var _D3_CS_GLSL=['#define D3_CS 1','uniform sampler2D d3CsTex;','uniform vec4 d3
 '  if ( ld.y < 0.02 ) return 1.0;',
 '  vec3 wp = ( pv - viewMatrix[ 3 ].xyz ) * R;',
 '  vec2 q = wp.xz + ld.xz * ( ( mix( d3CsB.y, d3CsB.z, d3CsA.w ) - wp.y ) / max( ld.y, 0.12 ) );',
-'  vec2 c = texture2D( d3CsTex, ( q - d3CsA.yz ) * d3CsA.x + 0.5 ).rg;',
-'  return 1.0 - d3CsB.x * smoothstep( 0.02, 0.15, ld.y ) * mix( c.r, c.g, d3CsA.w );',
+'  vec3 c = texture2D( d3CsTex, ( q - d3CsA.yz ) * d3CsA.x + 0.5 ).rgb;',
+'  float cv = mix( c.r, c.g, d3CsA.w );',
+'  if ( d3CsC.z > 0.0 ) cv *= d3CsKeep( wp.xz, c.b );',
+'  return 1.0 - d3CsB.x * smoothstep( 0.02, 0.15, ld.y ) * cv;',
 '}'].join('\n');
 var _D3_CS_CALL='#ifdef D3_CS\n\t\tdirectLight.color *= d3CloudShade( directionalLight.direction, geometry.position );\n\t\t#endif\n\t\t';
 function _d3cloudShadeU(){
 if(_D3_CSU)return _D3_CSU;var T=window.THREE,N=_D3_CSHADE.N,d=new Uint8Array(N*N*4);
 var tx=new T.DataTexture(d,N,N,T.RGBAFormat,T.UnsignedByteType);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.magFilter=T.LinearFilter;
 tx.minFilter=T.LinearMipmapLinearFilter;tx.generateMipmaps=true;tx.needsUpdate=true;
-var a=new T.Vector4(1/_D3_CLOUD.P,0,0,0),b=new T.Vector4(0,20,20,0),self=function(){return this;};
-tx.clone=a.clone=b.clone=self;
-_D3_CSU={tex:{value:tx},a:{value:a},b:{value:b}};return _D3_CSU;
+var a=new T.Vector4(1/_D3_CLOUD.P,0,0,0),b=new T.Vector4(0,20,20,0),c=new T.Vector4(0,0,0,0),self=function(){return this;};
+tx.clone=a.clone=b.clone=c.clone=self;
+_D3_CSU={tex:{value:tx},a:{value:a},b:{value:b},c:{value:c}};return _D3_CSU;
 }
 function _d3cloudShadeInstall(){
 if(_d3cloudShadeInstall.done)return true;var T=typeof window!=='undefined'&&window.THREE;if(!T||!T.ShaderChunk||!T.ShaderLib)return false;
@@ -59633,7 +59768,7 @@ r=a<0?-1:b.indexOf('RE_Direct( directLight, geometry, material, reflectedLight )
 if(r<0||typeof S.lights_physical_pars_fragment!=='string')return false;
 S.lights_fragment_begin=b.slice(0,r)+_D3_CS_CALL+b.slice(r);
 S.lights_physical_pars_fragment=_D3_CS_GLSL+'\n'+S.lights_physical_pars_fragment;
-var U=_d3cloudShadeU();['standard','physical'].forEach(function(k){var L=T.ShaderLib[k];if(L&&L.uniforms){L.uniforms.d3CsTex=U.tex;L.uniforms.d3CsA=U.a;L.uniforms.d3CsB=U.b;}});
+var U=_d3cloudShadeU();['standard','physical'].forEach(function(k){var L=T.ShaderLib[k];if(L&&L.uniforms){L.uniforms.d3CsTex=U.tex;L.uniforms.d3CsA=U.a;L.uniforms.d3CsB=U.b;L.uniforms.d3CsC=U.c;}});
 _d3cloudShadeInstall.done=true;return true;
 }
 try{_d3cloudShadeInstall();}catch(_csi){}
@@ -59858,26 +59993,38 @@ _d3rainShaftStep(dt,src,w.rain,dry,sn);
 }
 var _D3_RSHAFT={dens:[0,0.4,0.6,0.78],near:25,upd:12,cb:1.25,mtn:1.2,mtnR:0.7};
 function _d3rainShaftsOf(P){
-var out=[],cl=P&&P.puffs&&P.puffs.clouds,R=_D3_RAIN,K=_D3_RSHAFT,i;
+var out=[],cl=P&&P.puffs&&P.puffs.clouds,R=_D3_RAIN,K=_D3_RSHAFT,i,lo=Infinity,hi=-Infinity;
+for(i=0;cl&&i<cl.length;i++){if(cl[i].R<lo)lo=cl[i].R;if(cl[i].R>hi)hi=cl[i].R;}
 for(i=0;cl&&i<cl.length;i++){var c=cl[i],cb=c.kind===1,r=c.R*(cb?R.foot[1]:R.foot[0]),e=cb?0:(c.e||0);
-out.push({x:c.x,z:c.z,base:c.base,ra:r*(1+e),rb:r*(1-0.25*e),ax:c.ax==null?1:c.ax,az:c.az||0,k:cb?K.cb:0.55+0.45*(c.d||0),s:_d3cloudRnd(i,7,321)});}
+out.push({x:c.x,z:c.z,base:c.base,ra:r*(1+e),rb:r*(1-0.25*e),ax:c.ax==null?1:c.ax,az:c.az||0,k:cb?K.cb:0.55+0.45*(c.d||0),s:_d3cloudRnd(i,7,321),st:(hi>lo)?(c.R-lo)/(hi-lo):1});}
 var mc=P&&P.mtn&&P.mtn.clouds;
 for(i=0;mc&&i<mc.length;i++){var m=mc[i];out.push({x:m.x,z:m.z,base:m.base,ra:m.R*K.mtnR,rb:m.R*K.mtnR,ax:1,az:0,k:K.mtn,s:_d3cloudRnd(i,9,323),an:1});}
+return out;
+}
+function _d3rainShaftCopies(L,tl){
+if(!tl||!(tl.T>1))return L||[];var out=[],i,t,n=tl.offs.length/2;
+for(i=0;i<L.length;i++){var c=L[i];if(c.an){out.push(c);continue;}
+for(t=0;t<n;t++){var e=Object.assign({},c);e.t=t;e.ox=tl.offs[t*2];e.oz=tl.offs[t*2+1];out.push(e);}}
 return out;
 }
 var _D3_RSHAFT_VS=[
 'attribute vec4 aS;attribute vec4 aT;attribute vec4 aU;',
 'uniform vec3 uCam;uniform vec2 uOff;uniform float uP;uniform vec2 uRim;uniform vec3 uEye;uniform vec3 uVd;uniform float uOrtho;uniform vec2 uMap;',
 'uniform vec2 uSlant;uniform float uNearR;uniform float uPxW;uniform float uIsle;',
+'uniform vec4 uEdge;uniform vec4 uTile;',
 'varying vec4 vQ;varying float vA;varying vec3 vV;',
+_D3_CLOUD_EDGE_GLSL,_D3_CLOUD_KEEP_GLSL,
 '#include <fog_pars_vertex>',
 'void main(){',
 '  float an=aU.z;vec2 d=aS.xy+uOff*(1.0-an)-uCam.xz;d=mix(mod(d+0.5*uP,uP)-0.5*uP,d,an);vec2 c2=uCam.xz+d;',
+'  float ti=floor(aU.w+0.001),cs=clamp((aU.w-ti)/0.98,0.0,1.0),tq=floor((ti+0.5)/uTile.x),tr=ti-tq*uTile.x;',
+'  c2+=(vec2(tq,tr)-uTile.y)*uP*(1.0-an)*step(1.5,uEdge.x);',
 '  float b=aS.z,fall=max(1.0,b-aS.w),m=(uMap.x>0.5&&an<0.5)?uMap.y:1.0,ra=aT.x*m,rb=aT.y*m;vec2 ax=aT.zw;',
 '  vec3 vv=uOrtho>0.5?uVd:(uEye-vec3(c2.x,b,c2.y));vec2 h=vec2(-vv.z,vv.x);float hl=length(h);h=hl>1e-4?h/hl:vec2(1.0,0.0);',
 '  float ha=dot(h,ax),hb=dot(h,vec2(-ax.y,ax.x)),hw=sqrt(ra*ra*ha*ha+rb*rb*hb*hb);',
 '  vec3 wp=vec3(c2.x+h.x*position.x*hw+uSlant.x*position.y*fall,b-position.y*fall,c2.y+h.y*position.x*hw+uSlant.y*position.y*fall);',
-'  float fade=(1.0-smoothstep(uRim.x,uRim.y,length(c2-uCam.xz)))*(1.0-smoothstep(uIsle,uIsle+hw,max(abs(c2.x),abs(c2.y))));',
+'  float kp=an>0.5?(uEdge.x>1.5?1.0:1.0-smoothstep(0.38*uP,0.49*uP,length(c2-uCam.xz))):(uEdge.x>0.5?d3CloudKeep(c2-uTile.zw,cs):1.0-smoothstep(uRim.x,uRim.y,d3CloudEdgeD(c2)));',
+'  float fade=kp*(uEdge.x>1.5?1.0:step(ti,0.5))*(1.0-smoothstep(uIsle,uIsle+hw,max(abs(c2.x),abs(c2.y))));',
 '  if(uOrtho<0.5)fade*=smoothstep(hw,hw+uNearR,length(uEye.xz-c2));',
 '  vec4 p0=projectionMatrix*viewMatrix*vec4(c2.x,b,c2.y,1.0),p1=projectionMatrix*viewMatrix*vec4(c2.x+h.x*hw,b,c2.y+h.y*hw,1.0);',
 '  float px=abs(p1.x/p1.w-p0.x/p0.w)*uPxW;',
@@ -59929,7 +60076,7 @@ M.raycast=function(){};M.userData.noMerge=true;M.userData._noB=1;M.userData._glb
 D.scene.add(M);D._rainShafts=M;return M;
 }
 function _d3rainShaftFoot(M,i,cam,off){
-var c=M.userData.list[i],K=_D3_CLOUD,x=c.an?c.x:cam.x+_d3cloudWrap(c.x+off.x-cam.x,K.P),z=c.an?c.z:cam.z+_d3cloudWrap(c.z+off.z-cam.z,K.P),lo=1e9,q;
+var c=M.userData.list[i],K=_D3_CLOUD,x=c.an?c.x:cam.x+_d3cloudWrap(c.x+off.x-cam.x,K.P)+(c.ox||0),z=c.an?c.z:cam.z+_d3cloudWrap(c.z+off.z-cam.z,K.P)+(c.oz||0),lo=1e9,q;
 var S=[[0,0],[0.7,0],[-0.7,0],[0,0.7],[0,-0.7]];
 for(q=0;q<S.length;q++){var u=S[q][0]*c.ra,v=S[q][1]*c.rb,g=_d3rainGround(x+c.ax*u-c.az*v,z+c.az*u+c.ax*v);if(g<lo)lo=g;}
 var a=M.geometry.attributes.aS;a.array[i*4+3]=Math.min(c.base-1,lo-1.5);c.foot={x:x,z:z};
@@ -59938,12 +60085,13 @@ function _d3rainShaftStep(dt,src,r,dry,sn){
 var D=_D3,M=D._rainShafts,P=src&&src.P,Mp=D._cloudPuffs,U=D._cloudU;
 var on=!D._noRainShafts&&!!P&&((!!P.puffs&&P.puffs.n>0)||!!P.mtn)&&!!(Mp&&Mp.visible)&&!!U&&r>0&&dry>0.01;
 if(!on){if(M)M.visible=false;D._rainShaftN=0;return;}
-if(!M||M.parent!==D.scene||M.userData.plan!==P){
-var L=_d3rainShaftsOf(P);M=_d3rainShaftArm(L.length,U);if(!M)return;
+var tl=D._cloudTl||null,tT=tl?tl.T:1;
+if(!M||M.parent!==D.scene||M.userData.plan!==P||M.userData.tT!==tT){
+var L=_d3rainShaftCopies(_d3rainShaftsOf(P),tl);M=_d3rainShaftArm(L.length,U);if(!M)return;
 var g=M.geometry,aS=g.attributes.aS.array,aT=g.attributes.aT.array,aU=g.attributes.aU.array,i;
 for(i=0;i<L.length;i++){var c=L[i],q=i*4;aS[q]=c.x;aS[q+1]=c.z;aS[q+2]=c.base;aS[q+3]=c.base-40;
-aT[q]=c.ra;aT[q+1]=c.rb;aT[q+2]=c.ax;aT[q+3]=c.az;aU[q]=c.k;aU[q+1]=c.s;aU[q+2]=c.an?1:0;aU[q+3]=0;}
-M.userData.plan=P;M.userData.list=L;M.userData.rr=0;g.instanceCount=L.length;
+aT[q]=c.ra;aT[q+1]=c.rb;aT[q+2]=c.ax;aT[q+3]=c.az;aU[q]=c.k;aU[q+1]=c.s;aU[q+2]=c.an?1:0;aU[q+3]=(c.t||0)+0.98*(c.st==null?1:c.st);}
+M.userData.plan=P;M.userData.list=L;M.userData.rr=0;M.userData.tT=tT;M.userData.copies=tT*tT;g.instanceCount=L.length;
 var cam0=U.uCam.value,off0=D._cloudOff||{x:0,z:0};for(i=0;i<L.length;i++)_d3rainShaftFoot(M,i,cam0,off0);
 g.attributes.aS.needsUpdate=true;g.attributes.aT.needsUpdate=true;g.attributes.aU.needsUpdate=true;
 }else{
