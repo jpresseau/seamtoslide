@@ -57148,7 +57148,7 @@ if(kind==='river')return (_D3.riverPath&&_D3.riverPath.length>1)?'Swim the chann
 return _D3.saltN?'Swim the sea you placed \u2014 sand rim and surf':'No ocean on this map \u2014 add one in Water';
 }catch(_dh){return '';}
 }
-function driftGrpMenu(cat,btn){try{var ex=document.getElementById('grpOpMenu');if(ex){var was=ex.getAttribute('data-cat');if(ex.parentNode)ex.parentNode.removeChild(ex);document.removeEventListener('pointerdown',_grpDismiss,true);if(was===cat)return;}
+function driftGrpMenu(cat,btn){try{var ask=!!(btn&&btn._d3ask),ex=ask?null:document.getElementById('grpOpMenu');if(ex){var was=ex.getAttribute('data-cat');if(ex.parentNode)ex.parentNode.removeChild(ex);document.removeEventListener('pointerdown',_grpDismiss,true);if(was===cat)return;}
 function GO(id){var el=document.getElementById(id);return !!(el&&el.classList&&el.classList.contains('on'));}
 var CATS={
 track:{t:'Drifting',rows:[
@@ -57165,7 +57165,7 @@ nature:{t:'Land & Water',rows:[
 {i:'\u26f0\ufe0f',l:'Sculpt the ground',d:'Drag on the land to raise or lower it',flag:'tmode',fn:'driftTerrToggle'},
 {i:'\ud83d\uddfb',l:'Landforms',d:'A plateau, plain, valley or canyon',flag:'lfmode',fn:'driftLandToggle',acts:[['\u21b6 Undo','driftLandUndo'],['\ud83d\uddd1 Clear all','driftLandClear']]},
 {i:'\ud83e\udea8',l:'Rocks',d:'Tap to drop rocks in the river',flag:'rkmode',fn:'driftRockToggle',acts:[['\u27f3 Scatter','driftRockAuto'],['\ud83d\uddd1 Clear all','driftRockClear']]},
-{sec:'Water',grid:2,i:'\ud83c\udfd6\ufe0f',l:'Ocean',d:'Shape the coast \u2014 sand, surf and swell',flag:'lmode',menu:function(b){driftOceanTool(b);}},
+{sec:'Water',grid:2,i:'\ud83c\udfd6\ufe0f',l:'Ocean',d:'Shape the coast \u2014 beaches, sand, surf and swell',flag:'lmode',menu:function(b){driftOceanTool(b);}},
 {i:'\ud83c\udf0a',l:'River',d:'Draw and shape rivers',flag:'rmode',fn:'driftRiverToggle'},
 {i:'\u3030\ufe0f',l:'Stream',d:'A clear creek that follows the ground \u2014 trout in its pools',flag:'stmode',fn:'driftStreamToggle'},
 {i:'\ud83d\udca7',l:'Lake',d:'Add \u00b7 move \u00b7 resize \u00b7 delete lakes',flag:'lmode',menu:function(b){driftLakeTool(b);}},{i:'\ud83d\uddfa\ufe0f',l:'Watershed',d:'Where every drop drains: basins, divides and outlets',flag:'wshed',fn:'driftWatershedToggle'},{i:'\ud83e\udea8',l:'Aquifer cutaway',d:'Tap the land: a slice through the ground, its water table and aquifer',menu:function(){driftCutawayArm();}},{i:'\ud83e\udd86',l:'Water life & the town',d:'Wells, nutrients, bays, wetlands, dams and runs, keystones, the sea, floods - and the town\u2019s water',menu:function(b){driftGrpMenu('watersys',b||document.getElementById('grpNatureBtn'));}},
@@ -57175,7 +57175,7 @@ nature:{t:'Land & Water',rows:[
 {sec:'Boats',grid:2,i:'\u26f5',l:'Boat fleet\u2026',d:'Pick which boats sail this map',menu:function(b){_rcgFloatGrp('trkBoatGrp',b);driftBoatMenu();}},
 {i:'\ud83d\udea4',l:'Boats',d:'Show or hide every boat at once',click:'trkYachtBtn',onEl:'trkYachtBtn'}]},
 town:{t:'Town',rows:[
-{sec:'Buildings & people',grid:2,i:'\ud83c\udfd8',l:'Buildings',d:'Place \u00b7 drag \u00b7 rotate \u21bb \u00b7 restyle',menu:function(b){driftBldMenu(b);}},
+{sec:'Buildings & people',grid:2,i:'\ud83c\udfd8',l:'Buildings',d:'Houses, shops, farms and more \u00b7 place \u00b7 drag \u00b7 rotate \u21bb \u00b7 restyle',menu:function(b){driftBldMenu(b);}},
 {i:'\ud83d\udeb6',l:'People',d:'Walkers on the pavements',click:'trkPeopleBtn',onEl:'trkPeopleBtn'},
 {i:'\ud83c\udfe1',l:'Neighborhood',d:'Houses, people and cars \u00b7 tap the map to place it',menu:function(){driftTownPlace();}},
 {sec:'Transport',grid:2,i:'\ud83d\ude82',l:'Railway',d:'Draw track \u00b7 trains run it',flag:'railmode',menu:function(b){if(!_da.railmode)driftRailToggle();_rcgFloatGrp('trkRailGrp',b);driftRailUI();}},
@@ -57211,7 +57211,7 @@ dive:{t:'Dive in',rows:[
 {i:'\ud83c\udf0a',l:'Ocean',d:_d3diveHas('sea'),menu:function(){driftDiveIn('sea');}}]},
 more:{t:'More',rows:[
 {sec:'Maps',i:'\ud83d\uddfa\ufe0f',l:'Maps\u2026',d:(typeof driftMapsLabel==='function'?driftMapsLabel():'Open another map, start a new one, rename, save to a file'),menu:function(){driftMapsPanel();}},
-{sec:'Help & controls',i:'\ud83d\udcd8',l:'How to play',d:'A guided tour of the game, a chapter at a time \u2014 each step done by doing it',fn:'driftGuideOpen'},
+{sec:'Help & controls',i:'\ud83d\udcd8',l:'How to play',d:'A guided tour of the game, a chapter at a time \u2014 each step done by doing it',fn:'driftGuideOpen'},{i:'\ud83d\udd0e',l:'Find anything\u2026',d:'Everything in the game in one list to search \u2014 a tap shows you where it lives',menu:function(){driftFindPanel();}},
 {i:'\ud83c\udfae',l:'Controller',d:'What each button does - and whether a controller is connected',fn:'driftPadCard'},
 {sec:'Camera',i:'\u2921',l:'Fit view',d:'The whole island in 3D \u2014 or this map\u2019s saved view on the flat map',fn:'driftViewFit'},
 {i:'\ud83d\udccd',l:'Save this as Fit',d:'The view you are looking at becomes this map\u2019s Fit',fn:'driftFitSet'},
@@ -57220,8 +57220,8 @@ more:{t:'More',rows:[
 {sec:'Display',grid:2,i:'\ud83c\udf40',l:'Scenery',d:'Show or hide all map scenery',click:'trkSceneBtn',onEl:'trkSceneBtn'},
 {i:'\ud83d\udee9',l:'Aircraft',d:'Show or hide planes & helis',click:'trkAirBtn',onEl:'trkAirBtn'},
 {i:'\u25b6\ufe0f',l:'Animation',d:'Pause or run all motion',click:'trkMotionBtn',onEl:'trkMotionBtn'},
-{i:'\ud83c\udf19',l:'Dusk',d:'Evening light on/off',click:'d3Time',onEl:'d3Time'},
-{i:'\ud83d\udd52',l:'Clock',d:'The sky follows the time of day; off holds it',click:'d3Clock',onEl:'d3Clock'},
+{i:'\ud83c\udf19',l:'Dusk',d:'Evening light, as the night comes on',click:'d3Time',onEl:'d3Time'},
+{i:'\ud83d\udd52',l:'Clock',d:'The sky follows the time of day and the night; off holds it',click:'d3Clock',onEl:'d3Clock'},
 {i:'\u26f0',l:'Facets',d:'Every hill drawn as cut rock, not a smooth slope',click:'d3Facet',onEl:'d3Facet'},
 {sec:'This map',i:'\ud83d\udccf',l:'Scale\u2026',d:'Per-map size sliders \u2014 buildings, trees, cars, rock and the rest',menu:function(){driftScaleToggle();}},
 {i:'\ud83c\udfdd',l:'Island size\u2026',d:'How big the island is, what holds its edge out, and pull everything in',menu:function(){_d3islePanel();}},
@@ -57257,7 +57257,7 @@ menu:(function(){return function(){drift3DDrive(ix);};})()});
 if(!out.length)out.push({i:'\ud83c\udfce\ufe0f',l:'Drive it yourself',d:'Take a car out on the map',menu:function(){drift3DDrive();}});
 return out;})()},
 };
-var C=CATS[cat];if(!C)return;if(typeof _d3gfxHomeRows==='function')C={t:C.t,rows:_d3gfxHomeRows(cat,C.rows)};if(typeof _d3stickRows==='function')C={t:C.t,rows:_d3stickRows(cat,C.rows)};var d=document.createElement('div'); d.id='grpOpMenu';d.setAttribute('data-cat',cat);
+var _ck=function(k){var C=CATS[k];if(!C)return C;if(typeof _d3gfxHomeRows==='function')C={t:C.t,rows:_d3gfxHomeRows(k,C.rows)};if(typeof _d3stickRows==='function')C={t:C.t,rows:_d3stickRows(k,C.rows)};return C;};if(ask){var A={};for(var _ak in CATS)A[_ak]=_ck(_ak);return A;}var C=_ck(cat);if(!C)return;var d=document.createElement('div'); d.id='grpOpMenu';d.setAttribute('data-cat',cat);
 d.style.cssText='position:fixed;z-index:100000;background:#191d2b;border:1px solid #313856;border-radius:12px;padding:8px;width:262px;max-height:64vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.5)';
 var html='<div data-shtop style="font:700 11px system-ui;letter-spacing:.05em;color:#9fb0d8;text-transform:uppercase;margin:2px 3px 8px">'+C.t+'</div>'+((typeof _d3menuHead==='function')?_d3menuHead(cat):''),r;
 var _sec=0,_sg=0;
@@ -58880,6 +58880,233 @@ var x=d&&d.querySelector('[data-explain]');
 if(x){x.style.display=(on==null)?'none':'';x.setAttribute('aria-pressed',on?'true':'false');x.textContent=on?'\u24d8 Explained':'\u24d8 Explain';}
 if(d){if(on)d.setAttribute('data-explained','1');else d.removeAttribute('data-explained');}
 return on===true;
+}
+var _D3_MENU_ASK={_d3ask:1};
+var _D3_FIND_ID='d3FindPanel';
+function _d3menuOpensIn(src,look){
+var re=/driftGrpMenu\(\s*['"]([\w$]+)['"]/,t=String(src||''),m=re.exec(t);if(m)return [m[1],true];
+var call=/([A-Za-z_$][\w$]*)\s*\(/g,seen={},c;
+while((c=call.exec(t))){var n=c[1];if(seen[n]||n==='function'||n==='if'||n==='return')continue;seen[n]=1;
+var u='';try{u=look?String(look(n)||''):'';}catch(_l){}
+m=re.exec(u);if(m)return [m[1],false];}
+return ['',false];
+}
+function _d3menuEachOf(rows){
+if(!rows||rows.length<2)return false;
+var s=null,i,m;
+for(i=0;i<rows.length;i++){m=rows[i]&&rows[i].menu;if(typeof m!=='function')return false;
+if(s===null)s=String(m);else if(String(m)!==s)return false;}
+return true;
+}
+function _d3menuTreeOf(roots,menus,opens){
+var seen={},from={},out=[],i;
+for(i=0;i<roots.length;i++)if(menus[roots[i].cat])seen[roots[i].cat]=1;
+function walk(cat,path,btn){
+var M=menus[cat];if(!M)return;
+var rows=M.rows||[],o=[],j,pass,g={cat:cat,t:M.t,path:path.concat([M.t]),btn:btn,from:from[cat]||null,rows:[],each:path.length>0&&_d3menuEachOf(rows)};
+out.push(g);
+for(j=0;j<rows.length;j++){var w=(rows[j]&&typeof rows[j].menu==='function')?opens(rows[j]):null;o[j]={c:(w&&w[0])||'',own:!!(w&&w[1]),sub:''};}
+for(pass=0;pass<2;pass++)for(j=0;j<rows.length;j++){var x=o[j];
+if(!x.c||x.own!==(pass===0)||seen[x.c]||!menus[x.c])continue;
+seen[x.c]=1;x.sub=x.c;from[x.c]={cat:cat,r:j};}
+for(j=0;j<rows.length;j++){if(o[j].own&&o[j].c&&!o[j].sub&&seen[o[j].c])continue;g.rows.push({r:j,R:rows[j],sub:o[j].sub});}
+for(j=0;j<rows.length;j++)if(o[j].sub)walk(o[j].sub,g.path,btn);
+}
+for(i=0;i<roots.length;i++)walk(roots[i].cat,[],roots[i].btn);
+return out;
+}
+var _D3_FIND_STOP={a:1,an:1,and:1,any:1,are:1,at:1,be:1,can:1,could:1,'do':1,does:1,'for':1,from:1,game:1,get:1,has:1,have:1,how:1,i:1,
+im:1,'in':1,into:1,is:1,it:1,its:1,make:1,me:1,my:1,of:1,off:1,on:1,or:1,our:1,put:1,should:1,so:1,some:1,that:1,the:1,there:1,
+this:1,to:1,turn:1,use:1,want:1,we:1,what:1,where:1,'with':1,would:1,you:1,your:1};
+function _d3findWords(s){
+s=String(s==null?'':s).replace(/<[^>]*>/g,' ').toLowerCase();
+try{s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');}catch(_n){}
+return s.split(/[^a-z0-9]+/).filter(Boolean);
+}
+function _d3findQuery(s){
+var w=_d3findWords(s).filter(function(x,i,a){return a.indexOf(x)===i;}),k=w.filter(function(x){return !_D3_FIND_STOP[x];});
+return k.length?k:w;
+}
+function _d3findForms(w){
+var f=[w],n=w.length;
+if(n>4&&/ies$/.test(w))f.push(w.slice(0,-3)+'y');
+if(n>4&&/(ches|shes|sses|xes|zes)$/.test(w))f.push(w.slice(0,-2));
+if(n>3&&/s$/.test(w)&&!/ss$/.test(w))f.push(w.slice(0,-1));
+if(n>5&&/ing$/.test(w)){f.push(w.slice(0,-3));if(/([^aeiou])\1ing$/.test(w))f.push(w.slice(0,-4));}
+if(n>4&&/ed$/.test(w))f.push(w.slice(0,-2));
+return f;
+}
+var _D3_FIND_W={wl:[8,3],wp:[4,2],wd:[2,1]};
+var _D3_FIND_FC={};
+function _d3findFormsOf(w){return _D3_FIND_FC[w]||(_D3_FIND_FC[w]=_d3findForms(w));}
+function _d3findScore(q,e){
+var tot=0,got=0,i,j,k,m,f;
+for(i=0;i<q.length;i++){var F=_d3findForms(q[i]),best=0;
+for(f in _D3_FIND_W){var ws=e[f]||[],W=_D3_FIND_W[f];
+for(j=0;j<ws.length;j++){var G=_d3findFormsOf(ws[j]),hit=false;
+for(k=0;k<F.length&&!hit;k++)for(m=0;m<G.length;m++)if(G[m]===F[k]){hit=true;break;}
+if(hit){if(W[0]>best)best=W[0];}
+else if(W[1]>best)for(k=0;k<F.length;k++)if(ws[j].indexOf(F[k])===0){best=W[1];break;}}}
+if(best){got++;tot+=best;}}
+return got?got*1000+tot:0;
+}
+function _d3findPick(E,s){
+var q=_d3findQuery(s);if(!q.length)return E.slice();
+return E.map(function(e,i){return {e:e,i:i,s:_d3findScore(q,e)};}).filter(function(x){return x.s>0;})
+.sort(function(a,b){return (b.s-a.s)||((a.e.dp|0)-(b.e.dp|0))||(a.i-b.i);}).map(function(x){return x.e;});
+}
+function _d3findEsc(s){return String(s==null?'':s).replace(/<[^>]*>/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function _d3findMore(R){
+var out=[],P=null,i;
+try{if(R.pick&&typeof _d3pickOf==='function')P=_d3pickOf(R.pick);}catch(_p){}
+if(P&&P.opts)for(i=0;i<P.opts.length;i++)out.push(P.opts[i]);
+if(R.acts)for(i=0;i<R.acts.length;i++)out.push(String(R.acts[i][0]||''));
+return out.join(' ');
+}
+function _d3findIndex(){
+var menus={};try{menus=driftGrpMenu('',_D3_MENU_ASK)||{};}catch(_a){}
+var h=document.querySelector('#trkTools .trk-toolhead'),bs=h?h.querySelectorAll('button[id]'):[],roots=[],own=[],i;
+for(i=0;i<bs.length;i++){var b=bs[i];if(!(b.offsetWidth>0))continue;
+var k=(typeof _DB_FOR!=='undefined'&&_DB_FOR[b.id])||'';
+if(k&&menus[k])roots.push({cat:k,btn:b.id});
+else{var tt=String(b.title||''),nm=tt.split(/\s[\u2014\u2013-]\s|\s\(/)[0],rest=tt.slice(nm.length).replace(/^\s*[\u2014\u2013-]\s*/,'').split(/\.\s/)[0].trim();
+if(!rest||rest.charAt(0)==='(')rest=tt;
+own.push({btn:b.id,k:k,l:(typeof _DB_NAMES!=='undefined'&&_DB_NAMES[k])||nm.replace(/^[^A-Za-z0-9]+/,'').trim()||b.getAttribute('aria-label')||k,
+d:rest.charAt(0).toUpperCase()+rest.slice(1)});}}
+var lc={},look=function(n){if(!Object.prototype.hasOwnProperty.call(lc,n)){var f=window[n];lc[n]=(typeof f==='function')?String(f):'';}return lc[n];};
+var tree=_d3menuTreeOf(roots,menus,function(R){return _d3menuOpensIn(R.menu,look);}),E=[];
+tree.forEach(function(g,gi){
+var up=g.path.slice(0,-1).join(' \u203a ');
+E.push({k:'menu',g:gi,i:'',l:g.t,d:(typeof _D3_MENU_SUB!=='undefined'&&_D3_MENU_SUB[g.cat])||'',crumb:up,dp:g.path.length-1,
+n:(g.each||(g.path.length>1&&!g.rows.length))?g.rows.length:-1,
+wl:_d3findWords(g.t),wp:_d3findWords(up),wd:_d3findWords((typeof _D3_MENU_SUB!=='undefined'&&_D3_MENU_SUB[g.cat])||'')});
+if(g.each)return;
+var sec='';
+g.rows.forEach(function(x){var R=x.R||{};if(R.sec)sec=R.sec;
+E.push({k:'row',g:gi,r:x.r,i:R.i||'',l:R.l,d:R.d,crumb:g.path.join(' \u203a ')+(sec?' \u00b7 '+sec:''),sub:x.sub,dp:g.path.length-1,
+wl:_d3findWords(R.l),wp:_d3findWords(g.path.join(' ')+' '+sec),wd:_d3findWords(R.d+' '+_d3findMore(R))});});
+});
+var jb=document.getElementById('d3RpgBar');
+if(typeof _D3_JN_TABS!=='undefined'&&jb&&jb.offsetWidth>0){
+var jd='Your career, from the strip at the foot of the screen: your money and what you carry, jobs, the town\u2019s people, its works and your story';
+E.push({k:'jn',i:'\ud83d\udcd2',l:'Journal',d:jd,crumb:'',dp:0,wl:_d3findWords('Journal career'),wp:[],wd:_d3findWords(jd)});
+_D3_JN_TABS.forEach(function(t){E.push({k:'tab',tab:t[0],i:t[1],l:t[2],d:t[3],crumb:'Journal',dp:1,wl:_d3findWords(t[2]),wp:_d3findWords('journal career'),wd:_d3findWords(t[3])});});
+}
+own.forEach(function(o){E.push({k:'bar',btn:o.btn,ik:o.k,i:'',l:o.l,d:o.d,crumb:'On the bar',wl:_d3findWords(o.l),wp:_d3findWords('bar'),wd:_d3findWords(o.d)});});
+return {tree:tree,E:E};
+}
+function _d3findMark(el){
+if(!el)return;
+el.setAttribute('data-found','1');
+clearTimeout(el._d3fT);el._d3fT=setTimeout(function(){try{el.removeAttribute('data-found');}catch(_r){}},4600);
+}
+function _d3findShow(e,T){
+_d3findClose();
+try{Array.prototype.forEach.call(document.querySelectorAll('[data-found]'),function(x){clearTimeout(x._d3fT);x.removeAttribute('data-found');});}catch(_q){}
+if(!e)return null;
+if(e.k==='bar'){var bb=document.getElementById(e.btn);_d3findMark(bb);return bb;}
+if(e.k==='jn'||e.k==='tab'){
+var om=document.getElementById('grpOpMenu');if(om){if(om.parentNode)om.parentNode.removeChild(om);try{document.removeEventListener('pointerdown',_grpDismiss,true);}catch(_g){}}
+try{_d3rpgPanelOpen();}catch(_o){}
+var tb=(e.k==='tab')?document.querySelector('#d3RpgTabs [data-tab="'+e.tab+'"]'):null;
+if(tb){tb.click();_d3findMark(tb);return tb;}
+return document.getElementById('d3RpgPanel');
+}
+var jp=document.getElementById('d3RpgPanel');if(jp&&jp.parentNode)jp.parentNode.removeChild(jp);
+var g=T.tree[e.g];if(!g)return null;
+if(e.k==='menu'&&g.from){var up=null;T.tree.forEach(function(x){if(x.cat===g.from.cat)up=x;});
+var R=up&&up.rows.filter(function(x){return x.r===g.from.r;})[0];
+if(R)return _d3findShow({k:'row',g:T.tree.indexOf(up),r:R.r,l:R.R.l},T);}
+var b=document.getElementById(g.btn),ex=document.getElementById('grpOpMenu');
+if(!(ex&&ex.getAttribute('data-cat')===g.cat))driftGrpMenu(g.cat,b);
+_d3findMark(b);
+var d=document.getElementById('grpOpMenu');if(!d)return null;
+if(e.k!=='row'){d.scrollTop=0;return d;}
+var el=d.querySelector('button[data-row="'+e.r+'"]');
+if(!el||el.getAttribute('data-rowl')!==String(e.l)){var L=d.querySelectorAll('button[data-row]');el=null;
+for(var i=0;i<L.length;i++)if(L[i].getAttribute('data-rowl')===String(e.l)){el=L[i];break;}}
+if(!el)return d;
+var go=function(){try{el.scrollIntoView({block:'center',inline:'nearest'});}catch(_s){}};
+go();try{requestAnimationFrame(go);}catch(_f){}
+_d3findMark(el);
+return el;
+}
+var _D3_FIND_CSS=
+'#d3FindPanel .d3-fin{display:block;width:100%;box-sizing:border-box;min-height:42px;margin:8px 0 2px;padding:8px 12px;border-radius:10px;'+
+'border:1px solid #4f93dd;background:#0f1420;color:#fff;font:600 16px system-ui,sans-serif}'+
+'#d3FindPanel .d3-fsay{font:600 12px system-ui;color:#9fb3d6;margin:4px 2px 2px;line-height:1.35}'+
+'#d3FindPanel .d3-fgrp{break-inside:avoid;margin:0 0 10px}'+
+'#d3FindPanel .d3-fit{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;box-sizing:border-box;margin:0 0 5px;break-inside:avoid;'+
+'padding:7px 10px;border-radius:9px;border:1px solid #39406090;background:#262c42;color:#dfe5f5;font:600 13px system-ui;text-align:left;cursor:pointer}'+
+'#d3FindPanel .d3-fit[data-head]{background:#1d2540;border-color:#4f6fa8;color:#fff}'+
+'#d3FindPanel .d3-fit[data-sel]{outline:2px solid #ffd166;outline-offset:1px}'+
+'#d3FindPanel .d3-fcr{font:700 10.5px system-ui;letter-spacing:.04em;color:#8ea3c8;text-transform:uppercase}'+
+'#d3FindPanel .d3-fd{font:400 11.5px system-ui;opacity:.78;line-height:1.3}'+
+'#d3FindPanel .d3-fbi{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-right:5px;background:currentColor;'+
+'-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}'+
+'[data-found]{outline:3px solid #ffd166 !important;outline-offset:1px;animation:d3found .85s ease-in-out 4}'+
+'@keyframes d3found{50%{box-shadow:0 0 0 7px rgba(255,209,102,.38)}}';
+function _d3findCss(){
+if(document.getElementById('d3FindCss'))return;
+var s=document.createElement('style');s.id='d3FindCss';s.textContent=_D3_FIND_CSS;document.head.appendChild(s);
+}
+function _d3findClose(){var d=document.getElementById(_D3_FIND_ID);if(d&&d.parentNode)d.parentNode.removeChild(d);}
+function _d3findItem(e,j,crumb){
+var ic=e.i?_d3findEsc(e.i)+' ':'';
+if(e.k==='bar'&&typeof _driftBarIconUri==='function'){var u=_driftBarIconUri(e.ik);if(u)ic='<span class="d3-fbi" style="--ic:'+_d3findEsc(u)+'"></span>';}
+var n=(e.k==='menu'&&e.n>=0)?' \u2014 '+(e.n?e.n+' on this map':'none on this map'):'';
+return '<button type="button" class="d3-fit" data-fi="'+j+'" data-k="'+e.k+'"'+((e.k==='menu'||e.k==='jn')?' data-head="1"':'')+'>'+
+((crumb&&e.crumb)?'<span class="d3-fcr">'+_d3findEsc(e.crumb)+'</span>':'')+
+'<span>'+ic+_d3findEsc(e.l)+n+'</span>'+(e.d?'<span class="d3-fd">'+_d3findEsc(e.d)+'</span>':'')+'</button>';
+}
+var _D3_FIND_MAX=80;
+function _d3findDraw(d,T,s){
+var L=d.querySelector('#d3FindList'),say=d.querySelector('#d3FindSay');if(!L)return [];
+var got=_d3findPick(T.E,s),h='',i,open=false;
+T.got=got;T.sel=0;
+if(!_d3findQuery(s).length){
+for(i=0;i<got.length;i++){var e=got[i];
+if(e.k==='menu'||e.k==='jn'||(e.k==='bar'&&(i===0||got[i-1].k!=='bar'))){if(open)h+='</div>';h+='<div class="d3-fgrp">'+(e.k==='bar'?'<div class="d3-fcr" style="margin:0 2px 5px">On the bar</div>':'');open=true;}
+h+=_d3findItem(e,i,e.k==='menu');}
+if(open)h+='</div>';
+if(say)say.textContent='Every menu, what it is for and what is in it. Type a word to find something - a tap shows where it lives. '+
+'And anything on the map has a menu of its own: right-click it, or on a touch screen press and hold.';
+}else{
+for(i=0;i<got.length&&i<_D3_FIND_MAX;i++)h+=_d3findItem(got[i],i,true);
+if(say)say.textContent=got.length?(got.length+' found'+(got.length>_D3_FIND_MAX?' - the best '+_D3_FIND_MAX+' shown':'')+'. A tap shows where it lives.'):'Nothing by that name - try another word.';
+}
+L.innerHTML=h;
+var f=L.querySelector('[data-fi="0"]');if(f&&_d3findQuery(s).length)f.setAttribute('data-sel','1');
+return got;
+}
+function driftFindPanel(){
+if(document.getElementById(_D3_FIND_ID)){_d3findClose();return null;}
+_d3findCss();try{if(typeof _d3mapsCss==='function')_d3mapsCss();}catch(_m){}
+var T=_d3findIndex(),d=document.createElement('div');d.id=_D3_FIND_ID;d.className='d3-hwp';d._d3find=T;
+d.innerHTML='<div data-shtop class="d3-hwtop"><span style="flex:1;min-width:0"><b>\ud83d\udd0e Find anything</b>'+
+'<span class="d3-hwnow">Everything in HighWall, and where it lives</span></span><button type="button" class="d3-hwx" data-act="close">Close</button></div>'+
+'<div data-shtop><input id="d3FindIn" class="d3-fin" type="search" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" '+
+'placeholder="Try: lake, snow, train, fishing\u2026" aria-label="Find anything - what do you want to do?"><div id="d3FindSay" class="d3-fsay"></div></div>'+
+'<div id="d3FindList"></div>';
+var inp=d.querySelector('#d3FindIn'),down=false;
+d.addEventListener('pointerdown',function(){down=true;},true);
+d.addEventListener('click',function(ev){var t=ev.target;if(!t||!t.closest)return;
+if(ev.detail&&!down)return;
+if(t.closest('[data-act="close"]')){_d3findClose();return;}
+var it=t.closest('[data-fi]');if(it)_d3findShow(T.got[+it.getAttribute('data-fi')],T);});
+inp.addEventListener('input',function(){_d3findDraw(d,T,inp.value);});
+inp.addEventListener('keydown',function(ev){
+if(ev.key==='Escape'){ev.preventDefault();_d3findClose();return;}
+var n=Math.min((T.got||[]).length,_D3_FIND_MAX);
+if((ev.key==='ArrowDown'||ev.key==='ArrowUp')&&n){ev.preventDefault();T.sel=(T.sel+(ev.key==='ArrowDown'?1:n-1))%n;
+var L=d.querySelectorAll('#d3FindList [data-fi]');for(var i=0;i<L.length;i++){if(+L[i].getAttribute('data-fi')===T.sel){L[i].setAttribute('data-sel','1');try{L[i].scrollIntoView({block:'nearest'});}catch(_s){}}else L[i].removeAttribute('data-sel');}return;}
+if(ev.key==='Enter'&&n&&_d3findQuery(inp.value).length){ev.preventDefault();try{inp.blur();}catch(_b){}_d3findShow(T.got[T.sel|0],T);}
+});
+document.body.appendChild(d);
+_d3findDraw(d,T,'');
+d.setAttribute('data-shname','Find anything');d.setAttribute('data-shcol','300');_d3sheet(d);
+try{if(window.matchMedia&&window.matchMedia('(pointer:fine)').matches)inp.focus();}catch(_f){}
+return d;
 }
 var _D3_SH_COL=280;
 var _D3_SH_GAP=14;
@@ -72432,6 +72659,18 @@ o.quests.active.push({k:a.k,who:{name:(typeof _D3_JOB_NAMES!=='undefined'&&_D3_J
 step:Math.min(q.steps.length-1,Math.floor(num(a.step,0))),start:st,t:num(a.t,0)});}
 return o;
 }
+var _D3_JN_TABS=[
+['you','\ud83d\udc64','You','What is on today, the post, your next title, the town, the season, the market, your friends and your dog, your skills and perks'],
+['main','\ud83c\udf92','Bag','What you carry and what it is worth, selling it, and the workshop where you make things'],
+['shop','\ud83c\udfe1','Shop','Homes and land to buy for your estate, and the track'],
+['jobs','\ud83d\udcdc','Jobs','The town\u2019s jobs, and steady buyers for what your land grows'],
+['people','\ud83d\udc65','People','The townsfolk: their stories, gifts and birthdays, and friends to hire'],
+['works','\ud83c\udfd7\ufe0f','Works','The town\u2019s works, built from what you give'],
+['emg','\ud83d\udea8','Calls','The town\u2019s emergencies - a fire, a robbery, a heart attack - and going on duty'],
+['coll','\ud83d\uddc2\ufe0f','Collections','One of each: the sets you collect'],
+['ach','\ud83c\udfc6','Trophies','What you have done, and what is still to do'],
+['myst','\u2728','Mysteries','The island\u2019s mysteries, and wishes to make'],
+['story','\ud83d\udcd6','Story','Your story so far']];
 function _d3rpgPanelMore(d,P){
 var kids=Array.prototype.slice.call(d.children);if(kids.length<3)return;
 var main=document.createElement('div');main.id='d3RpgMain';
@@ -72451,9 +72690,10 @@ var col=document.createElement('div'),nC=0,nCo=0;col.id='d3RpgColl';try{col.inne
 var wks=document.createElement('div'),nW=0;wks.id='d3RpgWorks';try{wks.innerHTML=_d3rpgProjHtml(P);nW=_d3projCount(P);}catch(_wh){}
 var emg=document.createElement('div'),nE=0;emg.id='d3RpgEmg';try{emg.innerHTML=_d3rpgEmgHtml(P);nE=_d3emgState().calls.filter(function(c){return c.state!=='done';}).length;}catch(_eh){}
 var nG=0,g;for(g in (P.inv||{}))if(P.inv[g]>0)nG++;
-_d3rpgSheet(d,P,[['you','👤','You','',you],['main','🎒','Bag',nG?String(nG):'',main],['shop','🏡','Shop','',shop],
-['jobs','📜','Jobs',nJ?(nJ+'/'+_D3_JOB_HOLD):'',job],['people','👥','People',nP?String(nP):'',ppl],['works','🏗️','Works',nW+'/'+_D3_PROJECTS.length,wks],['emg','🚨','Calls',nE?String(nE):'',emg],['coll','🗂️','Collections',nCo?(nC+'/'+nCo):'',col],['ach','🏆','Trophies',nA+'/'+_D3_ACH.length,ach],
-['myst','✨','Mysteries',nM+'/'+_D3_MYST.length+((P.wishes||0)>0?' 🧞':''),mys],['story','📖','Story','',sty]]);
+var cnt={main:nG?String(nG):'',jobs:nJ?(nJ+'/'+_D3_JOB_HOLD):'',people:nP?String(nP):'',works:nW+'/'+_D3_PROJECTS.length,emg:nE?String(nE):'',
+coll:nCo?(nC+'/'+nCo):'',ach:nA+'/'+_D3_ACH.length,myst:nM+'/'+_D3_MYST.length+((P.wishes||0)>0?' 🧞':'')};
+var els={you:you,main:main,shop:shop,jobs:job,people:ppl,works:wks,emg:emg,coll:col,ach:ach,myst:mys,story:sty};
+_d3rpgSheet(d,P,_D3_JN_TABS.filter(function(t){return !!els[t[0]];}).map(function(t){return [t[0],t[1],t[2],cnt[t[0]]||'',els[t[0]],t[3]];}));
 var cr=d.querySelector('#d3Creative');
 if(cr)cr.onchange=function(){_d3creativeSet(cr.checked);
 try{showToast(cr.checked?'🎨 Creative mode — every building is open to place':'🔒 Creative mode off — buildings unlock with your level');}catch(_){}};
@@ -72574,7 +72814,7 @@ if(bar1)bar1.appendChild(hero);else top.appendChild(hero);
 var nav=document.createElement('div');nav.className='jn-nav';nav.id='d3RpgTabs';nav.setAttribute('role','tablist');
 var i,keys=[];
 for(i=0;i<T.length;i++){var t=T[i];keys.push(t[0]);
-nav.innerHTML+='<button type="button" role="tab" data-tab="'+t[0]+'">'+t[1]+' '+t[2]+(t[3]?(' <span class="jn-n">'+t[3]+'</span>'):'')+'</button>';}
+nav.innerHTML+='<button type="button" role="tab" data-tab="'+t[0]+'"'+(t[5]?' title="'+String(t[5]).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"':'')+'>'+t[1]+' '+t[2]+(t[3]?(' <span class="jn-n">'+t[3]+'</span>'):'')+'</button>';}
 top.appendChild(nav);col.appendChild(top);
 for(i=1;i<kids.length;i++)if(kids[i]!==cash&&kids[i].parentNode===d)d.removeChild(kids[i]);
 for(i=0;i<T.length;i++){T[i][4].classList.add('jn-sec');col.appendChild(T[i][4]);}
