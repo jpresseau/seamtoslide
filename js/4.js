@@ -50213,17 +50213,59 @@ function _d3fpRoomOf(Z,trunk,KZ){
 if(!Z)return _d3fpSlack;
 return function(n,k,cnt,P){var b=_d3fpSlack(n);if(!n||(!trunk&&(P||1)!==(KZ||1)))return b;var q=Z[trunk?(k>>2):k];return q?b+q[0]:b;};
 }
+var _D3_FP_ASK_KEEP='hwForestAsk';
+var _D3_FP_ASK_KEEP_MAX=60000;
+function _d3fpAskKeepOn(){
+if(typeof window!=='undefined'&&window._noFpAskKeep)return false;
+return !(typeof _D3!=='undefined'&&_D3&&_D3._noFpAskKeep);
+}
+function _d3fpAskPat(D){
+try{var a=(typeof _da!=='undefined')?_da:null,p=(typeof _d3bldBesidePat==='function')?_d3bldBesidePat():'';
+return (p&&a&&!D._thumbBake&&a._vPat===a.pattern)?p:'';}catch(_p){return '';}
+}
+function _d3fpAskMerge(A,e,K,nc){
+var n=0,s=e?+e.at:NaN,kk=e?e.k:0,i,z,q,o,p,a,t,Z,w,cap,lim;
+if(!e||e.g!==A.g||!(s>=0&&s<=1e9))return 0;s=Math.floor(s);
+var useB=kk===Math.floor(kk)&&kk>=1&&kk<=16&&(!A.k||A.k===kk);
+for(w in {T:1,B:1})for(z in A[w])A[w][z][1]+=s;A.at+=s;
+if(useB&&!A.k)A.k=kk;
+for(i=0;i<2;i++){w=i?'B':'T';if(i&&!useB)continue;Z=e[w];if(!Z||typeof Z!=='object')continue;cap=i?K.capB:K.capT;lim=i?nc*kk*4:nc;
+for(z in Z){if(!/^\d{1,6}$/.test(z)||+z>=lim)continue;q=Z[z];if(!Array.isArray(q))continue;a=q[0];t=q[1];
+if(typeof a!=='number'||a!==Math.floor(a)||a<1||a>cap||typeof t!=='number'||!(t>=0&&t<=s))continue;
+o=A[w];p=o[z];if(!p)o[z]=[a,t];else if(a>p[0])p[0]=a;n++;}}
+return n;
+}
+function _d3fpAskRead(D,A,G){
+try{if(A.rd||!A.p||!_d3fpAskKeepOn()||typeof _d3mapKeepGet!=='function')return;
+if(typeof _D3_KEEP_IDB_ACC!=='undefined'&&_D3_KEEP_IDB_ACC.state==='load')return;
+A.rd=1;var had=A.at>0,e=_d3mapKeepGet(_D3_FP_ASK_KEEP,A.p),n=e?_d3fpAskMerge(A,e,_D3_FP_ASK,G.n*G.n):0,K=_D3_FP_ASK,N=D._forestPatchN;
+if(n){D._fpAskRead=(D._fpAskRead|0)+1;if(N)N.askRd=1;}
+A.kb=Math.round(_d3fpAskTrim(A,K.bT,K.bB,K.mb*1048576)/1024);if(N)N.ask=A.kb;
+if(had)_d3fpAskKeep(A);}catch(_r){}
+}
+function _d3fpAskKeep(A){
+try{if(!A||!A.p||!A.rd||!_d3fpAskKeepOn()||typeof _d3mapKeepPut!=='function')return false;
+var D=_D3,e={g:A.g,k:A.k,T:A.T,B:A.B,at:A.at},j=A.p+'|'+JSON.stringify(e);if(D._fpAskKeptAs===j)return false;
+D._fpAskKeptAs=j;return _d3mapKeepPut(_D3_FP_ASK_KEEP,A.p,e,_D3_FP_ASK_KEEP_MAX);}catch(_k){return false;}
+}
 function _d3fpAsks(G){
 var D=(typeof _D3!=='undefined')?_D3:null;if(!D||D._noFpAsk||!G)return null;
-var g=[G.n,G.x0,G.sz].join(','),A=D._fpAsk;if(!A||A.g!==g)A=D._fpAsk={g:g,k:0,T:{},B:{},at:0,kb:0};
+var g=[G.n,G.x0,G.sz].join(','),p=_d3fpAskPat(D),A=D._fpAsk;
+if(!A||A.g!==g||A.p!==p)A=D._fpAsk={g:g,p:p,k:0,T:{},B:{},at:0,kb:0,rd:0};
+if(!A.rd)_d3fpAskRead(D,A,G);
 return A;
 }
 function _d3fpAsked(S,giveT,giveB,needT,needB){
 var A=_d3fpAsks(S.G),K=_D3_FP_ASK,N=_D3._forestPatchN;if(!A)return null;
 if(A.k!==(S.K||1)){A.k=S.K||1;A.B={};}
-var lo=_D3_FP_SLACK.min+1;A.at++;_d3fpAskIn(A.T,giveT,needT,lo,K.capT,A.at);_d3fpAskIn(A.B,giveB,needB,lo,K.capB,A.at);
+var lo=_D3_FP_SLACK.min+1,at=A.at+1,w,z;_d3fpAskIn(A.T,giveT,needT,lo,K.capT,at);_d3fpAskIn(A.B,giveB,needB,lo,K.capB,at);
+for(w in {T:1,B:1})for(z in A[w])if(A[w][z][1]===at)A.at=at;
 A.kb=Math.round(_d3fpAskTrim(A,K.bT,K.bB,K.mb*1048576)/1024);if(N)N.ask=A.kb;
+_d3fpAskKeep(A);
 return A;
+}
+function _d3fpRoomLive(A,trunk){
+return A?function(n,k,cnt,P){return _d3fpRoomOf(trunk?A.T:A.B,trunk,A.k)(n,k,cnt,P);}:_d3fpSlack;
 }
 function _d3fpOn(){var D=(typeof _D3!=='undefined')?_D3:null;return !(D&&D._noForestPatch);}
 function _d3fpOwners(trunks,tgh,blobs,brank,bpine,IR){
@@ -50276,7 +50318,7 @@ return -1;
 }
 function _d3fpLine(N){
 if(!N||!((N.mended|0)+(N.made|0)))return '';var L=N.last,c=' ('+(N.mended|0)+' mended, '+(N.made|0)+' planted afresh since the page opened)';
-if(N.ask>0)c+=', room kept where edits asked for it: '+(N.ask/1024).toFixed(1)+' MB';
+if(N.ask>0)c+=', room kept where edits asked for it: '+(N.ask/1024).toFixed(1)+' MB'+(N.askRd?' (read as the map opened)':'');
 if(!N.why&&L)return '  the forest kept and mended: '+L.gone+' trees and bushes gone and '+L.come+' come of '+L.owners+', in '+(L.ms/1000).toFixed(2)+' s'+c;
 return '  the forest planted afresh: '+(N.why||'the switch off')+c;
 }
@@ -50353,7 +50395,7 @@ var D=_D3,N=D._forestPatchN||(D._forestPatchN={tried:0,mended:0,made:0,why:''}),
 C.sl=C.slT=C.slB=null;C.O=null;C.nT=0;C.nB=0;
 if(!_d3fpOn()){if(S)_d3fpDrop(S);return false;}
 var A=_d3fpAsks(_d3forestGrid(C.bx));
-C.sl=C.slT=_d3fpRoomOf(A&&A.T,1);C.slB=_d3fpRoomOf(A&&A.B,0,A&&A.k);
+C.sl=C.slT=_d3fpRoomLive(A,1);C.slB=_d3fpRoomLive(A,0);
 if(!S){N.made++;N.why=D._fpKeep?'not put by (a build in one piece)':'nothing kept';return false;}
 N.tried++;
 why=_d3fpWhy(C,S);
