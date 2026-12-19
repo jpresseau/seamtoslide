@@ -50099,18 +50099,20 @@ return (2*h)/_d3sheetSegOf(t,h);
 }
 var _D3_FOREST_AMAX=2;
 var _D3_FOREST_FAR=0.5;
-function _d3forestPlan(area,bx,LM,msMul,capT,capB,totT,more,farK){
-var all={x0:-bx,x1:bx,z0:-bx,z1:bx},P;
+var _D3_FOREST_TWICE=2;
+function _d3forestTwice(t){var D=(typeof _D3!=='undefined')?_D3:null;return (t>=2&&!(D&&D._noForestTwice))?_D3_FOREST_TWICE:1;}
+function _d3forestPlan(area,bx,LM,msMul,capT,capB,totT,more,farK,dk){
+var all={x0:-bx,x1:bx,z0:-bx,z1:bx},P,k=(dk>0)?dk:1;
 var full=false;try{full=(typeof window!=='undefined')&&!!window._RCG_FOREST_FULL;}catch(_ff){}
 if(full||!(area>_D3_FOREST_AMAX))
-P=[{box:all,t:120*LM*area,b:170*LM*area,ms:(350+150*area)*msMul,key:'main',hole:null}];
+P=[{box:all,t:120*LM*area*k,b:170*LM*area,ms:(350+150*area)*msMul*k,key:'main',hole:null}];
 else{
 var A=_D3_FOREST_AMAX,ib=Math.min(bx,42*Math.sqrt(A)),inner={x0:-ib,x1:ib,z0:-ib,z1:ib};
 var fa=(area-A)*((farK>0)?farK:_D3_FOREST_FAR);
-P=[{box:inner,t:120*LM*A,b:170*LM*A,ms:(350+150*A)*msMul,key:'main',hole:null},
-{box:all,t:120*LM*fa,b:170*LM*fa,ms:(100+150*fa)*msMul,key:'far',hole:inner}];}
+P=[{box:inner,t:120*LM*A*k,b:170*LM*A,ms:(350+150*A)*msMul*k,key:'main',hole:null},
+{box:all,t:120*LM*fa*k,b:170*LM*fa,ms:(100+150*fa)*msMul*k,key:'far',hole:inner}];}
 if(typeof more==='function'){var _mr=more(P[0],all);if(_mr&&_mr.length)P=P.concat(_mr);}
-if(totT>0){var _st=0,_si;for(_si=0;_si<P.length;_si++)_st+=P[_si].t;
+if(totT>0){var _st=0,_si;totT*=k;for(_si=0;_si<P.length;_si++)_st+=P[_si].t;
 if(_st>totT){var _sf=totT/_st;for(_si=0;_si<P.length;_si++){P[_si].t*=_sf;P[_si].b*=_sf;}}}
 if(capT>0&&capB>0)for(var i=0;i<P.length;i++){P[i].capT=capT*P[i].t/P[0].t;P[i].capB=capB*(P[i].t+P[i].b)/(P[0].t+P[0].b);}
 return P;
@@ -50406,20 +50408,22 @@ var xz=new Float32Array(n*2),i;
 for(i=0;i<n;i++){xz[i*2]=A[i*st];xz[i*2+1]=A[i*st+oz];if(R)R[i]=rank[i]||0;}
 return xz;
 }
-function _d3ffTrunks(trunks,_tO9,nT,_tp0,_tvc,_tix,_tic,_tyMin,_tyH,_bkP,_ap0,_mix9,_rd9,_TP,_TC,_TS,_TB,_TI,_TXZ,_gh9){
+function _d3ffTrunks(trunks,_tO9,nT,_tp0,_tvc,_tix,_tic,_tyMin,_tyH,_bkP,_ap0,_mix9,_rd9,_TP,_TC,_TS,_TB,_TI,_TXZ,_gh9,_tk9){
 var ii,vv,kk;
 for(ii=0;ii<nT;ii++){var _s9=_tO9?_tO9[ii]:ii;
 if(_s9===_D3_FOREST_FREE){_d3ffTrunkFree(ii,_tvc,_tix,_tic,_ap0,_TP,_TB,_TI,_TXZ);continue;}
-var px=trunks[_s9*4],pz=trunks[_s9*4+1],ps=trunks[_s9*4+2],cy=0.17*ps+(_gh9?_gh9[_s9]:_d3scatY(px,pz)) ,vb=ii*_tvc,po=vb*3;
+var px=trunks[_s9*4],pz=trunks[_s9*4+1],ps=trunks[_s9*4+2],_kd=_tk9?trunks[_s9*4+3]:-1,psx=ps,psy=ps;
+var _sth=1;if(_kd>=0){psx=ps*_tk9.tw[_kd];psy=ps*_tk9.th[_kd];_sth=_tk9.th[_kd];}
+var cy=0.17*psy+(_gh9?_gh9[_s9]:_d3scatY(px,pz)) ,vb=ii*_tvc,po=vb*3;
 _TXZ[ii*2]=px;_TXZ[ii*2+1]=pz;
-var _bc=_bkP[Math.abs(Math.round(px*7.31+pz*13.17))%_bkP.length];
+var _bh=Math.abs(Math.round(px*7.31+pz*13.17)),_bc=(_kd>=0)?_d3shadeHex(_tk9.bark[_kd],_tk9.bv[_bh%_tk9.bv.length]):_bkP[_bh%_bkP.length];
 var _tph=Math.min(255,Math.round(_d3siteRnd(px,pz,21)*255));if(_mix9)_tph=_d3canopyMixPhase(_tph,_d3treeMixPine(px,pz,0,_rd9));
 var _bR=(_bc>>16)&255,_bG=(_bc>>8)&255,_bB=_bc&255;
-for(vv=0;vv<_tvc;vv++){_TP[po+vv*3]=px+_tp0[vv*3]*ps;_TP[po+vv*3+1]=cy+_tp0[vv*3+1]*ps;_TP[po+vv*3+2]=pz+_tp0[vv*3+2]*ps;
+for(vv=0;vv<_tvc;vv++){_TP[po+vv*3]=px+_tp0[vv*3]*psx;_TP[po+vv*3+1]=cy+_tp0[vv*3+1]*psy;_TP[po+vv*3+2]=pz+_tp0[vv*3+2]*psx;
 var _sh=0.80+((_tp0[vv*3+1]-_tyMin)/_tyH)*0.34;
 _TC[po+vv*3]=Math.min(255,_bR*_sh);_TC[po+vv*3+1]=Math.min(255,_bG*_sh);_TC[po+vv*3+2]=Math.min(255,_bB*_sh);
 var _f9=(_tp0[vv*3+1]-_tyMin)/_tyH;
-_TS[(vb+vv)*2]=Math.min(255,Math.round(_f9*_f9*0.42*255));
+_TS[(vb+vv)*2]=Math.min(255,Math.round(_f9*_f9*0.42*_sth*255));
 _TS[(vb+vv)*2+1]=_tph;if(_TB){_TB[(vb+vv)*2]=_ap0[vv*2];_TB[(vb+vv)*2+1]=_ap0[vv*2+1];}}
 for(kk=0;kk<_tic;kk++)_TI[ii*_tic+kk]=vb+_tix[kk];}
 }
@@ -50712,7 +50716,7 @@ function _d3fpTrunksWrite(C,S,wT,relTs,tIt,cT){
 var A=S.tim.geometry.attributes,cv=S.tim.geometry.userData.carve,xz=cv.xz,vc=S.tvc,n=wT.length/2,k,i,s;
 if(n){var ord=new Uint32Array(n),sl=new Int32Array(n),ix=[];for(k=0;k<n;k++){ord[k]=wT[k*2];sl[k]=wT[k*2+1];ix.push(k);}
 var P=new Float32Array(n*vc*3),Co=new Uint8Array(n*vc*3),Sw=new Uint8Array(n*vc*2),I=new Uint32Array(n*S.tic),XZ=new Float32Array(n*2);
-_d3ffTrunks(C.trunks,ord,n,S.tp0,vc,S.tix,S.tic,S.tyMin,S.tyH,S.bkP,S.ap0,C.mix,C.rd,P,Co,Sw,null,I,XZ,C.tgh);
+_d3ffTrunks(C.trunks,ord,n,S.tp0,vc,S.tix,S.tic,S.tyMin,S.tyH,S.bkP,S.ap0,C.mix,C.rd,P,Co,Sw,null,I,XZ,C.tgh,C.tk);
 ix.sort(function(a,b){return sl[a]-sl[b];});
 var gl=A.position._tGl,prev=gl.getParameter(gl.ARRAY_BUFFER_BINDING);
 _d3fpGpu(gl,A.position._tBuf,sl,ix,P,vc*3);_d3fpGpu(gl,A.color._tBuf,sl,ix,Co,vc*3);_d3fpGpu(gl,A.swayAP._tBuf,sl,ix,Sw,vc*2);
@@ -50750,8 +50754,9 @@ function _d3fpWhole(a){try{var u=(a.isInterleavedBufferAttribute?a.data:a).updat
 function _d3fpTrunkBox(C,S,c,tIt){
 var i=S.tCell[c];if(i<0)return;var m=S.tim.userData.forestCells[i],g=m.geometry,a=S.ZT[c],b=S.ZT[c+1],vc=S.tvc,P=S.tp0,tr=C.trunks,gh=C.tgh,f=Math.fround;
 var lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity],s,v,d;
-for(s=a;s<b;s++){var t=tIt[s];if(t<0)continue;var px=tr[t*4],pz=tr[t*4+1],ps=tr[t*4+2],cy=0.17*ps+gh[t];
-for(v=0;v<vc;v++){var w=[f(px+P[v*3]*ps),f(cy+P[v*3+1]*ps),f(pz+P[v*3+2]*ps)];for(d=0;d<3;d++){if(w[d]<lo[d])lo[d]=w[d];if(w[d]>hi[d])hi[d]=w[d];}}}
+for(s=a;s<b;s++){var t=tIt[s];if(t<0)continue;var px=tr[t*4],pz=tr[t*4+1],ps=tr[t*4+2],kd=C.tk?tr[t*4+3]:-1,psx=ps,psy=ps;
+if(kd>=0){psx=ps*C.tk.tw[kd];psy=ps*C.tk.th[kd];}var cy=0.17*psy+gh[t];
+for(v=0;v<vc;v++){var w=[f(px+P[v*3]*psx),f(cy+P[v*3+1]*psy),f(pz+P[v*3+2]*psx)];for(d=0;d<3;d++){if(w[d]<lo[d])lo[d]=w[d];if(w[d]>hi[d])hi[d]=w[d];}}}
 if(!isFinite(lo[0]))return;
 g.boundingBox.min.set(lo[0],lo[1],lo[2]);g.boundingBox.max.set(hi[0],hi[1],hi[2]);_d3fpSphere(g.boundingSphere,lo,hi);
 }
@@ -51007,6 +51012,189 @@ return Object.prototype.hasOwnProperty.call(_D3_AUTUMN_GRADES,v)?_D3_AUTUMN_GRAD
 }
 var _D3_AUTUMN_PAL={};
 function _d3autumnPal(){var s=_d3autumnSat();return _D3_AUTUMN_PAL[s]||(_D3_AUTUMN_PAL[s]=_d3autumnPalOf(_D3_AUTUMN,s));}
+var _D3_TSP={cell:16,jit:3,jw:8,clump:5,grove:0.5,band:[3,12,35,70],stem:0.34,bv:[0.86,0.93,1,1.07,1.14]};
+var _D3_TSP_OLD={sz:1,n:[2,3],r0:0.24,dr:0.05,y0:0.36,dy:0.14,sp:-1,dp:-1};
+var _D3_TREE_KINDS=[
+{id:'whiteoak',nm:'White oak',c:0,n:[3,4],r0:0.27,dr:0.025,dy:0.07,sp:1.0,dp:0.3,sz:1.1,tw:1.3,bk:0x8a8478,
+g:[0x3d6b2a,0x46742e,0x355f27,0x4f7a34],f:[3,3,0,3]},
+{id:'redoak',nm:'Northern red oak',c:0,n:[3,4],r0:0.26,dr:0.03,dy:0.1,sp:0.85,dp:0.28,sz:1.1,tw:1.2,bk:0x5a534c,
+g:[0x2f6a26,0x3a7429,0x2a5f24,0x447d31],f:[0,0,3,0]},
+{id:'blackoak',nm:'Black oak',c:0,n:[3,3],r0:0.25,dr:0.035,dy:0.11,sp:0.8,dp:0.28,sz:1.05,tw:1.15,bk:0x3e3a36,
+g:[0x2c6223,0x33692a,0x275a22,0x3d7230],f:[3,3,0,4]},
+{id:'burroak',nm:'Bur oak',c:0,n:[3,4],r0:0.28,dr:0.03,dy:0.08,sp:1.05,dp:0.32,sz:1.15,tw:1.4,bk:0x6a6258,
+g:[0x43702e,0x4c7a33,0x3a6629,0x557f38],f:[3,4,3,4]},
+{id:'orwhiteoak',nm:'Oregon white oak',c:0,n:[3,4],r0:0.26,dr:0.03,dy:0.09,sp:0.9,dp:0.3,sz:1.0,tw:1.25,bk:0x8f877a,
+g:[0x3e6a2c,0x47732f,0x365f28,0x527c36],f:[4,3,4,2]},
+{id:'sugarmaple',nm:'Sugar maple',c:0,n:[3,4],r0:0.25,dr:0.035,dy:0.13,sp:0.55,dp:0.25,sz:1.05,tw:1.05,bk:0x6b6157,
+g:[0x3c7a2a,0x46842f,0x347026,0x529036],f:[1,1,0,2]},
+{id:'redmaple',nm:'Red maple',c:0,n:[2,3],r0:0.23,dr:0.04,dy:0.14,sp:0.55,dp:0.25,sz:0.95,tw:0.95,bk:0x7a7670,
+g:[0x3a7428,0x447e2d,0x336a25,0x4e8833],f:[0,0,1,2],spr:[0xa84a3c,0x9a3e34,0xb85848]},
+{id:'silvermaple',nm:'Silver maple',c:0,n:[3,3],r0:0.25,dr:0.03,dy:0.14,sp:0.75,dp:0.2,sz:1.1,tw:1.05,bk:0x8a8680,
+g:[0x5a8a4c,0x6a9658,0x4e7e44,0x76a064],f:[2,2,4,2]},
+{id:'bigleafmaple',nm:'Bigleaf maple',c:0,n:[3,4],r0:0.27,dr:0.035,dy:0.12,sp:0.75,dp:0.25,sz:1.15,tw:1.15,bk:0x6a5e50,
+g:[0x46802e,0x528a34,0x3d7428,0x5e943c],f:[2,2,4,2]},
+{id:'shagbark',nm:'Shagbark hickory',c:0,n:[3,3],r0:0.2,dr:0.025,dy:0.17,sp:0.4,dp:0.2,sz:1.1,tw:0.95,bk:0x6e665a,
+g:[0x4a7a2c,0x548430,0x426f28,0x5e8c36],f:[2,2,4,2]},
+{id:'bitternut',nm:'Bitternut hickory',c:0,n:[3,3],r0:0.21,dr:0.03,dy:0.16,sp:0.45,dp:0.22,sz:1.05,tw:0.95,bk:0x77705f,
+g:[0x487a2e,0x528432,0x3f6e28,0x5c8e38],f:[2,2,2,4]},
+{id:'walnut',nm:'Black walnut',c:0,n:[2,3],r0:0.25,dr:0.04,dy:0.1,sp:0.8,dp:0.2,sz:1.05,tw:1.1,bk:0x3a2e26,
+g:[0x56842e,0x608e34,0x4c7a2a,0x6a963a],f:[2,2,5,2]},
+{id:'beech',nm:'American beech',c:0,n:[3,4],r0:0.27,dr:0.035,dy:0.12,sp:0.6,dp:0.28,sz:1.05,tw:1.15,bk:0x8e8c86,
+g:[0x3e7428,0x487e2c,0x366a24,0x528834],f:[4,4,3,2]},
+{id:'paperbirch',nm:'Paper birch',c:0,n:[2,3],r0:0.18,dr:0.03,dy:0.16,sp:0.45,dp:0.2,sz:0.9,tw:0.7,bk:0xe4e0d6,
+g:[0x5a8e34,0x66983c,0x4e822e,0x72a246],f:[2,2,2,5]},
+{id:'aspen',nm:'Quaking aspen',c:0,n:[2,3],r0:0.16,dr:0.022,dy:0.17,sp:0.3,dp:0.15,sz:0.9,tw:0.65,bk:0xcfd2c0,
+g:[0x5c9038,0x689a40,0x50842f,0x74a44a],f:[2,2,2,4]},
+{id:'cottonwood',nm:'Cottonwood',c:0,n:[3,4],r0:0.28,dr:0.035,dy:0.13,sp:0.85,dp:0.25,sz:1.25,tw:1.3,bk:0x77706a,
+g:[0x4c8232,0x588c38,0x42762c,0x64963e],f:[2,2,5,2]},
+{id:'dogwood',nm:'Flowering dogwood',c:0,n:[2,3],r0:0.26,dr:0.04,dy:0.07,sp:0.85,dp:0.2,sz:0.6,tw:0.75,bk:0x5e534a,
+g:[0x3a6e2a,0x44782e,0x336426,0x4e8234],f:[0,0,3,0],spr:[0xf2efe6,0xf7f4ec,0xeee2e6]},
+{id:'magnolia',nm:'Cucumber magnolia',c:0,n:[3,3],r0:0.22,dr:0.035,dy:0.16,sp:0.4,dp:0.22,sz:0.95,tw:0.95,bk:0x6e6458,
+g:[0x356c28,0x3e762c,0x2f6224,0x488032],f:[4,3,2,4],spr:[0xf0e6cc,0xf6eedb,0xead6d0]},
+{id:'sycamore',nm:'American sycamore',c:0,n:[3,4],r0:0.27,dr:0.03,dy:0.13,sp:0.9,dp:0.25,sz:1.25,tw:1.3,bk:0xcac1b0,
+g:[0x4e8232,0x5a8c38,0x44762c,0x66963f],f:[3,4,3,4]},
+{id:'elm',nm:'American elm',c:0,n:[3,4],r0:0.19,dr:-0.025,dy:0.14,sp:1.05,dp:0.1,sz:1.15,tw:1.05,bk:0x625a50,
+g:[0x407a2a,0x4a842e,0x387026,0x548e34],f:[2,2,4,2]},
+{id:'ash',nm:'Green ash',c:0,n:[2,3],r0:0.23,dr:0.035,dy:0.15,sp:0.55,dp:0.25,sz:1.0,tw:1.0,bk:0x7a7266,
+g:[0x427a2c,0x4c8430,0x3a6e27,0x568e36],f:[2,2,0,3]},
+{id:'paloverde',nm:'Blue palo verde',c:0,n:[2,3],r0:0.24,dr:0.05,dy:0.08,sp:0.8,dp:0.2,sz:0.55,tw:0.6,bk:0x8ea86a,
+g:[0x8aa25a,0x96ac64,0x7e9850,0xa2b672],f:[5,5,5,5],spr:[0xe8cc3c,0xf0d64e,0xdcc030]},
+{id:'loblolly',nm:'Loblolly pine',c:1,n:[2,3],r0:0.24,dr:0.05,y0:0.62,dy:0.13,sz:1.2,tw:0.9,bk:0x6a4a36,g:[1.04,1.02,0.9]},
+{id:'longleaf',nm:'Longleaf pine',c:1,n:[2,3],r0:0.22,dr:0.05,y0:0.75,dy:0.12,sz:1.25,tw:0.85,bk:0x6e4a32,g:[1.03,1.04,0.9]},
+{id:'lodgepole',nm:'Lodgepole pine',c:1,n:[3,4],r0:0.13,dr:0.015,y0:0.6,dy:0.12,sz:1.15,tw:0.7,bk:0x6a5a48,g:[0.97,1.02,0.95]},
+{id:'ponderosa',nm:'Ponderosa pine',c:1,n:[2,3],r0:0.25,dr:0.05,y0:0.62,dy:0.13,sz:1.3,tw:1.15,bk:0x9a5c32,g:[1.02,1.04,0.9]},
+{id:'whitepine',nm:'Eastern white pine',c:1,n:[3,4],r0:0.26,dr:0.04,y0:0.5,dy:0.15,sz:1.25,tw:1.0,bk:0x4e4640,g:[0.9,1.0,1.08]},
+{id:'pinyon',nm:'Pinyon pine',c:1,n:[2,3],r0:0.26,dr:0.06,y0:0.28,dy:0.1,sz:0.6,tw:0.9,bk:0x6a5848,g:[1.0,0.98,0.9]},
+{id:'douglasfir',nm:'Douglas fir',c:1,n:[4,5],r0:0.24,dr:0.035,y0:0.4,dy:0.13,sz:1.3,tw:1.15,bk:0x5a3a26,g:[0.92,1.0,0.96]},
+{id:'balsamfir',nm:'Balsam fir',c:1,n:[4,5],r0:0.17,dr:0.025,y0:0.3,dy:0.11,sz:0.95,tw:0.8,bk:0x6e6a62,g:[0.86,0.98,1.0]},
+{id:'whitespruce',nm:'White spruce',c:1,n:[4,5],r0:0.21,dr:0.035,y0:0.32,dy:0.12,sz:1.0,tw:0.9,bk:0x6a5e52,g:[0.88,0.98,1.08]},
+{id:'blackspruce',nm:'Black spruce',c:1,n:[4,5],r0:0.12,dr:0.012,y0:0.25,dy:0.1,sz:0.8,tw:0.6,bk:0x4a4038,g:[0.8,0.9,0.92]},
+{id:'engelmann',nm:'Engelmann spruce',c:1,n:[4,5],r0:0.2,dr:0.03,y0:0.3,dy:0.13,sz:1.15,tw:0.9,bk:0x6e5640,g:[0.88,0.98,1.1]},
+{id:'sitka',nm:'Sitka spruce',c:1,n:[4,5],r0:0.26,dr:0.04,y0:0.42,dy:0.14,sz:1.45,tw:1.25,bk:0x6e6258,g:[0.92,1.02,1.02]},
+{id:'redwood',nm:'Coast redwood',c:1,n:[4,5],r0:0.19,dr:0.025,y0:0.75,dy:0.15,sz:1.8,tw:1.6,bk:0x8a4a2e,g:[0.95,1.0,0.94]},
+{id:'sequoia',nm:'Giant sequoia',c:1,n:[3,4],r0:0.25,dr:0.035,y0:0.7,dy:0.15,sz:1.7,tw:2.1,bk:0x9c4f2c,g:[0.98,1.03,0.9]},
+{id:'hemlock',nm:'Eastern hemlock',c:1,n:[4,5],r0:0.25,dr:0.045,y0:0.33,dy:0.11,sz:1.05,tw:1.0,bk:0x5a4232,g:[0.88,1.0,0.97]},
+{id:'westhemlock',nm:'Western hemlock',c:1,n:[4,5],r0:0.23,dr:0.04,y0:0.4,dy:0.14,sz:1.35,tw:1.1,bk:0x5e4838,g:[0.9,1.0,0.96]},
+{id:'redcedar',nm:'Eastern red cedar',c:1,n:[3,4],r0:0.15,dr:0.02,y0:0.22,dy:0.1,sz:0.75,tw:0.8,bk:0x7a4a30,g:[0.86,0.95,0.86]},
+{id:'westredcedar',nm:'Western red cedar',c:1,n:[4,5],r0:0.25,dr:0.04,y0:0.38,dy:0.14,sz:1.35,tw:1.3,bk:0x7c4630,g:[0.97,1.04,0.9]},
+{id:'juniper',nm:'Utah juniper',c:1,n:[2,3],r0:0.24,dr:0.05,y0:0.25,dy:0.11,sz:0.55,tw:0.85,bk:0x6e5a48,g:[0.96,0.96,0.88]}
+];
+var _D3_TREE_COMM=[
+{id:'oakhickory',c:0,b:[1,1,0.5,0.1],g:[1,0.25,0.15,0],
+k:{whiteoak:0.25,redoak:0.18,blackoak:0.12,shagbark:0.14,bitternut:0.08,walnut:0.08,dogwood:0.07,ash:0.08}},
+{id:'maplebeech',c:0,b:[0.6,1,0.8,0.1],g:[1,0.6,0.1,0],
+k:{sugarmaple:0.35,beech:0.25,redmaple:0.12,ash:0.1,elm:0.08,bitternut:0.05,magnolia:0.05}},
+{id:'bottomland',c:0,b:[1,0.4,0.1,0],g:[0.8,0.3,0.2,0],
+k:{cottonwood:0.22,sycamore:0.22,silvermaple:0.2,elm:0.14,ash:0.12,redmaple:0.1}},
+{id:'piedmont',c:0,b:[1,0.7,0.2,0],g:[0.6,0,0.1,0],
+k:{redmaple:0.25,magnolia:0.15,dogwood:0.15,redoak:0.15,whiteoak:0.15,blackoak:0.1,walnut:0.05}},
+{id:'prairie',c:0,b:[1,0.8,0.3,0],g:[0.5,0.3,0.1,0],k:{burroak:0.5,walnut:0.15,elm:0.15,cottonwood:0.1,ash:0.1}},
+{id:'birchaspen',c:0,b:[0.3,0.8,1,0.6],g:[0.35,1,0.2,0],k:{paperbirch:0.35,aspen:0.4,redmaple:0.1,sugarmaple:0.15}},
+{id:'pacificbroad',c:0,b:[1,0.9,0.4,0],g:[0,0.1,1,0],k:{bigleafmaple:0.45,orwhiteoak:0.3,cottonwood:0.15,dogwood:0.1}},
+{id:'desertwash',c:0,b:[1,0.8,0.3,0],g:[0,0,0,1],k:{paloverde:0.7,cottonwood:0.3}},
+{id:'aspengrove',c:0,b:[0,0.3,1,1],g:[0.1,0.8,0.4,0.7],k:{aspen:0.85,paperbirch:0.15}},
+{id:'southpines',c:1,b:[1,0.6,0.1,0],g:[1,0.1,0.1,0],k:{loblolly:0.55,longleaf:0.35,redcedar:0.1}},
+{id:'pinehemlock',c:1,b:[0.6,1,0.6,0.1],g:[0.8,0.6,0,0],k:{whitepine:0.45,hemlock:0.4,redcedar:0.15}},
+{id:'boreal',c:1,b:[0.4,0.8,1,0.9],g:[0.3,1,0.1,0],k:{balsamfir:0.3,whitespruce:0.35,blackspruce:0.25,whitepine:0.1}},
+{id:'rockies',c:1,b:[0,0.4,1,1],g:[0,0.9,0.3,0.4],k:{lodgepole:0.35,engelmann:0.3,douglasfir:0.2,ponderosa:0.15}},
+{id:'ponderosa',c:1,b:[0.4,1,0.8,0.2],g:[0,0.6,0.4,0.8],k:{ponderosa:0.75,douglasfir:0.25}},
+{id:'pacific',c:1,b:[1,1,0.6,0.2],g:[0,0.1,1,0],k:{douglasfir:0.3,sitka:0.15,westredcedar:0.2,westhemlock:0.15,redwood:0.2}},
+{id:'sierra',c:1,b:[0,0.5,1,0.4],g:[0,0.15,0.6,0.3],k:{sequoia:0.35,ponderosa:0.35,douglasfir:0.3}},
+{id:'pinyonjuniper',c:1,b:[0.8,1,0.7,0.2],g:[0,0,0,1],k:{pinyon:0.6,juniper:0.4}}
+];
+var _D3_TSP_GROUP=[0,1,0,0,1,1,0,2,1,3,0];
+function _d3tspOn(){return !(typeof _D3!=='undefined'&&_D3&&_D3._noTreeKinds);}
+function _d3tspGroup(bi){var g=_D3_TSP_GROUP[bi|0];return (g>=0)?g:0;}
+function _d3tspBand(gh){
+var B=_D3_TSP.band;if(!(gh>B[0]))return 0;if(gh>=B[3])return 3;
+for(var i=1;i<4;i++)if(gh<B[i])return i-1+(gh-B[i-1])/(B[i]-B[i-1]);
+return 3;
+}
+function _d3tspY0(K){
+if(K.c)return K.y0;var R=(typeof _D3_BARE_NEAR!=='undefined'&&_D3_BARE_NEAR)?_D3_BARE_NEAR:{ts:0.24,rise:0.36};
+return K.r0*R.rise/R.ts;
+}
+function _d3tspTh(K){return Math.max(1,(_d3tspY0(K)-0.5*K.r0)/_D3_TSP.stem);}
+function _d3tspPrep(){
+if(_D3_TSP._prep)return;var i;
+for(i=0;i<_D3_TREE_KINDS.length;i++){var K=_D3_TREE_KINDS[i];K.y0=_d3tspY0(K);K.th=_d3tspTh(K);K.sp=(K.sp>=0)?K.sp:-1;K.dp=(K.dp>=0)?K.dp:-1;}
+_D3_TSP._prep=1;
+}
+var _d3tspTablesOf={};
+function _d3tspTables(bi){
+var g=_d3tspGroup(bi);if(_d3tspTablesOf[g])return _d3tspTablesOf[g];
+_d3tspPrep();
+var ix={},cls=[[],[]],i,m,k;for(i=0;i<_D3_TREE_KINDS.length;i++)ix[_D3_TREE_KINDS[i].id]=i;
+for(m=0;m<_D3_TREE_COMM.length;m++){var C=_D3_TREE_COMM[m],gw=C.g[g]||0;if(!(gw>0))continue;
+var ks=[],cum=[],s=0;for(k in C.k){if(!(k in ix)||_D3_TREE_KINDS[ix[k]].c!==C.c)continue;ks.push(ix[k]);s+=C.k[k];cum.push(s);}
+if(!ks.length||!(s>0))continue;for(i=0;i<cum.length;i++)cum[i]/=s;cum[cum.length-1]=1;
+cls[C.c].push({id:C.id,b:C.b,gw:gw,ks:ks,cum:cum});}
+return (_d3tspTablesOf[g]={g:g,cls:cls});
+}
+function _d3tspPick(x,z,gh,pine,T){
+var c=pine?1:0,L=T.cls[c],n=L.length,K=_D3_TSP,i,w;if(!n)return -1;
+var bi=Math.floor(x/K.jit),bj=Math.floor(z/K.jit);
+var ci=Math.floor((x+(_d3siteRnd(bi,bj,171)-0.5)*K.jw)/K.cell),cj=Math.floor((z+(_d3siteRnd(bi,bj,172)-0.5)*K.jw)/K.cell);
+var f=_d3tspBand(gh),b0=Math.floor(f),t=f-b0,b1=(b0<3)?b0+1:3,tot=0,last=-1;
+for(i=0;i<n;i++){var B=L[i].b;w=(B[b0]*(1-t)+B[b1]*t)*L[i].gw;if(w>0){tot+=w;last=i;}}
+var C=L[0];
+if(tot>0){var r=_d3siteRnd(ci,cj,173+c)*tot;
+for(i=0;i<n;i++){var B2=L[i].b;w=(B2[b0]*(1-t)+B2[b1]*t)*L[i].gw;if(!(w>0))continue;if(r<w||i===last){C=L[i];break;}r-=w;}}
+var u=(_d3siteRnd(x,z,175)<K.grove)?_d3siteRnd(Math.floor(x/K.clump),Math.floor(z/K.clump),177+c):_d3siteRnd(x,z,176);
+var cm=C.cum;for(i=0;i<cm.length;i++)if(u<cm[i])return C.ks[i];
+return C.ks[cm.length-1];
+}
+function _d3tspTintPal(P,t){
+var out=[],i,c;
+for(i=0;i<P.length;i++){var h=0;for(c=0;c<3;c++)h=h*256+Math.max(0,Math.min(255,Math.round(((P[i]>>((2-c)*8))&255)*t[c])));out.push(h);}
+return out;
+}
+function _d3tspMean(P){
+var m=[0,0,0],i,c;for(i=0;i<P.length;i++)for(c=0;c<3;c++)m[c]+=((P[i]>>((2-c)*8))&255)/P.length;
+return m;
+}
+function _d3tspSeasonPal(K){
+var g=K.g,f=K.f,out=[],i,se=(typeof _d3season==='function')?_d3season():0,sat=1;
+var aut=(typeof _d3treeColour==='function'&&_d3treeColour()==='autumn');
+if(aut||se===1)try{if(typeof _d3autumnSat==='function')sat=_d3autumnSat();}catch(_s){}
+if(aut){for(i=0;i<g.length;i++)out.push(_d3seasonGrade(_d3fallHexOf(g[i],f[i%f.length],1),sat));return out;}
+if(!se)return g.slice();
+if(se===3){if(K.spr){out=K.spr.slice();out.push(_d3seasonHex(g[0],3));return out;}
+for(i=0;i<g.length;i++)out.push(_d3seasonHex(g[i],3));return out;}
+if(se===1){var old=(typeof _D3!=='undefined'&&_D3&&_D3._noFallStages),st=old?0:_d3fallStage();
+for(i=0;i<g.length;i++)out.push(_d3seasonGrade(old?_d3seasonHex(g[i],1):_d3fallHexOf(g[i],f[i%f.length],st),sat));return out;}
+for(i=0;i<g.length;i++)out.push(_d3seasonHex(g[i],se));
+return out;
+}
+function _d3tspPals(bi){
+var N=_D3_TREE_KINDS.length,out=new Array(N),i,c,pine=_d3pinePal(),tintB=(bi===2||bi===9||bi===10)&&!(typeof _d3treeColour==='function'&&_d3treeColour()==='autumn');
+var base=tintB?_d3canopyRoundPal(bi):null,hm=[0,0,0],nh=0;
+if(tintB){for(i=0;i<N;i++)if(!_D3_TREE_KINDS[i].c){var m=_d3tspMean(_D3_TREE_KINDS[i].g);for(c=0;c<3;c++)hm[c]+=m[c];nh++;}
+for(c=0;c<3;c++)hm[c]/=Math.max(1,nh);}
+for(i=0;i<N;i++){var K=_D3_TREE_KINDS[i];
+if(K.c){out[i]=_d3tspTintPal(pine,K.g);continue;}
+if(tintB){var km=_d3tspMean(K.g),t=[1,1,1];for(c=0;c<3;c++)t[c]=1+0.5*(km[c]/Math.max(1,hm[c])-1);out[i]=_d3tspTintPal(base,t);continue;}
+out[i]=_d3tspSeasonPal(K);}
+return out;
+}
+function _d3tspTrunks(bi){
+var N=_D3_TREE_KINDS.length,o={bark:new Int32Array(N),tw:new Float32Array(N),th:new Float32Array(N),bv:_D3_TSP.bv},i;
+_d3tspPrep();
+for(i=0;i<N;i++){var K=_D3_TREE_KINDS[i];o.bark[i]=(bi===10)?_d3shadeHex(K.bk,0.55):K.bk;o.tw[i]=K.tw;o.th[i]=K.th;}
+return o;
+}
+function _d3tspClassMean(bi,cls){
+var N=(typeof _D3!=='undefined'&&_D3)?_D3._treeKindN:null;if(!N||!_d3tspOn()||typeof _d3bluffPalMean!=='function')return null;
+var P=_d3tspPals(bi),s=[0,0,0],w=0,i,c,m;
+for(i=0;i<N.length;i++){if(!(N[i]>0)||(_D3_TREE_KINDS[i].c|0)!==(cls|0))continue;m=_d3bluffPalMean(P[i]);if(!m)continue;for(c=0;c<3;c++)s[c]+=m[c]*N[i];w+=N[i];}
+return (w>0)?[s[0]/w,s[1]/w,s[2]/w]:null;
+}
+function _d3tspCensus(N){
+N=N||((typeof _D3!=='undefined'&&_D3)?_D3._treeKindN:null);if(!N)return [];
+var out=[],i;for(i=0;i<N.length;i++)if(N[i]>0)out.push([_D3_TREE_KINDS[i].nm,N[i]]);
+out.sort(function(a,b){return b[1]-a[1];});
+return out;
+}
 var _D3_CANOPY={lumps:9,lc:0.4,flatBot:0.75,radN:0.3,aoLo:0.55,aoTop:1.15,lumpDark:0.3,vn:0.15,
 sqy:0.18,sqx:0.12,crown:0.55,drop:0.25,leafF:6,hiPx:6,hiBudget:[0,6000,16000],devCap:[6000,10000,16000]};
 function _d3canopyShape(sub){
@@ -51053,10 +51241,10 @@ if(m>0){sx*=s/m;sz*=s/m;}
 A[q]=c*sx;A[q+1]=0;A[q+2]=-n*sx;A[q+3]=0;A[q+4]=0;A[q+5]=sy;A[q+6]=0;A[q+7]=0;A[q+8]=n*sz;A[q+9]=0;A[q+10]=c*sz;A[q+11]=0;
 }
 var _D3_CROWN=[0,0,0];
-function _d3canopyCrown(x,z,bi,fr,pine){
+function _d3canopyCrown(x,z,bi,fr,pine,sp,dp){
 var o=_D3_CROWN;if(!(bi>0)||pine){o[0]=o[1]=o[2]=0;return o;}
-var K=_D3_CANOPY,an=_d3siteRnd(x,z,32+bi*2)*6.283185307,d=fr*K.crown*(0.5+0.5*_d3siteRnd(x,z,33+bi*2));
-o[0]=Math.cos(an)*d;o[1]=Math.sin(an)*d;o[2]=fr*K.drop;return o;
+var K=_D3_CANOPY,an=_d3siteRnd(x,z,32+bi*2)*6.283185307,d=fr*((sp>=0)?sp:K.crown)*(0.5+0.5*_d3siteRnd(x,z,33+bi*2));
+o[0]=Math.cos(an)*d;o[1]=Math.sin(an)*d;o[2]=fr*((dp>=0)?dp:K.drop);return o;
 }
 function _d3canopyDetail(){
 var K=_D3_CANOPY,v='auto';try{if(typeof _d3gfxGet==='function')v=_d3gfxGet().leaves||'auto';}catch(_g){}
@@ -51691,6 +51879,7 @@ function _d3fvArrays(V,n){
 V.room=n;V.MA=new Float32Array(n*(V.W||16)); V.CA=V.col?new Float32Array(n*3):null;V.SA=V.swT?new V.swT(n*2):null;V.TA=V.thT?new V.thT(n):null;
 }
 var _D3_FV_ROOM0=65536;
+function _d3fvRoom0(){var k=1;try{if(typeof _d3forestTwice==='function'&&typeof _d3qual==='function')k=_d3forestTwice(_d3qual().tier);}catch(_k){}return _D3_FV_ROOM0*k;}
 function _d3fvRoomOf(have,need,cap,step){
 if(cap>0){if(have>=need)return have;return step===false?Math.max(need,cap):Math.max(need,Math.min(cap,Math.max(need*2,have*2,_D3_FV_ROOM0)));}
 return (typeof _d3fshRoom==='function')?_d3fshRoom(have,need):Math.max(have,need);
@@ -51711,7 +51900,7 @@ g.setIndex(g0.index);g.boundingBox=g0.boundingBox?g0.boundingBox.clone():null;g.
 g.computeBoundingSphere=function(){};g.computeBoundingBox=function(){};
 V={H:B,mesh:null,col:!!c0.instanceColor,swT:A.swayAP?A.swayAP.array.constructor:null,thT:A.fdThin?A.fdThin.array.constructor:null,
 inb:null,made:null,key:'',n:0,of:0,builds:0,renders:0,now:-1,why:'',W:_d3tpW(B)};
-V.cap=_d3fvCap(cs);_d3fvArrays(V,V.cap>0?(D._noFvRoomStep?V.cap:Math.min(V.cap,_D3_FV_ROOM0)):256);
+V.cap=_d3fvCap(cs);_d3fvArrays(V,V.cap>0?(D._noFvRoomStep?V.cap:Math.min(V.cap,(typeof _d3fvRoom0==='function')?_d3fvRoom0():_D3_FV_ROOM0)):256);
 var M=new T.InstancedMesh(g,c0.material,0);
 if(V.W===8)_d3tpAttach(T,M,g,V.MA);else M.instanceMatrix=new T.InstancedBufferAttribute(V.MA,16);if(V.col)M.instanceColor=new T.InstancedBufferAttribute(V.CA,3);
 if(V.SA)g.setAttribute('swayAP',new T.InstancedBufferAttribute(V.SA,2,true));if(V.TA)g.setAttribute('fdThin',new T.InstancedBufferAttribute(V.TA,1,true));
@@ -52692,7 +52881,7 @@ var _d3parkScatterSteps0=function*(g,m,pts,half){
 var T=window.THREE;if(!pts||!pts.length)return;
 var _pcCrowd=(m&&m.crowd!=null)?m.crowd:1;
 var _LM=(((_da.biome||0)===6)?60:1)*_pcCrowd*((_da.sceneDens&&_da.sceneDens>0)?_da.sceneDens:1);
-var _qP=_d3qual(),_qTrunkCap=_qP.trunkCap,_qBlobCap=_qP.blobCap,_qMs=_qP.msMul,_qForestT=_qP.forestT||0;
+var _qP=_d3qual(),_qTrunkCap=_qP.trunkCap,_qBlobCap=_qP.blobCap,_qMs=_qP.msMul,_qForestT=_qP.forestT||0,_dk9=(typeof _d3forestTwice==='function')?_d3forestTwice(_qP.tier):1;
 var sd=44617;function rnd(){sd=(sd*9301+49297)%233280;return sd/233280;}
 var _ps=Math.max(0.7,(typeof _dsc==='function')?_dsc('tree'):1)*_pcCrowd*((m&&m.s)?(m.s/(12/660)):1)*((typeof _dsc==='function')?_dscLink():1);var RP=_D3.riverPath||[],RH=_D3.riverHalf||[],LK=_D3.lakePts||[];
 var _frR=half+0.35,_frC=Math.max(0.35,_frR),_frG=null;
@@ -52809,6 +52998,7 @@ return true;}
 var grn=_d3canopyPal(_da.biome||0),_shp9=(typeof _d3treeShape==='function')?_d3treeShape():'round',_pin9=_shp9==='pines';
 var _mix9=_shp9==='mixed',_pgrn9=_mix9?_d3pinePal():null;
 var _rd9=_mix9&&_d3treeShapeSet()==='round';
+var _tkT9=null,_tkP9=null,_tkB9=null,_tkN9=null;if(typeof _d3tspOn==='function'&&_d3tspOn()){_tkT9=_d3tspTables(_da.biome||0);_tkP9=_d3tspPals(_da.biome||0);_tkB9=_d3tspTrunks(_da.biome||0);_tkN9=new Int32Array(_D3_TREE_KINDS.length);}_D3._treeKindN=_tkN9;
 function _trkInside(x,z){
 var P9=_D3.trkPoly;if(!P9||P9.length<3)return false;
 var ins=false,a9,b9,n9=P9.length;
@@ -53904,9 +54094,11 @@ if(_vd!==1)continue;
 placed++;
 var _gh=_d3scatY(x,z);
 var _sk9=0,_pt9=_mix9?_d3treeMixPine(x,z,0,_rd9):_pin9;
-var ts=(0.55+_d3siteRnd(x,z,_sk9++)*0.6)*_ps;trunks.push(x,z,ts,_d3siteRnd(x,z,_sk9++)*6.2832);tgh.push(_gh);
+var _kd9=_tkT9?_d3tspPick(x,z,_gh,_pt9,_tkT9):-1,_kk9=(_kd9>=0)?_D3_TREE_KINDS[_kd9]:_D3_TSP_OLD;if(_kd9>=0)_tkN9[_kd9]++;
+var ts=(0.55+_d3siteRnd(x,z,_sk9++)*0.6)*_ps*_kk9.sz,_rt9=_d3siteRnd(x,z,_sk9++)*6.2832;trunks.push(x,z,ts,(_kd9>=0)?_kd9:(_tkT9?-1:_rt9));tgh.push(_gh);
 var _tg9=(_mix9&&_pt9)?_pgrn9:grn;
-var fc=_tg9[Math.floor(_d3siteRnd(x,z,_sk9++)*_tg9.length)],nb=2+Math.floor(_d3siteRnd(x,z,_sk9++)*2),bi;for(bi=0;bi<nb;bi++){var fr=(0.24-bi*0.05)*ts,_cw=_d3canopyCrown(x,z,bi,fr,_pt9);brank.push(bi?2:0);bpine.push(_pt9?1:0);blobs.push(x+(_d3siteRnd(x,z,_sk9++)-0.5)*0.06+_cw[0],(0.36+bi*0.14)*ts+_gh-_cw[2],z+(_d3siteRnd(x,z,_sk9++)-0.5)*0.06+_cw[1],fr,_d3shadeHex(fc,0.82+bi*0.13),(0.36+bi*0.14)*ts);}}
+if(_kd9>=0)_tg9=_tkP9[_kd9];
+var fc=_tg9[Math.floor(_d3siteRnd(x,z,_sk9++)*_tg9.length)],nb=_kk9.n[0]+Math.floor(_d3siteRnd(x,z,_sk9++)*(_kk9.n[1]-_kk9.n[0]+1)),bi;for(bi=0;bi<nb;bi++){var fr=(_kk9.r0-bi*_kk9.dr)*ts,_cw=_d3canopyCrown(x,z,bi,fr,_pt9,_kk9.sp,_kk9.dp),_yk9=_kk9.y0+bi*_kk9.dy;brank.push(bi?2:0);bpine.push(_pt9?1:0);blobs.push(x+(_d3siteRnd(x,z,_sk9++)-0.5)*0.06+_cw[0],_yk9*ts+_gh-_cw[2],z+(_d3siteRnd(x,z,_sk9++)-0.5)*0.06+_cw[1],fr,_d3shadeHex(fc,0.82+(bi<2?bi:2)*0.13),_yk9*ts);}}
 _KC.triesT=tries;_KC.candT=_cT9;var _KB=null,_sh9=0;if(_KP){if(_KP.candT!=null&&!_D3._noBushShift){_KB=_KP;_sh9=_cT9-_KP.candT;if(_sh9&&_FKn)_FKn.bushShift=(_FKn.bushShift|0)+1;}else if(_KP.triesT===tries)_KB=_KP;}if(_KP&&!_KB&&_FKn)_FKn.bushFresh++;
 var bp=0;tries=0;var _rt1=performance.now();
 while(bp<budgetB&&tries<budgetB*20&&(_D3._noScatCap||_fpc9||(tries&31)||(performance.now()-_rt1)<capMs)){tries++;
@@ -53917,7 +54109,7 @@ var _ghB=_d3scatY(bx,bz);
 var _bk9=0;
 var bc=grn[Math.floor(_d3siteRnd(bx,bz,_bk9++)*grn.length)],bsz=(0.12+_d3siteRnd(bx,bz,_bk9++)*0.1)*_ps,nl=2+Math.floor(_d3siteRnd(bx,bz,_bk9++)*2),li2;for(li2=0;li2<nl;li2++){brank.push(li2?3:1);bpine.push(0);blobs.push(bx+(_d3siteRnd(bx,bz,_bk9++)-0.5)*bsz*1.7,bsz*0.7+_ghB,bz+(_d3siteRnd(bx,bz,_bk9++)-0.5)*bsz*1.7,bsz*(0.7+_d3siteRnd(bx,bz,_bk9++)*0.5),_d3shadeHex(bc,0.86+li2*0.10),bsz*0.7);}}
 }
-var _bxF9= Math.min(_bx9,Math.max(42,Math.floor((_D3._islandNoSite||_D3.islandHalf||44)-2))),_area9=(_bxF9*_bxF9)/(42*42);var _fp9=_d3forestPlan(_area9,_bx9,_LM,_qMs,_qTrunkCap,_qBlobCap,_qForestT,_D3._noMtnPines?null:_d3mtnRegions,(typeof _d3fullPc==='function'&&_d3fullPc())?1:0),_fullBox=_fp9[0].box;
+var _bxF9= Math.min(_bx9,Math.max(42,Math.floor((_D3._islandNoSite||_D3.islandHalf||44)-2))),_area9=(_bxF9*_bxF9)/(42*42);var _fp9=_d3forestPlan(_area9,_bx9,_LM,_qMs,_qTrunkCap,_qBlobCap,_qForestT,_D3._noMtnPines?null:_d3mtnRegions,(typeof _d3fullPc==='function'&&_d3fullPc())?1:0,_dk9),_fullBox=_fp9[0].box;
 function _plant9(far){for(var _fq9=0;_fq9<_fp9.length;_fq9++)if((_fp9[_fq9].key==='far')===far)_scatterRegion(_fp9[_fq9].box,_fp9[_fq9].t,_fp9[_fq9].b,_fp9[_fq9].ms,_fp9[_fq9].key,_fp9[_fq9].hole,_fp9[_fq9].capT,_fp9[_fq9].capB);}
 var _lat9=_fp9.some(function(r){return r.key==='far';})&&!_D3._noForestLater&&_D3._forestMap!==_da.pattern&&typeof requestAnimationFrame==='function';
 _D3._forestMap=_da.pattern;_plant9(false);
@@ -53941,9 +54133,9 @@ if(_clx0>=_fullBox.x0&&_clx1<=_fullBox.x1&&_clz0>=_fullBox.z0&&_clz1<=_fullBox.z
 var _clPad=Math.max(22,(Math.max(_clx1-_clx0,_clz1-_clz0))*0.35);
 var _clBox={x0:Math.max(_box.x0,_clx0-_clPad),x1:Math.min(_box.x1,_clx1+_clPad),z0:Math.max(_box.z0,_clz0-_clPad),z1:Math.min(_box.z1,_clz1+_clPad)};if(!(_clBox.x1>_clBox.x0&&_clBox.z1>_clBox.z0))continue;
 var _clArea=(_clBox.x1-_clBox.x0)*(_clBox.z1-_clBox.z0);
-var _clBudgetT=Math.min(260,Math.max(14,Math.round(120*_LM*(_clArea/(84*84)))));
+var _clBudgetT=_dk9*Math.min(260,Math.max(14,Math.round(120*_LM*(_clArea/(84*84)))));
 var _clBudgetB=Math.min(340,Math.max(18,Math.round(170*_LM*(_clArea/(84*84)))));
-_scatterRegion(_clBox,_clBudgetT,_clBudgetB,120*_qMs,'c'+_ck);
+_scatterRegion(_clBox,_clBudgetT,_clBudgetB,120*_qMs*_dk9,'c'+_ck);
 }
 }
 }catch(_pce){}
@@ -53972,9 +54164,9 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(go,
 }
 function _forestMesh9(mT,mB){
 var _M=new T.Matrix4(),_Q=new T.Quaternion(),_E=new T.Euler(),_P=new T.Vector3(),_S=new T.Vector3(),_C=new T.Color();
-try{if(window.__PARKSIG){var _ps9=[];for(var _pq=0;_pq<trunks.length;_pq+=4)_ps9.push(trunks[_pq].toFixed(3)+','+trunks[_pq+1].toFixed(3)+','+trunks[_pq+2].toFixed(3));_D3._parkSites=_ps9;var _pb9=[];for(var _pq2=0;_pq2<blobs.length;_pq2+=6)_pb9.push(blobs[_pq2].toFixed(3)+','+blobs[_pq2+2].toFixed(3)+','+blobs[_pq2+3].toFixed(3)+','+blobs[_pq2+4]); _D3._parkBlobSig=_pb9;_D3._parkLists={trunks:trunks,tgh:tgh,blobs:blobs,brank:brank,bpine:bpine};}}catch(_pz9){}
+try{if(window.__PARKSIG){var _ps9=[];for(var _pq=0;_pq<trunks.length;_pq+=4)_ps9.push(trunks[_pq].toFixed(3)+','+trunks[_pq+1].toFixed(3)+','+trunks[_pq+2].toFixed(3));_D3._parkSites=_ps9;var _pb9=[];for(var _pq2=0;_pq2<blobs.length;_pq2+=6)_pb9.push(blobs[_pq2].toFixed(3)+','+blobs[_pq2+2].toFixed(3)+','+blobs[_pq2+3].toFixed(3)+','+blobs[_pq2+4]); _D3._parkBlobSig=_pb9;_D3._parkLists={trunks:trunks,tgh:tgh,blobs:blobs,brank:brank,bpine:bpine,tk:_tkB9};}}catch(_pz9){}
 var nT=trunks.length/4,nB=blobs.length/6;
-var _fpC={mT:mT,late:_lat9,trunks:trunks,tgh:tgh,blobs:blobs,brank:brank,bpine:bpine,mix:_mix9,pin:_pin9,rd:_rd9,bx:_bx9,cap:_qBlobCap,g:g};
+var _fpC={mT:mT,late:_lat9,trunks:trunks,tgh:tgh,blobs:blobs,brank:brank,bpine:bpine,mix:_mix9,pin:_pin9,rd:_rd9,bx:_bx9,cap:_qBlobCap,g:g,tk:_tkB9};
 if(!_d3fpTake(_fpC)){
 var _fc9=!_D3._noForestCells&&typeof _d3forestOrder==='function'&&!!T.InstancedMesh,_G9=_fc9?_d3forestGrid(_bx9):null,_tP9=null,_tO9=null;
 if(_fc9&&nT){_tP9=_d3forestOrder(nT,_G9,_d3ffXZ(trunks,4,1,nT,null,null),null,_fpC.slT);_tO9=_tP9.ord;}var _nS9=_tP9?_tP9.n:nT;
@@ -53983,7 +54175,7 @@ var _TP=new Float32Array(_nS9*_tvc*3),_TI=new Uint32Array(_nS9*_tic);
 var _TC=new Uint8Array(_nS9*_tvc*3),_bkP=_d3barkPal((typeof _da!=='undefined'&&_da)?(_da.biome||0):0);
 var _TS=new Uint8Array(_nS9*_tvc*2),_TB=_bkOn?new Uint8Array(_nS9*_tvc*2):null,_ap0=_bkOn?_d3barkAP(_tt.attributes.uv.array,_tvc):null;
 var _tyMin=-_tt.parameters.height*0.5,_tyH=_tt.parameters.height||1;
-var _TXZ=new Float32Array(_nS9*2);_d3ffTrunks(trunks,_tO9,_nS9,_tp0,_tvc,_tix,_tic,_tyMin,_tyH,_bkP,_ap0,_mix9,_rd9,_TP,_TC,_TS,_TB,_TI,_TXZ,tgh);
+var _TXZ=new Float32Array(_nS9*2);_d3ffTrunks(trunks,_tO9,_nS9,_tp0,_tvc,_tix,_tic,_tyMin,_tyH,_bkP,_ap0,_mix9,_rd9,_TP,_TC,_TS,_TB,_TI,_TXZ,tgh,_tkB9);
 var _tgm=new T.BufferGeometry();_tgm.setAttribute('position',new T.BufferAttribute(_TP,3));_tgm.setAttribute('color',new T.BufferAttribute(_TC,3,true));_tgm.setAttribute('swayAP',new T.BufferAttribute(_TS,2,true));if(_TB)_tgm.setAttribute('barkAP',new T.BufferAttribute(_TB,2,true));_tgm.setIndex(new T.BufferAttribute(_TI,1));
 _tgm.userData.carve={vc:_tvc,n:_nS9,xz:_TXZ};
 var _tmat=mT||new T.MeshStandardMaterial({vertexColors:true,roughness:0.9,metalness:0,flatShading:true});
@@ -54030,7 +54222,7 @@ bim=new T.Mesh(_bgm,_bm2);
 }
 _D3.parkBlobsTop=isFinite(_blobTop)?_blobTop:0;
 bim.castShadow=(_D3._shadows!==false);bim.receiveShadow=false;bim.frustumCulled=false;bim.matrixAutoUpdate=false;bim.userData.noMerge=true;_D3.parkBlobs=bim;g.add(bim);
-if(_bP9&&bim.isInstancedMesh){_d3forestCellsBlobs(bim,_bP9,_bR9,(_qBlobCap<1e8)?2*_qBlobCap:0,_hg9);try{_d3forestLodArm(_D3.scene);}catch(_la9){}try{_d3forestShadowArm(_D3.ren);}catch(_sa9){}}}
+if(_bP9&&bim.isInstancedMesh){_d3forestCellsBlobs(bim,_bP9,_bR9,(_qBlobCap<1e8)?2*_qBlobCap:((_dk9>1)?_dk9*_D3_FOREST_BUDGET:0),_hg9);try{_d3forestLodArm(_D3.scene);}catch(_la9){}try{_d3forestShadowArm(_D3.ren);}catch(_sa9){}}}
 try{if(_fpC.sl&&nT&&nB)_d3fpSeal(_fpC,tim,bim,_tP9,_bP9,{tp0:_tp0,tvc:_tvc,tix:_tix,tic:_tic,tyMin:_tyMin,tyH:_tyH,ap0:_ap0,bkP:_bkP,bkOn:_bkOn,IR:_IR,G:_G9});}catch(_fs9){_D3._fpSealErr=(_fs9&&_fs9.message)||String(_fs9);}}
 try{if(typeof _d3wtrDraw==='function')_d3wtrDraw(wets,g);}catch(_wt9){_D3._wetTreeErr=(_wt9&&_wt9.message)||String(_wt9);}
 _D3._park='bio'+(_da.biome||0)+' LM'+_LM.toFixed(1)+' scale'+_ps.toFixed(2)+' trunks'+nT+' blobs'+nB+' inst'+(nT+nB)+' clusters'+(_clusterKeysCount||0)+' tier'+_qP.tier;
@@ -56096,12 +56288,21 @@ return n;}
 function _d3treeCut(root){
 var D=(typeof _D3!=='undefined')?_D3:null;
 if(!root||(D&&D._noTreeCut))return 0;
+var aoGo=D?_d3treeCutAo(D,root):false;
 var all=[],i;root.traverse(function(o){all.push(o);});
 for(i=0;i<all.length;i++){var o=all[i],R=o._mwr;o.parent=null;o.children=[];
 if(o._mwp)o._mwp=null;if(R){R.mp=null;R.ch=null;R.kids=null;R.n=-1;}}
-if(D){D._treeCut=all.length;D._castList=null;D._aoIM=null;D._aoSlots=null;}
+if(D){D._treeCut=all.length;D._castList=null;if(aoGo){D._aoIM=null;D._aoSlots=null;}}
 try{if(D&&D.ren&&D.ren.renderLists&&D.ren.renderLists.dispose)D.ren.renderLists.dispose();}catch(_rl){}
 return all.length;
+}
+function _d3treeCutAo(D,root){
+var im=D._aoIM,sl=D._aoSlots||[],n,j,h,own=false,pad=false;if(!im)return true;
+for(n=im,h=0;n&&h++<64;n=n.parent)if(n===root){own=true;break;}
+for(j=0;!own&&!pad&&j<sl.length;j++)for(n=sl[j]&&sl[j].o,h=0;n&&h++<64;n=n.parent)if(n===root){pad=true;break;}
+if(!own&&!pad)return false;
+if(!own){if(im.parent)im.parent.remove(im);try{if(typeof _d3poolFree==='function')_d3poolFree([im],true);}catch(_f){}}
+return true;
 }
 var _D3_EARLY_HOLD=1500;
 function _d3bldGlbMapNames(V,types,glbv){
@@ -99363,7 +99564,7 @@ if(k.leaf&&((_D3_BLUFF.t0>>3)&3)===0){var sd=_d3bluffSunDir();if(sd)try{k.leaf.s
 }
 return L.length;
 }
-var _D3_BLUFF_LEAF_K=[1.30,1.54,1.26];
+var _D3_BLUFF_LEAF_K=[2.05,2.05,2.05];
 var _D3_BLUFF_LEAFP={};
 var _D3_BLUFF_GRASS=/^(Plateau_And_Back|Crest_Grass)(?:_\d+)?$/;
 var _D3_BLUFF_GRASS_K=[1,1,1];
@@ -99412,7 +99613,9 @@ return P;
 }
 function _d3bluffLeafWant(){
 if((typeof _D3!=='undefined'&&_D3&&_D3._noBluffLeafTint)||typeof _d3canopyPal!=='function')return null;
-try{return _d3bluffPalMean(_d3canopyPal((typeof _da!=='undefined'&&_da&&_da.biome)||0));}catch(_p){return null;}
+try{var bi=(typeof _da!=='undefined'&&_da&&_da.biome)||0,pin=(typeof _d3treePal==='function')&&!!_d3treePal();
+var km=(typeof _d3tspClassMean==='function')?_d3tspClassMean(bi,pin?1:0):null;
+return km||_d3bluffPalMean(_d3canopyPal(bi));}catch(_p){return null;}
 }
 function _d3bluffMedian(cols,min){
 if(!cols||cols.length<(min||1))return null;var out=[0,0,0],c;
@@ -99940,7 +100143,8 @@ if(!(w>0))return null;for(c=0;c<3;c++)s[c]/=w;return s;
 function _d3cyTreeWant(){
 if(typeof _d3canopyPal!=='function')return null;
 try{var sh=(typeof _d3treeShapeSet==='function')?_d3treeShapeSet():'round',pin=(sh==='pines'||sh==='mixed');
-var m=_d3bluffPalMean((sh==='mixed'&&typeof _d3pinePal==='function')?_d3pinePal():_d3canopyPal((typeof _da!=='undefined'&&_da&&_da.biome)||0)),K=_D3_CANYON_TREE_K[pin?'pines':'round'];
+var bi=(typeof _da!=='undefined'&&_da&&_da.biome)||0,km=(typeof _d3tspClassMean==='function')?_d3tspClassMean(bi,pin?1:0):null;
+var m=km||_d3bluffPalMean((sh==='mixed'&&typeof _d3pinePal==='function')?_d3pinePal():_d3canopyPal(bi)),K=_D3_CANYON_TREE_K[pin?'pines':'round'];
 return m?[m[0]*K[0],m[1]*K[1],m[2]*K[2]]:null;}catch(_w){return null;}
 }
 function _d3cyLookTint(B){
