@@ -238,7 +238,7 @@ function _rcgDumpAllLS(){var dump={},i,k;for(i=0;;i++){k=__LS.key(i);if(k==null)
 </script>
 <script>
 window._rwRefGet=function(key){try{if(__LS.getItem('rcgBldRefClr_'+key)==='1')return null;}catch(_t){}
-try{var v=(typeof _rwRefRead==='function')?_rwRefRead('rcgBldRef_'+key):__LS.getItem('rcgBldRef_'+key);if(v)return v;}catch(_e){}
+try{var v=(typeof _rwRefRead==='function')?_rwRefRead('rcgBldRef_'+key):null;if(v)return v;}catch(_e){}
 try{if(!window._rwRefBank)window._rwRefBankLoad();
 return (window._rwRefBank&&window._rwRefBank[key])||null;}catch(_b){return null;}};
 window._rwRefState='idle';
@@ -3045,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='99fad1f';
+var RCG_BUILD='2d9b0c6';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -3203,7 +3203,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 
 <script defer src="vendor/js/GLTFLoader.js"></script>
 <script defer src="vendor/js/meshopt_decoder.js"></script>
-<script src="js/2.js?v=45fefd4893"></script>
+<script src="js/2.js?v=774be24603"></script>
 <script src="js/3.js?v=7429776bad"></script>
 <script src="js/4.js?v=a1a65c1b63"></script>
 

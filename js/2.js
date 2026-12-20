@@ -563,12 +563,16 @@ t.onsuccess=function(){res();};t.onerror=function(){rej(t.error);};
 var refPhotos={},_refSaveT=null;
 var REF_PREFIXES=['rcgBldRef_','rcgCarRef_','rcgVehRef_','rcgTrainRef_'];
 function _isRefKey(k){for(var i=0;i<REF_PREFIXES.length;i++)if(k&&k.indexOf(REF_PREFIXES[i])===0)return true;return false;}
+var _RW_REF_OK=/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+\/]*={0,2}$/i;
+function _rwRefSafe(v){return (typeof v==='string'&&_RW_REF_OK.test(v))?v:null;}
+function _rwRefKeepSafe(m){var n=0;try{Object.keys(m||{}).forEach(function(k){if(!_rwRefSafe(m[k])){delete m[k];n++;}});}catch(_e){}return n;}
 function _rwRefRead(k){
-try{if(refPhotos&&refPhotos[k])return refPhotos[k];}catch(_m){}
-try{var v=__LS.getItem(k);if(v)return v;}catch(_l){}
+try{var m=refPhotos&&_rwRefSafe(refPhotos[k]);if(m)return m;}catch(_m){}
+try{var v=_rwRefSafe(__LS.getItem(k));if(v)return v;}catch(_l){}
 return null;
 }
 function _rwRefWrite(k,v){
+if(!_rwRefSafe(v))return false;
 if(_idbReady&&_idbDB){refPhotos[k]=v;_rwRefSave();try{__LS.removeItem(k);}catch(_r){}return true;}
 return __LS.setOk(k,v);
 }
@@ -591,7 +595,7 @@ var LS=window['localStorage'],keys=[],i,k;
 for(i=0;i<LS.length;i++){k=LS.key(i);if(_isRefKey(k))keys.push(k);}
 for(i=0;i<keys.length;i++){
 var v=null;try{v=LS.getItem(keys[i]);}catch(_g){}
-if(v){refPhotos[keys[i]]=v;bytes+=v.length;moved++;}
+if(_rwRefSafe(v)){refPhotos[keys[i]]=v;bytes+=v.length;moved++;}
 try{LS.removeItem(keys[i]);}catch(_r){}
 }
 }catch(_e){}
@@ -619,7 +623,7 @@ function syncPhotoPayload(){try{
 if(!_idbReady)return null;
 var out={rcgarage_buildimages:JSON.stringify(_stripBuiltins(buildImages,BUILTIN_BUILD_IMAGES)),
 rcgarage_partimages:JSON.stringify(partImages||{})};
-try{Object.keys(refPhotos||{}).forEach(function(k){if(refPhotos[k])out[k]=refPhotos[k];});}catch(_r){}
+try{Object.keys(refPhotos||{}).forEach(function(k){if(_rwRefSafe(refPhotos[k]))out[k]=refPhotos[k];});}catch(_r){}
 return out;
 }catch(e){return null;}}
 async function applySyncPhotos(bi,pi){
@@ -641,7 +645,7 @@ var took=[];
 try{
 if(!_idbReady||!_idbDB||!data)return took;
 var k;
-for(k in data){if(Object.prototype.hasOwnProperty.call(data,k)&&_isRefKey(k)&&typeof data[k]==='string'){
+for(k in data){if(Object.prototype.hasOwnProperty.call(data,k)&&_isRefKey(k)&&_rwRefSafe(data[k])){
 refPhotos[k]=data[k];took.push(k);}}
 if(!took.length)return took;
 await _idbPut(_idbDB,'refphotos',refPhotos);
@@ -657,6 +661,7 @@ _idbDB=await _idbOpen();
 const bi=await _idbGet(_idbDB,'buildimages');
 const pi=await _idbGet(_idbDB,'partimages');
 refPhotos=(await _idbGet(_idbDB,'refphotos'))||{};
+if(_rwRefKeepSafe(refPhotos))await _idbPut(_idbDB,'refphotos',refPhotos);
 const refMoved=_rwRefMigrateLS();
 if(refMoved.n)await _idbPut(_idbDB,'refphotos',refPhotos);
 const lsBI=__LS.getItem('rcgarage_buildimages');
