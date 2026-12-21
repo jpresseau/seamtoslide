@@ -2735,7 +2735,7 @@ _d3regCut(_rm9);if(!g)return null; if(g.userData&&g.userData.bldGlb&&!g.userData
 function _d3plate(w,h,d,m){var T=window.THREE,x=new T.Mesh(new T.BoxGeometry(w,h,d),m);
 x.castShadow=true;return x;}
 var _D3GLB={};
-var _D3GLBV={"aircraft/airliner":"095fcd415e","aircraft/bheli":"6b5003eaab","aircraft/biplane":"d4ff959d06","aircraft/bizjet":"a582776e84","aircraft/drone":"ab4e902479","aircraft/fighter":"ae9a78e8cf","aircraft/glider":"d0297f83de","aircraft/lheli":"f476f66505","aircraft/mheli":"7f69cf3ab8","aircraft/regional":"d37577a862","aircraft/seaplane":"06717b4d6d","aircraft/transport":"7ade2fb01f","airfield/hangar":"1b79a4ef3d","airfield/terminal":"7ed19bf69d","airfield/tower":"f0ea639ccd","audir8lmsevo29":"964de4e4cc","boats/barge":"bf4f567c9e","boats/cabin":"c7ca04dd5b","boats/cargo":"061c560e26","boats/cruise":"7bb2165896","boats/dinghy":"20a7c686d0","boats/ferry":"6c9b8d396c","boats/fishingtrawler":"296038d157","boats/megayacht":"2ce2bae527","boats/naval":"5a7bef3335","boats/sailboat":"30483633bb","boats/speedboat":"48a9ad82ae","boats/trawler":"f5dfed739d","boats/tug":"0f8890914e","boats/yacht":"69afba4553","buildings/ballpark":"6861e87d67","buildings/beachcoffeeshop":"b3c39fbb05","buildings/churchgreen":"d4757ca5fc","buildings/coasterpark":"41531eacf4","buildings/colonialhome":"ef1cb98426","buildings/fairycottage":"8bc9d20b73","buildings/fourseasons":"a899668e2f","buildings/mayfairmansion":"33294ea0aa","buildings/nantucketporch":"99fc13ba1c","buildings/stadium":"1455bca49c","buildings/villaserena":"73e06dd3ec","cars/skins/amgdrift":"be651cc115","cars/skins/gtrgarage":"e358e6ab34","cars/skins/r8evo176":"f6e2ec2c95","cars/skins/r8evo33":"7780b910e8","cars/skins/r8evo38":"4aadd0edef","cars/skins/r8evo48":"613778fb9e","cars/skins/r8evo7":"f50617ce3b","cars/skins/r8evo72":"188da9ff23","cars/skins/r8evo91":"ea9474661f","cars/tiles/488-gte":"d130c83132","cars/tiles/911-gt3-24h":"dc292e1d08","cars/tiles/911-gulf":"53f37837f5","cars/tiles/992-manthey":"d4baa2d56f","cars/tiles/amg-drift-spec":"738b542ccb","cars/tiles/amg-gt3":"dfb0daa4c9","cars/tiles/amg-gt3-nasa":"9300137205","cars/tiles/astra-v8-dtm":"8881c45f3d","cars/tiles/c-coupe-dtm":"55f964c926","cars/tiles/grello-911":"d5840112f9","cars/tiles/gt-r-eva":"8a64722de9","cars/tiles/gt-r-garage":"d9af0fd189","cars/tiles/gt-r-kcmg-18":"10a6abd5fe","cars/tiles/gt-r-toon":"411d29cfed","cars/tiles/gtr-r35":"fa88b04cdd","cars/tiles/r8-176-red-bull":"4b8eadc643","cars/tiles/r8-29-audi-sport":"d9b5c14b79","cars/tiles/r8-33-red-bull":"8a73330a3c","cars/tiles/r8-38-evisu-dragon":"8516e0e1c5","cars/tiles/r8-48-aape":"89581b894d","cars/tiles/r8-7-absolute":"a811df3441","cars/tiles/r8-72-hello-kitty":"0a365afa00","cars/tiles/r8-91-castrol":"44fc71ecdb","cars/tiles/r8-aape":"6d5c7711e5","cars/tiles/r8-absolute":"6e65add78a","cars/tiles/r8-castrol":"078e43163f","cars/tiles/r8-golden-dragon":"e8595423cd","cars/tiles/r8-hello-kitty":"e6bfb99878","cars/tiles/r8-red-bull":"f5d5f592aa","cars/tiles/r8-red-bull-176":"b626776060","cars/tiles/vista-54":"6a93a66c9e","driftcargt3":"fbd48f729a","driftcoupe_4":"907c7866ee","environment/canyon-railway":"245eea9339","environment/canyon-trains":"9f3e50890f","environment/neighborhood":"baac1f5dbd","environment/neighborhood-life":"5ba6d41445","environment/ocean-bluff":"c548d46525","ferrarivista54":"1359f64d4d","grello911gt3r":"a798252143","gt3drift00":"4ba118118a","gtracer89":"af452f7531","gtrcloudnine":"7a3561aa5a","gtrvioletchrome":"c942819dd6","harbour/boathouse":"75d9a61bf6","harbour/clubhouse":"93b3191dda","harbour/fueldock":"cb883d5cb3","harbour/gate":"1e67127eb6","harbour/gym":"38c3973e43","harbour/harbourmaster":"28483c8756","harbour/lighthouse":"7989d113f0","mercedesamggt3nasa":"e63b818164","mercedesccoupedtm2018":"e99b57971f","meridian911gt3r":"03ab87c662","mine/annealingmill":"2c9e1a2218","mine/bevplant":"94d60f7f0d","mine/cementplant":"7d0717a717","mine/coalmine":"6e0b87d9aa","mine/coalpower":"2cec4cd577","mine/dmsplant":"8ab0aa2cb3","mine/driplant":"181d14dfaa","mine/eafminimill":"ab75af6f4d","mine/hydropower":"b92d83942a","mine/lateritemine":"e2f7e73c98","mine/lionsmelter":"839d6785e1","mine/longproducts":"80e54e88cf","mine/openpitmine":"de731680f9","mine/pelletizing":"d21b7fbca2","mine/portandrail":"2c03f15b0a","mine/rollingmill":"14bcca6eb6","mine/sinterplant":"81abbe5cc7","mine/solarpower":"efec00e0a7","mine/steelplant":"970424e009","mine/tailings":"b93c5437dc","mine/undergroundmine":"3c565b4426","mine/washplant":"f4f7ee648c","mine/windfarm":"25ed7320bd","nissangtrnismogt3":"305377cfbd","opelastrav8dtm2003":"54bea38db8","people/adult":"8866645854","people/kit/child":"97b26d0798","people/kit/man":"b87cecb509","people/kit/woman":"15884d1e5d","porsche992gt3r2024":"0f305a239b","r8lmsevo176":"7d2ea7c03c","r8lmsevo33":"38cd8efeab","r8lmsevo38":"174ea28da6","r8lmsevo48":"fb091ee69a","r8lmsevo7":"b3e7129d0f","r8lmsevo72":"91b0960667","r8lmsevo91":"4f0fa812c0"};
+var _D3GLBV={"aircraft/airliner":"095fcd415e","aircraft/bheli":"6b5003eaab","aircraft/biplane":"d4ff959d06","aircraft/bizjet":"a582776e84","aircraft/drone":"ab4e902479","aircraft/fighter":"ae9a78e8cf","aircraft/glider":"d0297f83de","aircraft/lheli":"f476f66505","aircraft/mheli":"7f69cf3ab8","aircraft/regional":"d37577a862","aircraft/seaplane":"06717b4d6d","aircraft/transport":"7ade2fb01f","airfield/hangar":"1b79a4ef3d","airfield/terminal":"7ed19bf69d","airfield/tower":"f0ea639ccd","audir8lmsevo29":"964de4e4cc","boats/barge":"bf4f567c9e","boats/cabin":"c7ca04dd5b","boats/cargo":"061c560e26","boats/cruise":"7bb2165896","boats/dinghy":"20a7c686d0","boats/ferry":"6c9b8d396c","boats/fishingtrawler":"296038d157","boats/megayacht":"2ce2bae527","boats/naval":"5a7bef3335","boats/sailboat":"30483633bb","boats/speedboat":"48a9ad82ae","boats/trawler":"f5dfed739d","boats/tug":"0f8890914e","boats/yacht":"69afba4553","buildings/ballpark":"6861e87d67","buildings/beachcoffeeshop":"b3c39fbb05","buildings/churchgreen":"d4757ca5fc","buildings/coasterpark":"41531eacf4","buildings/colonialhome":"ef1cb98426","buildings/fairycottage":"8bc9d20b73","buildings/fourseasons":"a899668e2f","buildings/mayfairmansion":"33294ea0aa","buildings/nantucketporch":"99fc13ba1c","buildings/stadium":"1455bca49c","buildings/villaserena":"73e06dd3ec","cars/skins/amgdrift":"be651cc115","cars/skins/gtrgarage":"e358e6ab34","cars/skins/r8evo176":"f6e2ec2c95","cars/skins/r8evo33":"7780b910e8","cars/skins/r8evo38":"4aadd0edef","cars/skins/r8evo48":"613778fb9e","cars/skins/r8evo7":"f50617ce3b","cars/skins/r8evo72":"188da9ff23","cars/skins/r8evo91":"ea9474661f","cars/tiles/488-gte":"d130c83132","cars/tiles/911-gt3-24h":"dc292e1d08","cars/tiles/911-gulf":"53f37837f5","cars/tiles/992-manthey":"d4baa2d56f","cars/tiles/amg-drift-spec":"738b542ccb","cars/tiles/amg-gt3":"dfb0daa4c9","cars/tiles/amg-gt3-nasa":"9300137205","cars/tiles/astra-v8-dtm":"8881c45f3d","cars/tiles/c-coupe-dtm":"55f964c926","cars/tiles/grello-911":"d5840112f9","cars/tiles/gt-r-eva":"8a64722de9","cars/tiles/gt-r-garage":"d9af0fd189","cars/tiles/gt-r-kcmg-18":"10a6abd5fe","cars/tiles/gt-r-toon":"411d29cfed","cars/tiles/gtr-r35":"fa88b04cdd","cars/tiles/r8-176-red-bull":"4b8eadc643","cars/tiles/r8-29-audi-sport":"d9b5c14b79","cars/tiles/r8-33-red-bull":"8a73330a3c","cars/tiles/r8-38-evisu-dragon":"8516e0e1c5","cars/tiles/r8-48-aape":"89581b894d","cars/tiles/r8-7-absolute":"a811df3441","cars/tiles/r8-72-hello-kitty":"0a365afa00","cars/tiles/r8-91-castrol":"44fc71ecdb","cars/tiles/r8-aape":"6d5c7711e5","cars/tiles/r8-absolute":"6e65add78a","cars/tiles/r8-castrol":"078e43163f","cars/tiles/r8-golden-dragon":"e8595423cd","cars/tiles/r8-hello-kitty":"e6bfb99878","cars/tiles/r8-red-bull":"f5d5f592aa","cars/tiles/r8-red-bull-176":"b626776060","cars/tiles/vista-54":"6a93a66c9e","driftcargt3":"fbd48f729a","driftcoupe_4":"907c7866ee","environment/canyon-railway":"245eea9339","environment/canyon-trains":"9f3e50890f","environment/neighborhood":"baac1f5dbd","environment/neighborhood-life":"5ba6d41445","environment/ocean-bluff":"c548d46525","ferrarivista54":"1359f64d4d","grello911gt3r":"a798252143","gt3drift00":"4ba118118a","gtracer89":"af452f7531","gtrcloudnine":"7a3561aa5a","gtrvioletchrome":"c942819dd6","harbour/boathouse":"75d9a61bf6","harbour/clubhouse":"93b3191dda","harbour/fueldock":"cb883d5cb3","harbour/gate":"1e67127eb6","harbour/gym":"38c3973e43","harbour/harbourmaster":"28483c8756","harbour/lighthouse":"7989d113f0","mercedesamggt3nasa":"e63b818164","mercedesccoupedtm2018":"e99b57971f","meridian911gt3r":"03ab87c662","mine/annealingmill":"2c9e1a2218","mine/bevplant":"94d60f7f0d","mine/cementplant":"7d0717a717","mine/coalmine":"6e0b87d9aa","mine/coalpower":"2cec4cd577","mine/dmsplant":"8ab0aa2cb3","mine/driplant":"181d14dfaa","mine/eafminimill":"ab75af6f4d","mine/hydropower":"b92d83942a","mine/lateritemine":"e2f7e73c98","mine/lionsmelter":"839d6785e1","mine/longproducts":"80e54e88cf","mine/openpitmine":"de731680f9","mine/pelletizing":"d21b7fbca2","mine/portandrail":"2c03f15b0a","mine/railloadout":"d0eba1ab74","mine/rollingmill":"14bcca6eb6","mine/sinterplant":"81abbe5cc7","mine/solarpower":"efec00e0a7","mine/steelplant":"970424e009","mine/tailings":"b93c5437dc","mine/undergroundmine":"3c565b4426","mine/washplant":"f4f7ee648c","mine/windfarm":"25ed7320bd","nissangtrnismogt3":"305377cfbd","opelastrav8dtm2003":"54bea38db8","people/adult":"8866645854","people/kit/child":"97b26d0798","people/kit/man":"b87cecb509","people/kit/woman":"15884d1e5d","porsche992gt3r2024":"0f305a239b","r8lmsevo176":"7d2ea7c03c","r8lmsevo33":"38cd8efeab","r8lmsevo38":"174ea28da6","r8lmsevo48":"fb091ee69a","r8lmsevo7":"b3e7129d0f","r8lmsevo72":"91b0960667","r8lmsevo91":"4f0fa812c0"};
 function _d3carGlbPath(n){
 var v='';
 try{v=_D3GLBV[n]||'';}catch(_ev){v='';}
@@ -28374,7 +28374,7 @@ return o;
 function _d3claimThru(T,P,R){
 if(!T||!P||typeof _d3sitePadList!=='function')return;
 var L=_d3sitePadList()||[],i,j,add=0;
-for(i=0;i<L.length;i++){var p=L[i];if(!p||(p.rank||0)>=R)continue;var id=p.kind+':'+p.i;if(T.s[id])continue;
+for(i=0;i<L.length;i++){var p=L[i];if(!p||p.solo||(p.rank||0)>=R)continue;var id=p.kind+':'+p.i;if(T.s[id])continue;
 var ca=Math.cos(p.a),sa=Math.sin(p.a);
 for(j=0;j<P.length;j++){var dx=P[j].x-p.x,dz=P[j].z-p.z;if(dx*dx+dz*dz>p.r*p.r)continue;
 var lx=dx*ca+dz*sa,lz=-dx*sa+dz*ca;if(Math.abs(lx)<=p.hx&&Math.abs(lz)<=p.hz){T.s[id]=1;add=1;break;}}}
@@ -79744,10 +79744,12 @@ if(O.railAt&&isFinite(O.railAt.x)&&isFinite(O.railAt.z))o.railAt={x:+O.railAt.x,
 if(O.portAt&&isFinite(O.portAt.x)&&isFinite(O.portAt.z))o.portAt={x:+O.portAt.x,z:+O.portAt.z};
 if(O.refineryAt&&isFinite(O.refineryAt.x)&&isFinite(O.refineryAt.z))
 o.refineryAt={x:+O.refineryAt.x,z:+O.refineryAt.z};
-var _nm=function(v){return typeof v==='number'&&isFinite(v);},RS=O.refSite,PS=O.portSite;
+var _nm=function(v){return typeof v==='number'&&isFinite(v);},RS=O.refSite,PS=O.portSite,LS=O.railSite;
 if(RS&&RS.of!=null&&_nm(RS.side)&&RS.side>=0&&RS.side<4&&_nm(RS.fit)&&RS.fit>=0&&RS.fit<3)
 o.refSite={of:String(RS.of),side:RS.side|0,fit:RS.fit|0};
 if(PS&&_nm(PS.x)&&_nm(PS.y)&&_nm(PS.rot))o.portSite={x:PS.x,y:PS.y,rot:PS.rot};
+if(LS&&_nm(LS.x)&&_nm(LS.y)&&_nm(LS.rot)){o.railSite={x:LS.x,y:LS.y,rot:LS.rot};
+if(_nm(LS.lv))o.railSite.lv=LS.lv;}
 if(O.pile&&typeof O.pile==='object')for(i=0;i<_D3_PILES.length;i++){
 var src=O.pile[_D3_PILES[i]];
 if(src&&typeof src==='object')for(k in src)
@@ -80596,6 +80598,7 @@ longproducts:{n:'Integrated Works - Long Products',w:1015,d:395,fx:40,wl:null,t:
 openpitmine:{n:'Open Pit Mine',w:832,d:540,fx:143,wl:null,t:381731,dt:183156,hot:6},
 pelletizing:{n:'Pelletizing Plant',w:357,d:177,fx:46,wl:null,t:185004,dt:49288,hot:5},
 portandrail:{n:'Port and Rail',w:1202,d:527,fx:-80,fz:-140,wl:-5,gz:-205.6,gd:383.3,t:816932,dt:331453,hot:14},
+railloadout:{n:'Rail Loadout',w:132,d:110,fx:-386,fz:-323,wl:null,t:54280,dt:13968,hot:2},
 rollingmill:{n:'Rolling Mill',w:931,d:340,fx:60,wl:null,t:368722,dt:84396,hot:8},
 sinterplant:{n:'Sinter Plant',w:595,d:237,wl:null,t:377914,dt:53724,hot:6},
 solarpower:{n:'Solar Power Plant',w:676,d:518,fz:80,wl:null,t:170906,dt:89900,hot:8},
@@ -80610,7 +80613,7 @@ annealingmill:null, bevplant:null,
 cementplant:null, coalmine:null, coalpower:null, dmsplant:null, driplant:null,
 eafminimill:null, hydropower:null, lateritemine:null, lionsmelter:null, longproducts:null,
 openpitmine:{m:91,o:0.61},
-pelletizing:null, portandrail:null, rollingmill:null, sinterplant:null, solarpower:null,
+pelletizing:null, portandrail:null, railloadout:null, rollingmill:null, sinterplant:null, solarpower:null,
 steelplant:null, tailings:null, undergroundmine:null, washplant:null, windfarm:null
 };
 var _D3_MINE_GROUPS=[
@@ -80619,7 +80622,7 @@ var _D3_MINE_GROUPS=[
 ['Metal', ['lionsmelter','steelplant','longproducts','eafminimill','rollingmill',
 'annealingmill']],
 ['Making it', ['cementplant','bevplant']],
-['Moving it', ['portandrail']],
+['Moving it', ['portandrail','railloadout']],
 ['Power', ['hydropower','windfarm','solarpower','coalpower']],
 ['Waste', ['tailings']]
 ];
@@ -80773,6 +80776,7 @@ px:pp.x, pz:pp.z, ox:lf.x, oz:lf.z,
 hx:h.x,hz:h.z,r:Math.sqrt(h.x*h.x+h.z*h.z)};
 if(r.of!=null)rec.of=r.of;
 if(r.arc)rec.arc=r.arc;
+if(typeof r.lv==='number'&&isFinite(r.lv))rec.lv=r.lv;
 o.push(rec);
 }
 _D3._siteW=o;_D3._siteWSig=sig;if(_B9)_B9.siteW=o;return o;
@@ -80866,6 +80870,7 @@ var find=function(k){while(par[k]!==k){par[k]=par[par[k]];k=par[k];}return k;};
 for(i=0;i<n;i++)for(j=i+1;j<n;j++){
 var A=L[i],B=L[j];
 if(A.sea||B.sea)continue;
+if(A.solo||B.solo)continue;
 var ga=(A.gr!=null)?A.gr:A.skirt,gb=(B.gr!=null)?B.gr:B.skirt;
 var Ag=(A.gx!=null)?{x:A.x,z:A.z,a:A.a,hx:A.gx,hz:A.gz}:A,Bg=(B.gx!=null)?{x:B.x,z:B.z,a:B.a,hx:B.gx,hz:B.gz}:B;
 var Ar={x:A.x,z:A.z,a:A.a,hx:Ag.hx+ga,hz:Ag.hz+ga};
@@ -81192,12 +81197,13 @@ var h=(typeof _d3rawHillNoSite==='function')?_d3rawHillNoSite(wx,wz):0;
 if(isFinite(h)){sum+=h;n++;}
 }
 if(!n)continue;
-var sk=Math.max(_D3_SITE_SKIRT_MIN,Math.max(st.hx,st.hz)*_D3_SITE_SKIRT);
+var own=(typeof st.lv==='number'&&isFinite(st.lv)),sk=Math.max(_D3_SITE_SKIRT_MIN,Math.max(st.hx,st.hz)*_D3_SITE_SKIRT);
 var sh=_d3siteShoulder();
-o.push({i:st.i,x:st.px,z:st.pz,a:st.a,hx:st.hx+sh,hz:st.hz+sh,fx:st.hx,fz:st.hz,lv:sum/n,skirt:sk,
+o.push({i:st.i,x:st.px,z:st.pz,a:st.a,hx:st.hx+sh,hz:st.hz+sh,fx:st.hx,fz:st.hz,lv:own?st.lv:sum/n,skirt:sk,
 cx:(_D3&&_D3._noSiteCutC)?st.px:st.x, cz:(_D3&&_D3._noSiteCutC)?st.pz:st.z,
 cut:_d3siteCutOf(st.k,st.hx,st.hz,st.sc),
 r:Math.sqrt((st.hx+sh+sk)*(st.hx+sh+sk)+(st.hz+sh+sk)*(st.hz+sh+sk))});
+if(own)o[o.length-1].solo=1;
 }
 return o;
 }
@@ -82148,10 +82154,13 @@ var head=was?'The pit crosses':(lvl<2?(ahead?'The pit would reach':'The pit reac
 return head+' the drift track. The track keeps its own ground, so it runs through the pit on a bank; move the mine clear of the circuit to dig it out.';
 }
 var _D3_ARC_SITE_I=1100;
-var _D3_ARC_KEY={refinery:'lionsmelter',port:'portandrail'};
-var _D3_ARC_SLOT={refinery:0,port:1};
+var _D3_ARC_KEY={refinery:'lionsmelter',port:'portandrail',rail:'railloadout'};
+var _D3_ARC_SLOT={refinery:0,port:1,rail:2};
 var _D3_ARC_PORT_TRIES=500;
 var _D3_ARC_STEP=2;
+var _D3_ARC_RAIL_TRIES=40;
+var _D3_ARC_RAIL_GAP=0.3;
+var _D3_ARC_RAIL_LVTOL=0.05;
 function _d3arcOn(kind){
 if(typeof _D3!=='undefined'&&_D3&&_D3._noArcSite)return false;
 return typeof _D3_MINE_SITES!=='undefined'&&!!_D3_MINE_SITES[_D3_ARC_KEY[kind]];
@@ -82197,24 +82206,27 @@ else if(tg)for(i=0;i<C.length;i++){dd=Math.hypot(C[i].x-tg.x,C[i].z-tg.z);if(dd<
 var d=_d3arcDatum(k,c.x,c.z,n.a,sc);
 return {k:k,x:d.x/m.s+m.cx,y:d.z/m.s+m.cy,rot:n.a,s:sc,arc:'refinery',slot:_D3_ARC_SLOT.refinery};
 }
-function _d3arcPortRec(O){
-var S=O&&O.portSite;
-if(!O||!O.port||!S||!_d3arcOn('port')||!isFinite(S.x)||!isFinite(S.y))return null;
-return {k:_D3_ARC_KEY.port,x:+S.x,y:+S.y,rot:isFinite(S.rot)?+S.rot:0,s:_d3arcScale(),arc:'port',slot:_D3_ARC_SLOT.port};
+function _d3arcLaidRec(O,kind){
+var S=O&&O[kind+'Site'];
+if(!O||!O[kind]||!S||!_d3arcOn(kind)||!isFinite(S.x)||!isFinite(S.y))return null;
+var r={k:_D3_ARC_KEY[kind],x:+S.x,y:+S.y,rot:isFinite(S.rot)?+S.rot:0,s:_d3arcScale(),arc:kind,slot:_D3_ARC_SLOT[kind]};
+if(typeof S.lv==='number'&&isFinite(S.lv))r.lv=S.lv;
+return r;
 }
 function _d3arcSites(P){
 var O=null;try{O=(typeof _d3opsLoad==='function')?_d3opsLoad():null;}catch(_ol){O=null;}
-if(!O||(!O.refinery&&!O.port))return [];
+if(!O||(!O.refinery&&!O.port&&!O.rail))return [];
 var m=(typeof _d3map==='function')?_d3map():null,o=[];if(!m||!(m.s>0))return o;
 if(O.refinery){if(!P)P=(typeof _d3minePitSites==='function')?_d3minePitSites():[];
 var r=_d3arcRefRec(O,P,m);if(r)o.push(r);}
-var p=_d3arcPortRec(O);if(p)o.push(p);
+var p=_d3arcLaidRec(O,'port');if(p)o.push(p);
+var q=_d3arcLaidRec(O,'rail');if(q)o.push(q);
 return o;
 }
 function _d3arcSig(P){
 var R=_d3arcSites(P),s='',i;
 for(i=0;i<R.length;i++)s+='A'+R[i].arc+','+Math.round(R[i].x)+','+Math.round(R[i].y)+','+Math.round(R[i].rot*20)+','+
-R[i].s.toFixed(3)+','+((typeof driftMineSizeGet==='function')?driftMineSizeGet(R[i].k).toFixed(2):'1')+';';
+R[i].s.toFixed(3)+','+((typeof driftMineSizeGet==='function')?driftMineSizeGet(R[i].k).toFixed(2):'1')+((R[i].lv!=null)?','+R[i].lv.toFixed(3):'')+';';
 return s;
 }
 function _d3arcHas(kind){
@@ -82235,7 +82247,7 @@ return '';
 function _d3arcSayHere(kind){
 if(_D3._arcSaid)return;_D3._arcSaid=true;
 var e=_D3_MINE_SITES[_D3_ARC_KEY[kind]];
-try{if(typeof showToast==='function')showToast('🏭 '+((e&&e.n)||'This site')+' is your mine’s '+(kind==='port'?'port':'refinery')+
+try{if(typeof showToast==='function')showToast('🏭 '+((e&&e.n)||'This site')+' is your mine’s '+({port:'port',rail:'rail siding'}[kind]||'refinery')+
 ' — nothing is built on it.');}catch(_sh){}
 }
 function _d3arcCtx(){
@@ -82249,6 +82261,12 @@ var wet0=(typeof _d3inAnyWater==='function')?_d3inAnyWater:function(){return fal
 cx.wet=function(x,z){return Math.max(Math.abs(x),Math.abs(z))>cx.isle||wet0(x,z);};
 cx.sea=(typeof _d3inAnySalt==='function')?_d3inAnySalt:function(){return false;};
 cx.dump=(typeof _d3inPitDump==='function')?_d3inPitDump:function(){return false;};
+var rk=(typeof _d3claimRank==='function')?_d3claimRank('site')[0]:0,own=String(_D3_ARC_SITE_I+_D3_ARC_SLOT.rail),PL=[];
+try{PL=(typeof _d3sitePadList==='function')?(_d3sitePadList()||[]):[];}catch(_pl){PL=[];}
+cx.pads=PL.filter(function(p){return p&&!p.sea&&(p.rank||0)>=rk&&String(p.i)!==own;});
+cx.sh=(typeof _d3siteShoulder==='function')?_d3siteShoulder():0;
+cx.sk=function(hx,hz){return (typeof _d3siteGradeReach==='function')?_d3siteGradeReach(hx,hz)-cx.sh:0;};
+cx.cell=(typeof _d3hillCell==='function')?_d3hillCell():1.6;
 if(!m||!(m.s>0))return cx;
 var pits={},P=(typeof _d3minePitSites==='function')?_d3minePitSites():[];
 for(i=0;i<P.length;i++)pits[P[i].of]=1;
@@ -82275,7 +82293,14 @@ for(i=0;i<cx.rail.length;i++)if(_d3arcLineGap(r,cx.rail[i])<cx.railBand)bad+=25;
 if(cx.trk&&_d3rectPolyGap(r,cx.trk)<cx.trkBand)bad+=25;
 if(cx.lines.length&&typeof _d3bldLineHitOf==='function'&&_d3bldLineHitOf(r.x,r.z,r.a,r.hx,r.hz,cx.lines))bad+=25;
 for(i=0;i<cx.blds.length;i++)if(_d3obbHit(q,cx.blds[i]))bad+=5;
+if(me==='rail'&&cx.pads)for(i=0;i<cx.pads.length;i++)if(_d3arcGradeMeets(r,cx.pads[i],cx.sh||0,cx.sk?cx.sk(r.hx,r.hz):0,cx.cell||0))bad+=25;
 return bad;
+}
+function _d3arcGradeMeets(r,p,sh,sk,c){
+var g=(p.gr!=null)?p.gr:(p.skirt||0),bx=(p.gx!=null)?p.gx:p.hx,bz=(p.gx!=null)?p.gz:p.hz,a=p.a||0;
+if(_d3obbHit({x:p.x,z:p.z,a:a,hx:bx+g,hz:bz+g},{x:r.x,z:r.z,a:r.a,hx:r.hx+c,hz:r.hz+c}))return true;
+var fx=(p.fx!=null)?p.fx:Math.max(0,p.hx-sh),fz=(p.fz!=null)?p.fz:Math.max(0,p.hz-sh);
+return _d3obbHit({x:r.x,z:r.z,a:r.a,hx:r.hx+sh+sk,hz:r.hz+sh+sk},{x:p.x,z:p.z,a:a,hx:fx+c,hz:fz+c});
 }
 function _d3arcDryBad(r,cx){
 var bad=0,N=3,ca=Math.cos(r.a),sa=Math.sin(r.a),j,k;
@@ -82349,20 +82374,65 @@ bad+=_d3arcBad({x:Q.px,z:Q.pz,a:Q.a,hx:g.h.x,hz:g.h.z},'port',cx);
 if(!best||bad<best.bad){best={x:Q.x/m.s+m.cx,y:Q.z/m.s+m.cy,rot:Q.a,bad:bad};if(!bad)break;}}
 return best;
 }
+function _d3arcAlongCands(L,at,off,step,n,hl){
+var o=[],N=(L&&L.length)|0,cum=[0],i,j,best=1e18,s0=0;if(N<2||!at||!(step>0))return o;
+for(i=1;i<N;i++){var A=L[i-1],B=L[i],vx=B.x-A.x,vz=B.z-A.z,l=Math.hypot(vx,vz);cum.push(cum[i-1]+l);
+var t=l>0?((at.x-A.x)*vx+(at.z-A.z)*vz)/(l*l):0;t=t<0?0:(t>1?1:t);
+var dd=Math.hypot(A.x+vx*t-at.x,A.z+vz*t-at.z);if(dd<best){best=dd;s0=cum[i-1]+l*t;}}
+var tot=cum[N-1];if(!(tot>0))return o;
+var pt=function(s){s=s<0?0:(s>tot?tot:s);var lo=0,hi=N-1;while(hi-lo>1){var md=(lo+hi)>>1;if(cum[md]<=s)lo=md;else hi=md;}
+var P=L[lo],Q=L[hi],f=(s-cum[lo])/((cum[hi]-cum[lo])||1e-9),py=(P.gy!=null)?+P.gy:(+P.y||0),qy=(Q.gy!=null)?+Q.gy:(+Q.y||0);
+return {x:P.x+(Q.x-P.x)*f,z:P.z+(Q.z-P.z)*f,y:py+(qy-py)*f};};
+for(j=0;j<=n;j++)for(var dir=1;dir>=-1;dir-=2){if(!j&&dir<0)continue;
+var s=s0+dir*j*step;if(s<0||s>tot)continue;
+var p=pt(s),p0=pt(s-(hl||step)),p1=pt(s+(hl||step)),tx=p1.x-p0.x,tz=p1.z-p0.z,tl=Math.hypot(tx,tz);if(!(tl>0))continue;
+tx/=tl;tz/=tl;
+for(var side=1;side>=-1;side-=2)o.push({x:p.x-side*tz*off,z:p.z+side*tx*off,a:Math.atan2(side*tz,side*tx),side:side,dir:dir,j:j,d:best,lv:(p0.y+p.y+p1.y)/3});}
+return o;
+}
+function _d3arcPickRail(O,cx){
+var m=cx&&cx.m,at=O&&O.railAt,R=(cx&&cx.rail)||[];
+if(!O||!at||!m||!(m.s>0)||!R.length||!_d3arcOn('rail'))return null;
+var k=_D3_ARC_KEY.rail,sc=_d3arcScale(),h=_d3mineSiteHalf(k,1,sc);if(!h)return null;
+var off=cx.railBand+h.z+_D3_ARC_RAIL_GAP,C=null,i;
+for(i=0;i<R.length;i++){var c=_d3arcAlongCands(R[i],at,off,h.x*0.5,_D3_ARC_RAIL_TRIES,h.x);if(c.length&&(!C||c[0].d<C[0].d))C=c;}
+if(!C)return null;
+var L=(typeof _d3pitList==='function')?_d3pitList():[],mn=null,md=1e18,pref=1;
+for(i=0;i<L.length;i++){var dd=Math.hypot(L[i].x-at.x,L[i].z-at.z);if(dd<md){md=dd;mn=L[i];}}
+if(mn){var a0=C.filter(function(c){return !c.j;});
+if(a0.length===2)pref=(Math.hypot(a0[0].x-mn.x,a0[0].z-mn.z)<=Math.hypot(a0[1].x-mn.x,a0[1].z-mn.z))?a0[0].side:a0[1].side;}
+C.sort(function(a,b){return (a.j-b.j)||((a.side===pref?0:1)-(b.side===pref?0:1))||(b.dir-a.dir);});
+var best=null;
+for(i=0;i<C.length;i++){var r={x:C[i].x,z:C[i].z,a:C[i].a,hx:h.x,hz:h.z},bad=_d3arcDryBad(r,cx);
+if(best&&bad>=best.bad)continue;
+bad+=_d3arcBad(r,'rail',cx);
+if(!best||bad<best.bad){var d=_d3arcDatum(k,r.x,r.z,r.a,sc);best={x:d.x/m.s+m.cx,y:d.z/m.s+m.cy,rot:r.a,lv:C[i].lv,bad:bad};if(!bad)break;}}
+return best;
+}
+function _d3arcRailDrift(w,cx){
+var c=null,i,C;
+for(i=0;i<cx.rail.length;i++){C=_d3arcAlongCands(cx.rail[i],{x:w.px,z:w.pz},0,1,0,w.hx);if(C.length&&(!c||C[0].d<c.d))c=C[0];}
+if(!c)return 0;
+return (typeof w.lv==='number'&&Math.abs(c.lv-w.lv)<=_D3_ARC_RAIL_LVTOL)?0:1;
+}
+function _d3arcSameRail(S,p){
+return !!(S&&p)&&Math.abs(S.x-p.x)<1e-6&&Math.abs(S.y-p.y)<1e-6&&Math.abs(S.rot-p.rot)<1e-9&&
+typeof S.lv==='number'&&typeof p.lv==='number'&&Math.abs(S.lv-p.lv)<=_D3_ARC_RAIL_LVTOL;
+}
 function _d3arcBadNow(kind,O,cx){
 var W=_d3siteWorld(),i;
 for(i=0;i<W.length;i++)if(W[i].arc===kind){var w=W[i],r={x:w.px,z:w.pz,a:w.a,hx:w.hx,hz:w.hz};
 if(kind==='port'){var g=_d3arcQuayGeo(w.k,w.sc),b=g?_d3arcQuayBad({x:w.x,z:w.z,a:w.a},g,cx):null;
 return (b==null)?1e6:b+_d3arcBad(r,'port',cx);}
-return _d3arcDryBad(r,cx)+_d3arcBad(r,kind,cx);}
+return _d3arcDryBad(r,cx)+_d3arcBad(r,kind,cx)+((kind==='rail')?_d3arcRailDrift(w,cx):0);}
 return 1e6;
 }
 function _d3arcSettle(){
-if(!_d3arcOn('refinery')&&!_d3arcOn('port'))return false;
+if(!_d3arcOn('refinery')&&!_d3arcOn('port')&&!_d3arcOn('rail'))return false;
 if(_D3._building||(typeof _d3buildBusy==='function'&&_d3buildBusy()))return false;
 var bc=_D3.buildCount|0;if(!(bc>0)||_D3._arcSettled===bc)return false;
 _D3._arcSettled=bc;
-var O=_d3opsLoad();if(!O.refinery&&!O.port)return false;
+var O=_d3opsLoad();if(!O.refinery&&!O.port&&!O.rail)return false;
 var cx=_d3arcCtx(),moved=[],pk,now;
 if(O.refinery&&_d3arcOn('refinery')){now=O.refSite?_d3arcBadNow('refinery',O,cx):1e6;
 if(now>0){pk=_d3arcPickRef(O,cx);
@@ -82371,6 +82441,9 @@ O.refSite={of:pk.of,side:pk.side,fit:pk.fit};moved.push('refinery');}}}
 if(O.port&&_d3arcOn('port')){now=O.portSite?_d3arcBadNow('port',O,cx):1e6;
 if(now>0){pk=_d3arcPickPort(O,cx);
 if(pk&&pk.bad<now){O.portSite={x:pk.x,y:pk.y,rot:pk.rot};moved.push('port');}}}
+if(O.rail&&O.railAt&&_d3arcOn('rail')){now=O.railSite?_d3arcBadNow('rail',O,cx):1e6;
+if(now>0){pk=_d3arcPickRail(O,cx);
+if(pk&&pk.bad<now&&!_d3arcSameRail(O.railSite,pk)){O.railSite={x:pk.x,y:pk.y,rot:pk.rot,lv:pk.lv};moved.push('rail');}}}
 _D3._arcSettle={bc:bc,moved:moved};
 if(!moved.length)return false;
 _d3opsSave();
@@ -84469,7 +84542,9 @@ if(!s.railhead||s.railhead.tooFar)return {ok:false,why:'far',d:s.railhead&&s.rai
 var cost=_d3railheadCost();
 if(!(P.cash>=cost))return {ok:false,why:'cash',cost:cost,short:cost-Math.max(0,P.cash)};
 P.cash-=cost;_d3rpgSave();
-O.rail=1;O.railAt={x:s.railhead.x,z:s.railhead.z};_d3opsSave();
+O.rail=1;O.railAt={x:s.railhead.x,z:s.railhead.z};
+try{if(typeof _d3arcPickRail==='function'){var ls=_d3arcPickRail(O,_d3arcCtx());if(ls)O.railSite={x:ls.x,y:ls.y,rot:ls.rot,lv:ls.lv};}}catch(_la){}
+_d3opsSave();
 return {ok:true,cost:cost,at:O.railAt};
 }
 var _D3_REFINERY_FILLS=9;
@@ -84525,7 +84600,7 @@ var steel=_mat(0x8a929b,{r:0.55,m:0.5}),rust=_mat(0x8a5a34,{r:0.9}),
 conc=_mat(0xb4b2a8,{r:0.95,flat:true}),dark=_mat(0x3a3f45,{r:0.9,flat:true}),
 ore=_mat(0x6b6152,{r:0.96,flat:true});
 var gy=function(x,z){return (typeof _d3drawnH==='function')?_d3drawnH(x,z):0;};
-if(O.rail&&O.railAt){
+if(O.rail&&O.railAt&&!(typeof _d3arcHas==='function'&&_d3arcHas('rail'))){
 var rx=O.railAt.x,rz=O.railAt.z,ry=gy(rx,rz),R=new T.Group();R.position.set(rx,ry,rz);g.add(R);
 var bin=new T.Mesh(new T.CylinderGeometry(2.6,1.2,3.4,16),steel);
 bin.position.y=5.2;R.add(bin);
@@ -84841,6 +84916,7 @@ hydropower: {mw:-360, src:[['switchyard','Station capacity',360]]},
 windfarm: {mw:-81, src:[['layout','Installed capacity',192],['layout','Capacity factor',42]]},
 solarpower: {mw:-30, src:[['battery','Continuous power',30]]},
 portandrail: {mw:10,port:4500, src:[['shiploader','Nominal loading rate',4500]]},
+railloadout: null,
 tailings: null
 };
 function _d3wRank(k){
