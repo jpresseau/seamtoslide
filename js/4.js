@@ -77242,7 +77242,7 @@ if(closed){s.ripe=0;if(s.crop)s.crop.visible=true;
 _d3rpgBitsSet(s,0,true);
 if(s.marker)s.marker.material.opacity=0;
 continue;}
-var f=_d3rpgGrow(s.kind,since);if(f>=1&&_d3rpgTapCollects(s.kind)&&typeof _d3handWork==='function'&&_d3handWork(s))f=0;s.ripe=f;
+var f=_d3rpgGrow(s.kind,since),_sm=0;if(f>=1&&_d3rpgTapCollects(s.kind)){if(typeof _d3smeltWork==='function')_sm=_d3smeltWork(s,since);if(_sm===2||(!_sm&&typeof _d3handWork==='function'&&_d3handWork(s)))f=0;}s.ripe=f;
 if(s.crop)s.crop.visible=f>0.04;
 _d3rpgBitsSet(s,f,false);
 if(s.heap&&s.lv>0){var hs=1+(s.lv-1)*0.22;s.heap.scale.set(hs,hs,hs);}
@@ -79492,7 +79492,8 @@ h+='<div style="display:flex;gap:6px;font-size:10.5px;margin:-2px 0 6px">'+
 if(gr<0.05)h+='<div style="color:#e0a23a;font-size:10.5px;margin:-3px 0 6px">'+
 'There is no '+((g&&g.lbl)||r.kind).toLowerCase()+' under this. Drill first, then site it.</div>';
 if(!bulk&&!(typeof _d3oreNeedsRefinery==='function'&&_d3oreNeedsRefinery(r.kind)))h+='<div data-howpaid style="color:#94a6c4;font-size:10.5px;margin:-3px 0 6px">'+
-'Collected by hand: tap the mine on the map when it is full (or hire a hand in the Journal), then sell it from the Journal. The Operation tab\u2019s chain never carries it.</div>';
+(((typeof _d3smeltHowPaid==='function')&&_d3smeltHowPaid(r.kind))||
+'Collected by hand: tap the mine on the map when it is full (or hire a hand in the Journal), then sell it from the Journal. The Operation tab\u2019s chain never carries it.')+'</div>';
 }catch(_gr){}
 if(cost>0){
 h+='<button data-mine="'+r.id+'" '+(can?'':'disabled ')+
@@ -79697,19 +79698,20 @@ var m=prodTotal,i;
 for(i=0;i<_D3_MINE_LEGS.length;i++){var c=_d3legCap(ops,_D3_MINE_LEGS[i].k);if(c<m)m=c;}
 return Math.max(0,m);
 }
-function _d3opsIsland(L){
-var o={bulk:0,sunk:0,rare:0,precious:[]},i;
+function _d3opsIsland(L,ore,ref){
+var o={bulk:0,sunk:0,rare:0,smelt:0,precious:[]},i;
 for(i=0;i<(L||[]).length;i++){var r=L[i];if(!r)continue;
 if(_d3oreIsBulk(r.kind)){o.bulk++;if(r.lvl>=1)o.sunk++;}
 else if(typeof _d3oreNeedsRefinery==='function'&&_d3oreNeedsRefinery(r.kind))o.rare++;
+else if(ore&&r.kind===ore)o.smelt++;
 else if(_d3mineIsOre(r.kind)&&o.precious.indexOf(r.kind)<0)o.precious.push(r.kind);}
-o.feeds=o.bulk+o.rare>0;
+o.feeds=o.bulk+o.rare+(ref?o.smelt:0)>0;
 return o;
 }
-function _d3gearRefundable(ops,fed){
+function _d3gearRefundable(ops,fed,used){
 var o={cash:0,keys:[]},k;
-if(fed||!ops||ops.moved>0||(ops.earned||0)>0)return o;
-for(k in (ops.gear||{}))if(ops.gear[k]&&_D3_GEAR_BY[k]){o.keys.push(k);o.cash+=_d3gearPrice(k);}
+if(!ops||ops.moved>0||(fed?typeof used!=='function':(ops.earned||0)>0))return o;
+for(k in (ops.gear||{}))if(ops.gear[k]&&_D3_GEAR_BY[k]&&(!fed||!used(_D3_GEAR_BY[k].leg))){o.keys.push(k);o.cash+=_d3gearPrice(k);}
 return o;
 }
 function _d3opsFeederNames(){
@@ -79762,6 +79764,7 @@ if(_D3_RPG_BY[k]&&isFinite(src[k])&&src[k]>0)o.pile[_D3_PILES[i]][k]=Math.min(_D
 if(isFinite(O.t)&&O.t>0)o.t=+O.t;
 if(isFinite(O.earned)&&O.earned>0)o.earned=+O.earned;
 if(isFinite(O.moved)&&O.moved>0)o.moved=+O.moved;
+if(typeof O.smelted==='number'&&isFinite(O.smelted)&&O.smelted>0)o.smelted=O.smelted;
 o.rail=O.rail?1:0;o.port=O.port?1:0;o.refinery=O.refinery?1:0;
 }
 return o;
@@ -79857,8 +79860,12 @@ return {n:n,cash:cash};
 }
 function _d3rpgRefund(P,cash){if(!P||!(isFinite(cash)&&cash>0))return P;P.cash=(P.cash||0)+cash;if(P.cash>(P.best||0))P.best=P.cash;return P;}
 function _d3opsFed(O,P){
-var IS=_d3opsIsland((typeof _d3mineOnMap==='function')?_d3mineOnMap():[]),inv=(P&&P.inv)||{};
+var sm=(typeof _D3_SMELT_ORE!=='undefined'&&!_D3._noSmelt)?_D3_SMELT_ORE:null;
+var IS=_d3opsIsland((typeof _d3mineOnMap==='function')?_d3mineOnMap():[],sm,!!(O&&O.refinery)),inv=(P&&P.inv)||{};
 return {IS:IS,fed:IS.feeds||_d3pileTotal(O.pile.rom)+_d3pileTotal(O.pile.stock)+_d3pileTotal(O.pile.port)>0.5||(inv[_D3_RARE_ORE]||0)>0};
+}
+function _d3opsRefundDue(O,FD){
+var IS=FD.IS;return _d3gearRefundable(O,FD.fed,function(leg){return IS.bulk>0||(typeof _d3legFromStock==='function'&&_d3legFromStock(leg));});
 }
 function _d3opsFmt(n){
 n=Math.round(n||0);
@@ -79873,11 +79880,14 @@ return '<span style="display:inline-block;vertical-align:middle;width:52px;heigh
 'width:'+w+'%;background:'+col+'"></span></span>';
 }
 function _d3opsPanelHTML(){
-var O=_d3opsLoad(),P=_d3rpgLoad(),prod=_d3mineProd(),pt=_d3prodTotal(prod);
-var bn=_d3mineBottleneck(O,pt),rate=_d3chainRate(O,pt),h='',i;
+var O=_d3opsLoad(),P=_d3rpgLoad(),prod=_d3mineProd(),pt=_d3prodTotal(prod),h='',i;
 var FD=_d3opsFed(O,P),IS=FD.IS,fed=FD.fed;
+var SM=(typeof _d3smeltState==='function')?_d3smeltState(O):null,rf0=_d3refineStatus((P&&P.inv)||{},O);
+var side=((SM&&SM.rate)||0)+((rf0.have&&!rf0.full&&rf0.waiting>0)?rf0.rate:0);
+var FL=(typeof _d3opsFlow==='function')?_d3opsFlow(O,pt,side,IS.bulk>0):{rate:_d3chainRate(O,pt),bn:_d3mineBottleneck(O,pt)};
+var bn=FL.bn,rate=FL.rate;
 if(!fed){
-var RF=_d3gearRefundable(O,fed);
+var RF=_d3opsRefundDue(O,FD);
 var fn=_d3opsFeederNames(),pn=IS.precious.map(function(k){var g=_D3_RPG_BY[k];return (g&&g.lbl)||k;});
 h+='<div style="margin:0 0 8px;padding:8px 9px;border-radius:9px;background:#1d2a22;border:1px solid #2f5a3e;line-height:1.45">'+
 '<b style="color:#9fd3a8">Nothing on this island feeds the chain.</b>'+
@@ -79886,6 +79896,8 @@ fn.join(', ').replace(/, ([^,]*)$/,' or $1')+' to use it.</div>'+
 (pn.length?'<div style="color:#cfe0ff;font-size:11px;margin-top:4px">'+pn.join(', ').replace(/, ([^,]*)$/,' and $1')+
 ' never go'+(pn.length===1?'es':'')+' through it: tap the mine on the map when it is full to bring it in (or hire a hand in '+
 'the Journal), and sell it from the Journal.</div>':'')+
+(IS.smelt>0?'<div style="color:#cfe0ff;font-size:11px;margin-top:4px">Platinum goes through it once the island has a refinery (Port tab) - '+
+'until then tap the mine when it is full (or hire a hand in the Journal), and sell it from the Journal.</div>':'')+
 (RF.cash>0?'<button data-ops="refund" style="width:100%;margin-top:7px;background:#2a6f4a;border:0;border-radius:8px;color:#eaf7ee;'+
 'font:700 12px system-ui;padding:7px;cursor:pointer">\u21a9 Refund the gear \u00b7 $'+_d3opsFmt(RF.cash)+'</button>'+
 '<div style="color:#94a6c4;font-size:10.5px;margin-top:3px">It has carried nothing here - every dollar back, and it comes off the chain.</div>':'')+
@@ -79893,7 +79905,8 @@ fn.join(', ').replace(/, ([^,]*)$/,' or $1')+' to use it.</div>'+
 }
 var caps=[],mx=Math.max(pt,0.001);
 for(i=0;i<_D3_MINE_LEGS.length;i++){var c=_d3legCap(O,_D3_MINE_LEGS[i].k);caps.push(c);if(c>mx)mx=c;}
-h+='<div style="color:#94a6c4;font-size:11px;margin:0 0 6px">'+((O.moved>0)?('This island: '+_d3opsFmt(O.moved)+' t dug \u00b7 $'+_d3opsFmt(O.earned||0)+' earned'):'This island: nothing dug yet')+'</div>';
+var tot=[];if(O.moved>0)tot.push(_d3opsFmt(O.moved)+' t dug');if(O.smelted>0)tot.push(_d3opsFmt(O.smelted)+' platinum smelted');
+h+='<div style="color:#94a6c4;font-size:11px;margin:0 0 6px">'+(tot.length?('This island: '+tot.join(' \u00b7 ')+' \u00b7 $'+_d3opsFmt(O.earned||0)+' earned'):'This island: nothing dug yet')+'</div>';
 h+='<div style="color:#8fa4c8;font-size:10.5px;letter-spacing:.06em;margin:2px 0 6px">THE CHAIN</div>';
 h+='<div style="display:flex;align-items:center;gap:7px;padding:3px 0">'+
 '<span style="width:16px">⛰️</span><span style="flex:1">The pits</span>'+
@@ -79903,7 +79916,8 @@ _d3opsBar(pt,mx,'#c9a24a')+
 for(i=0;i<_D3_MINE_LEGS.length;i++){
 var L=_D3_MINE_LEGS[i],cap=caps[i],best=_d3gearBest(O.gear,L.k),isBn=(bn&&bn.k===L.k);
 var why='';
-if(!(cap>0)){
+if(!IS.bulk&&!_d3legFromStock(L.k))why='no bulk ore here';
+else if(!(cap>0)){
 why=best?(L.k==='rail'?'no railhead yet':'no port yet'):'nothing bought';
 }
 h+='<div style="display:flex;align-items:center;gap:7px;padding:3px 0'+
@@ -79938,6 +79952,7 @@ _d3opsFmt(rf.waiting)+' t of '+oNm+' concentrate'+
 '</div>';
 }
 }
+if(SM)h+=_d3smeltRowHTML(SM,mx);
 }
 }
 h+='<div style="margin:7px 0 3px;padding:6px 8px;border-radius:8px;background:#1a2333;line-height:1.45">'+
@@ -79947,6 +79962,9 @@ h+='<div style="margin:7px 0 3px;padding:6px 8px;border-radius:8px;background:#1
 '<div style="color:#94a6c4;font-size:11px;margin-top:2px">'+
 (!fed?'The chain starts at the pits, and nothing here digs bulk ore.'
 :(IS.bulk&&!IS.sunk&&!(pt>0))?'Sink the shaft on the Pits tab - a mine digs nothing until then.'
+:(!IS.bulk&&SM&&SM.n&&SM.missing.length&&!(side>0))?('The refinery takes no platinum until the island has '+_d3smeltWords(SM.missing)+'.')
+:(!IS.bulk&&SM&&SM.n&&!SM.sunk&&!(side>0))?'Sink the shaft on the Pits tab - a mine digs nothing until then.'
+:(!IS.bulk&&!(side>0)&&bn&&bn.ore)?'Nothing is waiting to go - tap the mine when it is full, and the refinery takes it from there.'
 :bn?(bn.ore?'The pits cannot keep the plant busy — cut another bench.'
 :(bn.none?('The chain stops at '+bn.lbl.toLowerCase()+'.')
 :(bn.lbl+' is the bottleneck — everything above it is waiting.')))
@@ -79968,6 +79986,10 @@ h+='<button data-ops="sellroad" style="width:100%;margin-top:6px;background:#3d5
 'worth '+Math.round(_D3_ROUTE_SHIP*100)+'%.</div>';
 }
 h+='<div style="color:#8fa4c8;font-size:10.5px;letter-spacing:.06em;margin:11px 0 5px">PLANT</div>';
+var RF2=fed?_d3opsRefundDue(O,FD):null;
+if(RF2&&RF2.cash>0)h+='<button data-ops="refund" style="width:100%;margin:0 0 3px;background:#2a6f4a;border:0;border-radius:8px;color:#eaf7ee;'+
+'font:700 12px system-ui;padding:7px;cursor:pointer">\u21a9 Refund the digging and hauling gear \u00b7 $'+_d3opsFmt(RF2.cash)+'</button>'+
+'<div style="color:#94a6c4;font-size:10.5px;margin:0 0 5px">Nothing here digs bulk ore, so it has carried nothing - every dollar back.</div>';
 for(i=0;i<_D3_MINE_LEGS.length;i++){
 var lg=_D3_MINE_LEGS[i],bt=_d3gearBest(O.gear,lg.k),nx=_d3gearNext(O,lg.k);
 h+='<div style="border-top:1px solid #232b40;padding:6px 0">'+
@@ -79977,6 +79999,8 @@ h+='<div style="border-top:1px solid #232b40;padding:6px 0">'+
 (bt?bt.lbl:'nothing yet')+'</span></div>';
 if(nx&&!fed){
 h+='<div style="color:#7d8db0;font-size:10.5px;margin-top:3px">Nothing to carry yet - offered once a mine on this island feeds the chain.</div>';
+}else if(nx&&!IS.bulk&&!_d3legFromStock(lg.k)){
+h+='<div style="color:#7d8db0;font-size:10.5px;margin-top:3px">Nothing on this island for it - it '+lg.what+', and nothing here digs bulk ore.</div>';
 }else if(nx){
 var pr=_d3gearPrice(nx.k),can=(P.cash||0)>=pr;
 h+='<button data-ops="buy:'+nx.k+'" '+(can?'':'disabled ')+
@@ -79991,10 +80015,13 @@ h+='<div style="color:#7d8db0;font-size:10.5px;margin-top:3px">Nothing bigger to
 }
 h+='</div>';
 }
+var hand=Object.keys(_D3_MINE_ORES).filter(function(k){return !_d3oreIsBulk(k)&&!(typeof _d3oreNeedsRefinery==='function'&&_d3oreNeedsRefinery(k))&&(_D3._noSmelt||k!==_D3_SMELT_ORE);})
+.map(function(k,j){var g=_D3_RPG_BY[k],w=(g&&g.lbl)||k;return j?w.toLowerCase():w;});
 h+='<div style="border-top:1px solid #232b40;margin-top:8px;padding-top:7px;color:#7d8db0;'+
 'font-size:10.5px;line-height:1.45">The chain runs while the map is open, and catches up on '+
-'up to '+(_D3_OPS_OFFLINE/3600)+' hours away. Gold, platinum and diamond are not in it — '+
-'those you still collect by hand.</div>';
+'up to '+(_D3_OPS_OFFLINE/3600)+' hours away. '+
+(hand.length?(hand.length>1?hand.slice(0,-1).join(', ')+' and '+hand[hand.length-1]:hand[0])+(hand.length>1?' are':' is')+' not in it — those you still collect by hand.':'')+
+(_D3._noSmelt?'':' Platinum goes through it from the refinery.')+'</div>';
 return h;
 }
 function _d3opsAct(a){
@@ -80006,7 +80033,7 @@ try{if(typeof showToast==='function')showToast(r.n>0
 return;
 }
 if(a==='refund'){
-var O9=_d3opsLoad(),P9=_d3rpgLoad(),R9=_d3gearRefundable(O9,_d3opsFed(O9,P9).fed),j;
+var O9=_d3opsLoad(),P9=_d3rpgLoad(),R9=_d3opsRefundDue(O9,_d3opsFed(O9,P9)),j;
 if(!(R9.cash>0)){try{if(typeof showToast==='function')showToast('Nothing to refund here');}catch(_){}return;}
 _d3rpgRefund(P9,R9.cash);_d3rpgSave();
 for(j=0;j<R9.keys.length;j++)delete O9.gear[R9.keys[j]];
@@ -80029,6 +80056,112 @@ var g=_D3_GEAR_BY[k];
 try{if(typeof showToast==='function')showToast(g.i+' '+g.lbl+' — '+g.leg+' is now '+g.rate+'/min');}catch(_){}
 try{if(typeof _d3fleetRefresh==='function')_d3fleetRefresh();}catch(_){}
 }
+}
+var _D3_SMELT_ORE='platinum';
+var _D3_SMELT_WAIT=60;
+var _D3_SMELT_SAY_MS=4000;
+var _D3_SMELT_NEED={refinery:'a refinery',railhead:'a railhead',port:'a port',train:'an ore train',charter:'a charter',market:'a buyer abroad'};
+var _D3_SMELT_WHY={refinery:'no refinery yet',railhead:'no railhead yet',port:'no port yet',train:'no train yet',charter:'no ship yet',market:'sold on the island'};
+function _d3smeltMktOK(k){
+if(typeof _D3_MKT_BY==='undefined')return _D3_ROUTE_SHIP>1;
+var d=_D3_MKT_BY[k||'china'];return !!d&&(d.base-d.swing)>1;
+}
+function _d3smeltMissing(ops){
+var o=[];
+if(!ops||!ops.refinery)o.push('refinery');
+if(!ops||!ops.rail)o.push('railhead');
+if(!ops||!ops.port)o.push('port');
+if(!_d3gearBest(ops&&ops.gear,'rail'))o.push('train');
+if(!_d3gearBest(ops&&ops.gear,'ship'))o.push('charter');
+if(!_d3smeltMktOK(ops&&ops.dest))o.push('market');
+return o;
+}
+function _d3smeltWords(M){
+var w=(M||[]).map(function(k){return _D3_SMELT_NEED[k]||k;});
+return w.length>1?(w.slice(0,-1).join(', ')+' and '+w[w.length-1]):(w[0]||'');
+}
+function _d3smeltDue(since,T,wait){return T>0&&since-T>=wait;}
+function _d3smeltCredit(since,T,wait,elMs){
+if(!(since>T)||!(elMs>0))return 0;
+return Math.min(wait,since-T)*elMs/since;
+}
+function _d3legFromStock(k){
+var L=_D3_MINE_LEGS,i,s0=-1;
+for(i=0;i<L.length;i++){if(s0<0&&L[i].from==='stock')s0=i;if(L[i].k===k)return s0>=0;}
+return false;
+}
+function _d3smeltRate(L,yieldOf){
+var G=_D3_RPG_BY[_D3_SMELT_ORE],s=0,i;if(!G||!(G.t>0))return 0;
+for(i=0;i<(L||[]).length;i++){var r=L[i];if(!r||r.kind!==_D3_SMELT_ORE||!(r.lvl>=1))continue;s+=(+yieldOf(r)||0)/G.t*60;}
+return s;
+}
+function _d3opsFlow(ops,pt,side,bulk){
+pt=pt>0?pt:0;side=side>0?side:0;
+if(bulk&&!(side>0))return {rate:_d3chainRate(ops,pt),bn:_d3mineBottleneck(ops,pt)};
+var L=_D3_MINE_LEGS,i,up=null,dn=null;
+for(i=0;i<L.length;i++){
+var d=_d3legFromStock(L[i].k);if(!bulk&&!d)continue;
+var c=_d3legCap(ops,L[i].k),e={k:L[i].k,lbl:L[i].lbl,cap:c};
+if(!(c>0))return {rate:0,bn:{k:e.k,lbl:e.lbl,cap:0,none:true}};
+if(d){if(!dn||c<dn.cap)dn=e;}else if(!up||c<up.cap)up=e;
+}
+if(!dn)return {rate:0,bn:null};
+var sup=(bulk?Math.min(pt,up?up.cap:pt):0)+side;
+if(dn.cap<sup)return {rate:dn.cap,bn:dn};
+if(bulk&&up&&up.cap<pt)return {rate:sup,bn:up};
+return {rate:sup,bn:{k:'ore',lbl:'The pits',cap:sup,ore:true}};
+}
+function _d3smeltState(O,L){
+if(_D3._noSmelt)return null;
+var n=0,sunk=0,i;L=L||((typeof _d3mineOnMap==='function')?_d3mineOnMap():[]);
+for(i=0;i<L.length;i++)if(L[i]&&L[i].kind===_D3_SMELT_ORE){n++;if(L[i].lvl>=1)sunk++;}
+var M=_d3smeltMissing(O),rate=0;
+if(sunk&&!M.length)rate=_d3smeltRate(L,function(r){
+return _d3mineYield(r.kind,r.lvl,0.5,(typeof _d3ugLv==='function')?_d3ugLv(r.id):0,(typeof _d3mineGradeById==='function')?_d3mineGradeById(r.id):1);});
+return {n:n,sunk:sunk,missing:M,rate:rate};
+}
+function _d3smeltWork(s,since){
+if(!s||s.kind!==_D3_SMELT_ORE||_D3._noSmelt)return 0;
+var O=_d3opsLoad();if(_d3smeltMissing(O).length)return 0;
+var G=_D3_RPG_BY[s.kind];if(!G||!_d3smeltDue(since,G.t,_D3_SMELT_WAIT))return 1;
+var P=_d3rpgLoad(),n=_d3rpgSiteN(s,P,true),st;
+O.pile=O.pile||{};st=O.pile.stock=O.pile.stock||{};
+if(!(n>0)||_d3pileTotal(st)+n>_D3_PILE_CAP)return 0;
+st[s.kind]=(+st[s.kind]||0)+n;O.smelted=(O.smelted||0)+n;_d3opsSave();
+var Tm=_d3rpgTimes(),now=Date.now(),el=now-(Tm[s.id]||now);
+Tm[s.id]=now-Math.round(_d3smeltCredit(since,G.t,_D3_SMELT_WAIT,el));_d3rpgTSave();
+_D3._smeltAcc=(_D3._smeltAcc||0)+n;
+if(!_D3._smeltT)_D3._smeltT=setTimeout(_d3smeltFlush,_D3_SMELT_SAY_MS);
+return 2;
+}
+function _d3smeltFlush(){
+if(_D3._smeltT){clearTimeout(_D3._smeltT);_D3._smeltT=0;}
+var n=_D3._smeltAcc||0;_D3._smeltAcc=0;if(!(n>0))return '';
+var G=_D3_RPG_BY[_D3_SMELT_ORE],m='\u2697\ufe0f The refinery brought in '+n+' '+((G&&G.lbl)||_D3_SMELT_ORE).toLowerCase()+' \u2014 by train and ship to the market';
+try{if(typeof showToast==='function')showToast(m,3200);}catch(_t){}
+return m;
+}
+function _d3smeltHowPaid(kind){
+if(kind!==_D3_SMELT_ORE||_D3._noSmelt)return '';
+var M=_d3smeltMissing(_d3opsLoad());
+return M.length
+?'Collected by hand: tap the mine on the map when it is full (or hire a hand in the Journal), then sell it from the Journal. '+
+'It goes by train and ship instead, for more, once the island has '+_d3smeltWords(M)+'.'
+:'The refinery brings it in when it is full and sends it by train and ship (Operation tab). Tap it within a minute of filling to keep it yourself.';
+}
+function _d3smeltRowHTML(SM,mx){
+if(!SM||!SM.n)return '';
+var on=!SM.missing.length&&SM.rate>0,why=SM.missing.length?_D3_SMELT_WHY[SM.missing[0]]:'';
+return '<div data-smelt style="display:flex;align-items:center;gap:7px;padding:3px 0">'+
+'<span style="width:16px">\u2697\ufe0f</span>'+
+'<span style="flex:1">Smelting platinum'+(why?'<i style="font-style:normal;color:#7d8db0;font-size:10.5px"> \u00b7 '+why+'</i>':'')+'</span>'+
+_d3opsBar(on?SM.rate:0,mx,'#c05fa8')+
+'<span style="width:56px;text-align:right;color:'+(on?'#e8f2ff':'#6f7f9c')+'">'+(on?(SM.rate.toFixed(SM.rate<10?1:0)+'/min'):'\u2014')+'</span></div>'+
+'<div style="margin:0 0 3px 23px;color:#7d8db0;font-size:10.5px;line-height:1.4">'+
+(SM.missing.length
+?('Your platinum goes by train and ship once the island has '+_d3smeltWords(SM.missing)+'. Until then tap the mine'+(SM.n>1?'s':'')+' and sell it from the Journal.')
+:(SM.n+' platinum mine'+(SM.n>1?'s':'')+': the refinery brings each in when it is full. Tap one within a minute of filling to keep it.'))+
+'</div>';
 }
 var _D3_FLEET_TRUCKS=[2,4,6];
 var _D3_FLEET_SPEED=[0.9,1.15,1.4];
@@ -84821,7 +84954,8 @@ what:'A quay, a stockpile and a shiploader. Turns the ship leg on.'},
 {k:'refinery',lbl:'Refinery',i:'\u2697\ufe0f',have:!!O.refinery,cost:_d3refineryCost(),
 why:(!s.mines.length?'no mine on this map — a refinery goes beside one':null),
 what:'Separates '+((typeof _d3proOreName==='function')?_d3proOreName(_D3_RARE_ORE)
-:'rhodium').toLowerCase()+' concentrate. Without one it cannot be sold at all.'}
+:'rhodium').toLowerCase()+' concentrate. Without one it cannot be sold at all.'+
+(_D3._noSmelt?'':' And it smelts the island\u2019s platinum for the train and the ship.')}
 ];
 for(i=0;i<rows.length;i++){
 var r=rows[i],can=!r.have&&!r.why&&(P.cash||0)>=r.cost;
@@ -84889,7 +85023,7 @@ var i=a.indexOf(':'),what=a.slice(0,i),k=a.slice(i+1),O=_d3opsLoad(),P;
 if(what==='build'){
 var r=(k==='rail')?_d3buildRailhead():(k==='refinery')?_d3buildRefinery():_d3buildPort();
 try{if(typeof showToast==='function')showToast(r.ok
-?((k==='rail'?'🚂 Railhead built':k==='refinery'?'⚗️ Refinery built — the rare ore can be sold now'
+?((k==='rail'?'🚂 Railhead built':k==='refinery'?('⚗️ Refinery built — the rare ore can be sold now'+(_D3._noSmelt?'':', and platinum can go by train and ship'))
 :'⚓ Port built')+(k==='refinery'?'':' — the chain reaches further'))
 :(r.why==='cash'?('Short $'+_d3opsFmt(r.short)+' for that')
 :r.why==='nomine'?'Place a mine on this map first \u2014 a railhead serves a mine'
