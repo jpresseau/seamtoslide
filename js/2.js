@@ -864,7 +864,7 @@ XLSX.writeFile(wb,'rc_inventory.xlsx');
 showToast('Exported '+parts.length+' parts to rc_inventory.xlsx');
 };
 function currentBackupJSON(){
-var driftKeys={};try{var _LS=window['localStorage'];for(var _i=0;_i<_LS.length;_i++){var _k=_LS.key(_i);if(_k&&_k.indexOf('rcg')===0&&_k.indexOf('rcgarage')!==0&&!_rcgSecret(_k)&&!_rcgForeign(_k))driftKeys[_k]=_LS.getItem(_k);}}catch(e){}
+var driftKeys={};try{var _LS=window['localStorage'];for(var _i=0;_i<_LS.length;_i++){var _k=_LS.key(_i);if(_k&&_k.indexOf('rcg')===0&&_k.indexOf('rcgarage')!==0&&!_rcgSecret(_k)&&!_rcgForeign(_k)&&!_rcgDevicePref(_k))driftKeys[_k]=_LS.getItem(_k);}}catch(e){}
 const data={
 version:1,
 exported_at:new Date().toISOString(),
@@ -1166,9 +1166,11 @@ o[k]=_rcgSyncCheapHash(dump[k]);}
 return o;
 }
 function _rcgSyncMetaParse(str){
-var m=null;try{m=(typeof str==='string')?JSON.parse(str):str;}catch(_e){m=null;}
+var m=null,k;try{m=(typeof str==='string')?JSON.parse(str):str;}catch(_e){m=null;}
 if(!m||typeof m!=='object')m={};
-return {v:1,ts:(m.ts&&typeof m.ts==='object')?m.ts:{},tomb:(m.tomb&&typeof m.tomb==='object')?m.tomb:{}};
+m={v:1,ts:(m.ts&&typeof m.ts==='object')?m.ts:{},tomb:(m.tomb&&typeof m.tomb==='object')?m.tomb:{}};
+if(typeof _rcgDevicePref==='function'){for(k in m.ts)if(_rcgDevicePref(k))delete m.ts[k];for(k in m.tomb)if(_rcgDevicePref(k))delete m.tomb[k];}
+return m;
 }
 function _rcgSyncMetaMerge(a,b){
 var A=_rcgSyncMetaParse(a),B=_rcgSyncMetaParse(b),out={v:1,ts:{},tomb:{}},k;
@@ -1206,6 +1208,7 @@ for(k in remote){
 if(!Object.prototype.hasOwnProperty.call(remote,k))continue;
 if(k==='rcgSyncPass'||k==='rcgSyncTs'||k==='rcgSyncLastHash'||k==='rcgSyncMeta')continue;
 if(typeof _rcgForeign==='function'&&_rcgForeign(k))continue;
+if(typeof _rcgDevicePref==='function'&&_rcgDevicePref(k))continue;
 if(typeof remote[k]!=='string')continue;
 if(M.tomb[k]&&M.tomb[k]>(M.ts[k]||0))continue;
 out[k]=remote[k];
@@ -1217,6 +1220,13 @@ if(Object.prototype.hasOwnProperty.call(local,k)&&k!=='rcgSyncMeta')out[k]=local
 }
 }
 return out;
+}
+function _rcgSyncDropPrefs(copy){
+var n=0,k,m=copy&&copy.rcgSyncMeta,c;
+if(typeof _rcgDevicePref!=='function')return false;
+for(k in copy)if(Object.prototype.hasOwnProperty.call(copy,k)&&_rcgDevicePref(k)){delete copy[k];n++;}
+if(typeof m==='string'){c=JSON.stringify(_rcgSyncMetaParse(m));if(c!==m){copy.rcgSyncMeta=c;n++;}}
+return n>0;
 }
 function _rcgSyncDataEmpty(get){
 var K=['rcgarage_parts','rcgarage_builds','rcgarage_compositions',
@@ -1232,7 +1242,7 @@ return true;
 }
 function _rcgSyncSnapDiff(a,b){var out=[],k;a=a||{};b=b||{};
 for(k in b)if(Object.prototype.hasOwnProperty.call(b,k)&&a[k]!==b[k])out.push(k);
-for(k in a)if(Object.prototype.hasOwnProperty.call(a,k)&&!Object.prototype.hasOwnProperty.call(b,k))out.push(k);
+for(k in a)if(Object.prototype.hasOwnProperty.call(a,k)&&!Object.prototype.hasOwnProperty.call(b,k)&&!(typeof _rcgDevicePref==='function'&&_rcgDevicePref(k)))out.push(k);
 return out;}
 function _rcgSyncLocalDiff(){var prev=null;
 try{prev=JSON.parse(__LS.getItem('rcgSyncLocalSnap')||__LS.getItem('rcgSyncSnap')||'null');}catch(_p){prev=null;}
@@ -1329,11 +1339,12 @@ if(typeof _rcgDevicePref==='function'&&_rcgDevicePref(k))continue;
 try{__LS.setItem(k,data[k]);
 if(__LS.getItem(k)!==data[k]){_fail9.push(k);}else{_wrote9++;}
 }catch(e){_fail9.push(k);}}}
+var _dp9=_rcgSyncDropPrefs(data);
 try{var _pm0=data['rcgSyncMeta'];if(_pm0)__LS.setItem('rcgSyncMeta',_pm0);}catch(_pm1){}
 try{__LS.setItem('rcgSyncSnap',JSON.stringify(_rcgSyncSnapOf(_rcgSyncTrimDump())));}catch(_ps1){}
 _rcgSyncKeepLocalSnap();
 try{__LS.setItem('rcgSyncTs',String(remoteTs||Date.now()));}catch(e){}
-try{__LS.setItem('rcgSyncLastHash',await _rcgSyncHash(pulledJson9));}catch(e){}
+try{__LS.setItem('rcgSyncLastHash',await _rcgSyncHash(_dp9?_rcgSyncCanonicalJSON(data):pulledJson9));}catch(e){}
 if(_fail9.length){
 try{console.warn('[RC Garage] pull could not write '+_fail9.length+' keys',_fail9);}catch(_l9){}
 try{__LS.setItem('rcgSyncLastHash','');}catch(_lh9){}
@@ -1541,6 +1552,7 @@ for(k in prev){
 if(!H.call(prev,k)||H.call(cur,k))continue;
 if(k==='rcgSyncPass'||k==='rcgSyncTs'||k==='rcgSyncLastHash'||k==='rcgSyncMeta')continue;
 if(typeof _rcgForeign==='function'&&_rcgForeign(k))continue;
+if(typeof _rcgDevicePref==='function'&&_rcgDevicePref(k))continue;
 if(!(M.tomb[k]&&M.tomb[k]>(M.ts[k]||0)))return false;
 }
 return true;
@@ -1809,7 +1821,7 @@ if(_rmt9)dump=_rcgSyncMergeDump(dump,_rmt9,_meta);
 dump.rcgSyncMeta=JSON.stringify(_meta);
 try{__LS.setItem('rcgSyncMeta',dump.rcgSyncMeta);}catch(_sm0){}
 _pushSnap=_rmt9?_rcgSyncSnapOf(dump):_localSnap9;
-if(_rmt9)_remoteHash=await _rcgSyncHash(_rcgSyncCanonicalJSON(_rmt9));
+if(_rmt9){_rcgSyncDropPrefs(_rmt9);_remoteHash=await _rcgSyncHash(_rcgSyncCanonicalJSON(_rmt9));}
 }catch(_mg9){_remoteBad=!!(_mg9&&_mg9.rcgUnreadable);}
 var json=_rcgSyncCanonicalJSON(dump);
 var contentHash=await _rcgSyncHash(json);
