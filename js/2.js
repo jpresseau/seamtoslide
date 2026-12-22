@@ -289,27 +289,26 @@ let cap=0;
 try{
 let n=65536;
 while(n<=16777216){
-try{__LS.setItem('rcgarage_qprobe','x'.repeat(n));cap=n;n*=2;}
-catch(e){break;}
+if(!__LS.setOk('rcgarage_qprobe','x'.repeat(n)))break;
+cap=n;n*=2;
 }
 let low=cap,high=Math.min(n,16777216);
 while(high-low>32768){
 const mid=Math.floor((low+high)/2);
-try{__LS.setItem('rcgarage_qprobe','x'.repeat(mid));low=mid;}
-catch(e){high=mid;}
+if(__LS.setOk('rcgarage_qprobe','x'.repeat(mid)))low=mid;else high=mid;
 }
 cap=low;
 }catch(e){}
 try{__LS.removeItem('rcgarage_qprobe');}catch(e){}
 const used=_lsUsedBytes();
 _quotaProbed=cap>0?used+cap*2:used;
-try{if(cap>0)__LS.setItem('rcgarage_quota',JSON.stringify({q:_quotaProbed,t:Date.now()}));}catch(e){}
+try{if(cap>0)__LS.setItem('rcgarage_quota',JSON.stringify({q:_quotaProbed,t:Date.now(),v:2}));}catch(e){}
 updateStorageMeter();
 return _quotaProbed;
 }
 function probeQuotaCached(){
 try{const c=JSON.parse(__LS.getItem('rcgarage_quota')||'null');
-if(c&&c.q>0&&Date.now()-c.t<30*864e5){_quotaProbed=c.q;updateStorageMeter();return _quotaProbed;}}catch(e){}
+if(c&&c.v===2&&c.q>0&&Date.now()-c.t<30*864e5){_quotaProbed=c.q;updateStorageMeter();return _quotaProbed;}}catch(e){}
 return probeQuota();
 }
 const LS_LABELS={rcgarage_parts:'Parts data',rcgarage_buildimages:'Build photos',rcgarage_partimages:'Part photos',rcgarage_brandlogos:'Brand logos',rcgarage_compositions:'Compositions',rcgarage_buildstatus:'Build statuses',rcgarage_buildneeds:'Build needs',rcgarage_drifttuning:'Drift tuning',rcgarage_driftlog:'Drift logs',rcgarage_driftsetup:'My drift setups'};
