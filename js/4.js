@@ -38248,7 +38248,8 @@ P=P||_D3_PACE_CARD;if(!a||a.length<P.min)return null;var s=a.slice().sort(functi
 }
 function _d3paceCardState(){var D=_D3;return D._paceCard||(D._paceCard={lvl:0,dn:0,up:0,fr:0,q:null,pend:[],ms:[],gl:null,ext:null,none:false,at:0,med:null,n:0});}
 function _d3paceCardBegin(){
-var D=_D3;if(D._noPaceCard)return;var S=_d3paceCardState();if(S.none)return;
+var D=_D3;if(D._noPaceCard||D._jnHeld)return;var S=_d3paceCardState();if(S.none)return;
+S.f=(S.f|0)+1;
 if(typeof _RCGPF!=='undefined'&&_RCGPF&&_RCGPF.gq)return;
 try{
 if(!S.ext){var gl=D.ren.getContext(),ext=gl&&gl.getExtension&&gl.getExtension('EXT_disjoint_timer_query_webgl2');
@@ -38275,18 +38276,46 @@ return S?_d3paceCardMed(S.ms):null;
 }
 function _d3paceCardLook(now,may){
 var D=_D3,S=_d3paceCardState();
-if(!may||D._noPaceCard){S.lvl=0;S.dn=0;S.up=0;return S;}
+if(!may||D._noPaceCard){S.lvl=0;S.dn=0;S.up=0;S.hold=0;S.tryAt=0;S.f=0;S.ft=now;return S;}
 if(now-S.at<1000)return S;S.at=now;
 S.med=_d3paceCardNow();
+var fps=(S.ft!=null&&now>S.ft)?(S.f|0)*1000/(now-S.ft):null;S.f=0;S.ft=now;S.strong=(typeof _d3paceStrong==='function')&&_d3paceStrong();
 if(D._tune&&D._tune.seed&&S.med!=null&&typeof _d3tuneFix==='function'){var _l=_d3tuneFix(D._tune,S.lvl|0,S.med,_D3_PACE.caps);if(_l!==(S.lvl|0)){S.lvl=_l;S.dn=0;S.up=0;}}
-if(_d3paceCardStep(S,S.med,_D3_PACE.caps)==='down')S.n++;
+var w=null;
+if(!S.strong)w=_d3paceCardStep(S,S.med,_D3_PACE.caps);
+else if(!((typeof _d3bgCap==='function')&&_d3bgCap()>0)){
+w=_d3paceStrongStep(S,{med:S.med,fps:fps,now:now,ask:(typeof _d3gfxGet==='function')?+_d3gfxGet().fps:0},_D3_PACE.caps);if(w)S.ms=[];}
+if(w==='down')S.n++;
 return S;
 }
 function _d3paceCardLvl(){var D=(typeof _D3!=='undefined')?_D3:null,S=D&&D._paceCard;return (S&&!D._noPaceCard)?(S.lvl|0):0;}
 function _d3paceCardLineOf(S,caps){
 if(!S)return 'frames asked as the graphics card finishes them: not yet';
 if(S.none)return 'frames asked as the graphics card finishes them: this browser does not time the card';
-return 'frames asked as the graphics card finishes them: '+(S.med>0?'its median frame '+S.med.toFixed(1)+' ms':'its time not known yet')+'; now '+((S.lvl|0)>0?caps[S.lvl]+' a second':'every frame the screen shows')+((S.n|0)>0?', stepped down '+S.n+' time'+(S.n===1?'':'s'):'');
+return 'frames asked as the graphics card finishes them: '+(S.med>0?'its median frame '+S.med.toFixed(1)+' ms':'its time not known yet')+'; now '+((S.lvl|0)>0?caps[S.lvl]+' a second':'every frame the screen shows')+((S.n|0)>0?', stepped down '+S.n+' time'+(S.n===1?'':'s'):'')
++(S.strong?' - a strong chip, held back only when it is flat out and still draws under two thirds of the frames asked':'');
+}
+var _D3_PACE_STRONG={looks:3,busy:0.9,least:2/3,rest:0.6,wait:15,most:240,probe:90,full:60};
+function _d3paceStrongStep(S,x,caps,P){
+P=P||_D3_PACE_STRONG;var l=S.lvl|0,ask=caps[l]||P.full;if(x.ask>0&&x.ask<ask)ask=x.ask;
+if(!(S.wait>0))S.wait=P.wait;
+if(S.tryAt>0&&x.now-S.tryAt>=P.probe*1000){S.tryAt=0;S.wait=P.wait;}
+if(!(l>0))S.hold=0;else if(!(S.hold>0))S.hold=x.now+S.wait*1000;
+if(!(x.med>0)||typeof x.fps!=='number'){S.dn=0;S.up=0;return null;}
+var busy=x.fps*x.med/1000;
+if(l<caps.length-1&&busy>=P.busy&&x.fps<P.least*ask){
+S.up=0;S.dn=(S.dn|0)+1;if(S.dn<P.looks)return null;
+if(S.tryAt>0){S.wait=Math.min(P.most,S.wait*2);S.tryAt=0;}
+S.lvl=l+1;S.dn=0;S.hold=x.now+S.wait*1000;return 'down';}
+S.dn=0;if(!(l>0)){S.up=0;return null;}
+S.up=(busy<=P.rest)?(S.up|0)+1:0;
+if(S.up>=P.looks||x.now>=S.hold){S.lvl=l-1;S.up=0;S.hold=0;S.tryAt=x.now;return 'up';}
+return null;
+}
+function _d3paceStrongTune(P){P=P||_D3_PACE_STRONG;return {room:P.least,full:P.full};}
+function _d3paceStrong(){
+var D=(typeof _D3!=='undefined')?_D3:null;if(!D||D._noPaceStrong||typeof _d3gpuName!=='function')return false;
+try{return _D3_GPU_STRONG.test(_d3gpuName());}catch(_e){return false;}
 }
 var _D3_PLOG={keep:120,col:5};
 function _d3plogFrame(S,moved,aw){S.f=(S.f|0)+1;if(moved)S.mv=(S.mv|0)+1;if(aw)S.aw=(S.aw|0)+1;}
@@ -38296,9 +38325,9 @@ if(batt&&typeof batt.level==='number'){o.b=batt.level;o.ac=batt.charging?1:0;}
 return o;}
 function _d3plogCols(rows,col){
 var out=[],i,j;col=col||_D3_PLOG.col;
-for(i=0;i+col<=rows.length;i+=col){var f=0,mv=0,ms=0,mn=0,r=0,rn=0,bz=0,bn=0,b=null,ac=0,an=0,aw=0;
-for(j=i;j<i+col;j++){var e=rows[j];f+=e.f;mv+=e.mv;aw+=(e.aw|0);if(e.ms!=null){ms+=e.ms;mn++;bz+=Math.min(1,e.f*e.ms/1000);bn++;}if(e.r!=null){r+=e.r;rn++;}if(e.b!=null){b=e.b;ac+=e.ac?1:0;an++;}}
-out.push({fps:f/col,ms:mn?ms/mn:null,busy:bn?bz/bn:null,mv:f?mv/f:0,r:rn?r/rn:null,b:b,ac:an?ac/an:null,aw:f?aw/f:0});}
+for(i=0;i+col<=rows.length;i+=col){var f=0,mv=0,ms=0,mn=0,r=0,rn=0,bz=0,bn=0,b=null,ac=0,an=0,aw=0,ow=0,on=0,cp=0;
+for(j=i;j<i+col;j++){var e=rows[j];f+=e.f;mv+=e.mv;aw+=(e.aw|0);if(e.own>0){ow+=e.own;on++;}if(e.cap>0&&(!(cp>0)||e.cap<cp))cp=e.cap;if(e.ms!=null){ms+=e.ms;mn++;bz+=Math.min(1,e.f*e.ms/1000);bn++;}if(e.r!=null){r+=e.r;rn++;}if(e.b!=null){b=e.b;ac+=e.ac?1:0;an++;}}
+out.push({fps:f/col,ms:mn?ms/mn:null,busy:bn?bz/bn:null,mv:f?mv/f:0,r:rn?r/rn:null,b:b,ac:an?ac/an:null,aw:f?aw/f:0,own:on?ow/on:null,cap:cp});}
 return out;
 }
 function _d3plogLines(rows,col){
@@ -38308,6 +38337,8 @@ return ['the last '+C.length*col+' s on the map, '+col+' s a column, the oldest 
 row('frames a second',function(c){return c.fps;}),row('the card’s frame ms',function(c){return c.ms;}),
 row('the card busy %',function(c){return c.busy==null?null:c.busy*100;}),row('the view moving %',function(c){return c.mv*100;}),
 row('the machine %',function(c){return c.r==null?null:Math.min(100,c.r*100);})]
+.concat(C.some(function(c){return c.own!=null;})?[row('the page’s own ms',function(c){return c.own;})]:[])
+.concat(C.some(function(c){return c.cap>0;})?[row('held to, a second',function(c){return c.cap>0?c.cap:null;})]:[])
 .concat(C.some(function(c){return c.b!=null;})?[row('the battery %',function(c){return c.b==null?null:c.b*100;}),row('on the mains %',function(c){return c.ac==null?null:c.ac*100;})]:[])
 .concat(C.some(function(c){return c.aw>0;})?[row('behind a window %',function(c){return c.aw*100;})]:[]);
 }
@@ -38335,6 +38366,7 @@ var cap=0;try{cap=(typeof _d3paceCap==='function')?_d3paceCap():0;var g=(typeof 
 var bt=_d3plogBatt(P),bv=(bt&&typeof bt.level==='number')?{level:bt.level,charging:!!bt.charging}:null;
 if(bv){var K=P.bat||(P.bat={b0:bv.level,t0:now,lo:bv.level,off:0,n:0});K.n++;if(bv.level<K.lo)K.lo=bv.level;if(!bv.charging)K.off++;K.now=bv.level;K.ac=bv.charging;}
 var n=Math.max(1,Math.round((now-P.t)/1000)),row=_d3plogClose(P.S,ms,cap,(typeof _d3pfClkNow==='function')?_d3pfClkNow():null,bv);
+if(D._lms>0&&row.f>0)row.own=D._lms;
 for(var i=1;i<n;i++)P.rows.push(bv?{f:0,mv:0,ms:row.ms,cap:row.cap,r:row.r,b:row.b,ac:row.ac}:{f:0,mv:0,ms:row.ms,cap:row.cap,r:row.r});
 P.rows.push(row);while(P.rows.length>_D3_PLOG.keep)P.rows.shift();
 P.t=now;
@@ -59319,7 +59351,7 @@ function _d3tuneEnd(how){
 var D=_D3,T=D._tune;if(!T||T.done)return;var S=_d3paceCardState();
 try{T.pend.forEach(function(q){S.gl.deleteQuery(q);});}catch(_d){}T.pend=[];
 T.med=_d3tuneMedOf(T.ms);T.how=how;
-if(T.med!=null){T.lvl=_d3tuneLvlOf(T.med,_D3_PACE.caps);if(T.lvl>(S.lvl|0)){S.lvl=T.lvl;S.dn=0;S.up=0;T.seed=1;}S.med=T.med;}
+if(T.med!=null){T.lvl=_d3tuneLvlOf(T.med,_D3_PACE.caps,(typeof _d3paceStrong==='function'&&_d3paceStrong())?_d3paceStrongTune():undefined);if(T.lvl>(S.lvl|0)){S.lvl=T.lvl;S.dn=0;S.up=0;T.seed=1;}S.med=T.med;}
 T.took=Math.round(performance.now()-T.t0);T.done=true;
 }
 function _d3tuneStep(){
