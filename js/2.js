@@ -2597,7 +2597,7 @@ var tile=function(e2){var sel=(_da.pattern===e2.id),arm=(_delArm===e2.id),ren=(_
 if(ren)return '<span class="trk-patwrap trk-tile"><input class="trk-patname" id="trkRenameIn" value="'+_htmlAttr(e2.raw)+'" onkeydown="driftRenameKey(event)"/><button class="trk-pat trk-mok" onclick="driftRenameCommit()" title="Save name">✓</button><button class="trk-pat" onclick="driftRenameCancel()" title="Cancel">✕</button></span>';
 if(_trkEdit)return '<span class="trk-patwrap trk-tile"><button class="trk-pat'+(sel?' on':'')+'" data-pat="'+_htmlAttr(e2.id)+'" onclick="driftSetPattern(\''+js+'\')">'+lbl+'</button><button class="trk-patedit" title="Rename this map" onclick="driftRenameStart(\''+js+'\')">✎</button><button class="trk-patdel'+(arm?' arm':'')+'" title="Delete this map" onclick="driftDeleteSelected(\''+js+'\')">'+(arm?'✓ Delete?':'🗑')+'</button></span>';
 return '<button class="trk-pat trk-tile'+(sel?' on':'')+'" data-pat="'+_htmlAttr(e2.id)+'" onclick="driftSetPattern(\''+js+'\')">'+lbl+'</button>';};
-var act=function(fn,ic,l,t,on){return '<button type="button" class="trk-pat trk-act'+(on?' on':'')+'" onclick="'+fn+'" title="'+t+'"><span class="trk-acti">'+ic+'</span>'+l+'</button>';};
+var act=function(fn,ic,l,t,on,fresh){return '<button type="button"'+(fresh?' data-fresh':'')+' class="trk-pat trk-act'+(on?' on':'')+'" onclick="'+fn+'" title="'+t+'"><span class="trk-acti">'+ic+'</span>'+l+'</button>';};
 var cust=(String(_da.pattern).indexOf('cust_')===0&&!!cl[_da.pattern]),h='<div class="trk-mapblk"><div class="trk-mapsec">Your maps</div><div class="trk-maps">';
 if(mine.length)for(k=0;k<mine.length;k++)h+=tile(mine[k]);
 else h+='<div class="trk-mapnone">None yet — ➕ New map starts one.</div>';
@@ -2608,9 +2608,9 @@ h+=act('driftBuildNew()','➕','New map','Start a new map from an empty island a
 if(cust)h+=act('driftDuplicateTrack()','📋','Duplicate this map','A copy of this map, with its terrain, water, town and railway');
 if(cust)h+=act('driftBuildEdit(\''+_jsAttr(_da.pattern)+'\')','➰','Edit track shape','Reshape this map’s track, straight by straight and turn by turn');
 h+=act('driftTrackEditToggle()',_trkEdit?'✓':'✎',_trkEdit?'Done renaming':'Rename or delete','Show rename and delete on every map',_trkEdit);
-h+=act('driftCopyMapJSON()','🗺️','Copy this map','Copy THIS map — track, railway, sculpted terrain, water, buildings — to the clipboard, ready to paste. No parts, photos or prices.');
-h+=act('driftExportTracks()','⤓','Save maps to a file','Download your maps as a file');
-h+=act('driftImportTracks()','⤒','Load maps from a file','Load maps from a file');
+h+=act('driftCopyMapJSON()','🗺️','Copy this map','Copy THIS map — track, railway, sculpted terrain, water, buildings — to the clipboard, ready to paste. No parts, photos or prices.',false,true);
+h+=act('driftExportTracks()','⤓','Save maps to a file','Download your maps as a file',false,true);
+h+=act('driftImportTracks()','⤒','Load maps from a file','Load maps from a file',false,true);
 var _arcN=Object.keys(driftArchiveList()).length+hidden.length;if(_arcN)h+=act('driftArchiveOpen()','🗄️','Restore deleted ('+_arcN+')','Deleted and hidden maps — bring them back here');
 h+='</div></div><input type="file" id="trkImportFile" accept="application/json,.json" style="display:none" onchange="driftImportTracksFile(event)"/>';
 row.innerHTML=h;driftSyncPatBtns(_da.pattern);
@@ -7214,9 +7214,9 @@ d.innerHTML='<div data-shtop style="display:flex;align-items:center;gap:8px">'+
 ' · '+K.length+' keys · '+Math.round(bytes/1024)+' KB<br>'+
 'Everything this game holds: the maps and their terrain, water, towns and railways, the '+
 'studios, the fleet and your career. Not the parts inventory.</div>'+
-'<button type="button" id="driftBkSave" onclick="driftBackupSave()" style="'+btn+';background:#2a5f9e;color:#eaf2ff">⤓ Save to a file</button>'+
-'<button type="button" id="driftBkCopy" onclick="driftBackupCopy()" style="'+btn+';background:#2a6f4a;color:#eaf7ee">📋 Copy to clipboard</button>'+
-'<button type="button" id="driftBkFileBtn" onclick="driftBackupPickFile()" style="'+btn+';background:#5a4a2a;color:#fdf3e2">⤒ Restore from a file</button>'+
+'<button type="button" id="driftBkSave" data-fresh onclick="driftBackupSave()" style="'+btn+';background:#2a5f9e;color:#eaf2ff">⤓ Save to a file</button>'+
+'<button type="button" id="driftBkCopy" data-fresh onclick="driftBackupCopy()" style="'+btn+';background:#2a6f4a;color:#eaf7ee">📋 Copy to clipboard</button>'+
+'<button type="button" id="driftBkFileBtn" data-fresh onclick="driftBackupPickFile()" style="'+btn+';background:#5a4a2a;color:#fdf3e2">⤒ Restore from a file</button>'+
 '<button type="button" id="driftBkPaste" onclick="driftBackupPaste()" style="'+btn+';background:#3a3550;color:#e6e2f7">📝 Restore from pasted text</button>'+
 '<div style="margin-top:9px;color:#7f90ad;font-weight:600">A restore merges: maps only on this '+
 'device are left alone. Nothing is sent anywhere — the file stays on your device.</div>';
@@ -8294,7 +8294,7 @@ driftWxUI();
 try{if(typeof showToast==='function')showToast('Weather: '+_d3wxLabel());}catch(e){}
 try{if(typeof drift3DMenuRefresh==='function')drift3DMenuRefresh();}catch(e){}
 if(k==='fall')k='season';
-if((k==='season'||k==='event')&&_da&&_da.view3d&&typeof _d3build==='function'){try{_d3build();}catch(_3){}}
+if(k==='season'&&_da&&_da.view3d&&typeof _d3build==='function'){try{_d3build();}catch(_3){}}
 else{try{if(typeof _d3applyTimeOfDay==='function')_d3applyTimeOfDay();}catch(_4){}}
 }
 function driftWxSeason(){driftWxCycle('season',4);}
