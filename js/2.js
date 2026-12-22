@@ -1355,7 +1355,8 @@ return v;}catch(_d9){return 'unknown';}
 }
 function _rcgSyncDevLabel(){
 try{var u=(navigator.userAgent||'');
-if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return 'iPad';
+var mac=typeof rcgTouchMac==='function'&&rcgTouchMac();
+if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1&&!mac))return 'iPad';
 if(/iPhone/.test(u))return 'iPhone';
 if(/Android/.test(u))return 'Android';
 if(/Macintosh|Mac OS/.test(u))return 'Mac';

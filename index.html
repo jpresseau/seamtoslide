@@ -3045,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='3334f2d';
+var RCG_BUILD='b24be24';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -3060,6 +3060,20 @@ if(sl)sl.appendChild(tb);
 else{ var dk=document.getElementById('darkBtn'); if(dk&&dk.parentNode===host)host.insertBefore(tb,dk); else host.appendChild(tb); }
 return; }
 var b=mkBtn('rcgAppRefresh','⟳','Refresh — load the latest version (build '+RCG_BUILD+')'); b.onclick=function(){ doRefresh(b); }; document.body.appendChild(b); }
+var RCG_IPAD_LG=1376;
+function rcgTouchMacOf(o){
+if(!o||!/Macintosh/.test(o.ua||'')||!(o.touch>1))return false;
+if(o.plat==='macOS')return true;
+return !o.callout&&o.lg>RCG_IPAD_LG;
+}
+function rcgTouchMac(lg){
+var N=navigator,plat='',co=false;
+try{var U=N.userAgentData;if(U&&U.platform)plat=String(U.platform);}catch(_u){}
+try{co=!!(typeof CSS!=='undefined'&&CSS&&CSS.supports&&CSS.supports('-webkit-touch-callout','none'));}catch(_c){}
+if(!(lg>0))lg=Math.max(screen.width||0,screen.height||0)||window.innerWidth||0;
+return rcgTouchMacOf({ua:N.userAgent,touch:N.maxTouchPoints,plat:plat,callout:co,lg:lg});
+}
+window.rcgTouchMac=rcgTouchMac;
 (function(){
 var HOST = null;
 try{ HOST = window.__RCG_INSTALL_HOST || null; }catch(_h){}
@@ -3075,11 +3089,15 @@ return (window.matchMedia&&(matchMedia('(display-mode: standalone)').matches
 ||matchMedia('(display-mode: minimal-ui)').matches))
 ||window.navigator.standalone===true||/[?&]app=1(&|$)/.test(location.search);
 }catch(e){ return false; } }
-function iOS(){ try{
-return /iPad|iPhone|iPod/.test(navigator.userAgent||'')
-|| (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-}catch(e){ return false; } }
-var MANUAL=iOS();
+function _rcgInstallWay(o){
+if(/iPad|iPhone|iPod/.test(o.ua))return 'home';
+if(!(o.plat==='MacIntel'&&o.touch>1))return '';
+if(!o.mac)return 'home';
+return /Version\/[\d.]+ Safari\/[\d.]+$/.test(o.ua)?'dock':'';
+}
+var MANUAL='';
+try{ MANUAL=_rcgInstallWay({ ua:navigator.userAgent||'', plat:navigator.platform,
+touch:navigator.maxTouchPoints, mac:rcgTouchMac() }); }catch(_w){}
 var deferredPrompt=null, btn=null, watch=null, tip=null, tipT=0;
 function hostUp(){ if(!HOST)return true;
 try{ var el=document.querySelector(HOST); if(!el)return false;
@@ -3109,7 +3127,7 @@ if(Math.abs(want-off)>0.5)btn.style.bottom=want+'px';
 }
 function make(){
 var b=document.createElement('button'); b.id='rcgAppInstall'; b.type='button';
-b.title=MANUAL&&!deferredPrompt ? 'Add '+appName()+' to your Home Screen'
+b.title=MANUAL&&!deferredPrompt ? 'Add '+appName()+' to your '+(MANUAL==='dock'?'Dock':'Home Screen')
 : 'Install '+appName()+' as a desktop app';
 b.setAttribute('aria-label',b.title);
 b.textContent='⊕';
@@ -3126,7 +3144,8 @@ var p=deferredPrompt.userChoice; deferredPrompt=null;
 (p&&p.then)?p.then(done,done):done();
 return;
 }
-if(MANUAL)showTip('Tap Share, then \u201cAdd to Home Screen\u201d');
+if(MANUAL)showTip(MANUAL==='dock' ? 'In Safari\u2019s menu bar, choose File, then \u201cAdd to Dock\u201d'
+: 'Tap Share, then \u201cAdd to Home Screen\u201d');
 };
 return b;
 }
@@ -3203,9 +3222,9 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 
 <script defer src="vendor/js/GLTFLoader.js"></script>
 <script defer src="vendor/js/meshopt_decoder.js"></script>
-<script src="js/2.js?v=774be24603"></script>
+<script src="js/2.js?v=eed1f2c4f3"></script>
 <script src="js/3.js?v=7429776bad"></script>
-<script src="js/4.js?v=75a555f5c7"></script>
+<script src="js/4.js?v=fb27efef59"></script>
 
 
 </script>

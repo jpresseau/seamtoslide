@@ -37571,18 +37571,9 @@ var c=document.createElement('canvas');c.width=c.height=64;var x=c.getContext('2
 var g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(20,30,15,0.5)');g.addColorStop(0.5,'rgba(20,30,15,0.26)');g.addColorStop(1,'rgba(20,30,15,0)');
 x.fillStyle=g;x.fillRect(0,0,64,64);return new window.THREE.CanvasTexture(c);
 }
-var _D3_IPAD_LG=1376;
-function _d3touchMacOf(o){
-if(!o)return false;
-if(o.plat==='macOS')return true;
-return !o.callout&&o.lg>_D3_IPAD_LG;
-}
 function _d3touchMac(lg){
 if(typeof _D3!=='undefined'&&_D3&&_D3._noTouchMac)return false;
-var plat='',co=false;
-try{var U=navigator.userAgentData;if(U&&U.platform)plat=String(U.platform);}catch(_u){}
-try{co=!!(typeof CSS!=='undefined'&&CSS&&CSS.supports&&CSS.supports('-webkit-touch-callout','none'));}catch(_c){}
-return _d3touchMacOf({plat:plat,callout:co,lg:lg});
+return rcgTouchMac(lg);
 }
 var _D3_SH_STEP=32;
 function _d3shadowSnap(tx,tz,off,rx,ry,mw,mh,step,ty){
