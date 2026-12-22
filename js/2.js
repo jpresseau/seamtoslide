@@ -556,8 +556,8 @@ const t=db.transaction('kv','readonly').objectStore('kv').get(key);
 t.onsuccess=function(){res(t.result);};t.onerror=function(){rej(t.error);};
 });}
 function _idbPut(db,key,val){return new Promise(function(res,rej){
-const t=db.transaction('kv','readwrite').objectStore('kv').put(val,key);
-t.onsuccess=function(){res();};t.onerror=function(){rej(t.error);};
+const t=db.transaction('kv','readwrite');t.objectStore('kv').put(val,key);
+t.oncomplete=function(){res();};t.onerror=t.onabort=function(){rej(t.error);};
 });}
 var refPhotos={},_refSaveT=null;
 var REF_PREFIXES=['rcgBldRef_','rcgCarRef_','rcgVehRef_','rcgTrainRef_'];
@@ -572,7 +572,7 @@ return null;
 }
 function _rwRefWrite(k,v){
 if(!_rwRefSafe(v))return false;
-if(_idbReady&&_idbDB){refPhotos[k]=v;_rwRefSave();try{__LS.removeItem(k);}catch(_r){}return true;}
+if(_idbReady&&_idbDB){refPhotos[k]=v;_rwRefSave();return true;}
 return __LS.setOk(k,v);
 }
 function _rwRefDrop(k){
@@ -584,8 +584,13 @@ function _rwRefSave(){
 if(!_idbReady||!_idbDB)return;
 if(_refSaveT)clearTimeout(_refSaveT);
 _refSaveT=setTimeout(function(){_refSaveT=null;
-_idbPut(_idbDB,'refphotos',refPhotos||{}).then(_updIdbBytes).catch(function(){});
+_rwRefPut().then(_updIdbBytes).catch(function(){});
 },300);
+}
+async function _rwRefPut(){
+var m=refPhotos||{},in_=Object.keys(m);
+await _idbPut(_idbDB,'refphotos',m);
+in_.forEach(function(k){try{__LS.removeItem(k);}catch(_r){}});
 }
 function _rwRefMigrateLS(){
 var moved=0,bytes=0;
@@ -594,7 +599,7 @@ var LS=window['localStorage'],keys=[],i,k;
 for(i=0;i<LS.length;i++){k=LS.key(i);if(_isRefKey(k))keys.push(k);}
 for(i=0;i<keys.length;i++){
 var v=null;try{v=LS.getItem(keys[i]);}catch(_g){}
-if(_rwRefSafe(v)){refPhotos[keys[i]]=v;bytes+=v.length;moved++;}
+if(_rwRefSafe(v)){refPhotos[keys[i]]=v;bytes+=v.length;moved++;continue;}
 try{LS.removeItem(keys[i]);}catch(_r){}
 }
 }catch(_e){}
@@ -634,10 +639,21 @@ if(b)buildImages=Object.assign({},BUILTIN_BUILD_IMAGES,b);
 if(p)partImages=p;
 if(b)await _idbPut(_idbDB,'buildimages',_stripBuiltins(buildImages,BUILTIN_BUILD_IMAGES));
 if(p)await _idbPut(_idbDB,'partimages',partImages||{});
-try{if(_rwRefMigrateLS().n)await _idbPut(_idbDB,'refphotos',refPhotos);}catch(_rs){}
+try{if(_rwRefMigrateLS().n)await _rwRefPut();}catch(_rs){}
 _updIdbBytes();
 return true;
 }catch(e){return false;}
+}
+function _photosAsNow(keys){
+if(!_idbReady||!_idbDB)return null;
+var b=buildImages,p=partImages,was={};
+keys.forEach(function(k){was[k]=refPhotos[k];});
+return async function(){
+buildImages=b;partImages=p;
+Object.keys(was).forEach(function(k){if(was[k]==null)delete refPhotos[k];else refPhotos[k]=was[k];});
+await _idbPut(_idbDB,'buildimages',_stripBuiltins(b,BUILTIN_BUILD_IMAGES));await _idbPut(_idbDB,'partimages',p||{});await _rwRefPut();
+_updIdbBytes();
+};
 }
 async function applySyncRefPhotos(data){
 var took=[];
@@ -647,8 +663,7 @@ var k;
 for(k in data){if(Object.prototype.hasOwnProperty.call(data,k)&&_isRefKey(k)&&_rwRefSafe(data[k])){
 refPhotos[k]=data[k];took.push(k);}}
 if(!took.length)return took;
-await _idbPut(_idbDB,'refphotos',refPhotos);
-for(var i=0;i<took.length;i++){try{__LS.removeItem(took[i]);}catch(_r){}}
+await _rwRefPut();
 _updIdbBytes();
 return took;
 }catch(e){return [];}
@@ -662,7 +677,7 @@ const pi=await _idbGet(_idbDB,'partimages');
 refPhotos=(await _idbGet(_idbDB,'refphotos'))||{};
 if(_rwRefKeepSafe(refPhotos))await _idbPut(_idbDB,'refphotos',refPhotos);
 const refMoved=_rwRefMigrateLS();
-if(refMoved.n)await _idbPut(_idbDB,'refphotos',refPhotos);
+if(refMoved.n)await _rwRefPut();
 const lsBI=__LS.getItem('rcgarage_buildimages');
 const lsPI=__LS.getItem('rcgarage_partimages');
 if(lsBI||lsPI){
@@ -697,7 +712,7 @@ const undo=[];
 try{
 for(const kv of pairs){undo.push([kv[0],__LS.getItem(kv[0])]);
 if(kv[1]===null){__LS.removeItem(kv[0]);continue;}
-if(!__LS.setOk(kv[0],kv[1])){const q=new Error('QuotaExceededError');q.name='QuotaExceededError';throw q;}}
+if(!__LS.setOk(kv[0],kv[1])){const q=new Error('QuotaExceededError');q.name='QuotaExceededError';q.key=kv[0];throw q;}}
 return null;
 }catch(e){
 for(let i=undo.length-1;i>=0;i--){
@@ -1317,47 +1332,35 @@ return remoteTs;
 }
 function _rcgSyncPullFixText(){
 var here=null;try{here=document.getElementById('storageMeter');}catch(_e){}
-if(here)return 'Use Data \u25b8 to clear thumbnails and photos on this device, then pull again.';
-return 'The photos that did not fit belong to the inventory. Open RC Garage (../garage/) on '
-+'this device and use Data \u25b8 there to clear thumbnails and photos, then pull again.';
+if(here)return 'Use Data \u25b8 to clear thumbnails and photos on this device, then try again.';
+return 'Open RC Garage (../garage/) on this device and use Data \u25b8 there to clear '
++'thumbnails and photos, then try again.';
 }
+function _rcgSyncNoRoom(){_rcgSyncLastErr=(new Date()).toTimeString().slice(0,5)+' pull: the newer copy in the cloud does not fit on this device';}
 async function _rcgSyncApplyPull(db,loc,remote,pass,remoteTs){
 var _fr9=await _rcgSyncReadFresh(db,loc,remote,pass),pulledJson9=_fr9.json;
 if(_fr9.remote!==remote)remoteTs=(_fr9.remote&&_fr9.remote._ts)||remoteTs;
 var data=JSON.parse(pulledJson9);
-var _phB9=data['rcgarage_buildimages'],_phP9=data['rcgarage_partimages'],_phOk9=false;
-try{if((_phB9||_phP9)&&typeof applySyncPhotos==='function')_phOk9=await applySyncPhotos(_phB9,_phP9);}catch(_phe9){}
-var _refOk9={};
-try{if(typeof applySyncRefPhotos==='function'){
-var _rt9=await applySyncRefPhotos(data);
-for(var _ri9=0;_ri9<_rt9.length;_ri9++)_refOk9[_rt9[_ri9]]=1;}}catch(_rfe9){}
-var _fail9=[],_wrote9=0;
-for(var k in data){if(Object.prototype.hasOwnProperty.call(data,k)&&k!=='rcgSyncPass'&&!_rcgSecret(k)&&!_rcgForeign(k)&&_rcgOwnKey(k)){
-if(_phOk9&&(k==='rcgarage_buildimages'||k==='rcgarage_partimages'))continue;
-if(_refOk9[k])continue;
-if(typeof _rcgDevicePref==='function'&&_rcgDevicePref(k))continue;
-try{__LS.setItem(k,data[k]);
-if(__LS.getItem(k)!==data[k]){_fail9.push(k);}else{_wrote9++;}
-}catch(e){_fail9.push(k);}}}
+var _put9=await _rcgSyncPutCopy(data,function(k){return k!=='rcgSyncPass'&&!_rcgSecret(k)&&!_rcgForeign(k)&&_rcgOwnKey(k)
+&&!(typeof _rcgDevicePref==='function'&&_rcgDevicePref(k));});
+if(_put9.failed.length){
+try{console.warn('[RC Garage] the pull does not fit on this device: '+_put9.failed);}catch(_l9){}
+try{__LS.setItem('rcgSyncLastHash',_RCG_SYNC_NO_ROOM);}catch(_lh9){}
+_rcgSyncPendingTs=remoteTs;_rcgSyncBadCopy=_fr9.remote||remote;_rcgSyncNoRoom();
+rcgAlert('The newer copy in the cloud does not fit on this device, so nothing here was changed.\n\n'
++'It is safe in the cloud, and this device will not send anything over it by itself.\n\n'
++'This is almost always storage being full \u2014 iPads and iPhones give a web app only a few megabytes. '
++_rcgSyncPullFixText()+'\n\nThe first item that would not save: '+_put9.failed[0]);
+return _put9;
+}
 var _dp9=_rcgSyncDropPrefs(data);
 try{var _pm0=data['rcgSyncMeta'];if(_pm0)__LS.setItem('rcgSyncMeta',_pm0);}catch(_pm1){}
 try{__LS.setItem('rcgSyncSnap',JSON.stringify(_rcgSyncSnapOf(_rcgSyncTrimDump())));}catch(_ps1){}
 _rcgSyncKeepLocalSnap();
 try{__LS.setItem('rcgSyncTs',String(remoteTs||Date.now()));}catch(e){}
 try{__LS.setItem('rcgSyncLastHash',await _rcgSyncHash(_dp9?_rcgSyncCanonicalJSON(data):pulledJson9));}catch(e){}
-if(_fail9.length){
-try{console.warn('[RC Garage] pull could not write '+_fail9.length+' keys',_fail9);}catch(_l9){}
-try{__LS.setItem('rcgSyncLastHash','');}catch(_lh9){}
-rcgAlert('Pulled '+_wrote9+' items, but '+_fail9.length+' would not save on this device.\n\n'
-+'This is almost always storage being full \u2014 iPads give a web app only a few megabytes, '
-+'and the ones that failed are simply the ones that did not fit.\n\n'
-+'Not saved, first few:\n'+_fail9.slice(0,6).join('\n')
-+'\n\n'+_rcgSyncPullFixText()+' '
-+'The app has NOT been reloaded, so nothing here has changed yet.');
-return {wrote:_wrote9,failed:_fail9};
-}
 location.reload();
-return {wrote:_wrote9,failed:_fail9};
+return _put9;
 }
 function _rcgSyncDevId(){
 try{var v=__LS.getItem('rcgSyncDev');
@@ -1421,6 +1424,30 @@ if(p.land)b.push(p.land+' landforms');
 if(p.riv)b.push('river');if(p.lake)b.push('lake');if(p.rail)b.push('railway');
 if(p.mtn)b.push('mountains');if(p.stream)b.push('streams');
 return b.join(', ')||'nothing placed';
+}
+var _RCG_SYNC_NO_ROOM='no room';
+function _rcgSyncPutKeys(pairs){
+var more=function(p){var o=__LS.getItem(p[0]);return (p[1]===null?0:p[0].length+p[1].length)-(o===null?0:p[0].length+o.length);};
+return _lsWriteAll(pairs.map(function(p){return [p,more(p)];}).sort(function(a,b){return a[1]-b[1];}).map(function(x){return x[0];}));
+}
+async function _rcgSyncPutCopy(data,takes){
+var text=[],pics=[],k,i,n,bad,back=null,maps=false,refs=[],isMap=function(q){return q==='rcgarage_buildimages'||q==='rcgarage_partimages';};
+for(k in data){
+if(!Object.prototype.hasOwnProperty.call(data,k)||typeof data[k]!=='string'||!takes(k)||(_isRefKey(k)&&!_rwRefSafe(data[k])))continue;
+(isMap(k)||_isRefKey(k)?pics:text).push([k,data[k]]);
+}
+n=text.length+pics.length;
+if(pics.length){
+for(i=0;i<80&&!_idbReady&&!window._rcgIdbSettled&&typeof indexedDB!=='undefined';i++)await new Promise(function(r){setTimeout(r,100);});
+var of=function(q){return typeof data[q]==='string'&&takes(q)?data[q]:null;};
+back=_photosAsNow(pics.map(function(p){return p[0];}));
+try{maps=await applySyncPhotos(of('rcgarage_buildimages'),of('rcgarage_partimages'));}catch(_p){}
+try{refs=await applySyncRefPhotos(data);}catch(_r){}
+pics.forEach(function(p){if(isMap(p[0])?!maps:refs.indexOf(p[0])<0)text.push(p);});
+}
+bad=_rcgSyncPutKeys(text);
+if(bad&&back)try{await back();}catch(_b){}
+return {wrote:bad?0:n,failed:bad?[bad.key||'?']:[]};
 }
 var _RCG_SYNC_KDF={rounds:600000,salt:'rc-garage/sync/v2'};
 var _rcgSyncKeyMemo={};
@@ -1726,7 +1753,7 @@ return;}
 var remote=snap.data(),remoteTs=remote._ts||0;
 if(!(await rcgConfirm('Replace this device\'s data with the copy in the cloud?\n\nCloud copy saved '+_rcgSyncRelTime(Date.now()-remoteTs)
 +'.\n\nAnything changed on THIS device since its last sync will be lost. The app will reload.','Replace','Cancel'))){rcgSyncUI();return;}
-await _rcgSyncApplyPull(db,loc,remote,pass,remoteTs);
+var _pl9=await _rcgSyncApplyPull(db,loc,remote,pass,remoteTs);if(_pl9&&_pl9.failed&&_pl9.failed.length)rcgSyncUI('error');
 }catch(e){
 try{console.warn('[RC Garage] forced pull failed',e);}catch(_l){}
 try{_rcgSyncLastErr=(new Date()).toTimeString().slice(0,5)+' pull: '+((e&&e.message)||String(e)).slice(0,140);}catch(_le){}
@@ -1779,6 +1806,7 @@ if(!interactive&&!_fresh9&&!_clean9){_rcgSyncPendingTs=remoteTs;UI();return;}
 var choice=(_fresh9||_clean9)?'pull':(await _rcgSyncConflictDialog(localTs,remoteTs));
 if(choice==='pull'){
 if(!interactive&&_rcgSyncBadCopy&&_rcgSyncSameCopy(remote,_rcgSyncBadCopy)){UI('error');return;}
+if(!interactive&&__LS.getItem('rcgSyncLastHash')===_RCG_SYNC_NO_ROOM){_rcgSyncPendingTs=remoteTs;_rcgSyncNoRoom();UI('error');return;}
 if(_clean9)try{sessionStorage.setItem('rcgSyncAutoPulled','1');}catch(_as9){}
 var _pr9=null;
 try{_pr9=await _rcgSyncApplyPull(db,loc,remote,pass,remoteTs);}
@@ -1788,7 +1816,7 @@ if(!(await _rcgSyncUnreadableAsk(_pe9))){_rcgSyncBadCopy=remote;UI('error');retu
 _pr9={replace:true};
 }
 if(!_pr9||!_pr9.replace){
-if(_pr9&&_pr9.failed&&_pr9.failed.length)try{sessionStorage.removeItem('rcgSyncAutoPulled');}catch(_ar9){}
+if(_pr9&&_pr9.failed&&_pr9.failed.length){try{sessionStorage.removeItem('rcgSyncAutoPulled');}catch(_ar9){}UI('error');}
 return;
 }
 }else if(choice!=='push'){
@@ -2073,19 +2101,7 @@ var data;try{data=JSON.parse(json);}catch(_p){data=null;}
 if(!data||typeof data!=='object'||Array.isArray(data))return {err:'The backup is not RC Garage\'s. Nothing was applied.'};
 return {data:data,at:cur.m.at};
 }
-async function _rcgLcApply(data){
-var phOk=false,refOk={},fail=[],wrote=0,k;
-try{if((data.rcgarage_buildimages||data.rcgarage_partimages)&&typeof applySyncPhotos==='function')
-phOk=await applySyncPhotos(typeof data.rcgarage_buildimages==='string'?data.rcgarage_buildimages:null,typeof data.rcgarage_partimages==='string'?data.rcgarage_partimages:null);}catch(_ph){}
-try{if(typeof applySyncRefPhotos==='function'){var rt=await applySyncRefPhotos(data);for(var j=0;j<rt.length;j++)refOk[rt[j]]=1;}}catch(_rf){}
-for(k in data){
-if(!Object.prototype.hasOwnProperty.call(data,k)||!_rcgLcKeyTakes(k)||typeof data[k]!=='string')continue;
-if(phOk&&(k==='rcgarage_buildimages'||k==='rcgarage_partimages'))continue;
-if(refOk[k])continue;
-try{__LS.setItem(k,data[k]);if(__LS.getItem(k)!==data[k])fail.push(k);else wrote++;}catch(_w){fail.push(k);}
-}
-return {wrote:wrote,failed:fail};
-}
+function _rcgLcApply(data){return _rcgSyncPutCopy(data,_rcgLcKeyTakes);}
 async function rcgLcRestore(){
 var c=_rcgLcCreds();if(!c||!c.token)return {err:'Sign in to Ledger Cloud first.'};
 var pass=await _rcgLcAskPass('Restore from Ledger Cloud.');if(!pass)return {err:'A restore needs the sync passphrase the backup was sealed with.'};
@@ -2093,8 +2109,8 @@ var got=await _rcgLcFetchBackup(c,pass);
 if(got.err){if(got.pass&&!rcgSyncGetPass())_rcgLcMemPass='';return got;}
 if(typeof _rcgSnapTake==='function'){try{_rcgSnapTake('Before a restore from Ledger Cloud');}catch(_s){}}
 var r=await _rcgLcApply(got.data);
-if(r.failed.length)return {err:'Restored '+r.wrote+' items, but '+r.failed.length+' would not save on this device (storage is full). Not saved, first few: '
-+r.failed.slice(0,6).join(', ')+'. '+_rcgSyncPullFixText()+' The app has not been reloaded.',wrote:r.wrote,failed:r.failed};
+if(r.failed.length)return {err:'The backup does not fit on this device (storage is full), so nothing here was changed. '+_rcgSyncPullFixText()
++' The first item that would not save: '+r.failed[0]+'.',wrote:0,failed:r.failed};
 _rcgLcSetState({restoredAt:Date.now(),restoredFrom:got.at});
 return {ok:true,wrote:r.wrote,at:got.at};
 }
