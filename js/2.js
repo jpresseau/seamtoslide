@@ -3609,13 +3609,13 @@ driftLandSave();driftLandUI();
 _landRebuild();
 }
 function _landRebuild(){
-if(!_da.view3d||typeof _d3buildNow!=='function')return;
+if(!_da.view3d||typeof _d3buildForce!=='function')return;
 try{if(_D3&&_D3._landSettleT)clearTimeout(_D3._landSettleT);}catch(_c){}
-_D3._landSettleT=setTimeout(function(){
+_D3._landSettleT=setTimeout(function _landSettle(){
 _D3._landSettleT=0;
 try{if(typeof _landGhostDrop==='function')_landGhostDrop();}catch(_gd9){}
 if(_D3._landBaseY){_landRebuild();return;}
-try{_d3buildNow(true);}catch(_b){}
+_D3._landDropOpen=1;try{_d3buildForce();}catch(_b){}
 try{if(typeof _d3mapSig==='function')_D3._sig=_d3mapSig();}catch(_s){}
 },250);
 }
@@ -4368,13 +4368,13 @@ v=Math.max(0,Math.min(100,Math.round(+v||0)));
 try{__LS.setItem('rcg_d3rockShade',String(v));}catch(e){}
 var sl=document.getElementById('trkRockShade');if(sl)sl.value=v;
 driftRockShadePreview(v);
-if(typeof _d3buildNow==='function')_d3buildNow(true);else if(typeof _d3build==='function')_d3build();
+if(typeof _d3buildForce==='function')_d3buildForce();
 }
 function driftRockStyleSet(v){
 v=(typeof _d3rockStyleOf==='function')?_d3rockStyleOf(v):v;
 try{__LS.setItem('rcg_d3rockStyle',v);}catch(e){}
 driftRockStyleUI();
-if(typeof _d3buildNow==='function')_d3buildNow(true);else if(typeof _d3build==='function')_d3build();
+if(typeof _d3buildForce==='function')_d3buildForce();
 }
 function driftRockStyleUI(){
 var v=(typeof _d3rockStyle==='function')?_d3rockStyle():'auto';
@@ -5392,7 +5392,7 @@ if(!m||!(m.s>0))return null;return {x:Math.round(t.x/m.s+m.cx),y:Math.round(t.z/
 }
 function driftRunwaySet(r){_da.runway=r;driftRunwaySave();
 try{if(typeof driftRenderScene==='function')driftRenderScene();}catch(_r){}
-try{_d3buildNow(true);}catch(_b){}}
+try{_d3buildForce();}catch(_b){}}
 var _DRIFT_RWY_BUSY={place:'Laying the runway and rebuilding the map…',move:'Moving the runway and rebuilding the map…',
 len:'Changing its length and rebuilding the map…',head:'Turning it and rebuilding the map…',del:'Taking the runway away and rebuilding the map…'};
 function driftRunwayPanel(){
@@ -5437,7 +5437,7 @@ var say=_DRIFT_RWY_BUSY[a];if(!say)return;
 if(d){d.setAttribute('data-busy','1');d.querySelectorAll('button,input').forEach(function(b){b.disabled=true;b.style.opacity='0.45';});
 var mm=d.querySelector('[data-msg]');if(!mm){mm=document.createElement('div');mm.setAttribute('data-msg','1');d.appendChild(mm);}
 mm.style.cssText='margin-top:8px;color:#ffd166';mm.textContent='⏳ '+say;}
-var go=function(){try{driftRunwayDo(a,v);}finally{var d2=document.getElementById('d3RwyPanel');if(d2){d2.removeAttribute('data-busy');driftRunwayFill();}}};
+var go=function(){try{driftRunwayDo(a,v);}finally{_d3whenBuilt(function(){var d2=document.getElementById('d3RwyPanel');if(d2){d2.removeAttribute('data-busy');driftRunwayFill();}});}};
 if(window.requestAnimationFrame)requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(go,0);});});else setTimeout(go,0);
 }
 function driftRunwayDo(a,v){
@@ -5501,7 +5501,7 @@ if(_da.harbour&&(o.act===0||o.act===1||o.act===2))_da.harbour.act=o.act;}catch(e
 function driftHarbourSave(){driftPush();try{if(_da.harbour)__LS.setItem(driftHarbourKey(),JSON.stringify(_da.harbour));else __LS.removeItem(driftHarbourKey());}catch(e){}}
 function driftHarbourSet(r){_da.harbour=r;driftHarbourSave();
 try{if(typeof driftRenderScene==='function')driftRenderScene();}catch(_r){}
-try{_d3buildNow(true);}catch(_b){}}
+try{_d3buildForce();}catch(_b){}}
 function driftHarbourSite(){
 var m=(typeof _d3map==='function')?_d3map():null,t=(typeof _D3!=='undefined'&&_D3&&_D3.target)||{x:0,z:0};
 if(!m||!(m.s>0)||typeof _d3hbrShoreNow!=='function')return null;
@@ -5557,7 +5557,7 @@ var say=_DRIFT_HBR_BUSY[a];if(!say)return;
 if(d){d.setAttribute('data-busy','1');d.querySelectorAll('button,input').forEach(function(b){b.disabled=true;b.style.opacity='0.45';});
 var mm=d.querySelector('[data-msg]');if(!mm){mm=document.createElement('div');mm.setAttribute('data-msg','1');d.appendChild(mm);}
 mm.style.cssText='margin-top:8px;color:#ffd166';mm.textContent='⏳ '+say;}
-var go=function(){try{driftHarbourDo(a,v);}finally{var d2=document.getElementById('d3HbrPanel');if(d2){d2.removeAttribute('data-busy');driftHarbourFill();}}};
+var go=function(){try{driftHarbourDo(a,v);}finally{_d3whenBuilt(function(){var d2=document.getElementById('d3HbrPanel');if(d2){d2.removeAttribute('data-busy');driftHarbourFill();}});}};
 if(window.requestAnimationFrame)requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(go,0);});});else setTimeout(go,0);
 }
 function driftHarbourDo(a,v){
@@ -5709,7 +5709,7 @@ _driftFinishDraws('');
 if(g){g.style.display='none';g.innerHTML='';}if(svg)svg.style.touchAction='';_da._brsel=null;
 _da._brSelPath=null;_da._brSelPt=null;_da._brEditPath=null;_da._brEditPt=null;_da._brEditDrag=false;_da._brDrawMode=false;_da._brDrawPts=[];_da._brDelMode=false;_da._brStyleMode=false;
 _D3.speedMul=_da._brWasSpeed||1;_da._brWasSpeed=null;if(_da._brWasMotion!=null){_da.motion=_da._brWasMotion;}_da._brWasMotion=null;
-_D3._buildPending=false;if(typeof _d3buildNow==='function')setTimeout(_d3buildNow,0);
+if(typeof _d3build==='function')_d3build();
 }
 driftBldRoadUI();
 }
@@ -5803,8 +5803,7 @@ _da._brSelPath=null;_da._brSelPt=null;
 _da._brEditPath=null;_da._brEditPt=null;
 driftBldRoadUI();
 driftBldRoadSave();
-_D3._buildPending=false;
-if(typeof _d3buildNow==='function')setTimeout(_d3buildNow,0);
+if(typeof _d3build==='function')_d3build();
 }
 function _d3RoadEditDown(e){
 if(!_da.brmode||_da._brDrawMode)return;
@@ -5835,7 +5834,7 @@ _da._brEditPath=bestPath;_da._brEditPt=bestPt;_da._brEditDrag=true;
 _da._brSelPath=bestPath;_da._brSelPt=bestPt;
 _da._brEditHandled=true;e.stopPropagation();
 driftBldRoadUI();
-_D3._buildPending=false;if(typeof _d3buildNow==='function')setTimeout(_d3buildNow,20);
+if(typeof _d3build==='function')_d3build();
 } else {
 var bestSegPath=-1,bestSegI=-1,bestSegD=Infinity;
 for(var pi2=0;pi2<paths.length;pi2++){if(_da._brFocus!=null&&pi2!==_da._brFocus)continue;var pts2=paths[pi2].pts||[];for(var si=0;si<pts2.length-1;si++){var ax=pts2[si][0],ay=pts2[si][1],bx=pts2[si+1][0],by=pts2[si+1][1];var dx2=bx-ax,dy2=by-ay,len2=dx2*dx2+dy2*dy2;var t2=len2?Math.max(0,Math.min(1,((xy.x-ax)*dx2+(xy.y-ay)*dy2)/len2)):0;var sd=Math.hypot(xy.x-(ax+t2*dx2),xy.y-(ay+t2*dy2));if(sd<bestSegD){bestSegD=sd;bestSegPath=pi2;bestSegI=si;}}}
@@ -6111,11 +6110,10 @@ var quick=false;
 try{if(typeof _d3rebuildRoadsOnly==='function')quick=!!_d3rebuildRoadsOnly();}catch(_ra9){}
 if(quick){try{if(typeof _d3bldRoadHandlesRefresh==='function')_d3bldRoadHandlesRefresh();}catch(_ra8){}}
 try{
-_D3._buildPending=false;
 if(_D3._roadSettleT)clearTimeout(_D3._roadSettleT);
-_D3._roadSettleT=setTimeout(function(){
+_D3._roadSettleT=setTimeout(function _brSettled(){
 _D3._roadSettleT=0;
-try{if(typeof _d3buildNow==='function')_d3buildNow(true);}catch(_ra7){}
+try{if(typeof _d3buildForce==='function')_d3buildForce();}catch(_ra7){}
 },quick?_D3_ROAD_SETTLE:0);
 }catch(_ra6){}
 _D3._roadQuick=quick;
@@ -6236,8 +6234,7 @@ return P.map(function(p){var dx=p[0]-cx,dy=p[1]-cy;return [Math.round(cx+dx*ca-d
 }
 function _d3brMovePts(o,dx,dy){return o.map(function(p){return [Math.round(p[0]+dx),Math.round(p[1]+dy)];});}
 function _d3brPath(i){var P=(_da&&_da.bldRoads&&_da.bldRoads.paths)||[];return P[i]||null;}
-function _d3brRedraw(full){_D3._buildPending=false;if(full){if(typeof _d3buildSoon==='function')_d3buildSoon();else if(typeof _d3build==='function')_d3build();}
-else if(typeof _d3buildNow==='function')setTimeout(_d3buildNow,20);}
+function _d3brRedraw(full){if(full&&typeof _d3buildSoon==='function')_d3buildSoon();else if(typeof _d3build==='function')_d3build();}
 function _d3brSay(s){try{if(typeof showToast==='function')showToast(s);}catch(_t){}}
 function _d3brOpen(i){if(!_d3brPath(i))return false;
 if(!_da.brmode&&typeof driftBldRoadToggle==='function')driftBldRoadToggle();
@@ -6395,7 +6392,7 @@ var now=driftSnap();
 driftVerSave(now,'Before a restore',true,function(){
 try{driftPush();}catch(_p){}
 driftRestore(snap);try{driftUndoUI();}catch(_u){}
-try{if(_da.view3d&&typeof _d3buildNow==='function')_d3buildNow(true);}catch(_b){}
+try{if(_da.view3d&&typeof _d3buildForce==='function')_d3buildForce();}catch(_b){}
 try{driftVerPaint();}catch(_v){}if(cb)cb(true);});});
 }
 function driftVerBack(cb){
@@ -6404,7 +6401,7 @@ driftVerList(function(L){var i;for(i=0;i<L.length;i++)if(L[i].h!==h0)break;
 if(i>=L.length){if(cb)cb(false);return;}
 _driftVerGet(L[i].id,function(snap){if(!snap){if(cb)cb(false);return;}
 _da._redo=_da._redo||[];_da._redo.push(cur);driftRestore(snap);
-try{if(_da.view3d&&typeof _d3buildNow==='function')_d3buildNow(true);}catch(_b){}
+try{if(_da.view3d&&typeof _d3buildForce==='function')_d3buildForce();}catch(_b){}
 try{driftUndoUI();driftUndoToast('Went back to the version kept '+_driftVerAgo(L[i].t),true);}catch(_u){}if(cb)cb(true);});});
 }
 function driftVerOnPush(snap){try{driftVerSave(snap,'Before an edit',false);}catch(_v){}}
@@ -7275,7 +7272,7 @@ try{__LS.setItem(_driftBldArchKey(),JSON.stringify(M));}catch(e2){}
 }function driftBldArchPut(b){if(!b)return;var a=driftBldArchList();var lbl=(BLD_TYPES[b.k]&&BLD_TYPES[b.k].label)||'Building';a.push({aid:(Date.now()*1000+Math.floor(Math.random()*1000)),x:b.x,y:b.y,w:b.w,k:b.k,id:b.id,vi:b.vi,v:b.v,label:lbl,ts:Date.now()});driftBldArchSave(a);driftBldArchUI();}function driftBldArchRestore(aid){var a=driftBldArchList(),i,e=null;for(i=0;i<a.length;i++){if(a[i].aid===aid){e=a[i];a.splice(i,1);break;}}if(!e)return;
 if(!e.isType&&typeof driftPush==='function')driftPush();
 driftBldArchSave(a);if(e.isType){var _g=document.getElementById('bldPopGrid');if(_g)_g._initStyle='';if(typeof driftBldGrid==='function')driftBldGrid();driftBldArchUI();driftBldArchRender();return;}if(!_da.village)_da.village=[];_da.village.push({x:e.x,y:e.y,w:e.w,k:e.k,id:e.id||('b'+(_da._bldSeq=(_da._bldSeq||0)+1)),vi:e.vi,v:e.v});
-if(BLD_TYPES[e.k]&&BLD_TYPES[e.k].deleted&&typeof driftAirportMigrate==='function'&&driftAirportMigrate()){driftBldArchUI();driftBldArchRender();if(_da.view3d&&typeof _d3buildNow==='function')_d3buildNow(true);return;}
+if(BLD_TYPES[e.k]&&BLD_TYPES[e.k].deleted&&typeof driftAirportMigrate==='function'&&driftAirportMigrate()){driftBldArchUI();driftBldArchRender();if(_da.view3d&&typeof _d3buildForce==='function')_d3buildForce();return;}
 driftVillageSave(1);if(_da.view3d){if(!(typeof _d3IncAddBld==='function'&&_d3IncAddBld(_da.village.length-1))&&typeof _d3build==='function'){_d3build();if(typeof _D3!=='undefined'&&_D3&&typeof _d3mapSig==='function')_D3._sig=_d3mapSig();}}if(typeof driftRenderScene==='function')driftRenderScene();if(typeof driftVillageRender==='function')driftVillageRender();driftBldArchUI();driftBldArchRender();}function driftBldArchPurge(aid){var a=driftBldArchList(),i;for(i=0;i<a.length;i++){if(a[i].aid===aid){a.splice(i,1);break;}}driftBldArchSave(a);driftBldArchUI();driftBldArchRender();}function driftBldArchUI(){var n=driftBldArchList().length,el=document.getElementById('bldArchN');if(el)el.textContent=n;var b=document.getElementById('bldArchBtn');if(b)b.style.opacity=n?'1':'0.5';}function driftBldArchOpen(){var g=document.getElementById('bldPopGrid'),s=document.getElementById('bldPopSty'),v=document.getElementById('bldPopArchView');if(!v)return;if(g)g.style.display='none';if(s)s.style.display='none';v.style.display='flex';driftBldArchRender();}function driftBldArchClose(){var g=document.getElementById('bldPopGrid'),s=document.getElementById('bldPopSty'),v=document.getElementById('bldPopArchView');if(v)v.style.display='none';if(s)s.style.display='flex';if(g)g.style.display='';}function driftBldArchRender(){var list=document.getElementById('bldArchList');if(!list)return;var a=driftBldArchList();if(!a.length){list.innerHTML='<div class="bld-arch-empty">Nothing archived yet. Drag a building from the list onto the archive button to remove it, or delete a placed building (tap its \u2715) and it lands here so you can bring it back.</div>';return;}var html='',i;for(i=a.length-1;i>=0;i--){var e=a[i],nm=(e.label||'Building'),k=e.k||0;html+='<div class="bld-arch-row">'+driftBldIcon(k)+'<span class="bld-arch-nm">'+String(nm).replace(/</g,'&lt;')+'</span><button class="bld-arch-r" onclick="driftBldArchRestore('+e.aid+')">\u21ba Restore</button><button class="bld-arch-p" onclick="driftBldArchPurge('+e.aid+')" title="Delete forever">\uD83D\uDDD1</button></div>';}list.innerHTML=html;}
 var BLD_TYPES=[
 {key:'house1',label:'Terracotta House'},
