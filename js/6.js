@@ -842,6 +842,22 @@ function driftNewGameOpen(){
 var w=document.getElementById('driftWelcome');hwNewFill();driftWelcomePage('new');if(w)w.style.display='';
 }
 function hwNewBack(){var w=document.getElementById('driftWelcome');if(window._driftMapUp){driftWelcomePage('');if(w)w.style.display='none';}else driftWelcomeHome();}
+var _HW_LOST={gap:180000,wait:1200,read:5000,n:0,said:0,at:0,t:0,key:'',
+msg:'\u26a0\ufe0f Storage is full \u2014 your latest changes are not being saved. '+_DRIFT_ROOM};
+function hwSaveLost(k){
+if(!_driftBackupPick([k]).length)return false;
+_HW_LOST.n++;_HW_LOST.key=k;
+if(_HW_LOST.t||(_HW_LOST.said&&Date.now()-_HW_LOST.at<_HW_LOST.gap))return false;
+_HW_LOST.t=setTimeout(_hwSaveLostSay,_HW_LOST.wait);return true;
+}
+function _hwSaveLostSay(){
+var L=_HW_LOST,t=document.getElementById('toast');if(!t){L.t=0;return;}
+var up=t.classList.contains('show'),hid=document.hidden;
+if(up&&!hid&&t.textContent===L.msg){L.t=0;L.at=Date.now();L.said++;return;}
+if(!up&&!hid)showToast(L.msg,9000);
+L.t=setTimeout(_hwSaveLostSay,up||hid?L.wait:L.read);
+}
+window.__LS_LOST=hwSaveLost;
 function driftOpenMap(pre){
 if(window._driftMapUp)return;
 if(!pre&&typeof _d3preTake==='function'&&_d3preTake())return;

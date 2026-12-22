@@ -226,7 +226,7 @@ window._rcgGfxWho=_rcgGfxWho;}catch(_x){}
 try{_rcgGfxBoot();}catch(_xb){}
 </script>
 <script>
-window.__LS=(function(){function M(){var m={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null;},setItem:function(k,v){try{m[k]=String(v);}catch(e){}},setOk:function(k,v){try{m[k]=String(v);return true;}catch(e){return false;}},removeItem:function(k){delete m[k];},clear:function(){m={};},key:function(i){return Object.keys(m)[i]||null;}};}var ls=null;try{ls=window['localStorage'];var _tk='__rcgprobe'+(Date.now());ls.setItem(_tk,'1');if(ls.getItem(_tk)!=='1'){ls=null;}else{ls.removeItem(_tk);}}catch(e){ls=null;}if(!ls){try{window.__LS_VOLATILE=true;}catch(e){}return M();}return{getItem:function(k){try{return ls.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{ls.setItem(k,v);}catch(e){}},setOk:function(k,v){try{ls.setItem(k,v);return ls.getItem(k)===String(v);}catch(e){return false;}},removeItem:function(k){try{ls.removeItem(k);}catch(e){}},clear:function(){try{ls.clear();}catch(e){}},key:function(i){try{return ls.key(i);}catch(e){return null;}}};})();
+window.__LS=(function(){function M(){var m={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null;},setItem:function(k,v){try{m[k]=String(v);}catch(e){}},setOk:function(k,v){try{m[k]=String(v);return true;}catch(e){return false;}},removeItem:function(k){delete m[k];},clear:function(){m={};},key:function(i){return Object.keys(m)[i]||null;}};}var ls=null;try{ls=window['localStorage'];var _tk='__rcgprobe'+(Date.now()),_ok=false;try{ls.setItem(_tk,'1');_ok=ls.getItem(_tk)==='1';ls.removeItem(_tk);}catch(e){}if(!_ok&&!ls.length)ls=null;}catch(e){ls=null;}if(!ls){try{window.__LS_VOLATILE=true;}catch(e){}return M();}return{getItem:function(k){try{return ls.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{ls.setItem(k,v);}catch(e){try{window.__LS_LOST(k);}catch(h){}}},setOk:function(k,v){try{ls.setItem(k,v);return ls.getItem(k)===String(v);}catch(e){return false;}},removeItem:function(k){try{ls.removeItem(k);}catch(e){}},clear:function(){try{ls.clear();}catch(e){}},key:function(i){try{return ls.key(i);}catch(e){return null;}}};})();
 window._rcgCrumb=function(t){try{__LS.setItem('rcgCrumb',new Date().toISOString().slice(11,19)+' '+t);}catch(e){}};
 window.addEventListener('error',function(ev){try{var _pc=(function(){try{return __LS.getItem('rcgCrumb')||'(none)';}catch(e){return '?';}})();var _msg=(ev&&ev.message)||'?';var _loc=(ev&&ev.filename)?(ev.filename.slice(-40)+':'+ev.lineno+':'+ev.colno):'no-loc';var _es=new Date().toISOString().slice(11,19)+' UNCAUGHT: '+_msg+' @'+_loc+' | prevCrumb='+_pc;__LS.setItem('rcgLastError',_es);try{if(window.console&&console.error)console.error('[RC Garage located] '+_es);}catch(_ce){}if(window._rcgCrumb)_rcgCrumb('error-caught: '+_msg.slice(0,60));}catch(_eh){}});
 window.rcgAppName=function(){try{var m=document.querySelector('meta[name="apple-mobile-web-app-title"]');var n=(m&&m.content||'').trim()||(document.title||'').trim();return n||'this app';}catch(e){return 'this app';}};
@@ -3045,7 +3045,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='f975c5b';
+var RCG_BUILD='49f741f';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -3222,11 +3222,11 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 
 <script defer src="vendor/js/GLTFLoader.js"></script>
 <script defer src="vendor/js/meshopt_decoder.js"></script>
-<script src="js/2.js?v=34e984145b"></script>
+<script src="js/2.js?v=f6bc91e7cd"></script>
 <script src="js/3.js?v=7429776bad"></script>
-<script src="js/4.js?v=9eedd49f45"></script>
+<script src="js/4.js?v=67a4e47440"></script>
 
 
 </script>
 <script src="js/5.js?v=dc7c240172"></script>
-<script src="js/6.js?v=e4c8b39e7e"></script>
+<script src="js/6.js?v=16ba20f0ad"></script>
