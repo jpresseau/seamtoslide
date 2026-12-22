@@ -77837,21 +77837,24 @@ return Array.isArray(v)?v.filter(function(c){return c&&typeof c.id==='string'&&c
 function _d3charLive(){var o={},K=_d3charKeys(),i;for(i=0;i<K.length;i++){try{o[K[i]]=__LS.getItem(K[i]);}catch(_g){o[K[i]]=null;}}return o;}
 function _d3charFresh(){var K=_d3charKeys(),o={};
 o[K[0]]=JSON.stringify(_d3rpgClean(null));o[K[1]]=JSON.stringify(_d3meClean(null));o[K[2]]='{}';return o;}
-function _d3charSwap(list,next){
-try{__LS.setItem(_D3_CHARS_KEY,JSON.stringify(list));}catch(_w){return false;}
-var K=_d3charKeys(),i;
-try{for(i=0;i<K.length;i++){if(next[K[i]]!=null)__LS.setItem(K[i],next[K[i]]);else __LS.removeItem(K[i]);}}catch(_n){return false;}
-try{_D3._rpg=null;_D3._me=null;_D3._drvG=null;}catch(_c){}
-return true;
+function _d3charSwap(list,next,kept){
+var K=_d3charKeys(),park={},live={},last={},i;
+park[_D3_CHARS_KEY]=JSON.stringify(kept||list);
+for(i=0;i<K.length;i++)live[K[i]]=(next[K[i]]!=null)?next[K[i]]:null;
+if(!kept)return [park,live];
+last[_D3_CHARS_KEY]=JSON.stringify(list);
+return [park,live,last];
 }
 function _d3charMapNow(){try{return __LS.getItem('rcgDriftPattern')||'';}catch(_p){return '';}}
 function _d3charNew(){
-return _d3charSwap(_d3charPark(_d3charList(),_d3charLive(),_d3charKeys(),Date.now(),_d3charMapNow()),_d3charFresh());
+return {map:'',steps:_d3charSwap(_d3charPark(_d3charList(),_d3charLive(),_d3charKeys(),Date.now(),_d3charMapNow()),_d3charFresh())};
 }
 function _d3charPlay(id){
-var t=_d3charTake(_d3charList(),id);if(!t)return null;
-return _d3charSwap(_d3charPark(t.list,_d3charLive(),_d3charKeys(),Date.now(),_d3charMapNow()),t.ch.keys)?(t.ch.map||''):null;
+var L=_d3charList(),t=_d3charTake(L,id),at=Date.now();if(!t)return null;
+var park=function(l){return _d3charPark(l,_d3charLive(),_d3charKeys(),at,_d3charMapNow());};
+return {map:t.ch.map||'',steps:_d3charSwap(park(t.list),t.ch.keys,park(L))};
 }
+function _d3charDrop(){try{_D3._rpg=null;_D3._me=null;_D3._drvG=null;}catch(_c){}}
 var _D3_EMG={
 kinds:[
 {k:'fire',i:'🔥',lbl:'Fire',svc:'firestation',crew:'Fire engine',col:'#e8541f',scene:20,good:75,late:170,cash:180,xp:40,stat:'firesOut',

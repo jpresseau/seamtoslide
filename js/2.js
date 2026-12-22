@@ -2260,10 +2260,12 @@ function driftTrackModes(){try{var s=__LS.getItem('rcgTrackModes');if(s){var o=J
 function driftTrackMode(id){return '3d';}
 function driftSetTrackMode(id,mode){try{var m=driftTrackModes();m[id]='3d';__LS.setItem('rcgTrackModes',JSON.stringify(m));}catch(e){}}
 function driftApplyTrackMode(retry){try{if(!_da||!_da.pattern)return;var want=true; if(want===!!_da.view3d)return;if(want&&typeof window.THREE==='undefined'){if(!retry){setTimeout(function(){driftApplyTrackMode(1);},400);setTimeout(function(){driftApplyTrackMode(1);},1200);}return;}if(typeof drift3DToggle==='function')drift3DToggle();}catch(e){}}
-function driftDuplicateTrack(){try{var src=_da.pattern,cl=driftCustomList();if(!(String(src).indexOf('cust_')===0&&cl[src])){alert('Duplicate works on a custom track. Select or create one first.');return;}var nid='cust_'+Date.now().toString(36);cl[nid]={name:(cl[src].name||'Track')+' copy',segs:(cl[src].segs||[]).slice(),blank:!!cl[src].blank,tsc:((cl[src].tsc>0)?cl[src].tsc:1)};driftCustomSave(cl);try{var _os9=__LS.getItem('rcgDriftSpd_'+src);__LS.setItem('rcgDriftSpd_'+nid,(_os9!=null?_os9:'0.35'));var _om9=__LS.getItem('rcgSpeedMul_'+src);if(_om9!=null)__LS.setItem('rcgSpeedMul_'+nid,_om9);var _oc9=__LS.getItem('rcgScales_'+src);if(_oc9!=null)__LS.setItem('rcgScales_'+nid,_oc9);}catch(_dp9){}
+function driftDuplicateTrack(){try{var src=_da.pattern,cl=driftCustomList();if(!(String(src).indexOf('cust_')===0&&cl[src])){alert('Duplicate works on a custom track. Select or create one first.');return;}var nid='cust_'+Date.now().toString(36);cl[nid]={name:(cl[src].name||'Track')+' copy',segs:(cl[src].segs||[]).slice(),blank:!!cl[src].blank,tsc:((cl[src].tsc>0)?cl[src].tsc:1)};var set={},_os9=__LS.getItem('rcgDriftSpd_'+src),_om9=__LS.getItem('rcgSpeedMul_'+src);set['rcgDriftSpd_'+nid]=(_os9!=null)?_os9:'0.35';if(_om9!=null)set['rcgSpeedMul_'+nid]=_om9;
 var _dx9=['rcgHome_','rcgMineOps_','rcgDriftSpd_','rcgSpeedMul_','rcgCountry_'],K=driftTrackKeyList(src),i;
 for(i=0;i<K.length;i++){var _pk9=K[i].slice(0,K[i].indexOf(src));if(_dx9.indexOf(_pk9)>=0)continue;
-try{var v=__LS.getItem(K[i]);if(v!=null)__LS.setItem(K[i].split(src).join(nid),v);}catch(_e){}} driftSetTrackMode(nid,'3d');if(typeof driftRenderPatterns==='function')driftRenderPatterns();driftSetPattern(nid);}catch(e){}}
+var v=__LS.getItem(K[i]);if(v!=null)set[K[i].split(src).join(nid)]=v;}
+set.rcgCustom=JSON.stringify(cl);if(!_driftPutAll(set)){_driftSaveLost('a copy of this map');return;}
+driftSetTrackMode(nid,'3d');if(typeof driftRenderPatterns==='function')driftRenderPatterns();driftSetPattern(nid);}catch(e){}}
 function _driftPutJSON(key,obj,LS){
 var S=LS||__LS,s;
 try{s=JSON.stringify(obj);}catch(_j){return false;}
@@ -2272,12 +2274,36 @@ try{S.setItem(key,s);}catch(_e){return false;}
 var got=null;try{got=S.getItem(key);}catch(_g){return false;}
 return got===s;
 }
-function _driftSaveLost(what){
-try{if(typeof showToast==='function')
-showToast('\u26a0\ufe0f Storage is full \u2014 '+what+' could not be saved. Back up (\ud83d\udce6) and delete a map to make room.');}catch(_t){}
-try{console.warn('[HighWall] storage full: '+what+' was not written');}catch(_c){}
+function _driftPutAll(set){
+var K=Object.keys(set),was={},to={},i;
+for(i=0;i<K.length;i++){was[K[i]]=__LS.getItem(K[i]);to[K[i]]=(set[K[i]]==null)?null:String(set[K[i]]);}
+var gives=function(k){return was[k]==null?0:to[k]==null?2:(to[k].length<was[k].length?1:0);};
+var order=function(d){return K.slice().sort(function(a,b){return d*(gives(a)-gives(b));});};
+var put=function(k,v){if(v==null){__LS.removeItem(k);return true;}return __LS.getItem(k)===v||__LS.setOk(k,v);};
+var go=function(L){
+for(var j=0;j<L.length;j++)if(!put(L[j],to[L[j]])){for(;j>=0&&put(L[j],was[L[j]]);j--);return false;}
+return true;};
+if(go(order(1)))return true;
+var L=order(-1);
+return !!L.length&&gives(L[0])>0&&__LS.setOk(L[0],was[L[0]])&&go(L);
+}
+function _driftMove(steps){
+var was=[],i,k;
+for(i=0;i<steps.length;i++){
+was[i]={};for(k in steps[i])was[i][k]=__LS.getItem(k);
+if(_driftPutAll(steps[i]))continue;
+while(i>=0&&_driftPutAll(was[i]))i--;
 return false;
 }
+return true;
+}
+var _DRIFT_ROOM='Make a Backup (\ud83d\udce6), then make room: delete a map you no longer want and, in More \u203a Maps \u203a Restore deleted, press Delete forever.';
+function _driftFull(what){
+try{if(typeof showToast==='function')showToast('\u26a0\ufe0f Storage is full \u2014 '+what+' '+_DRIFT_ROOM,9000);}catch(_t){}
+try{console.warn('[HighWall] storage full: '+what);}catch(_c){}
+return false;
+}
+function _driftSaveLost(what){return _driftFull(what+' could not be saved.');}
 function driftCustomSave(o){
 if(_driftPutJSON('rcgCustom',o))return true;
 return _driftSaveLost('your list of maps');
@@ -2301,19 +2327,22 @@ _renaming=null;driftRenderPatterns();
 function driftDeleteSelected(id){
 if(_delArm!==id){_delArm=id;_renaming=null;if(_delTmr)clearTimeout(_delTmr);_delTmr=setTimeout(function(){_delArm=null;driftRenderPatterns();},3000);driftRenderPatterns();return;}
 if(_delTmr){clearTimeout(_delTmr);_delTmr=null;}_delArm=null;
+_driftDeleteAsk(id);
+}
+function _driftDeleteAsk(id,done){
 if(id.indexOf('cust_')===0){
 if(!driftArchivePut(id)){
 try{if(typeof showConfirm==='function'){
 showConfirm('Storage is full, so this map could not be copied to the archive first \u2014 '
-+'deleting it now cannot be undone. Delete anyway?',function(){_driftDeleteNow(id);});
++'deleting it now cannot be undone. Delete anyway?',function(){_driftDeleteNow(id,done);});
 return;
 }}catch(_c9){}
 return _driftSaveLost('the archive copy of this map');
 }
 }
-_driftDeleteNow(id);
+_driftDeleteNow(id,done);
 }
-function _driftDeleteNow(id){
+function _driftDeleteNow(id,done){
 if(id.indexOf('cust_')===0){
 var cl=driftCustomList();delete cl[id];
 if(!driftCustomSave(cl)){driftRenderPatterns();return;}
@@ -2321,6 +2350,7 @@ driftWipeTrackKeys(id);
 }
 else{var hd=driftHiddenTracks();if(hd.indexOf(id)<0)hd.push(id);_driftPutJSON('rcgHidden',hd);}
 try{__LS.removeItem('rcgDWP_'+id);__LS.removeItem('rcgSX_'+id);__LS.removeItem('rcgSY_'+id);var a2=driftTrackAliases();if(id.indexOf('cust_')===0&&a2[id]){delete a2[id];_driftPutJSON('rcgTrackAlias',a2);}}catch(e){}
+if(done){done();return;}
 if(_da.pattern===id){driftSetPattern(driftFirstTrack());}
 driftRenderPatterns();
 }
@@ -2444,6 +2474,13 @@ why:'That file tries to write '+bad.length+' key'+(bad.length===1?'':'s')+
 '". Nothing was imported.'};
 return {ok:true,inc:inc,ids:ids,keys:keys,n:ids.length};
 }
+function _driftImportPut(r){
+var cur=driftCustomList(),set={},k;
+for(k in r.inc)if(Object.prototype.hasOwnProperty.call(r.inc,k))cur[k]=r.inc[k];
+for(k in r.keys)if(Object.prototype.hasOwnProperty.call(r.keys,k))set[k]=r.keys[k];
+set.rcgCustom=JSON.stringify(cur);
+return _driftPutAll(set);
+}
 function driftImportTracksFile(ev){
 var fl=ev.target&&ev.target.files&&ev.target.files[0];if(!fl)return;
 var rd=new FileReader();
@@ -2451,9 +2488,8 @@ rd.onload=function(){
 try{var d=JSON.parse(rd.result);
 var r=_driftImportRead(d);
 if(!r.ok){alert(r.why);ev.target.value='';return;}
-var inc=r.inc;
-var cur=driftCustomList(),n=0,id;for(id in inc){if(inc.hasOwnProperty(id)){cur[id]=inc[id];n++;}}driftCustomSave(cur);
-for(var k in r.keys){if(Object.prototype.hasOwnProperty.call(r.keys,k)){try{__LS.setItem(k,r.keys[k]);}catch(e){}}}
+var inc=r.inc,n=r.n;
+if(!_driftImportPut(r)){alert('There is no room on this device for the '+(n===1?'map':n+' maps')+' in that file, so nothing was imported. '+_DRIFT_ROOM);ev.target.value='';return;}
 if(d.alias){try{var ca=JSON.parse(__LS.getItem('rcgTrackAlias')||'{}'),ia=JSON.parse(d.alias),ak;for(ak in ia){if(ia.hasOwnProperty(ak))ca[ak]=ia[ak];}if(!_driftPutJSON('rcgTrackAlias',ca))_driftSaveLost('the imported map names');}catch(e){}}
 driftRenderPatterns();var firstId=Object.keys(inc)[0];if(firstId)driftSetPattern(firstId);
 alert('Imported '+n+' track'+(n===1?'':'s')+'.');
@@ -2466,14 +2502,23 @@ function driftTrackKeyList(id){var P=['rcgDWP_','rcgDWPs_','rcgSX_','rcgSY_','rc
 function driftWipeTrackKeys(id){var K=driftTrackKeyList(id),i;for(i=0;i<K.length;i++){try{__LS.removeItem(K[i]);}catch(e){}}try{var a=driftTrackAliases();if(a[id]){delete a[id];_driftPutJSON('rcgTrackAlias',a);}}catch(e){}}
 function driftArchiveList(){try{var s=__LS.getItem('rcgArchive');if(s){var o=JSON.parse(s);if(o&&typeof o==='object')return o;}}catch(e){}return {};}
 function driftArchiveSave(o){return _driftPutJSON('rcgArchive',o);}
-function driftArchivePut(id){if(!id||id==='__build')return false;var cl=driftCustomList(),def=cl[id]||{},keys={},K=driftTrackKeyList(id),i,v;for(i=0;i<K.length;i++){try{v=__LS.getItem(K[i]);if(v!=null)keys[K[i]]=v;}catch(e){}}var arch=driftArchiveList();arch[id]={id:id,name:(def.name||driftTrackName(id,id)),segs:(def.segs||null),blank:!!def.blank,custom:true,ts:Date.now(),keys:keys};return driftArchiveSave(arch);}
+function driftArchivePut(id){if(!id||id==='__build')return false;var cl=driftCustomList(),def=cl[id]||{},keys={},K=driftTrackKeyList(id),i,v;for(i=0;i<K.length;i++){try{v=__LS.getItem(K[i]);if(v!=null)keys[K[i]]=v;}catch(e){}}var arch=driftArchiveList(); arch[id]=Object.assign({},def,{id:id,name:(def.name||driftTrackName(id,id)),segs:(def.segs||null),blank:!!def.blank,custom:true,ts:Date.now(),keys:keys});return driftArchiveSave(arch);}
 function driftArchiveRestoreData(id){
-var arch=driftArchiveList(),e=arch[id];if(!e)return false;
-if(e.custom){var cl=driftCustomList();cl[id]={name:e.name,segs:e.segs||[],blank:!!e.blank};driftCustomSave(cl);}
-if(e.keys){for(var k in e.keys){if(e.keys.hasOwnProperty(k)){try{__LS.setItem(k,e.keys[k]);}catch(_e){}}}}
-delete arch[id];driftArchiveSave(arch);return true;
+var arch=driftArchiveList(),e=arch[id];if(!e||!_DRIFT_ID_OK.test(id))return false;
+var cl=driftCustomList(),at=id,own=_driftImportAllowed([id]),put={},rec={},k;
+if(cl[id]){at='cust_'+Date.now().toString(36);while(cl[at]||arch[at])at+='n';}
+if(e.custom){
+for(k in e)if(k!=='id'&&k!=='custom'&&k!=='ts'&&k!=='keys')rec[k]=e[k];
+rec.segs=e.segs||[];rec.blank=!!e.blank;if(at!==id)rec.name=(e.name||id)+' (restored)';
+cl[at]=rec;
 }
-function driftArchiveRestore(id){if(!driftArchiveRestoreData(id))return;driftRenderPatterns();driftArchiveRefresh();driftSetPattern(id);}
+for(k in e.keys||{})if(own[k]&&e.keys[k]!=null)put[k.split(id).join(at)]=e.keys[k];
+if(e.custom)put.rcgCustom=JSON.stringify(cl);
+delete arch[id];put.rcgArchive=JSON.stringify(arch);
+if(_driftPutAll(put))return at;
+return _driftFull('\u201c'+(e.name||id)+'\u201d could not be brought back, and is still in the archive.');
+}
+function driftArchiveRestore(id){var at=driftArchiveRestoreData(id);if(!at)return;driftRenderPatterns();driftArchiveRefresh();driftSetPattern(at);}
 function _driftOrphanScan(keys,custom,archive){
 var pref=driftTrackKeyList('\u0000').map(function(k){return k.split('\u0000')[0];});
 var seen={},i,j,id;
@@ -2563,11 +2608,11 @@ if(!id||String(id).indexOf('cust_')!==0)return false;
 var cl=driftCustomList();
 if(cl[id])return true;
 cl[id]={name:name||('Recovered '+String(id).slice(5,11)),segs:[],blank:false};
-driftCustomSave(cl);
+if(!driftCustomSave(cl))return false;
 try{if(typeof driftRenderPatterns==='function')driftRenderPatterns();}catch(_r){}
 return true;
 }
-function driftArchivePurge(id){var arch=driftArchiveList();if(arch[id])delete arch[id];driftArchiveSave(arch);driftWipeTrackKeys(id);driftRenderPatterns();driftArchiveRefresh();}
+function driftArchivePurge(id){var arch=driftArchiveList();if(arch[id])delete arch[id];driftArchiveSave(arch);if(!driftCustomList()[id])driftWipeTrackKeys(id);driftRenderPatterns();driftArchiveRefresh();}
 function driftUnhide(id){try{var hd=driftHiddenTracks(),k=hd.indexOf(id);if(k>=0){hd.splice(k,1);if(!_driftPutJSON('rcgHidden',hd))_driftSaveLost('the map you brought back');}}catch(e){}driftRenderPatterns();driftArchiveRefresh();}
 function driftIsBlank(name){if(!name)return false;if(name==='__build')return !!(typeof _dbuild!=='undefined'&&_dbuild&&_dbuild.blank);var c=driftCustomList()[name];return !!(c&&c.blank);}
 function driftArchiveBody(){
@@ -2686,19 +2731,27 @@ function driftBuildRemove(i){_dbuild.segs.splice(i,1);driftBuildRebuild();}
 function driftRenderBuildList(){var el=document.getElementById('trkBuildList');if(!el)return;if(!_dbuild.segs.length){el.innerHTML='<span class="trk-slbl">No segments yet.</span>';return;}var h='',i;for(i=0;i<_dbuild.segs.length;i++){var s=_dbuild.segs[i],lbl=(s.t==='S')?('Straight '+Math.round(s.len)):((s.t==='L'?'Left ':'Right ')+(s.deg===90?'¼':'½')+' r'+Math.round(s.r));h+='<span class="trk-seg">'+(i+1)+'. '+lbl+'<span class="trk-segx" onclick="driftBuildRemove('+i+')">✕</span></span>';}el.innerHTML=h;}
 function driftBuildRebuild(){driftSetPattern('__build');driftRenderBuildList();var hint=document.getElementById('trkBuildHint');if(!hint)return;if(!_dbuild.segs.length){hint.innerHTML='Pick a <b>Start from</b> shape, or add a <b>straight</b>/<b>turn</b> — four <b>right ¼</b> turns with straights between make a loop. <b>Size</b> grows or shrinks the whole circuit on the map; <b>Turns</b> sets how tight or sweeping the next turn is. The car drifts it live.';return;} try{if(_dbuild.id&&__LS.getItem('rcgDWP_'+_dbuild.id)&&__LS.getItem('rcgDWPs_'+_dbuild.id)===_segSig(_dbuild.segs)){hint.innerHTML='\u270e This track\u2019s shape was drawn by hand in <b>Edit shape</b>, and that is what you are looking at. Changing a segment below rebuilds the track from the segments and <b>discards the drawn shape</b>.';return;}}catch(_bh9){}var p=_da.pts;if(p.length>3){var g=Math.hypot(p[0].x-p[p.length-1].x,p[0].y-p[p.length-1].y),sz=Math.max(_da.vbw,_da.vbh)*((_dbuild.tsc>0)?_dbuild.tsc:1); hint.innerHTML=(g<sz*0.07)?'✓ <b>Loop closes</b> — continuous and clean.':'⚠ <b>Open</b> — the car jumps from the end back to the start. Add turns/straights to bring it home.';}else hint.innerHTML='';}
 function driftBuildSetMode(m){if(typeof _dbuild!=='undefined'&&_dbuild)_dbuild.mode='3d';var b=document.getElementById('trkBuildMode3d');if(b)b.classList.add('on');}
-function driftBuildSave(){if(!_dbuild.segs.length)return;var nmEl=document.getElementById('trkBuildName'),nm=(nmEl?nmEl.value:'')||'';nm=nm.replace(/[<>&"]/g,'').trim().slice(0,22);if(!nm)nm='My track '+(Object.keys(driftCustomList()).length+1);var id=_dbuild.id||('cust_'+Date.now().toString(36));var cl=driftCustomList();cl[id]={name:nm,segs:_dbuild.segs.slice(),blank:!!_dbuild.blank,tsc:((_dbuild.tsc>0)?_dbuild.tsc:1)};driftCustomSave(cl);if(!_dbuild.id)_driftMapDefaults(id);try{__LS.removeItem('rcgDWP_'+id);}catch(e){}try{__LS.setItem('rcgAircraft_'+id,_da.aircraft?'1':'0');}catch(_ae){}_dbuild.id=id;driftBuildShowPanel(false);driftSetTrackMode(id,(_dbuild&&_dbuild.mode)||'2d');driftRenderPatterns();driftSetPattern(id);}
-function _driftMapDefaults(id){try{if(__LS.getItem('rcgDriftSpd_'+id)==null)__LS.setItem('rcgDriftSpd_'+id,'0.25');if(__LS.getItem('rcgScales_'+id)==null)__LS.setItem('rcgScales_'+id,JSON.stringify({bld:1,bldroad:1,tree:1,prop:1,rock:1,lamp:1,sign:1,air:1,car:1,water:1,track:1,boat:1,life:1,traffic:1,waterfall:1,train:1,mtn:1,all:1}));if(__LS.getItem('rcgScaleBase_'+id)==null)__LS.setItem('rcgScaleBase_'+id,JSON.stringify({bld:1,bldroad:1,tree:1,prop:1,rock:1,lamp:1,sign:1,air:1,car:1,water:1,track:1,boat:1,life:0.8,traffic:0.5,waterfall:1,train:1,mtn:1,all:1})); }catch(_ns9){}}
-function driftMapCreate(name,kind){
+function driftBuildSave(){if(!_dbuild.segs.length)return;var nmEl=document.getElementById('trkBuildName'),nm=(nmEl?nmEl.value:'')||'';nm=nm.replace(/[<>&"]/g,'').trim().slice(0,22);if(!nm)nm='My track '+(Object.keys(driftCustomList()).length+1);var id=_dbuild.id||('cust_'+Date.now().toString(36));var cl=driftCustomList(),set={};cl[id]={name:nm,segs:_dbuild.segs.slice(),blank:!!_dbuild.blank,tsc:((_dbuild.tsc>0)?_dbuild.tsc:1)};if(!_dbuild.id)set=_driftMapDefaults(id);set['rcgDWP_'+id]=null;set['rcgAircraft_'+id]=_da.aircraft?'1':'0';set.rcgCustom=JSON.stringify(cl);
+if(!_driftPutAll(set)){_driftSaveLost('this track');return;}
+_dbuild.id=id;driftBuildShowPanel(false);driftSetTrackMode(id,(_dbuild&&_dbuild.mode)||'2d');driftRenderPatterns();driftSetPattern(id);}
+function _driftMapDefaults(id){
+var D={},o={},k;D['rcgDriftSpd_'+id]='0.25';
+D['rcgScales_'+id]=JSON.stringify({bld:1,bldroad:1,tree:1,prop:1,rock:1,lamp:1,sign:1,air:1,car:1,water:1,track:1,boat:1,life:1,traffic:1,waterfall:1,train:1,mtn:1,all:1});
+D['rcgScaleBase_'+id]=JSON.stringify({bld:1,bldroad:1,tree:1,prop:1,rock:1,lamp:1,sign:1,air:1,car:1,water:1,track:1,boat:1,life:0.8,traffic:0.5,waterfall:1,train:1,mtn:1,all:1});
+for(k in D)if(__LS.getItem(k)==null)o[k]=D[k];
+return o;
+}
+function _driftMapNew(name,kind){
 var st=_DB_STARTERS[kind||'oval']||_DB_STARTERS.oval,cl=driftCustomList(),id='cust_'+Date.now().toString(36);
 while(cl[id])id+='n';
 var nm=String(name||'').replace(/[<>&"]/g,'').trim().slice(0,22);if(!nm)nm='My track '+(Object.keys(cl).length+1);
-cl[id]={name:nm,segs:st.f(84),blank:false,tsc:1};driftCustomSave(cl);
-_driftMapDefaults(id);try{__LS.setItem('rcgAircraft_'+id,'0');}catch(_a){}
-try{driftSetTrackMode(id,'3d');}catch(_m){}
-return id;
+cl[id]={name:nm,segs:st.f(84),blank:false,tsc:1};
+var set=_driftMapDefaults(id),M=driftTrackModes();M[id]='3d';
+set['rcgAircraft_'+id]='0';set.rcgTrackModes=JSON.stringify(M);set.rcgCustom=JSON.stringify(cl);
+return {id:id,set:set};
 }
 function driftBuildCancel(){driftBuildShowPanel(false);var prev=_dbuild.prev||'circle';if(prev.indexOf('cust_')===0&&!driftCustomList()[prev])prev='circle';driftSetPattern(prev);driftRenderPatterns();}
-function driftBuildDelete(){if(!_dbuild.id)return;var _bid=_dbuild.id;driftArchivePut(_bid);var cl=driftCustomList();delete cl[_bid];driftCustomSave(cl);driftWipeTrackKeys(_bid);driftBuildShowPanel(false);_dbuild={id:null,name:'',segs:[],size:84,prev:'circle'};driftRenderPatterns();driftSetPattern(driftFirstTrack());}
+function driftBuildDelete(){if(!_dbuild.id)return;_driftDeleteAsk(_dbuild.id,function(){driftBuildShowPanel(false);_dbuild={id:null,name:'',segs:[],size:84,prev:'circle'};driftRenderPatterns();driftSetPattern(driftFirstTrack());});}
 var _str=null;
 function driftStretchDown(axis,sign,e){
 var tw=document.getElementById('uniTrackWrap'),wrap=tw&&tw.closest&&tw.closest('.az-svgwrap');

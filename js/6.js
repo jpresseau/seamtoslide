@@ -793,12 +793,15 @@ for(i=1;i<10000;i++)if(!have['island '+i])return 'Island '+i;
 return 'Island';
 }
 function hwNewGame(o){
-o=o||{};var map=null;
-if(o.play){map=(typeof _d3charPlay==='function')?_d3charPlay(o.play):null;if(map==null){hwNewSay('That character could not be brought back - there may not be room on this device');return false;}}
-else if(o.char){if(!(typeof _d3charNew==='function'&&_d3charNew())){hwNewSay('There is no room on this device to keep your character - make a Backup first, then try again');return false;}}
-if(o.island){var cl={},n=[],k;try{cl=driftCustomList();}catch(_c){}for(k in cl)if(cl[k])n.push(cl[k].name||'');
-try{map=driftMapCreate(hwNewIslandName(n));}catch(_m){map=null;}}
-if(map)try{__LS.setItem('rcgDriftPattern',map);}catch(_p){}
+o=o||{};var steps=[],map='',who=null;
+if(o.island){var cl=driftCustomList(),n=[],k,isl;for(k in cl)if(cl[k])n.push(cl[k].name||'');
+isl=_driftMapNew(hwNewIslandName(n));steps.push(isl.set);map=isl.id;}
+if(o.play||o.char){who=o.play?_d3charPlay(o.play):_d3charNew();
+if(!who){hwNewSay('That character is not on this device any more');return false;}
+steps=steps.concat(who.steps);map=map||who.map;}
+if(map)steps.push({rcgDriftPattern:map});
+if(!_driftMove(steps))return _driftFull('that could not be started, so nothing was changed.');
+if(who)_d3charDrop();
 try{sessionStorage.setItem(_HW_NEW_FLAG,JSON.stringify({creator:!!(o.char&&!o.play)}));}catch(_s){}
 try{location.reload();}catch(_r){}
 return true;
