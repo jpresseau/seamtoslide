@@ -57790,7 +57790,7 @@ showToast('\u26a0 The map did not finish building \u2014 '+_m9
 }
 }catch(_bt9){}
 }
-function _d3buildShut(){try{ if(_da._aptWarn&&typeof driftAirportWarn==='function')driftAirportWarn(); }catch(_aw9){}}
+function _d3buildShut(){try{ if(_da._aptWarn&&typeof driftAirportWarn==='function')driftAirportWarn(); }catch(_aw9){}try{if(typeof _d3rpBuilt==='function')_d3rpBuilt();}catch(_rb9){}}
 function _d3withBuildMemo(fn,M){var b0=_D3._bm;try{_D3._bm=_D3._noBuildMemo?null:(M||{});return fn();}finally{_D3._bm=b0;}}
 var _D3_DYN_REGS=['cars','boats3d','walkers','traffic','trains','movers','spin3d','flags','billboards','aircraft3d','glows'];
 function _d3dynMark(root){
@@ -69621,6 +69621,7 @@ var verb=_d3rpVerb();
 if(!verb||!xy){_d3rpHide(verb?'off the map':'not armed');return null;}
 var hit=_d3rpHitAt(xy);
 if(!hit){if(!_D3._rpFlashT)_d3rpHide('no road');return null;}
+if(_D3._rpFlashT){clearInterval(_D3._rpFlashT);_D3._rpFlashT=0;}
 var pts=_d3rpPts(hit,_da._roadNet,(_da.bldRoads||{}).paths);
 var key=hit.kind==='path'?('p'+hit.i):hit.kind==='ring'?('r'+hit.key):('e'+Math.min(hit.a,hit.b)+'_'+Math.max(hit.a,hit.b));
 var r=_d3rpShow(pts,verb==='remove'?_D3_RP_REMOVE:_D3_RP_STYLE,0.6,key+'@'+((_da._roadNet&&_da._roadNet.edges)?Object.keys(_da._roadNet.edges).length:0));
@@ -69653,13 +69654,14 @@ cv._rpHover=1;
 cv.addEventListener('pointermove',function(e){
 try{
 if(e.pointerType&&e.pointerType!=='mouse')return;
+_D3._rpAt=e.buttons?null:[e.clientX,e.clientY];
 if(!_d3rpVerb()){if(_D3._rpG&&_D3._rpG.mesh&&_D3._rpG.mesh.visible&&!_D3._rpFlashT)_d3rpHide('not armed');return;}
 if(e.buttons){return;}
 var now=performance.now();if(_D3._rpT&&now-_D3._rpT<16)return;_D3._rpT=now;
 _d3rpHover(typeof _d3ScreenToMap==='function'?_d3ScreenToMap(e.clientX,e.clientY):null);
 }catch(_w){}
 },{passive:true});
-cv.addEventListener('pointerleave',function(){if(!_D3._rpFlashT&&!_D3._rpHold)_d3rpHide('left');},{passive:true});
+cv.addEventListener('pointerleave',function(){_D3._rpAt=null;if(!_D3._rpFlashT&&!_D3._rpHold)_d3rpHide('left');},{passive:true});
 window.addEventListener('pointercancel',function(e){try{_d3rpHoldUp(e,true);}catch(_c){}},{passive:true});
 }catch(_e){}
 }
@@ -69697,6 +69699,18 @@ took=(H.verb==='remove')?driftBldRoadRemoveAt(H.xy):driftBldRoadStyleAt(H.xy);
 if(!took)_d3rpHide(cancel?'cancelled':'let go off the road');
 _D3._roadHold={on:false,verb:H.verb,took:!!took,cancel:!!cancel};
 return true;
+}
+function _d3rpBuilt(){
+try{
+var H=_D3._rpHold,M=_D3._rpAt,verb=_d3rpVerb(),o=null;
+if(_D3._rpG)_D3._rpG.key='';
+if(H){
+if(!H.xy||verb!==H.verb)return false;
+o=_d3rpHover(H.xy);if(!o||!o.on)H.xy=null;
+_D3._roadHold={on:true,verb:H.verb,kind:o&&o.kind,lit:!!H.xy};
+}else if(verb&&M&&!_D3._rpFlashT)o=_d3rpHover(_d3ScreenToMap(M[0],M[1]));
+return !!(o&&o.on);
+}catch(_b){return false;}
 }
 var _D3_FISH_CASTT=1.05;
 var _D3_FISH_WINDOW=1.35;
