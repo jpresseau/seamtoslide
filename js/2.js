@@ -2278,6 +2278,12 @@ return `<g id="dcar2" style="display:none" transform="translate(330 200) scale($
 }
 var ARK_WP=[[718,220],[688,324],[619,380],[544,383],[478,352],[424,304],[377,248],[339,199],[305,159],[266,124],[218,101],[163,104],[113,144],[91,220],[113,296],[163,336],[218,339],[266,316],[305,281],[339,241],[377,192],[424,136],[478,88],[544,57],[619,60],[688,116]];
 var ARK6_WP=[[1200,681],[1321,711],[1449,719],[1554,648],[1617,542],[1653,423],[1654,293],[1568,200],[1463,133],[1341,103],[1219,76],[1092,60],[963,67],[832,74],[700,70],[570,60],[436,60],[318,98],[208,154],[112,241],[63,354],[60,485],[109,598],[206,676],[322,719],[448,738],[574,719],[600,635],[492,556],[360,556],[258,512],[222,422],[256,332],[352,288],[462,292],[565,318],[680,326],[783,400],[889,467],[982,561],[1081,646]];
+function _driftBox(name){
+if(name==='ark6')return [1714,797];
+if(name==='arktrack')return [800,440];
+var b=[];try{b=String(__LS.getItem('rcgBox_'+_nsOf(name))||'').split(',').map(Number);}catch(_b){}
+return (b.length===2&&b.every(function(v){return v>=100&&v<=10000;}))?b:[660,520];
+}
 function _catmullOpenPts(wp,seg){var ext=[wp[0]].concat(wp).concat([wp[wp.length-1]]),o=[],i,s,a,b,c,d,t,t2,t3;for(i=1;i<ext.length-2;i++){a=ext[i-1];b=ext[i];c=ext[i+1];d=ext[i+2];for(s=0;s<seg;s++){t=s/seg;t2=t*t;t3=t2*t;o.push([0.5*((2*b[0])+(-a[0]+c[0])*t+(2*a[0]-5*b[0]+4*c[0]-d[0])*t2+(-a[0]+3*b[0]-3*c[0]+d[0])*t3),0.5*((2*b[1])+(-a[1]+c[1])*t+(2*a[1]-5*b[1]+4*c[1]-d[1])*t2+(-a[1]+3*b[1]-3*c[1]+d[1])*t3)]);}}o.push([wp[wp.length-1][0],wp[wp.length-1][1]]);return o;}
 var DB_TSC_DEF=2;
 var _dbuild={id:null,name:'',segs:[],size:84,tsc:DB_TSC_DEF,prev:'circle'};
@@ -2400,28 +2406,9 @@ if(done){done();return;}
 if(_da.pattern===id){driftSetPattern(driftFirstTrack());}
 driftRenderPatterns();
 }
-function _driftCopyKeys(){return ['pts','vbw','vbh','vbx','vby','biome','runway', 'harbour', 'rail','railLoop','rail2Track','railElev',
-'trainType','trainType2','trainSpd','trainCarMult','railsExtra','terrEdits','mountains',
-'lake','lakes','river','rivers','riverW','rocks','scenery','signs','lamps','village','bldRoads',
-'bridges','tunnels','sceneDens','boats','aircraft',
-'lakeSalt','terrStamps','streams','markers','grandstand','gsExtra','lakeDock'];}
 function driftCopyMapJSON(){
-var a=(typeof _da!=='undefined')?_da:null;if(!a){alert('No map loaded.');return;}
-var R=function(v){return (typeof v==='number')?Math.round(v*100)/100:v;};
-var deep=function(v){
-if(Array.isArray(v))return v.map(deep);
-if(v&&typeof v==='object'){var o={},k;for(k in v)if(Object.prototype.hasOwnProperty.call(v,k))o[k]=deep(v[k]);return o;}
-return R(v);
-};
-var KEYS=_driftCopyKeys();
-var out={v:1,app:'rcgaragemap'},i;
-for(i=0;i<KEYS.length;i++)if(a[KEYS[i]]!=null)out[KEYS[i]]=deep(a[KEYS[i]]);
-out=_driftDesignsCopied(out);
-try{if(typeof driftCurrentWP==='function'){var _wp9=driftCurrentWP(_da.pattern);
-if(_wp9&&_wp9.length>3)out.wp=deep(_wp9);}}catch(_w9){}
-try{if(a.worldO&&isFinite(a.worldO.x)&&isFinite(a.worldO.y))out.worldO=JSON.parse(JSON.stringify(a.worldO));}catch(_o9){}
-try{if(typeof _d3rsGet==='function'){var _rs9=_d3rsGet();if(_rs9)out.resort=JSON.parse(JSON.stringify(_rs9));}}catch(_r9){}
-var txt=JSON.stringify(out),kb=Math.round(txt.length/1024);
+if(typeof _da==='undefined'||!_da){alert('No map loaded.');return;}
+var txt=JSON.stringify(_driftMapCopied()),kb=Math.max(1,Math.round(txt.length/1024));
 var done=function(){if(typeof showToast==='function')showToast('\ud83d\uddfa\ufe0f Map copied ('+kb+' KB) \u2014 paste it wherever you need it. No parts, photos or prices included.');};
 var fallback=function(){
 try{
@@ -2439,12 +2426,19 @@ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeT
 else fallback();
 }catch(e){fallback();}
 }
+function _driftCopyKeys(){return ['pts','vbw','vbh','vbx','vby','biome','runway','harbour','rail','railLoop','rail2Track','railElev',
+'trainType','trainType2','trainSpd','trainCarMult','railsExtra','terrEdits','mountains',
+'lake','lakes','river','rivers','riverW','rocks','scenery','signs','lamps','village','bldRoads',
+'bridges','tunnels','sceneDens','boats','aircraft',
+'lakeSalt','terrStamps','streams','markers','grandstand','gsExtra','lakeDock'];}
 function _driftMapPasteRead(text){
 var o=null;
 try{o=JSON.parse(String(text||''));}catch(_e){return null;}
-if(!o||typeof o!=='object'||o.app!=='rcgaragemap')return null;
+if(!o||typeof o!=='object')return null;
+if(o.copy&&o.app==='rcgaragetracks'){o=_driftImportRead(o);return o.ok?o:null;}
+if(o.app!=='rcgaragemap')return null;
 if(!o.pts||!o.pts.length)return null;
-return o;
+return JSON.parse(_driftValClean(JSON.stringify(o)));
 }
 function _driftMapSavers(){
 return ['driftVillageSave','driftScenerySave','driftMtnSave','driftLakeSave','driftTerrSave',
@@ -2453,21 +2447,17 @@ return ['driftVillageSave','driftScenerySave','driftMtnSave','driftLakeSave','dr
 'driftBldRoadSave','driftLakeDockSave','driftRunwaySave',
 'driftHarbourSave'];
 }
-function driftMapPaste(text,name){
-var o=_driftMapPasteRead(text);
-if(!o)return null;
+function driftMapPaste(text){
+var o=_driftMapPasteRead(text),p;if(!o)return null;
+if(o.ok){p=_driftImportPlan(o,'pasted');return _driftPutAll(p.set)?p.did[0].at:null;}
 o=_driftDesignsPasted(o);
-var nid='cust_'+Date.now().toString(36),cl=driftCustomList();
-cl[nid]={name:(name||o.name||'Pasted map'),segs:[],blank:false};
+var nid='cust_'+Date.now().toString(36),cl=driftCustomList(),own=_da,K=_driftCopyKeys(),S=_driftMapSavers(),i;
+cl[nid]={name:String(o.name||'Pasted map').slice(0,60),segs:[],blank:false};
 if(!driftCustomSave(cl)){return null;}
-var prev=_da.pattern,lost=[],told=window.__LS_LOST;window.__LS_LOST=function(k){lost.push(k);};
+var lost=[],told=window.__LS_LOST;window.__LS_LOST=function(k){lost.push(k);};
 try{
-_da.pattern=nid;
-var K=_driftCopyKeys(),i;
-if(o.runway==null)_da.runway=null;
-if(o.trainType2==null)_da.trainType2=null;
+_da={pattern:nid,_restoring:true};
 for(i=0;i<K.length;i++)if(o[K[i]]!=null)_da[K[i]]=o[K[i]];
-var S=_driftMapSavers();
 for(i=0;i<S.length;i++){try{if(typeof window[S[i]]==='function')window[S[i]]();}catch(_sv){}}
 var _wp=null;
 if(o.wp&&o.wp.length>3)_wp=o.wp.map(function(q){return [q[0],q[1]];});
@@ -2481,12 +2471,11 @@ try{if(o.aircraft!=null)__LS.setItem('rcgAircraft_'+nid,o.aircraft?'1':'0');}cat
 try{if(o.worldO&&isFinite(o.worldO.x)&&isFinite(o.worldO.y))__LS.setItem('rcgWorldO_'+nid,JSON.stringify(o.worldO));}catch(_wo){}
 try{if(o.resort&&typeof o.resort==='object')__LS.setItem('rcgResort_'+nid,JSON.stringify(o.resort));}catch(_rs){}
 driftSetTrackMode(nid,'3d');
-}finally{_da.pattern=prev;window.__LS_LOST=told;
-_da._vPat=null;}
+}finally{_da=own;window.__LS_LOST=told;if(typeof driftBldGridPlaced==='function')driftBldGridPlaced();}
 if(lost.length){_driftDeleteNow(nid);return null;}
 return nid;
 }
-function driftTrackKeyList(id){var P=['rcgDWP_','rcgDWPs_','rcgSX_','rcgSY_','rcgStartF_','rcgWorldO_','rcgKerb_', 'rcgRoadMode_','rcgScene_','rcgBiome_','rcgSceneDens_','rcgRiver_','rcgRivers_','rcgRiverW_','rcgRivMix_','rcgStreams_','rcgStreamW_','rcgStreamWs_','rcgWells_','rcgNut_','rcgBays_','rcgWaterBoats_','rcgWet_','rcgBar_','rcgBvr_','rcgKey_','rcgSea_','rcgKarst_','rcgAge_','rcgFlood_','rcgLandW_','rcgTown_','rcgLake_','rcgLakes_','rcgLakeDock_','rcgLWP_','rcgLamps_','rcgRocks_','rcgVillage_','rcgScenery_','rcgMtn_','rcgSigns_','rcgBldRoads_','rcgBldStyle_','rcgGrand_','rcgGrandX_','rcgSpans_','rcgRail_','rcgRailLoop_','rcgRail2Track_','rcgRailType2_','rcgRailCarMult_','rcgTrainType_','rcgTrainType2_','rcgTrainSpeed_','rcgScales_','rcgScaleBase_','rcgFitView_','rcgD3Cars_','rcgDots_','rcgRoadWS_','rcgAircraft_','rcgRunway_','rcgHarbour_','rcgSpeedMul_','rcgDriftSpd_', 'rcgTerr_','rcgLand_','rcgLakeSalt_','rcgMarkers_','rcgRailElev_','rcgRailScale_','rcgRailsX_','rcgVillScale_','rcgLastView_', 'rcgRpgT_','rcgRpgLv_', 'rcgHome_', 'rcgMineOps_', 'rcgMineUG_', 'rcgDrill_', 'rcgMineSite_', 'rcgCountry_', 'rcgBldArchive_', 'rcgResort_', 'rcgIsle_'],o=[],i;for(i=0;i<P.length;i++){o.push(P[i]+id);o.push(P[i]+id+'~3d');}o.push('rcgSeed3d_'+id);return o;}
+function driftTrackKeyList(id){var P=['rcgDWP_','rcgDWPs_','rcgSX_','rcgSY_', 'rcgBox_','rcgStartF_','rcgWorldO_','rcgKerb_', 'rcgRoadMode_','rcgScene_','rcgBiome_','rcgSceneDens_','rcgRiver_','rcgRivers_','rcgRiverW_','rcgRivMix_','rcgStreams_','rcgStreamW_','rcgStreamWs_','rcgWells_','rcgNut_','rcgBays_','rcgWaterBoats_','rcgWet_','rcgBar_','rcgBvr_','rcgKey_','rcgSea_','rcgKarst_','rcgAge_','rcgFlood_','rcgLandW_','rcgTown_','rcgLake_','rcgLakes_','rcgLakeDock_','rcgLWP_','rcgLamps_','rcgRocks_','rcgVillage_','rcgScenery_','rcgMtn_','rcgSigns_','rcgBldRoads_','rcgBldStyle_','rcgGrand_','rcgGrandX_','rcgSpans_','rcgRail_','rcgRailLoop_','rcgRail2Track_','rcgRailType2_','rcgRailCarMult_','rcgTrainType_','rcgTrainType2_','rcgTrainSpeed_','rcgScales_','rcgScaleBase_','rcgFitView_','rcgD3Cars_','rcgDots_','rcgRoadWS_','rcgAircraft_','rcgRunway_','rcgHarbour_','rcgSpeedMul_','rcgDriftSpd_', 'rcgTerr_','rcgLand_','rcgLakeSalt_','rcgMarkers_','rcgRailElev_','rcgRailScale_','rcgRailsX_','rcgVillScale_','rcgLastView_', 'rcgRpgT_','rcgRpgLv_', 'rcgHome_', 'rcgMineOps_', 'rcgMineUG_', 'rcgDrill_', 'rcgMineSite_', 'rcgCountry_', 'rcgBldArchive_', 'rcgResort_', 'rcgIsle_'],o=[],i;for(i=0;i<P.length;i++){o.push(P[i]+id);o.push(P[i]+id+'~3d');}o.push('rcgSeed3d_'+id);return o;}
 function driftWipeTrackKeys(id){var K=driftTrackKeyList(id),i;for(i=0;i<K.length;i++){try{__LS.removeItem(K[i]);}catch(e){}}try{var a=driftTrackAliases();if(a[id]){delete a[id];_driftPutJSON('rcgTrackAlias',a);}var m=driftTrackModes();if(m[id]){delete m[id];_driftPutJSON('rcgTrackModes',m);}}catch(e){}}
 function driftArchiveList(){try{var s=__LS.getItem('rcgArchive');if(s){var o=JSON.parse(s);if(o&&typeof o==='object')return o;}}catch(e){}return {};}
 function driftArchiveSave(o){return _driftPutJSON('rcgArchive',o);}
@@ -2669,6 +2658,26 @@ var K=driftTrackKeyList(id),out={},i,v;
 for(i=0;i<K.length;i++){if(_driftCareerKey(K[i]))continue;v=__LS.getItem(K[i]);if(v!=null)out[K[i]]=_driftDesignsNamed(K[i],v);}
 return out;
 }
+function _driftMapCopied(){
+var id=_ns(),B=(_da.pattern==='__build')?_dbuild:null,K=_driftMapTake(id),C={},
+L=B?{segs:B.segs,blank:!!B.blank,tsc:(B.tsc>0)?B.tsc:1}:driftCustomList()[id]||{segs:[],blank:false};
+C[id]=Object.assign({},L,{name:driftTrackName(id,(B&&B.name)||driftBuiltinName(id)||'Map')});
+if(driftBuiltinName(id))Object.assign(K,_driftStarterKeys(id));
+return {v:_DRIFT_FILE_V,app:'rcgaragetracks',copy:1,rcgCustom:JSON.stringify(C),dwp:K};
+}
+function _driftStarterKeys(id){
+var o={},S=_dScales(id),b=_driftBox(id),P,w=[],i,q;
+if(__LS.getItem('rcgDWP_'+id)==null){
+if(id.indexOf('ark')===0)w=driftWPDefault(id);
+else for(P=driftFormula(id),i=0;i<60;i++){q=P[Math.floor(i*P.length/60)];w.push([Math.round(q.x*100)/100,Math.round(q.y*100)/100]);}
+o['rcgDWP_'+id]=JSON.stringify(w);
+}
+S.track*=80/64;
+o['rcgDWPs_'+id]=_segSig([]);o['rcgScales_'+id]=JSON.stringify(S);o['rcgKerb_'+id]=driftKerbOn(id)?'1':'0';
+if(b[0]!==660||b[1]!==520)o['rcgBox_'+id]=b.join();
+if(__LS.getItem('rcgStartF_'+id)==null)o['rcgStartF_'+id]=String(driftStartIndex(driftCrossing())/_da.pts.length);
+return o;
+}
 function _driftIdScale(id){return id==='cust_mqphfv5z'?0.5:1;}
 function _driftMapUnder(keys,id,at){
 var A=driftTrackKeyList(id),B=driftTrackKeyList(at),out={},f=_driftIdScale(id)/_driftIdScale(at),v,i;
@@ -2735,13 +2744,13 @@ why:'That file tries to write '+bad.length+' key'+(bad.length===1?'':'s')+
 try{al=JSON.parse(_driftValClean(d.alias));}catch(_a){}
 return {ok:true,inc:inc,ids:ids,keys:keys,n:ids.length,whole:+d.v>=2,made:_driftMadeNames(d.made),alias:(al&&typeof al==='object')?al:{}};
 }
-function _driftNameBeside(n,taken){
+function _driftNameBeside(n,taken,how){
 if(taken.indexOf(n)<0)return n;
-var b=n.replace(/ \(from file(?: \d+)?\)$/,''),i=1,t;
-do{t=b+' (from file'+(i>1?' '+i:'')+')';i++;}while(taken.indexOf(t)>=0);
+var b=n.replace(/ \((?:from file|pasted)(?: \d+)?\)$/,''),i=1,t;
+do{t=b+' ('+how+(i>1?' '+i:'')+')';i++;}while(taken.indexOf(t)>=0);
 return t;
 }
-function _driftImportPlan(r){
+function _driftImportPlan(r,how){
 var cl=driftCustomList(),arch=driftArchiveList(),al=driftTrackAliases(),set={},did=[],names=[],t=Date.now(),was=0,k;
 var txt=function(v){return (typeof v==='string'&&v.trim())?v.trim().slice(0,60):'';};
 var line=function(o){return JSON.stringify(Object.keys(o).filter(function(f){return f!=='name';}).sort().map(function(f){return [f,o[f]];}));};
@@ -2752,14 +2761,14 @@ var rec=(r.inc[id]&&typeof r.inc[id]==='object')?Object.assign({},r.inc[id]):{},
 var its=_driftMapUnder(r.keys,id,id),name=txt(r.alias[id])||txt(rec.name)||'Map';
 var mine=function(q,v){return _driftDesignsNamed(q,v,r.made,_driftDesignsHere());};
 Object.keys(its).forEach(function(q){its[q]=mine(q,its[q]);});
-if(own&&cl[id]&&line(cl[id])===line(rec)){
+if(!how&&own&&cl[id]&&line(cl[id])===line(rec)){
 var here=_driftMapTake(id),K=Object.keys(r.whole?Object.assign({},here,its):{}).concat(r.whole?[]:['rcgDWP_'+id,'rcgSX_'+id,'rcgSY_'+id]);
 if(K.every(function(q){return /^rcg(LastView|RpgT)_/.test(q)||(here[q]==null?here[q]===its[q]:_driftValClean(mine(q,here[q]))===its[q]);})){did.push({name:driftTrackName(id,id),was:name,at:null});return;}
 }
 rec.segs=(Array.isArray(rec.segs)?rec.segs:[]).filter(function(g){return g&&typeof g==='object';});
 if(!r.whole&&its['rcgDWP_'+id]!=null)its['rcgDWPs_'+id]=_segSig(rec.segs);
 while(!free(at))at='cust_'+(t++).toString(36);
-rec.name=_driftNameBeside(name,names);names.push(rec.name);
+rec.name=_driftNameBeside(name,names,how||'from file');names.push(rec.name);
 Object.assign(set,_driftMapUnder(its,id,at));cl[at]=rec;
 did.push({name:rec.name,was:name,at:at});
 });
@@ -4826,17 +4835,14 @@ function _driftDesignsIn(w,L,T){
 T=T||_driftDesignsHere();
 return _driftDesignsEach(w,L,function(n,of){var q=_driftDesignRead(w,n,of,T);return [q==null?n:_driftDesignAt(w,q)];});
 }
-function _driftDesignsOut(w,L,T){
-T=T||_driftDesignsHere();
+function _driftDesignsOut(w,L){
+var T=_driftDesignsHere();
 return _driftDesignsEach(w,L,function(n){var q=_driftDesignName(w,n);return q==null?[n]:[_driftDesignNo(w,q,T),q];});
 }
 function _driftTrainRead(v){var m=/^(-?\d+)(?: (.+))?$/.exec(v==null?'':v),e={};if(m){e.trainType=+m[1];if(m[2])e.trainTypeOf=m[2];}return e;}
 function _driftTrainSay(e){return e.trainType+(e.trainTypeOf?' '+e.trainTypeOf:'');}
 function _driftTrainIn(v){var n=_driftDesignsIn('t',[_driftTrainRead(v)])[0].trainType;return n==null?null:n;}
 function _driftTrainOut(n){return _driftTrainSay(_driftDesignsOut('t',[{trainType:n}])[0]);}
-function _driftDesignsCopied(o){
-var N=_DRIFT_NO_LISTS;o=_driftDesignsOut('t',[o],N)[0];o.village=_driftDesignsOut('b',o.village,N);o.railsExtra=_driftDesignsOut('t',o.railsExtra,N);return o;
-}
 function _driftDesignsPasted(o){
 var N=_DRIFT_NO_LISTS;o=_driftDesignsIn('t',[o],N)[0];o.village=_driftDesignsIn('b',o.village,N);o.railsExtra=_driftDesignsIn('t',o.railsExtra,N);return o;
 }
@@ -8402,9 +8408,7 @@ _da.pattern=name;if(name!=='__build'){try{__LS.setItem('rcgDriftPattern',_nsN);}
 _da.kerb=driftKerbOn(name);_da.roadMode=driftRoadModeOn(name);if(name!=='__build')driftBuildShowPanel(false);
 var tr=document.getElementById('trkTrail');if(tr)tr.setAttribute('d','');
 _da.smoke=[];var _sgc=document.getElementById('trkSmoke');if(_sgc)_sgc.innerHTML='';
-var custom=(name==='__build'||name.indexOf('cust_')===0),W,H;
-if(name==='ark6'){W=1714;H=797;}else if(name==='arktrack'){W=800;H=440;}
-else{W=660;H=520;}
+var _box=_driftBox(name),W=_box[0],H=_box[1];
 var _sxk=__LS.getItem('rcgSX_'+_nsN),_syk=__LS.getItem('rcgSY_'+_nsN);
 _da.sx=(_sxk&&parseFloat(_sxk)>0)?parseFloat(_sxk):1;
 _da.sy=(_syk&&parseFloat(_syk)>0)?parseFloat(_syk):1;
