@@ -37828,6 +37828,11 @@ if(_D3._noShStrong||!_d3strongChip())return 2048;
 var mx=0;try{mx=_D3.ren.capabilities.maxTextureSize|0;}catch(_m){}
 return (!mx||mx>=_D3_STRONG_FULL.shMap)?_D3_STRONG_FULL.shMap:2048;
 }
+function _d3lodPxK(){
+if(_D3._noLodDev||!_d3strongChip())return 1;
+var k=1;try{k=+_D3.ren.getPixelRatio()||1;}catch(_k){}
+return k>1?k:1;
+}
 var _D3_SH_NBTEX=1.5;
 function _d3shadowNB(rx,ry,px){
 var p=(px>0)?px:2048,r=Math.max(rx>0?rx:0,ry>0?ry:0);
@@ -38968,11 +38973,11 @@ if(_D3.cam&&_D3.ren){
 var _cs=(_D3.cam.top-_D3.cam.bottom)||1;
 var _ch=(_D3.ren.domElement&&_D3.ren.domElement.clientHeight)||760;
 _d3crowdLOD(((_D3.me&&_D3.me.on)||_fc)?1e3:_ch*_D3.cam.zoom/_cs);
-if(_fc)pxOf=_d3lodPxOf(_fc,_ch);
+if(_fc)pxOf=_d3lodPxOf(_fc,_ch*((typeof _d3lodPxK==='function')?_d3lodPxK():1));
 }
 var B=_D3.bldMeshes;if(!B||!B.length||!_D3.cam||!_D3.ren)return;
 var cam=_D3.cam,z=cam.zoom,span=(cam.top-cam.bottom)||1;
-var hpx=(_D3.ren.domElement&&_D3.ren.domElement.clientHeight)||760;
+var hpx=((_D3.ren.domElement&&_D3.ren.domElement.clientHeight)||760)*((typeof _d3lodPxK==='function')?_d3lodPxK():1);
 var ppu=hpx*z/span,i,j;
 if(!force&&!pxOf&&_D3._lodZ===ppu&&_D3._lodN===B.length)return;
 _D3._lodZ=pxOf?null:ppu;_D3._lodN=B.length;
