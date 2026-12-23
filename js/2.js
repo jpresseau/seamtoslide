@@ -321,7 +321,7 @@ return rows;
 function _lsGroupOf(k){
 k=String(k||'');
 if(k.indexOf('rcgThumb_')===0)return 'Thumbnail cache';
-if(/^rcg(Car|Bld|Veh|Train)Ref_/.test(k))return 'Reference photos';
+if(_isRefKey(k))return 'Reference photos';
 if(k.indexOf('rcgScenery_')===0)return 'Saved maps';
 if(k.indexOf('rcg_mig_')===0)return 'Migration flags';
 return null;
@@ -448,7 +448,7 @@ if(!_rwRefWrite(lsKey,durl)){
 say('Storage full — photo not saved.');
 try{rcgAlert('⚠️ Browser storage is full, so the reference photo could not be saved.\n\nExport a backup, then clear some space (old photos or saved maps) and try again.');}catch(_a){}
 return;}
-if(clrKey)try{__LS.removeItem(clrKey);}catch(_t){}
+if(clrKey)try{__LS.setItem(clrKey,'0');}catch(_t){}
 say('');
 if(typeof after==='function')try{after();}catch(_af){}
 }
@@ -560,11 +560,11 @@ const t=db.transaction('kv','readwrite');t.objectStore('kv').put(val,key);
 t.oncomplete=function(){res();};t.onerror=t.onabort=function(){rej(t.error);};
 });}
 var refPhotos={},_refSaveT=null;
-var REF_PREFIXES=['rcgBldRef_','rcgCarRef_','rcgVehRef_','rcgTrainRef_'];
-function _isRefKey(k){for(var i=0;i<REF_PREFIXES.length;i++)if(k&&k.indexOf(REF_PREFIXES[i])===0)return true;return false;}
+function _isRefKey(k){return typeof k==='string'&&/^rcg[A-Z][a-z]+Ref_/.test(k);}
 var _RW_REF_OK=/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+\/]*={0,2}$/i;
 function _rwRefSafe(v){return (typeof v==='string'&&_RW_REF_OK.test(v))?v:null;}
-function _rwRefKeepSafe(m){var n=0;try{Object.keys(m||{}).forEach(function(k){if(!_rwRefSafe(m[k])){delete m[k];n++;}});}catch(_e){}return n;}
+function _rwRefKnown(v){return v===''||!!_rwRefSafe(v);}
+function _rwRefKeepSafe(m){var n=0;try{Object.keys(m||{}).forEach(function(k){if(!_rwRefKnown(m[k])){delete m[k];n++;}});}catch(_e){}return n;}
 function _rwRefRead(k){
 try{var m=refPhotos&&_rwRefSafe(refPhotos[k]);if(m)return m;}catch(_m){}
 try{var v=_rwRefSafe(__LS.getItem(k));if(v)return v;}catch(_l){}
@@ -576,8 +576,9 @@ if(_idbReady&&_idbDB){refPhotos[k]=v;_rwRefSave();return true;}
 return __LS.setOk(k,v);
 }
 function _rwRefDrop(k){
-try{if(refPhotos)delete refPhotos[k];}catch(_m){}
-try{__LS.removeItem(k);}catch(_l){}
+var had=_rwRefRead(k);
+try{if(had)__LS.setItem(k,'');else if(__LS.getItem(k))__LS.removeItem(k);}catch(_l){}
+if(had&&_idbReady&&_idbDB)refPhotos[k]='';
 _rwRefSave();
 }
 function _rwRefSave(){
@@ -593,17 +594,18 @@ await _idbPut(_idbDB,'refphotos',m);
 in_.forEach(function(k){try{__LS.removeItem(k);}catch(_r){}});
 }
 function _rwRefMigrateLS(){
-var moved=0,bytes=0;
+var moved=0,bytes=0,gone=0;
 try{
 var LS=window['localStorage'],keys=[],i,k;
 for(i=0;i<LS.length;i++){k=LS.key(i);if(_isRefKey(k))keys.push(k);}
 for(i=0;i<keys.length;i++){
 var v=null;try{v=LS.getItem(keys[i]);}catch(_g){}
 if(_rwRefSafe(v)){refPhotos[keys[i]]=v;bytes+=v.length;moved++;continue;}
+if(v===''){refPhotos[keys[i]]='';gone++;continue;}
 try{LS.removeItem(keys[i]);}catch(_r){}
 }
 }catch(_e){}
-return {n:moved,bytes:bytes};
+return {n:moved,bytes:bytes,gone:gone};
 }
 function _stripBuiltins(map,builtins){const o={};Object.keys(map||{}).forEach(function(k){if(builtins[k]!==map[k])o[k]=map[k];});return o;}
 function _updIdbBytes(){try{
@@ -627,7 +629,7 @@ function syncPhotoPayload(){try{
 if(!_idbReady)return null;
 var out={rcgarage_buildimages:JSON.stringify(_stripBuiltins(buildImages,BUILTIN_BUILD_IMAGES)),
 rcgarage_partimages:JSON.stringify(partImages||{})};
-try{Object.keys(refPhotos||{}).forEach(function(k){if(_rwRefSafe(refPhotos[k]))out[k]=refPhotos[k];});}catch(_r){}
+try{Object.keys(refPhotos||{}).forEach(function(k){if(_rwRefKnown(refPhotos[k]))out[k]=refPhotos[k];});}catch(_r){}
 return out;
 }catch(e){return null;}}
 async function applySyncPhotos(bi,pi){
@@ -639,7 +641,7 @@ if(b)buildImages=Object.assign({},BUILTIN_BUILD_IMAGES,b);
 if(p)partImages=p;
 if(b)await _idbPut(_idbDB,'buildimages',_stripBuiltins(buildImages,BUILTIN_BUILD_IMAGES));
 if(p)await _idbPut(_idbDB,'partimages',partImages||{});
-try{if(_rwRefMigrateLS().n)await _rwRefPut();}catch(_rs){}
+try{var _sw=_rwRefMigrateLS();if(_sw.n||_sw.gone)await _rwRefPut();}catch(_rs){}
 _updIdbBytes();
 return true;
 }catch(e){return false;}
@@ -660,7 +662,7 @@ var took=[];
 try{
 if(!_idbReady||!_idbDB||!data)return took;
 var k;
-for(k in data){if(Object.prototype.hasOwnProperty.call(data,k)&&_isRefKey(k)&&_rwRefSafe(data[k])){
+for(k in data){if(Object.prototype.hasOwnProperty.call(data,k)&&_isRefKey(k)&&_rwRefKnown(data[k])){
 refPhotos[k]=data[k];took.push(k);}}
 if(!took.length)return took;
 await _rwRefPut();
@@ -677,7 +679,7 @@ const pi=await _idbGet(_idbDB,'partimages');
 refPhotos=(await _idbGet(_idbDB,'refphotos'))||{};
 if(_rwRefKeepSafe(refPhotos))await _idbPut(_idbDB,'refphotos',refPhotos);
 const refMoved=_rwRefMigrateLS();
-if(refMoved.n)await _rwRefPut();
+if(refMoved.n||refMoved.gone)try{await _rwRefPut();}catch(_rf){}
 const lsBI=__LS.getItem('rcgarage_buildimages');
 const lsPI=__LS.getItem('rcgarage_partimages');
 if(lsBI||lsPI){
@@ -705,6 +707,7 @@ if(refMoved.n)showToast('📦 '+refMoved.n+' reference photo'+(refMoved.n===1?''
 if(typeof updateStorageMeter==='function')updateStorageMeter();
 if(typeof render==='function')render();
 }catch(e){_idbReady=false; }
+finally{window._rcgIdbSettled=true;}
 }
 function _isQuotaErr(e){return !!(e&&(e.name==='QuotaExceededError'||e.code===22||e.code===1014||/quota|exceeded/i.test(''+e)));}
 function _lsWriteAll(pairs){
@@ -1261,20 +1264,29 @@ function _rcgSyncSnapDiff(a,b){var out=[],k;a=a||{};b=b||{};
 for(k in b)if(Object.prototype.hasOwnProperty.call(b,k)&&a[k]!==b[k])out.push(k);
 for(k in a)if(Object.prototype.hasOwnProperty.call(a,k)&&!Object.prototype.hasOwnProperty.call(b,k)&&!(typeof _rcgDevicePref==='function'&&_rcgDevicePref(k)))out.push(k);
 return out;}
-function _rcgSyncLocalDiff(){var prev=null;
-try{prev=JSON.parse(__LS.getItem('rcgSyncLocalSnap')||__LS.getItem('rcgSyncSnap')||'null');}catch(_p){prev=null;}
-if(!prev||typeof prev!=='object')return null;
-return _rcgSyncSnapDiff(prev,_rcgSyncSnapOf(_rcgSyncTrimDump()));}
+function _rcgSyncHeld(){var h=null,k;
+try{h=JSON.parse(__LS.getItem('rcgSyncLocalSnap')||__LS.getItem('rcgSyncSnap')||'null');}catch(_p){h=null;}
+if(!h||typeof h!=='object')return null;
+if(_rcgSyncPicsShut())for(k in h)if(_rcgSyncPicKey(k)&&!(_isRefKey(k)&&__LS.getItem(k)!==null))delete h[k];
+return h;}
+function _rcgSyncLocalDiff(){var held=_rcgSyncHeld(),old=held&&'rcgarage_idbbytes' in held;
+return held&&_rcgSyncSnapDiff(held,_rcgSyncSnapOf(_rcgSyncTrimDump())).filter(function(k){return !(old&&_isRefKey(k)&&!(k in held));});}
 function _rcgSyncLocalClean(){var d=_rcgSyncLocalDiff();return !!d&&d.length===0;}
 function _rcgSyncAtRest(why){if(why==='open')return true;
 try{return typeof window.__RCG_SYNC_AT_REST==='function'&&!!window.__RCG_SYNC_AT_REST();}catch(_r){return false;}}
-function _rcgSyncKeepLocalSnap(snap){try{__LS.setItem('rcgSyncLocalSnap',JSON.stringify(snap||_rcgSyncSnapOf(_rcgSyncTrimDump())));}catch(_k){}}
+function _rcgSyncKeepLocalSnap(snap,took){try{
+var s=Object.assign({},snap||_rcgSyncSnapOf(_rcgSyncTrimDump())),was,k;
+if(_rcgSyncPicsShut()){
+was=Object.assign(JSON.parse(__LS.getItem('rcgSyncLocalSnap')||'{}'),_rcgSyncSnapOf(took));
+for(k in was)if(_rcgSyncPicKey(k)&&!(k in s))s[k]=was[k];}
+__LS.setItem('rcgSyncLocalSnap',JSON.stringify(s));}catch(_k){}}
 function _rcgSyncLocalEmpty(){return _rcgSyncDataEmpty(function(k){return __LS.getItem(k);});}
 function _rcgSyncTrimDump(){var dump=_rcgDumpAllLS();delete dump['rcgSyncPass'];
 delete dump['rcgSyncTs'];delete dump['rcgSyncLastHash'];delete dump['rcgBakeTs'];delete dump['rcgSyncSnap'];delete dump['rcgSyncLocalSnap'];delete dump['rcgSyncPushGen'];delete dump['rcgSyncDev'];delete dump['rcgSyncPushed'];
 delete dump['rcgCrumb'];delete dump['rcgLastError'];
-try{var _ph=(typeof syncPhotoPayload==='function')?syncPhotoPayload():null;
-if(_ph){dump['rcgarage_buildimages']=_ph.rcgarage_buildimages;dump['rcgarage_partimages']=_ph.rcgarage_partimages;}
+try{var _ph=(typeof syncPhotoPayload==='function')?syncPhotoPayload():null,_pk;
+if(_ph)for(_pk in _ph)dump[_pk]=_ph[_pk];
+else if(_rcgSyncPicsShut()){delete dump['rcgarage_buildimages'];delete dump['rcgarage_partimages'];}
 }catch(_phe){}
 for(var k in dump){if(Object.prototype.hasOwnProperty.call(dump,k)&&(k.indexOf('rcgThumb_')===0||k.indexOf('rcg_mig_')===0))delete dump[k];}
 return dump;}
@@ -1339,10 +1351,11 @@ return 'Open RC Garage (../garage/) on this device and use Data \u25b8 there to 
 +'thumbnails and photos, then try again.';
 }
 function _rcgSyncNoRoom(){_rcgSyncLastErr=(new Date()).toTimeString().slice(0,5)+' pull: the newer copy in the cloud does not fit on this device';}
-async function _rcgSyncApplyPull(db,loc,remote,pass,remoteTs){
+async function _rcgSyncApplyPull(db,loc,remote,pass,remoteTs,bySelf){
 var _fr9=await _rcgSyncReadFresh(db,loc,remote,pass),pulledJson9=_fr9.json;
 if(_fr9.remote!==remote)remoteTs=(_fr9.remote&&_fr9.remote._ts)||remoteTs;
 var data=JSON.parse(pulledJson9);
+if(bySelf&&!(await _rcgSyncOwnPhotos(data,bySelf==='ask'))){_rcgSyncPendingTs=remoteTs;_rcgSyncAskCopy=_fr9.remote||remote;return {wait:true};}
 var _put9=await _rcgSyncPutCopy(data,function(k){return k!=='rcgSyncPass'&&!_rcgSecret(k)&&!_rcgForeign(k)&&_rcgOwnKey(k)
 &&!(typeof _rcgDevicePref==='function'&&_rcgDevicePref(k));});
 if(_put9.failed.length){
@@ -1358,7 +1371,7 @@ return _put9;
 var _dp9=_rcgSyncDropPrefs(data);
 try{var _pm0=data['rcgSyncMeta'];if(_pm0)__LS.setItem('rcgSyncMeta',_pm0);}catch(_pm1){}
 try{__LS.setItem('rcgSyncSnap',JSON.stringify(_rcgSyncSnapOf(_rcgSyncTrimDump())));}catch(_ps1){}
-_rcgSyncKeepLocalSnap();
+_rcgSyncKeepLocalSnap(null,data);
 try{__LS.setItem('rcgSyncTs',String(remoteTs||Date.now()));}catch(e){}
 try{__LS.setItem('rcgSyncLastHash',await _rcgSyncHash(_dp9?_rcgSyncCanonicalJSON(data):pulledJson9));}catch(e){}
 location.reload();
@@ -1436,11 +1449,26 @@ async function _idbUp(){
 for(var i=0;i<80&&!_idbReady&&!window._rcgIdbSettled&&typeof indexedDB!=='undefined';i++)await new Promise(function(r){setTimeout(r,100);});
 return !!_idbReady;
 }
+function _rcgSyncPicKey(k){return k==='rcgarage_buildimages'||k==='rcgarage_partimages'||_isRefKey(k);}
+function _rcgSyncPicsShut(){return !_idbReady&&typeof indexedDB!=='undefined'&&__LS.getItem('rcgarage_idbbytes')!==null;}
+var _rcgSyncAskCopy=null;
+async function _rcgSyncOwnPhotos(data,ask){
+var held=_rcgSyncHeld()||{},two=[],own,k,n,pick;
+for(k in data)if(_isRefKey(k)&&!(k in held)&&(own=_rwRefRead(k))&&own!==data[k]){if(data[k]==='')delete data[k];else if(_rwRefSafe(data[k]))two.push(k);}
+n=two.length;if(!n)return true;
+if(!ask)return false;
+pick=await rcgChoose('This device and the cloud each have their own reference photo of '+(n===1?'the same thing':n+' of the same things')
++' in the studios, and only one of each can be kept.\n\nEverything else in the newer copy comes in either way.',
+[{label:'Use the '+(n===1?'photo':'photos')+' from the cloud',value:'cloud',primary:true},
+{label:'Keep the '+(n===1?'photo':'photos')+' on this device',value:'mine',sub:'Your other devices get '+(n===1?'it':'them')+' too'}]);
+if(pick==='mine')two.forEach(function(q){delete data[q];});
+return pick==='mine'||pick==='cloud';
+}
 async function _rcgSyncPutCopy(data,takes){
 var text=[],pics=[],k,n,bad,back=null,maps=false,refs=[],isMap=function(q){return q==='rcgarage_buildimages'||q==='rcgarage_partimages';};
 for(k in data){
-if(!Object.prototype.hasOwnProperty.call(data,k)||typeof data[k]!=='string'||!takes(k)||(_isRefKey(k)&&!_rwRefSafe(data[k])))continue;
-(isMap(k)||_isRefKey(k)?pics:text).push([k,data[k]]);
+if(!Object.prototype.hasOwnProperty.call(data,k)||typeof data[k]!=='string'||!takes(k)||(_isRefKey(k)&&!_rwRefKnown(data[k])))continue;
+(_rcgSyncPicKey(k)?pics:text).push([k,data[k]]);
 }
 n=text.length+pics.length;
 if(pics.length){
@@ -1578,9 +1606,9 @@ return mark.id===docId&&mark.dev===dev&&typeof mark.ts==='number'&&mark.ts===man
 !!mark.iv&&mark.iv===enc.iv&&!!mark.g&&mark.g===enc.g&&typeof mark.h==='string'&&mark.h.length>0&&
 typeof mark.sh==='string'&&typeof mark.mh==='string';
 }
-function _rcgSyncOwnFolds(prev,cur,meta0,now){
+function _rcgSyncOwnFolds(prev,held,cur,meta0,now){
 if(!prev||typeof prev!=='object'||!cur||typeof cur!=='object')return false;
-var M=_rcgSyncMetaPrune(_rcgSyncMetaMerge(_rcgSyncMetaUpdate(meta0,prev,cur,now),meta0),now),H=Object.prototype.hasOwnProperty,k;
+var M=_rcgSyncMetaPrune(_rcgSyncMetaMerge(_rcgSyncMetaUpdate(meta0,held,cur,now),meta0),now),H=Object.prototype.hasOwnProperty,k;
 for(k in prev){
 if(!H.call(prev,k)||H.call(cur,k))continue;
 if(k==='rcgSyncPass'||k==='rcgSyncTs'||k==='rcgSyncLastHash'||k==='rcgSyncMeta')continue;
@@ -1590,15 +1618,15 @@ if(!(M.tomb[k]&&M.tomb[k]>(M.ts[k]||0)))return false;
 }
 return true;
 }
-async function _rcgSyncOwnCheck(manifest,docId,cur){
+async function _rcgSyncOwnCheck(manifest,docId,held,cur){
 try{
 if(_RCG_SYNC_NO_OWN)return null;
 var m=JSON.parse(__LS.getItem(_RCG_SYNC_OWN_KEY)||'null'),snapS=__LS.getItem('rcgSyncSnap'),metaS=__LS.getItem('rcgSyncMeta');
 if(!_rcgSyncOwnIs(m,manifest,docId,_rcgSyncDevId())||typeof snapS!=='string'||typeof metaS!=='string')return null;
 if(m.sh!==await _rcgSyncHash(snapS)||m.mh!==await _rcgSyncHash(metaS))return null;
 var now=Date.now(),prev=JSON.parse(snapS);
-if(!_rcgSyncSnapDiff(prev,cur).length||!_rcgSyncOwnFolds(prev,cur,metaS,now))return null;
-return {h:m.h,e:m.e,snapS:snapS,metaS:metaS,now:now};
+if(!_rcgSyncSnapDiff(prev,cur).length||!_rcgSyncOwnFolds(prev,held,cur,metaS,now))return null;
+return {h:m.h,e:m.e,metaS:metaS,now:now};
 }catch(_o){return null;}
 }
 async function _rcgSyncOwnKeep(docId,ts,n,enc,h,empty,snapStr,metaStr){
@@ -1727,7 +1755,7 @@ for(i=0;;i++){kk=__LS.key(i);if(kk==null)break;if(_rcgSecret(kk))continue;var vv
 var cBytes=0,cCount=0,cPhoto=0;
 for(kk in data){if(Object.prototype.hasOwnProperty.call(data,kk)){cCount++;
 var _sz=kk.length+String(data[kk]).length;cBytes+=_sz;
-if(kk==='rcgarage_buildimages'||kk==='rcgarage_partimages')cPhoto+=_sz;}}
+if(_rcgSyncPicKey(kk))cPhoto+=_sz;}}
 var missing=[];for(kk in cCus){if(Object.prototype.hasOwnProperty.call(cCus,kk)&&!hCus[kk])missing.push((cCus[kk]&&cCus[kk].name)||kk);}
 var probeId=cPat||hPat;
 var _devs=_rcgSyncDevSummary(rd.devices,_rcgSyncDevId());
@@ -1766,6 +1794,17 @@ try{_rcgSyncLastErr=(new Date()).toTimeString().slice(0,5)+' pull: '+((e&&e.mess
 rcgSyncUI('error');rcgAlert('Pull failed: '+((e&&e.message)||e));
 }
 }
+function _rcgSyncSayEmpty(remoteEmpty,UI,interactive){
+if(!remoteEmpty||!_rcgSyncLocalEmpty())return false;
+UI('empty');
+if(interactive)rcgAlert('Synced, but sync id '+(_rcgSyncFp||'?')+' holds no inventory.\n\n'
++'This device has no data and neither does the cloud, which usually means this is not the '
++'same sync id your other device is using. The id is derived from the passphrase, so even '
++'a different capital letter makes it a different, empty document.\n\n'
++'Check the six characters shown next to the cloud icon on your other device. If they '
++'differ, long-press this button and enter the identical passphrase on both.');
+return true;
+}
 async function rcgSyncNow(interactive,why){
 if(_rcgSyncBusy){
 if(!interactive)return;
@@ -1781,6 +1820,7 @@ var _t0=Date.now(),_wd,_wdf=function(){
 if(!_rcgSyncBusy||_rcgSyncGen!==_gen)return;
 var _left=Math.max(_t0,_rcgSyncTickAt||0)+_RCG_SYNC_TIMEOUT-Date.now();
 if(_left>50){_wd=setTimeout(_wdf,_left);return;}
+if(document.getElementById('rcgSyncConflictDlg')||document.querySelector('.rcg-dlg')){_t0=Date.now();_wd=setTimeout(_wdf,5000);return;}
 try{_rcgSyncLastErr=(new Date()).toTimeString().slice(0,5)+' sync: the cloud did not answer in '+(_RCG_SYNC_TIMEOUT/1000)+' s';}catch(_le){}
 _rcgSyncBusy=false;
 try{rcgSyncUI('error');}catch(_we){}
@@ -1791,6 +1831,7 @@ _wd=setTimeout(_wdf,_RCG_SYNC_TIMEOUT);
 try{
 var db=await _rcgSyncInit();
 if(!db)throw new Error('init failed');
+await _idbUp();
 var loc=await _rcgSyncLocate(db,pass,false),docId=loc.id,migrating=loc.plain;
 if(loc.legacyLeft){try{await _rcgSyncDropLegacy(db,loc.legacyId);}catch(_dl0){}}
 var ref=_rcgSyncFs.doc(db,'rcgSync',docId);
@@ -1807,22 +1848,23 @@ var _fresh9=false;
 try{_fresh9=(localTs===0)&&_rcgSyncLocalEmpty();}catch(_fe9){_fresh9=false;}
 var _clean9=false;
 try{_clean9=!_fresh9&&localTs>0&&_rcgSyncLocalClean();}catch(_cl9){_clean9=false;}
-if(_clean9&&!interactive&&!_rcgSyncAtRest(why))_clean9=false;
+if(_clean9&&!interactive&&(!_rcgSyncAtRest(why)||_rcgSyncPicsShut()))_clean9=false;
 if(!interactive&&!_fresh9&&!_clean9){_rcgSyncPendingTs=remoteTs;UI();return;}
-var choice=(_fresh9||_clean9)?'pull':(await _rcgSyncConflictDialog(localTs,remoteTs));
+var choice=(_fresh9||_clean9)?'pull':(await _rcgSyncConflictDialog(localTs,remoteTs));_t0=Date.now();
 if(choice==='pull'){
 if(!interactive&&_rcgSyncBadCopy&&_rcgSyncSameCopy(remote,_rcgSyncBadCopy)){UI('error');return;}
 if(!interactive&&__LS.getItem('rcgSyncLastHash')===_RCG_SYNC_NO_ROOM){_rcgSyncPendingTs=remoteTs;_rcgSyncNoRoom();UI('error');return;}
+if(!interactive&&_rcgSyncAskCopy&&_rcgSyncSameCopy(remote,_rcgSyncAskCopy)){_rcgSyncPendingTs=remoteTs;UI();return;}
 if(_clean9)try{sessionStorage.setItem('rcgSyncAutoPulled','1');}catch(_as9){}
 var _pr9=null;
-try{_pr9=await _rcgSyncApplyPull(db,loc,remote,pass,remoteTs);}
+try{_pr9=await _rcgSyncApplyPull(db,loc,remote,pass,remoteTs,(_fresh9||_clean9)?(interactive?'ask':'wait'):'');}
 catch(_pe9){try{sessionStorage.removeItem('rcgSyncAutoPulled');}catch(_ar8){}
 if(!(_pe9&&_pe9.rcgUnreadable)||!interactive){if(_pe9&&_pe9.rcgUnreadable)_rcgSyncBadCopy=remote;throw _pe9;}
 if(!(await _rcgSyncUnreadableAsk(_pe9))){_rcgSyncBadCopy=remote;UI('error');return;}
 _pr9={replace:true};
 }
 if(!_pr9||!_pr9.replace){
-if(_pr9&&_pr9.failed&&_pr9.failed.length){try{sessionStorage.removeItem('rcgSyncAutoPulled');}catch(_ar9){}UI('error');}
+if(_pr9&&(_pr9.wait||(_pr9.failed&&_pr9.failed.length))){try{sessionStorage.removeItem('rcgSyncAutoPulled');}catch(_ar9){}UI(_pr9.wait?undefined:'error');}
 return;
 }
 }else if(choice!=='push'){
@@ -1832,10 +1874,10 @@ _rcgSyncPendingTs=0;
 forcePush=true;
 }
 }
-var dump=_rcgSyncTrimDump(),_localSnap9=_rcgSyncSnapOf(dump);
+var dump=_rcgSyncTrimDump(),_localSnap9=_rcgSyncSnapOf(dump),_held9=_rcgSyncHeld();
 var _pushSnap=null,_remoteHash=null,_remoteBad=false;
 try{
-var _rmt9=null,_own9=(!forcePush&&!migrating&&snap.exists())?await _rcgSyncOwnCheck(snap.data(),docId,_localSnap9):null;
+var _rmt9=null,_own9=(!forcePush&&!migrating&&snap.exists())?await _rcgSyncOwnCheck(snap.data(),docId,_held9,_localSnap9):null;
 if(_own9){_remoteHash=_own9.h;_remoteEmpty=!!_own9.e;}
 else if(oldChunkCount){
 _rmt9=JSON.parse((await _rcgSyncReadPayload(db,loc.readId,snap.data(),pass,loc.plain,false)).json);
@@ -1844,9 +1886,8 @@ var _rd9=remote.data()||{};
 if(_rd9.data&&typeof _rd9.data==='object')_rmt9=_rd9.data;
 }
 var _now0=_own9?_own9.now:Date.now();
-var _snapPrev=null;try{_snapPrev=JSON.parse((_own9?_own9.snapS:__LS.getItem('rcgSyncSnap'))||'null');}catch(_sp0){}
 var _snapCur=_localSnap9;
-var _meta=_rcgSyncMetaUpdate(_own9?_own9.metaS:__LS.getItem('rcgSyncMeta'),_snapPrev,_snapCur,_now0);
+var _meta=_rcgSyncMetaUpdate(_own9?_own9.metaS:__LS.getItem('rcgSyncMeta'),_held9,_snapCur,_now0);
 if(_rmt9&&_rmt9.rcgSyncMeta)_meta=_rcgSyncMetaMerge(_meta,_rmt9.rcgSyncMeta);
 else if(_own9)_meta=_rcgSyncMetaMerge(_meta,_own9.metaS);
 _meta=_rcgSyncMetaPrune(_meta,_now0);
@@ -1864,16 +1905,7 @@ try{var _idleTs=_rcgSyncIdleTs(localTs,_remoteTs0,contentHash,_remoteHash);
 if(_idleTs!==null)__LS.setItem('rcgSyncTs',String(_idleTs));}catch(e){}
 if(_remoteHash!==null)_rcgSyncKeepLocalSnap(_localSnap9);
 _rcgSyncPendingTs=0;
-if(_remoteEmpty&&_rcgSyncLocalEmpty()){
-_rcgSyncPendingTs=0;UI('empty');
-if(interactive)rcgAlert('Synced, but sync id '+(_rcgSyncFp||'?')+' holds no inventory.\n\n'
-+'This device has no data and neither does the cloud, which usually means this is not the '
-+'same sync id your other device is using. The id is derived from the passphrase, so even '
-+'a different capital letter makes it a different, empty document.\n\n'
-+'Check the six characters shown next to the cloud icon on your other device. If they '
-+'differ, long-press this button and enter the identical passphrase on both.');
-return;
-}
+if(_rcgSyncSayEmpty(_remoteEmpty,UI,interactive))return;
 UI();
 if(interactive)showToast('☁️ Already up to date');
 return;
@@ -1896,16 +1928,7 @@ _rcgSyncKeepLocalSnap(_localSnap9);
 try{__LS.setItem('rcgSyncLastHash',contentHash);}catch(e){}
 if(_psS9)await _rcgSyncOwnKeep(docId,ts,chunks.length,_seal.enc,contentHash,_rcgSyncDataEmpty(function(k){return dump[k];}),_psS9,dump.rcgSyncMeta);
 _rcgSyncPendingTs=0;
-if(_remoteEmpty&&_rcgSyncLocalEmpty()){
-_rcgSyncPendingTs=0;UI('empty');
-if(interactive)rcgAlert('Synced, but sync id '+(_rcgSyncFp||'?')+' holds no inventory.\n\n'
-+'This device has no data and neither does the cloud, which usually means this is not the '
-+'same sync id your other device is using. The id is derived from the passphrase, so even '
-+'a different capital letter makes it a different, empty document.\n\n'
-+'Check the six characters shown next to the cloud icon on your other device. If they '
-+'differ, long-press this button and enter the identical passphrase on both.');
-return;
-}
+if(_rcgSyncSayEmpty(_remoteEmpty,UI,interactive))return;
 UI();
 if(interactive)showToast('☁️ Synced');
 }catch(e){
@@ -2054,6 +2077,8 @@ var pass=why==='auto'?_rcgLcPass():await _rcgLcAskPass('Back up to Ledger Cloud.
 if(!pass)return {err:'A backup needs your sync passphrase, which seals it.'};
 _rcgLcBusy=true;
 try{
+if(!(await _idbUp())&&_rcgSyncPicsShut()&&+__LS.getItem('rcgarage_idbbytes')>0)
+return {err:'The photos on this device could not be read just now, and a backup without them would take the place of the last one, so nothing was backed up. Open the app again, then try once more.'};
 var json=_rcgSyncCanonicalJSON(_rcgLcPayload(_rcgSyncTrimDump())),hash=await _rcgSyncHash(pass+'\u0000'+json),st=_rcgLcState();
 if(why==='auto'&&st.hash===hash)return {ok:true,same:true};
 var cur=await _rcgLcManifest(c);if(cur.fail)return _rcgLcFail(cur.fail);
@@ -2107,7 +2132,7 @@ var data;try{data=JSON.parse(json);}catch(_p){data=null;}
 if(!data||typeof data!=='object'||Array.isArray(data))return {err:'The backup is not RC Garage\'s. Nothing was applied.'};
 return {data:data,at:cur.m.at};
 }
-function _rcgLcApply(data){return _rcgSyncPutCopy(data,_rcgLcKeyTakes);}
+function _rcgLcApply(data){for(var k in data)if(data[k]===''&&_isRefKey(k))delete data[k];return _rcgSyncPutCopy(data,_rcgLcKeyTakes);}
 async function rcgLcRestore(){
 var c=_rcgLcCreds();if(!c||!c.token)return {err:'Sign in to Ledger Cloud first.'};
 var pass=await _rcgLcAskPass('Restore from Ledger Cloud.');if(!pass)return {err:'A restore needs the sync passphrase the backup was sealed with.'};
