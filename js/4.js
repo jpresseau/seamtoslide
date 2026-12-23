@@ -87380,7 +87380,7 @@ else _da._isleMsg=(res.why==='notrack')?'A map without a race track has no fixed
 (res.why==='small')?'Nothing stands far enough out to pull in.':(res.why==='centred')?'It is already centred.':'That did not work: '+res.why;}
 else if(p[0]==='grow'){var g=_d3isleGrowPick(+p[1]||0);
 _d3whenBuilt(function(){var now=_d3isleKm(_D3.islandHalf);_da._isleMsg=g.picked?('The island is '+now+' across now (it was '+_d3isleKm(g.was)+').'):('Fitted to what stands on it: '+now+' across.');});}
-else if(a==='undo'){var no=false;try{no=driftUndo()===false;}catch(_u){}
+else if(a==='undo'){var no=false;try{no=driftUndo(true)===false;}catch(_u){}
 if(!no){_da._isleDid=Math.max(0,(_da._isleDid||0)-1);_d3isleReopen();_da._isleMsg='Put back.';}}
 _d3whenBuilt(function(){if(document.getElementById('d3IslePanel'))_d3isleFill();});
 }catch(_ia){}}
