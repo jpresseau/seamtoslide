@@ -8426,6 +8426,12 @@ svg.addEventListener('wheel',driftWheelZoom,{passive:false});
 svg.addEventListener('pointerdown',driftPanDown);
 svg.addEventListener('dblclick',function(e){if(!_da.editing&&!_da.vmode&&!_da.lmode&&!_da.rmode&&!_da.smode&&!_da.startMode&&!_da.brmode&&!_da.sgnmode&&!_da.railmode){e.preventDefault();driftZoomToggle(e);}});
 }
+function _driftMapLeft(){
+_da._undo=[];_da._redo=[];_da.editHist=[];
+_da._autoBld=_da._autoPond=_da._mapB=null;_driftRoadPublish(null);
+_da._isleDid=0;_da._isleMsg='';_da._rwyMsg='';_da._hbrMsg='';_da._aptWarn=0;
+if(typeof driftUndoUI==='function')driftUndoUI();if(typeof driftEditUndoUI==='function')driftEditUndoUI();
+}
 function driftSetPattern(name){
 try{if(typeof _d3buildFlush==='function')_d3buildFlush();}catch(_bf9){}
 var _nsN=(typeof _nsOf==='function')?_nsOf(name):name;
@@ -8450,7 +8456,7 @@ if(_lv&&typeof _lv.z==='number'&&isFinite(_lv.z)){_da.zoom=_lv.z;_da.cx=(typeof 
 else driftFitApply(name);
 _da._zoomPat=name;
 }
-if(_da._vPat!==name){if(!_da._restoring){_da._undo=[];_da._redo=[];if(typeof driftUndoUI==='function')driftUndoUI();}driftSceneLoad(name);driftVillageLoad();driftSceneryLoad();driftMtnLoad();driftBiomeLoad();driftLakeLoad();driftTerrLoad(); driftLandLoad(); driftRiverLoad();driftStreamLoad(); driftRailLoad();driftRockLoad();driftLampLoad();driftMarkerLoad();driftSignLoad();driftSpanLoad();driftGrandstandLoad();driftBldRoadLoad();if(typeof driftRunwayLoad==='function')driftRunwayLoad(); driftHarbourLoad(); _da._vPat=name;driftVillageUI&&driftVillageUI();}
+if(_da._vPat!==name){if(!_da._restoring)_driftMapLeft();driftSceneLoad(name);driftVillageLoad();driftSceneryLoad();driftMtnLoad();driftBiomeLoad();driftLakeLoad();driftTerrLoad(); driftLandLoad(); driftRiverLoad();driftStreamLoad(); driftRailLoad();driftRockLoad();driftLampLoad();driftMarkerLoad();driftSignLoad();driftSpanLoad();driftGrandstandLoad();driftBldRoadLoad();if(typeof driftRunwayLoad==='function')driftRunwayLoad(); driftHarbourLoad(); _da._vPat=name;driftVillageUI&&driftVillageUI();}
 _da.pattern=name;if(name!=='__build'){try{__LS.setItem('rcgDriftPattern',_nsN);}catch(e){}try{if(typeof hwTitleOpened==='function')hwTitleOpened(_nsN);}catch(_oa){} }_da.scales=_dScales(_nsN);_da.scaleBase=_dScaleBase(_nsN);try{var _vs=parseFloat(__LS.getItem('rcgVillScale_'+_nsN));_da._villBase=((!isNaN(_vs)&&_vs>0)?_vs:1)*_driftIdScale(name);}catch(e){_da._villBase=_driftIdScale(name);} _da.villScale=(_da._villBase||1)*_dsc('bld');_da.pts=driftBuildPoints(name);try{var _sf=__LS.getItem('rcgStartF_'+_nsN);_da.startFrac=(_sf!=null&&_sf!=='')?parseFloat(_sf):null;}catch(e){_da.startFrac=null;}try{var _wo9=__LS.getItem('rcgWorldO_'+_nsN),_woj=_wo9?JSON.parse(_wo9):null;_da.worldO=(_woj&&isFinite(_woj.x)&&isFinite(_woj.y))?{x:+_woj.x,y:+_woj.y,nx:isFinite(_woj.nx)?+_woj.nx:0,nz:isFinite(_woj.nz)?+_woj.nz:0,s:(+_woj.s>0)?+_woj.s:0}:null;}catch(e){_da.worldO=null;}try{if(typeof _d3noiseShift==='function')_d3noiseShift(_da.worldO);}catch(e){} _da.trail=[];_da.skid=[];_da._wasSkid=false;_da.dist=0;var _sks=document.getElementById("trkSkid");if(_sks)_sks.innerHTML="";var _sbr=document.getElementById("trkSkidBr");if(_sbr)_sbr.innerHTML="";_da.skid2=[];_da.skid3=[];_da.skid4=[];var _sk2=document.getElementById("trkSkid2");if(_sk2)_sk2.innerHTML="";var _sk3=document.getElementById("trkSkid3");if(_sk3)_sk3.innerHTML="";var _sk4=document.getElementById("trkSkid4");if(_sk4)_sk4.innerHTML="";if(typeof driftCoachUI==='function')driftCoachUI();
 _da.kerb=driftKerbOn(name);_da.roadMode=driftRoadModeOn(name);_da.aircraft=driftAircraftOn(_nsN);driftAircraftUI();if(typeof _D3!=='undefined'&&_D3)_D3._carSel=null; var _cpg=document.getElementById('trkCarPickGrp');if(_cpg&&_cpg.style.display!=='none')driftCarPanelRefresh(); if(name!=='__build')driftBuildShowPanel(false);
 var tr=document.getElementById('trkTrail');if(tr)tr.setAttribute('d','');
