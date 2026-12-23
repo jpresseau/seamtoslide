@@ -4849,6 +4849,7 @@ var N=_DRIFT_NO_LISTS;o=_driftDesignsIn('t',[o],N)[0];o.village=_driftDesignsIn(
 function _driftDesignKind(key){for(var w in _DRIFT_DESIGN)if(_DRIFT_DESIGN[w].at.test(key))return w;return null;}
 function _driftDesignsNamed(key,text,T,to){
 var w=_driftDesignKind(key),one=/^rcgTrainType/.test(key),L=null,M;
+if(T&&T.cars&&/^rcgD3Cars_/.test(key))return _d3carPicksNamed(text,T.cars);
 if(!w||text==null)return text;
 try{L=one?[_driftTrainRead(text)]:JSON.parse(text);}catch(_j){}
 if(!Array.isArray(L))return text;
@@ -4858,15 +4859,15 @@ var q=_driftDesignRead(w,n,of,T);
 return q==null?[n]:q===of&&!to?[n,of]:[_driftDesignNo(w,q,to||T),q];});
 return M.every(function(e,i){return e===L[i];})?text:one?_driftTrainSay(M[0]):JSON.stringify(M);
 }
-function _driftDesignsOwed(all,T){
+function _driftDesignsOwed(all,T,to){
 var set={};
 Object.keys(all).forEach(function(k){
 var v=all[k],A=null,was=0;
-if(k!=='rcgArchive')v=_driftDesignsNamed(k,v,T);
+if(k!=='rcgArchive')v=_driftDesignsNamed(k,v,T,to);
 else{
 try{A=JSON.parse(v);}catch(_j){}
 Object.keys(A||{}).forEach(function(id){var K=A[id]&&A[id].keys;if(K&&typeof K==='object')Object.keys(K).forEach(function(q){
-var t=_driftDesignsNamed(q,K[q],T);if(t!==K[q]){K[q]=t;was=1;}});});
+var t=_driftDesignsNamed(q,K[q],T,to);if(t!==K[q]){K[q]=t;was=1;}});});
 if(was)v=JSON.stringify(A);
 }
 if(v!==all[k])set[k]=v;
@@ -7405,42 +7406,45 @@ if(!_driftBackupPick([k]).length)continue;
 keys[k]=src[k];n++;
 }
 if(!n)return {ok:false,why:'That file has no map data in it.'};
-Object.assign(keys,_driftDesignsOwed(keys,_driftDesignLists(function(q){return keys[q];})));
+var T=_driftDesignLists(function(q){return keys[q];});
+T.cars=[];try{T.cars=Object.keys(JSON.parse(keys.rcgCustomCarLiveries));}catch(_c){}
+Object.assign(keys,_driftDesignsOwed(keys,T));
 return {ok:true,keys:keys,n:n,maps:_driftBackupMaps(Object.keys(keys)),
 at:(typeof o.at==='string'?o.at:(typeof o.exported_at==='string'?o.exported_at:''))};
 }
-var _DRIFT_BK_MERGE={rcgCustom:'obj',rcgArchive:'obj',rcgTrackAlias:'obj',rcgTrackModes:'obj',
-rcgHidden:'set'};
+var _DRIFT_BK_MERGE={
+rcgCustom:'obj',rcgArchive:'obj',rcgTrackAlias:'obj',rcgTrackModes:'obj',rcgOpenedAt:'obj',rcgEmgRuins:'obj',rcgDerby:'obj',
+rcgBldOverrides:'obj',rcgBldStyles:'obj',rcgCarNames:'obj',rcgCarScale:'obj',rcgVehScale:'obj',rcgBoatFleet:'obj',rcgBoatSizes:'obj',
+rcgFleet:'obj',rcgAirSizes:'obj',rcgMineSizesReal:'obj',
+rcgHidden:String,rcgCarHidden:String,rcgCustomGroups:String,
+rcgChars:function(c){return c.id;},
+rcgBldArchive:function(e){return e.isType?'type '+(e.kOf||e.k):e.aid;}};
+function _driftBackupHow(key){return _DRIFT_BK_MERGE[key]||(/^rcgCustom/.test(key)?'obj':null);}
 function _driftBackupMergeVal(key,fileVal,localVal){
-var how=_DRIFT_BK_MERGE[key];
+var how=_driftBackupHow(key),f=null,l=null,M;
+var is=function(v){return !!v&&typeof v==='object'&&Array.isArray(v)===(how!=='obj');};
 if(!how)return fileVal;
-var f=null,l=null,k,i,seen,out;
-try{f=JSON.parse(fileVal);}catch(_f){return fileVal;}
-try{l=JSON.parse(localVal);}catch(_l){l=null;}
-if(how==='set'){
-if(!Array.isArray(f))return fileVal;
-if(!Array.isArray(l)||!l.length)return fileVal;
-seen={};out=[];
-for(i=0;i<l.length;i++)if(!seen[l[i]]){seen[l[i]]=1;out.push(l[i]);}
-for(i=0;i<f.length;i++)if(!seen[f[i]]){seen[f[i]]=1;out.push(f[i]);}
-return JSON.stringify(out);
+try{f=JSON.parse(fileVal);}catch(_f){}
+try{l=JSON.parse(localVal);}catch(_l){}
+if(!is(l))return fileVal;
+if(!is(f))return localVal;
+if(how==='obj'){
+Object.keys(f).forEach(function(k){if(!(f[k]&&f[k].deleted&&l[k]&&!l[k].deleted))l[k]=f[k];});
+return JSON.stringify(l);
 }
-if(!f||typeof f!=='object'||Array.isArray(f))return fileVal;
-if(!l||typeof l!=='object'||Array.isArray(l))return fileVal;
-out={};
-for(k in l)if(Object.prototype.hasOwnProperty.call(l,k))out[k]=l[k];
-for(k in f)if(Object.prototype.hasOwnProperty.call(f,k))out[k]=f[k];
-return JSON.stringify(out);
+M=new Map();
+l.concat(f).forEach(function(e){var q=e==null?null:how(e);M.set(q==null?JSON.stringify(e):q,e);});
+return JSON.stringify(Array.from(M.values()));
 }
 function _driftBackupApply(keys){
-var wrote=0,lost=[],k,val,cur;
-for(k in keys)if(Object.prototype.hasOwnProperty.call(keys,k)){
-cur=null;try{cur=__LS.getItem(k);}catch(_c){}
-val=_driftBackupMergeVal(k,keys[k],cur);
-try{__LS.setItem(k,val);}catch(_s){}
-var back=null;try{back=__LS.getItem(k);}catch(_r){}
-if(back===val)wrote++;else lost.push(k);
-}
+var set={},wrote=0,lost=[],T;
+Object.keys(keys).forEach(function(k){set[k]=_driftBackupMergeVal(k,keys[k],__LS.getItem(k));});
+T=_driftDesignLists(function(q){return q in set?set[q]:__LS.getItem(q);});
+Object.assign(set,_driftDesignsOwed(set,T,T));
+Object.keys(set).forEach(function(k){
+try{__LS.setItem(k,set[k]);}catch(_s){}
+if(__LS.getItem(k)===set[k])wrote++;else lost.push(k);
+});
 return {wrote:wrote,lost:lost};
 }
 function driftBackupSave(){
@@ -7490,7 +7494,7 @@ if(!r.ok){try{if(typeof showToast==='function')showToast('⚠️ '+r.why);}catch
 var msg='Restore '+r.maps+' map'+(r.maps===1?'':'s')+' ('+r.n+' key'+(r.n===1?'':'s')+')'
 +(r.at?(' from '+String(r.at).slice(0,10)):'')
 +'? Anything on this device that is also in the file is replaced by the file\'s copy. '
-+'Maps that are only on this device are left alone.';
++'Maps and Studio designs that are only on this device are left alone.';
 var go=function(){
 var a=_driftBackupApply(r.keys);
 if(a.lost.length){
@@ -7552,7 +7556,7 @@ d.innerHTML='<div data-shtop style="display:flex;align-items:center;gap:8px">'+
 '<button type="button" id="driftBkCopy" data-fresh onclick="driftBackupCopy()" style="'+btn+';background:#2a6f4a;color:#eaf7ee">📋 Copy to clipboard</button>'+
 '<button type="button" id="driftBkFileBtn" data-fresh onclick="driftBackupPickFile()" style="'+btn+';background:#5a4a2a;color:#fdf3e2">⤒ Restore from a file</button>'+
 '<button type="button" id="driftBkPaste" onclick="driftBackupPaste()" style="'+btn+';background:#3a3550;color:#e6e2f7">📝 Restore from pasted text</button>'+
-'<div style="margin-top:9px;color:#7f90ad;font-weight:600">A restore merges: maps only on this '+
+'<div style="margin-top:9px;color:#7f90ad;font-weight:600">A restore merges: maps and Studio designs only on this '+
 'device are left alone. Nothing is sent anywhere — the file stays on your device.</div>';
 document.body.appendChild(d);
 if(typeof _d3sheet==='function'){d.setAttribute('data-shname','Backup');_d3sheet(d);}
