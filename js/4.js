@@ -265,6 +265,10 @@ if(m>best)best=m;
 }
 return best;
 }
+function _d3ofMap(name,key,load){
+var D=_D3;if(D[name]==null||D[name+'Of']!==key){D[name+'Of']=key;D[name]=load();}
+return D[name];
+}
 var _D3_POLYBB=(typeof WeakMap==='function')?new WeakMap():null;
 function _d3polyBBOn(){return !!_D3_POLYBB&&!(typeof _D3!=='undefined'&&_D3&&_D3._noPolyBB);}
 function _d3polyBB(P){
@@ -67497,7 +67501,7 @@ if(dens>=K.toxic)return 'toxic';
 return t>=K.crash?'dead zone':'bloom';
 }
 function _d3nutNowOf(fast,slow){return fast+slow;}
-function _d3nutSettings(){var a=(typeof _da!=='undefined'&&_da&&_da.nut)||{};return {fert:a.fert==null?1:a.fert|0,septic:a.septic|0,gardens:!!a.gardens};}
+function _d3nutSettings(){_d3nutLoad();var a=(typeof _da!=='undefined'&&_da&&_da.nut)||{};return {fert:a.fert==null?1:a.fert|0,septic:a.septic|0,gardens:!!a.gardens};}
 function _d3nutIsHome(key){return /house|cottage|cabin|home|villa|manor|farmstead|townhouse/i.test(String(key||''));}
 function _d3nutSources(){
 var D=_D3,m=(typeof _d3map==='function')?_d3map():null;if(!m||typeof _d3wsLabelOf!=='function')return null;
@@ -67519,15 +67523,16 @@ if(!D._noNutPace){D._nutAcc=(D._nutAcc||0)+(dt||0.016);if(D._nutAcc<1&&D._nutS&&
 D._nutK=nk;
 var S=null;try{S=_d3nutSources();}catch(_e){D._nutErr=String(_e&&_e.message||_e);}if(!S)return;
 var s=0;try{s=(typeof _d3season==='function')?_d3season():0;}catch(_s){}var warm=(s===0||s===3),K=_D3_NUT;
-D._nut=D._nut||{};S.lakes.forEach(function(L,i){
+D._nut=D._nut||{};var here={};S.lakes.forEach(function(L,i){
 var by={farm:0,home:0,road:0},tot=0;S.src.forEach(function(q){if(q.b===L.b&&L.b>=0){by[q.k]+=q.v;tot+=q.v;}});
 var f=(typeof _d3nutFilters==='function')?_d3nutFilters(L):1;tot*=f;
-var key=Math.round(L.cx)+','+Math.round(L.cz),N=D._nut[key]||(D._nut[key]={slow:tot*(1-K.fast),t:0,was:'clear'});
+var key=Math.round(L.cx)+','+Math.round(L.cz),N=D._nut[key]||(D._nut[key]={slow:tot*(1-K.fast),t:0,was:'clear'});here[key]=1;
 N.slow+=(tot*(1-K.fast)-N.slow)*Math.min(1,(dt||0.016)*K.slowRate*((typeof _d3karstOn==='function'&&_d3karstOn())?_D3_KARST.fast:1));
 var now=_d3nutNowOf(tot*K.fast,N.slow),dens=now/Math.max(1,L.area);
 var st=_d3nutStateOf(dens,warm,N.t);N.t=(st==='clear')?0:N.t+(dt||0.016);
 N.load=now;N.dens=dens;N.by=by;N.area=L.area;N.L=L;
 if(st!==N.was){N.was=st;N.st=st;try{_d3nutSay(L,st,by);}catch(_s2){}D._nutDirty=1;}N.st=st;});
+Object.keys(D._nut).forEach(function(k){if(here[k])return;if(D._nut[k].st!=='clear')D._nutDirty=1;delete D._nut[k];});
 if(D._nutDirty){D._nutDirty=0;try{_d3nutDress();}catch(_d){}}
 }
 function _d3nutDress(){
@@ -67560,7 +67565,10 @@ d.appendChild(box);box.querySelectorAll('button').forEach(function(b){b.onclick=
 if(a[0]==='f')_da.nut.fert=+a[1];else if(a[0]==='s')_da.nut.septic=+a[1];else _da.nut.gardens=!_da.nut.gardens;
 try{__LS.setItem('rcgNut_'+_ns(),JSON.stringify(_da.nut));}catch(_e){}driftNutPanel();};});
 }
-function _d3nutLoad(){try{var v=JSON.parse(__LS.getItem('rcgNut_'+_ns())||'null');if(v)_da.nut=v;}catch(_e){}}
+function _d3nutLoad(){
+var D=_D3,k='rcgNut_'+_ns();if(D._nutOf===k)return;D._nutOf=k;D._nut=null;if(D._nutG)D._nutDirty=1;
+_da.nut={};try{_da.nut=JSON.parse(__LS.getItem(k)||'null')||{};}catch(_e){}
+}
 var _D3_BAY={cells:90,ray:12,cove:0.8,bay:0.55,day:30,seed:400,eelCost:300,n:[120,60],wetN:[420,160]};
 function _d3bayKindOf(shut,channel){return shut>=_D3_BAY.cove?'cove':(shut>=_D3_BAY.bay?'bay':(channel?'sound':'sea'));}
 function _d3bayDayOf(c,e,s,n){
@@ -67584,8 +67592,7 @@ R2=R2.filter(function(o){return o.cells>=4;});R2.forEach(function(o,j){o.cx=o.sx
 return (D._bays={bc:D.buildCount,n:n,ext:ext,st:st,kind:kind,reg:reg,R:R2});
 }
 function _d3bayKey(){return 'rcgBays_'+_ns();}
-function _d3bayAll(){var D=_D3,k=_d3bayKey();if(D._bayS&&D._bayK===k)return D._bayS;
-D._bayK=k;try{D._bayS=JSON.parse(__LS.getItem(k)||'{}')||{};}catch(_e){D._bayS={};}return D._bayS;}
+function _d3bayAll(){return _d3ofMap('_bayS',_d3bayKey(),function(){try{return JSON.parse(__LS.getItem(_d3bayKey())||'{}')||{};}catch(_e){return {};}});}
 function _d3bayState(o){var S=_d3bayAll(),k=Math.round(o.cx)+','+Math.round(o.cz);return S[k]||(S[k]={c:0.55,e:0.3,s:0.25,sanct:0});}
 function _d3baysSave(){__LS.setItem(_d3bayKey(),JSON.stringify(_d3bayAll()));}
 function _d3bayPull(o){var S=_D3._nutS;if(!S)return 0;var t=0;S.src.forEach(function(q){if(Math.hypot(q.x-o.cx,q.z-o.cz)<25)t+=q.v;});return Math.min(1,t/Math.max(1,o.area)*8);}
@@ -68477,7 +68484,7 @@ function _d3ageYearOf(dens,K){K=K||_D3_AGE;return K.rate*(1+K.bloom*Math.min(1,(
 function _d3ageKey(){return 'rcgAge_'+((typeof _ns==='function')?_ns():'');}
 function _d3ageLoad(){try{var v=JSON.parse(__LS.getItem(_d3ageKey())||'{}')||{};return {on:v.on?1:0,f:(v.f&&typeof v.f==='object')?v.f:{}};}catch(_e){return {on:0,f:{}};}}
 function _d3ageSave(W){try{__LS.setItem(_d3ageKey(),JSON.stringify(W));}catch(_e){}_D3._ageDirty=(_D3._ageDirty|0)+1;_D3._ageW=null;}
-function _d3ageW(){var D=_D3;return D._ageW||(D._ageW=_d3ageLoad());}
+function _d3ageW(){return _d3ofMap('_ageW',_d3ageKey(),_d3ageLoad);}
 function _d3ageOn(){return !(_D3&&_D3._noAging)&&!!_d3ageW().on;}
 function _d3ageFillAt(cx,cz){if(!_d3ageOn())return 0;return +_d3ageW().f[Math.round(cx)+','+Math.round(cz)]||0;}
 function _d3ageYear(){
@@ -68517,7 +68524,7 @@ function _d3snowGwOf(season,pack,K){K=K||_D3_FLD;return (K.gw[season|0]||0)*((pa
 function _d3fldKey(){return 'rcgFlood_'+((typeof _ns==='function')?_ns():'');}
 function _d3fldLoad(){try{var v=JSON.parse(__LS.getItem(_d3fldKey())||'{}')||{};return {pack:Math.max(0,Math.min(1,+v.pack||0)),last:v.last==null?0.5:+v.last||0};}catch(_e){return {pack:0,last:0.5};}}
 function _d3fldSave(W){try{__LS.setItem(_d3fldKey(),JSON.stringify(W));}catch(_e){}}
-function _d3snowPack(){var D=_D3;if(D._pack==null)D._pack=_d3fldLoad().last;return D._pack;}
+function _d3snowPack(){return _d3ofMap('_pack',_d3fldKey(),function(){var W=_d3fldLoad();return W.pack||W.last;});}
 function _d3snowGw(){var s=0;try{s=(typeof _d3season==='function')?_d3season():0;}catch(_s){}return (_D3&&_D3._noFloods)?0:_d3snowGwOf(s,_d3fldLoad().last);}
 function _d3fldGrid(){
 var D=_D3,R=D&&D.islandHalf,K=_D3_FLD;if(!R)return null;var v=D.buildCount;if(D._fldG&&D._fldG.v===v)return D._fldG;
@@ -68616,7 +68623,7 @@ function _d3fldDue(s){var D=_D3;if(!D||D._building||D._noFloods)return false;var
 function _d3fldStep(dt){
 var D=_D3;if(!D||D._building||D._noFloods)return;dt=dt||0.016;var s=0,rain=0;try{s=(typeof _d3season==='function')?_d3season():0;var X=_d3wx();rain=(X.rain>0&&typeof _d3rainFalls==='function')?_d3rainFalls(X):(X.rain|0);}catch(_s){}
 _d3fldDue(s);
-if(s===2){if(D._fldSeason!=null&&D._fldSeason!==2)D._pack=0;D._pack=Math.min(1,_d3snowPack()+dt*_D3_FLD.packRate*(1+rain));D._packT=(D._packT||0)+dt;if(D._packT>5){D._packT=0;var W=_d3fldLoad();W.pack=D._pack;_d3fldSave(W);}}
+if(s===2){var pk=_d3snowPack();if(D._fldSeason!=null&&D._fldSeason!==2)pk=0;D._pack=Math.min(1,pk+dt*_D3_FLD.packRate*(1+rain));D._packT=(D._packT||0)+dt;if(D._packT>5){D._packT=0;var W=_d3fldLoad();W.pack=D._pack;_d3fldSave(W);}}
 if(s===3&&D._fldSeason===2){var W2=_d3fldLoad();W2.last=_d3snowPack();_d3fldSave(W2);D._gwB=null;_d3fldSpring(W2.last);}
 D._fldSeason=s;
 if(rain>=3&&s!==2){D._rainT=(D._rainT||0)+dt;if(D._rainT>=_D3_FLD.rainT&&!D._fld){D._rainT=-1e9;_d3fldStart('rain',0);}}else D._rainT=0;
@@ -68641,7 +68648,7 @@ function _d3invadeOf(s,rate,fought){s=+s||0;return fought?Math.max(0,s-0.5):Math
 function _d3landKey(){return 'rcgLandW_'+((typeof _ns==='function')?_ns():'');}
 function _d3landLoad(){try{var v=JSON.parse(__LS.getItem(_d3landKey())||'{}')||{};return {sand:v.sand?1:0,erode:v.erode?1:0,yr:v.yr|0,scars:Array.isArray(v.scars)?v.scars:[],phrag:(v.phrag&&typeof v.phrag==='object')?v.phrag:{},zebra:(v.zebra&&typeof v.zebra==='object')?v.zebra:{},clean:v.clean?1:0};}catch(_e){return {sand:0,erode:0,yr:0,scars:[],phrag:{},zebra:{},clean:0};}}
 function _d3landSave(W){try{__LS.setItem(_d3landKey(),JSON.stringify(W));}catch(_e){}_D3._landW=null;_D3._landDirty=(_D3._landDirty|0)+1;}
-function _d3landW(){var D=_D3;return D._landW||(D._landW=_d3landLoad());}
+function _d3landW(){return _d3ofMap('_landW',_d3landKey(),_d3landLoad);}
 function _d3landHarm(st){
 var D=_D3;if(!D||D._noLand||!st||!st.pts)return 1;var W=_d3landW(),K=_D3_LAND,P=st.pts,n=P.length,near=0,bld=0,burn=0,i,s=0;
 try{s=(typeof _d3season==='function')?_d3season():0;}catch(_s){}
@@ -68715,7 +68722,7 @@ function _d3setbackOf(near,rule){return near?(rule?0.5:2):1;}
 function _d3townKey(){return 'rcgTown_'+((typeof _ns==='function')?_ns():'');}
 function _d3townLoad(){try{var v=JSON.parse(__LS.getItem(_d3townKey())||'{}')||{};return {src:v.src||'wells',rules:(v.rules&&typeof v.rules==='object')?v.rules:{},setback:v.setback?1:0,stock:v.stock!=null?+v.stock:_D3_TOWN.stock,kept:v.kept|0,paid:v.paid|0};}catch(_e){return {src:'wells',rules:{},setback:0,stock:_D3_TOWN.stock,kept:0,paid:0};}}
 function _d3townSave(W){try{__LS.setItem(_d3townKey(),JSON.stringify(W));}catch(_e){}_D3._townW=null;}
-function _d3townW(){var D=_D3;return D._townW||(D._townW=_d3townLoad());}
+function _d3townW(){return _d3ofMap('_townW',_d3townKey(),_d3townLoad);}
 function _d3tapSources(){var o=['wells'];try{if(typeof _d3barSupply==='function'&&_d3barSupply()>0)o.push('reservoir');}catch(_b){}if((_D3._ksHoles||[]).length)o.push('spring');return o;}
 function _d3tapQuality(src){
 var D=_D3,q={},N=D._nut||{},mx=function(f){var m=0;for(var k in N)m=Math.max(m,f(N[k])||0);return m;};
@@ -86534,14 +86541,12 @@ if(!best||bs<_D3_HOME_MIN)return null;
 return {x:best.x,z:best.z,score:+bs.toFixed(3)};
 }
 function _d3homeKey(){try{return 'rcgHome_'+((typeof _ns==='function')?_ns():'0');}catch(_){return 'rcgHome_0';}}
-function _d3homeSites(){
-if(_D3._homeS)return _D3._homeS;
+function _d3homeSites(){return _d3ofMap('_homeS',_d3homeKey(),function(){
 var o=null;try{var v=__LS.getItem(_d3homeKey());if(v)o=JSON.parse(v);}catch(_l){}
-if(!o||typeof o!=='object')o={};
-return (_D3._homeS=o);
+return (o&&typeof o==='object')?o:{};});
 }
 function _d3homeSitesSave(){try{__LS.setItem(_d3homeKey(),JSON.stringify(_d3homeSites()));}catch(_s){}}
-function _d3homeClear(){_D3._homeS={};try{__LS.removeItem(_d3homeKey());}catch(_){}
+function _d3homeClear(){try{__LS.removeItem(_d3homeKey());}catch(_){}_D3._homeS=null;
 _d3homeRebuild();}
 function _d3homeRebuild(){
 try{ if(typeof _d3buildForce==='function'){_d3buildForce();_d3whenBuilt(function(){if(typeof _d3rpgPanelRefresh==='function')_d3rpgPanelRefresh();});} }catch(_r9){}
@@ -105133,7 +105138,7 @@ try{if(typeof _d3wsStep==='function')_d3wsStep();}catch(_ws9){}
 try{if(typeof _d3gwStep==='function'){var _gn=performance.now();_d3gwStep(_D3._gwT?(_gn-_D3._gwT)/1000:0.016);_D3._gwT=_gn;}}catch(_gw9){}
 try{if(typeof _d3wellsStep==='function')_d3wellsStep();}catch(_wl9){}
 try{if(typeof _d3lakesStep==='function')_d3lakesStep();}catch(_lk9){}
-try{if(typeof _d3nutStep==='function'){if(!_D3._nutLd){_D3._nutLd=1;_d3nutLoad();}var _nn=performance.now();_d3nutStep(_D3._nutT?(_nn-_D3._nutT)/1000:0.016);_D3._nutT=_nn;}}catch(_nu9){}
+try{if(typeof _d3nutStep==='function'){var _nn=performance.now();_d3nutStep(_D3._nutT?(_nn-_D3._nutT)/1000:0.016);_D3._nutT=_nn;}}catch(_nu9){}
 try{if(typeof _d3baysStep==='function'){var _bn=performance.now();_d3baysStep(_D3._bayFT?(_bn-_D3._bayFT)/1000:0.016);_D3._bayFT=_bn;}}catch(_by9){} try{if(typeof _d3wetStep==='function')_d3wetStep();}catch(_wt9){} try{if(typeof _d3barStep==='function'){var _brn=performance.now();_d3barStep(_D3._barFT?(_brn-_D3._barFT)/1000:0.016);_D3._barFT=_brn;}}catch(_br9){} try{if(typeof _d3bvrStep==='function')_d3bvrStep();}catch(_bv9){} try{if(typeof _d3seaStep==='function'){var _sen=performance.now();_d3seaStep(_D3._seaFT?(_sen-_D3._seaFT)/1000:0.016);_D3._seaFT=_sen;}}catch(_se9){} try{if(typeof _d3karstStep==='function')_d3karstStep();if(typeof _d3ageStep==='function')_d3ageStep();}catch(_ka9){} try{if(typeof _d3fldStep==='function'){var _fln=performance.now();_d3fldStep(_D3._fldFT?(_fln-_D3._fldFT)/1000:0.016);_D3._fldFT=_fln;}}catch(_fl9){} try{if(typeof _d3landStep==='function')_d3landStep();}catch(_ld9){} try{if(typeof _d3townStep==='function'){var _twn=performance.now();_d3townStep(_D3._twFT?(_twn-_D3._twFT)/1000:0.016);_D3._twFT=_twn;}}catch(_tw9){}
 try{if(typeof _d3floorStep==='function')_d3floorStep();}catch(_fl8){}
 if(_D3._exp){try{_d3expStep(0.016);}catch(_xs9){}}
