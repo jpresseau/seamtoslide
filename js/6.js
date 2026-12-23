@@ -846,7 +846,8 @@ function hwNewBack(){var w=document.getElementById('driftWelcome');if(window._dr
 var _HW_LOST={gap:180000,wait:1200,read:5000,n:0,said:0,at:0,t:0,key:'',
 msg:'\u26a0\ufe0f Storage is full \u2014 your latest changes are not being saved. '+_DRIFT_ROOM};
 function hwSaveLost(k){
-if(!_driftBackupPick([k]).length)return false;
+var d=__LS.getItem('hwDraft');
+if(!_driftBackupPick([d?String(k).replace(d,'cust_0'):k]).length)return false;
 _HW_LOST.n++;_HW_LOST.key=k;
 if(_HW_LOST.t||(_HW_LOST.said&&Date.now()-_HW_LOST.at<_HW_LOST.gap))return false;
 _HW_LOST.t=setTimeout(_hwSaveLostSay,_HW_LOST.wait);return true;

@@ -232,7 +232,11 @@ window.addEventListener('error',function(ev){try{var _pc=(function(){try{return 
 window.rcgAppName=function(){try{var m=document.querySelector('meta[name="apple-mobile-web-app-title"]');var n=(m&&m.content||'').trim()||(document.title||'').trim();return n||'this app';}catch(e){return 'this app';}};
 function _rcgForeign(k){return !!k&&k.indexOf('pfLedger')===0;}
 function _rcgSecret(k){return k==='rcgSyncPass'||(typeof k==='string'&&k.indexOf('rcgLedgerCloud')===0);}
-function _rcgDevicePref(k){return typeof k==='string'&&(k.indexOf('rcg_d3')===0||k.indexOf('rcgGfx')===0||k==='rcgSharp'||k.indexOf('rcgCam3d_')===0||k.indexOf('rcgRide')===0||k==='rcgBldCost'||k==='rcgarage_quota'||k==='rcgarage_qprobe'||k==='rcgarage_idbbytes');}
+function _rcgDevicePref(k){
+if(typeof k!=='string')return false;
+if(k.indexOf('rcg_d3')===0||k.indexOf('rcgGfx')===0||k==='rcgSharp'||k.indexOf('rcgCam3d_')===0||k.indexOf('rcgRide')===0||k==='rcgBldCost'||k==='rcgarage_quota'||k==='rcgarage_qprobe'||k==='rcgarage_idbbytes')return true;
+try{var d=__LS.getItem('hwDraft');return !!d&&k.replace(/~3d$/,'').slice(-d.length-1)==='_'+d;}catch(_d){return false;}
+}
 function _rcgOwnKey(k){return typeof k==='string'&&k.indexOf('rcg')===0;}
 function _rcgDumpAllLS(){var dump={},i,k;for(i=0;;i++){k=__LS.key(i);if(k==null)break;if(!_rcgOwnKey(k)||k==='rcgCrumb'||k==='rcgLastError'||_rcgSecret(k)||_rcgForeign(k)||_rcgDevicePref(k))continue;var v=__LS.getItem(k);if(v!=null)dump[k]=v;}return dump;}
 </script>
@@ -3045,7 +3049,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='a0155a6';
+var RCG_BUILD='89c4feb';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -3222,11 +3226,11 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 
 <script defer src="vendor/js/GLTFLoader.js"></script>
 <script defer src="vendor/js/meshopt_decoder.js"></script>
-<script src="js/2.js?v=8b67a5f701"></script>
+<script src="js/2.js?v=0475158879"></script>
 <script src="js/3.js?v=7429776bad"></script>
-<script src="js/4.js?v=e0ce4a3334"></script>
+<script src="js/4.js?v=ab888abf9e"></script>
 
 
 </script>
 <script src="js/5.js?v=27f77e5fe8"></script>
-<script src="js/6.js?v=e59da91b11"></script>
+<script src="js/6.js?v=86e672085f"></script>
