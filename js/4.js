@@ -59421,6 +59421,7 @@ var F=_d3forceTake();if(F.q)D._bafter=(D._bafter||[]).concat(F.q);
 _d3buildOpen();
 D._draft=(!F.f&&D._draftNext&&!D._noDraft&&_d3waterTool())?1:0;D._draftNext=0;
 var sig0='';try{sig0=_d3mapSig();}catch(_s){}
+if(sig0)D._sig=sig0;
 D._bsig0=sig0;D._bmemo=D._noBuildMemo?null:{};D._bagain=0;D._building=true;D._btok=(D._btok|0)+1;D._bgap=0;
 D._sliceN={slices:0,phases:0,busy:0,max:0,wall:0,held:0,replayed:0,flushed:0,by:null,ask:D._bask||'',log:[],t0:performance.now()};D._bask='';
 D._partial=0;
