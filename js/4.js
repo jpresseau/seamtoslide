@@ -37973,8 +37973,8 @@ d:'Realistic: natural greens, deeper light and shade, and the sea out to the hor
 d:'Detailed: the town\u2019s buildings in clapboard, brick, tile and slate, with real windows over lit, furnished rooms. Cartoon: the bright, simple buildings the map had before.'},
 {k:'glow',l:'Glow',c:[['off','Off'],['on','On']],live:1,
 d:'Halos on lights and signs, brightest at dusk.'},
-{k:'fxsharp',l:'Sharpening',c:[['off','Off'],['on','On']],live:1,
-d:'Sharpens the picture while the map is drawn with fewer pixels than your screen has (Resolution below Sharp, or stepped down by Auto). A pass over the screen each frame; on a phone it gives way while the frame rate drops.'},
+{k:'fxsharp',l:'Sharpening',c:[['auto','Auto'],['off','Off'],['on','On']],live:1,
+d:'Sharpens the picture while the map is drawn with fewer pixels than your screen has: a Resolution below Sharp, a step down by Auto, or a very large screen. Drawn with every pixel, there is nothing to sharpen. Auto: on where the graphics chip is a strong one (a computer\u2019s), off elsewhere. A pass over the screen each frame; on a phone it gives way while the frame rate drops.'},
 {k:'fxglow',l:'Light glow',c:[['off','Off'],['on','On']],live:1,
 d:'A soft glow spreads from every lamp, lit window and sign, strongest after dark, and stays behind whatever stands in front of the light. It shows the lights\u2019 halos as Glow does. A few passes over the screen each frame; on a phone it gives way while the frame rate drops.'},
 {k:'fxao',l:'Shade in corners',c:[['auto','Auto'],['off','Off'],['on','On']],live:1,
@@ -38066,14 +38066,14 @@ if(_d3gfxPace(now,_D3._gfxT,cap))return true;
 _D3._gfxT=now;return false;
 }
 function _d3gfxGlowOn(){var G=_d3gfxGet();return G.glow==='on'||((typeof _d3postOn==='function')&&_d3postOn(G,(typeof _D3!=='undefined'&&_D3)?_D3._postAb:null,'fxglow'));}
-function _d3gfxAoOnce(){
-try{if(__LS.getItem('rcgGfxAo')==='1')return false;
+function _d3gfxAutoOnce(){
+try{var L=Object.keys(_D3_POST_AUTO),n=+__LS.getItem('rcgGfxAo')||0,was=false;if(n>=L.length)return false;
 var ok=(typeof __LS.setOk==='function'),raw=__LS.getItem('rcgGfx'),o=null,j;try{o=raw?JSON.parse(raw):null;}catch(_p){o=null;}
-if(o&&typeof o==='object'&&o.fxao==='off'){o.fxao='auto';j=JSON.stringify(o);
-if(!(ok?__LS.setOk('rcgGfx',j):(__LS.setItem('rcgGfx',j),__LS.getItem('rcgGfx')===j)))return false;}
-return !!(ok?__LS.setOk('rcgGfxAo','1'):(__LS.setItem('rcgGfxAo','1'),__LS.getItem('rcgGfxAo')==='1'));}catch(_m){return false;}
+if(o&&typeof o==='object')for(;n<L.length;n++)if(o[L[n]]==='off'){o[L[n]]='auto';was=true;}
+if(was){j=JSON.stringify(o);if(!(ok?__LS.setOk('rcgGfx',j):(__LS.setItem('rcgGfx',j),__LS.getItem('rcgGfx')===j)))return false;}
+j=''+L.length;return !!(ok?__LS.setOk('rcgGfxAo',j):(__LS.setItem('rcgGfxAo',j),__LS.getItem('rcgGfxAo')===j));}catch(_m){return false;}
 }
-function _d3gfxBoot(){try{_d3gfxAoOnce();}catch(_ao){}try{_D3.bloomOn=_d3gfxGlowOn();}catch(_b){}try{if(typeof _d3bgArm==='function')_d3bgArm();}catch(_bg){}}
+function _d3gfxBoot(){try{_d3gfxAutoOnce();}catch(_ao){}try{_D3.bloomOn=_d3gfxGlowOn();}catch(_b){}try{if(typeof _d3bgArm==='function')_d3bgArm();}catch(_bg){}}
 function _d3gfxShadowNow(){var p=null;try{p=__LS.getItem('rcg_d3shadow');}catch(_p){}return (p==='0')?'off':_d3gfxGet().shadow;}
 function _d3gfxSet(k,v){
 var G={},S=null,i,j,ok=false;for(i=0;i<_D3_GFX.length;i++)if(_D3_GFX[i].k===k)S=_D3_GFX[i];
@@ -38558,7 +38558,8 @@ else{S.low=null;if(now-S.on>=R.keep)S.wait=R.wait;}
 return true;
 }
 function _d3postOn(G,O,k,au){var v=(O&&O[k])||(G&&G[k]);return v==='on'||v==='force'||(v==='auto'&&!!au);}
-function _d3postAoAuto(){return !(typeof _D3!=='undefined'&&_D3&&_D3._noAoAuto)&&(typeof _d3strongChip==='function')&&_d3strongChip();}
+var _D3_POST_AUTO={fxao:'_noAoAuto',fxsharp:'_noSharpAuto'};
+function _d3postAuto(k){var s=_D3_POST_AUTO[k];return !!s&&!(typeof _D3!=='undefined'&&_D3&&_D3[s])&&(typeof _d3strongChip==='function')&&_d3strongChip();}
 function _d3postDark(){
 var D=_D3;if(D.dusk||(typeof _da!=='undefined'&&_da&&_da.biome===10))return 1;
 var n=+D.night;return (n>0)?Math.min(1,n):0;
@@ -38645,7 +38646,7 @@ return _d3postRoomStep(S,performance.now(),+D._fps||0,(typeof _d3devTier==='func
 }
 function _d3postRender(ren,scene,cam){
 var D=_D3,P=D._post,G=(typeof _d3gfxGet==='function')?_d3gfxGet():null,O=D._postAb,fx=_D3_POSTFX,now=performance.now(),plan=null;
-fx.sharp=_d3postOn(G,O,'fxsharp');fx.glow=_d3postOn(G,O,'fxglow');fx.ao=_d3postOn(G,O,'fxao',_d3postAoAuto());
+fx.sharp=_d3postOn(G,O,'fxsharp',_d3postAuto('fxsharp'));fx.glow=_d3postOn(G,O,'fxglow');fx.ao=_d3postOn(G,O,'fxao',_d3postAuto('fxao'));
 if((fx.sharp||fx.glow||fx.ao)&&!D._noPost&&ren._r3&&ren.capabilities&&ren.capabilities.isWebGL2){
 var fs=!!(O&&O.fxsharp==='force'),fg=!!(O&&O.fxglow==='force'),fa=!!(O&&O.fxao==='force');
 plan=_d3postPlan(fx,fs||_d3postSoft(ren.getPixelRatio(),window.devicePixelRatio||1),fs||fg||fa||_d3postRoom(),!!_d3postLights(),_D3_POST_PLAN);}
@@ -38676,7 +38677,7 @@ function _d3postAbParts(P){
 var ren=_D3.ren;if(!ren||!ren._r3||!(ren.capabilities&&ren.capabilities.isWebGL2))return;
 [['fxsharp','sharp'],['fxglow','glow'],['fxao','ao']].forEach(function(e){P.push({k:e[0],off:function(){
 var D=_D3,O=D._postAb||(D._postAb={}),was=O[e[0]],G=(typeof _d3gfxGet==='function')?_d3gfxGet():null;
-var run=_d3postOn(G,null,e[0],e[0]==='fxao'&&_d3postAoAuto())&&!!(D._post&&D._post.last&&D._post.last[e[1]]);O[e[0]]=run?'off':'force';_d3postShow();
+var run=_d3postOn(G,null,e[0],_d3postAuto(e[0]))&&!!(D._post&&D._post.last&&D._post.last[e[1]]);O[e[0]]=run?'off':'force';_d3postShow();
 return function(){if(was===undefined)delete O[e[0]];else O[e[0]]=was;_d3postShow();};}});});
 }
 function _d3postShow(){var D=_D3,on=(typeof _d3gfxGlowOn==='function')?_d3gfxGlowOn():D.bloomOn;if(D.bloomOn!==on){D.bloomOn=on;if(typeof _d3updateGlows==='function')_d3updateGlows();}}
@@ -61484,7 +61485,7 @@ if(k==='shadow')return (q&&q.shadow)?(q.shSoft?'High':'Low'):'Off';
 if(k==='aa')return (q&&q.aa)?'On':'Off';
 if(k==='leaves')return (t>0)?'Full':'Simple';
 if(k==='res')return (pxr>0)?(Math.round(pxr*100)/100)+'×':'';
-if(k==='fxao')return ((typeof _d3postAoAuto==='function')&&_d3postAoAuto())?'On':'Off';
+if(typeof _D3_POST_AUTO!=='undefined'&&_D3_POST_AUTO[k])return _d3postAuto(k)?'On':'Off';
 return '';
 }
 function _d3gfxOnSays(S){var O=null,ol=S.on[1],j;for(j=0;j<_D3_GFX.length;j++)if(_D3_GFX[j].k===S.on[0])O=_D3_GFX[j];
