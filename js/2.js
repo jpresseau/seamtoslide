@@ -2685,7 +2685,8 @@ if(lost.length){_driftDeleteNow(nid);return null;}
 return nid;
 }
 function driftTrackKeyList(id){var P=['rcgDWP_','rcgDWPs_','rcgSX_','rcgSY_', 'rcgBox_','rcgStartF_','rcgWorldO_','rcgKerb_', 'rcgRoadMode_','rcgScene_','rcgBiome_','rcgSceneDens_','rcgRiver_','rcgRivers_','rcgRiverW_','rcgRivMix_','rcgStreams_','rcgStreamW_','rcgStreamWs_','rcgWells_','rcgNut_','rcgBays_','rcgWaterBoats_','rcgWet_','rcgBar_','rcgBvr_','rcgKey_','rcgSea_','rcgKarst_','rcgAge_','rcgFlood_','rcgLandW_','rcgTown_','rcgLake_','rcgLakes_','rcgLakeDock_','rcgLWP_','rcgLamps_','rcgRocks_','rcgVillage_','rcgScenery_','rcgMtn_','rcgSigns_','rcgBldRoads_','rcgBldStyle_','rcgGrand_','rcgGrandX_','rcgSpans_','rcgRail_','rcgRailLoop_','rcgRail2Track_','rcgRailType2_','rcgRailCarMult_','rcgTrainType_','rcgTrainType2_','rcgTrainSpeed_','rcgScales_','rcgScaleBase_','rcgFitView_','rcgD3Cars_','rcgDots_','rcgRoadWS_','rcgAircraft_','rcgRunway_','rcgHarbour_','rcgSpeedMul_','rcgDriftSpd_', 'rcgTerr_','rcgLand_','rcgLakeSalt_','rcgMarkers_','rcgRailElev_','rcgRailScale_','rcgRailsX_','rcgVillScale_','rcgLastView_', 'rcgRpgT_','rcgRpgLv_', 'rcgHome_', 'rcgMineOps_', 'rcgMineUG_', 'rcgDrill_', 'rcgDealt_', 'rcgMineSite_', 'rcgCountry_', 'rcgBldArchive_', 'rcgResort_', 'rcgIsle_'],o=[],i;for(i=0;i<P.length;i++){o.push(P[i]+id);o.push(P[i]+id+'~3d');}o.push('rcgSeed3d_'+id);return o;}
-function driftWipeTrackKeys(id){var K=driftTrackKeyList(id),i;for(i=0;i<K.length;i++){try{__LS.removeItem(K[i]);}catch(e){}}try{var a=driftTrackAliases();if(a[id]){delete a[id];_driftPutJSON('rcgTrackAlias',a);}var m=driftTrackModes();if(m[id]){delete m[id];_driftPutJSON('rcgTrackModes',m);}}catch(e){}}
+function driftWipeTrackKeys(id){var K=driftTrackKeyList(id),i;for(i=0;i<K.length;i++){try{__LS.removeItem(K[i]);}catch(e){}}try{var a=driftTrackAliases();if(a[id]){delete a[id];_driftPutJSON('rcgTrackAlias',a);}var m=driftTrackModes();if(m[id]){delete m[id];_driftPutJSON('rcgTrackModes',m);}}catch(e){}
+if(typeof _d3emgRuinMapGone==='function')_d3emgRuinMapGone(id);}
 function driftArchiveList(){try{var s=__LS.getItem('rcgArchive');if(s){var o=JSON.parse(s);if(o&&typeof o==='object')return o;}}catch(e){}return {};}
 function driftArchiveSave(o){return _driftPutJSON('rcgArchive',o);}
 function driftArchivePut(id){if(!id||id==='__build')return false;
@@ -3059,7 +3060,7 @@ function _driftIdWipe(id){
 var K=[],k,i;
 for(i=0;(k=__LS.key(i))!=null;i++)if(k.indexOf('rcg')===0&&k.replace(/~3d$/,'').slice(-id.length-1)==='_'+id)K.push(k);
 K.forEach(function(q){__LS.removeItem(q);});
-driftVerDrop(id);
+driftVerDrop(id);if(typeof _d3emgRuinMapGone==='function')_d3emgRuinMapGone(id);
 }
 function _driftBuildOpen(b){
 try{driftExitModes('');}catch(_x){}
@@ -6912,6 +6913,18 @@ _driftVerDb(function(db){if(!db)return;
 try{var tx=db.transaction(['meta','snap'],'readwrite'),M=tx.objectStore('meta'),q=M.getAll();
 q.onsuccess=function(){(q.result||[]).forEach(function(m){if(m.pat===pat){M.delete(m.id);tx.objectStore('snap').delete(m.id);}});};
 tx.oncomplete=tx.onabort=function(){try{db.close();}catch(_c){}};}catch(_t){try{db.close();}catch(_c){}}});
+}
+function driftVerHolds(ids,cb){
+var pat=_ns(),held={},see=function(s){ids.forEach(function(id){if(!held[id]&&s.indexOf('\\"id\\":'+JSON.stringify(JSON.stringify(id)).slice(1,-1))>=0)held[id]=1;});};
+if(!pat||!_driftVerOn()){cb(null);return;}
+_driftVerDb(function(db){if(!db){cb(null);return;}
+var done=function(read){try{db.close();}catch(_c){}if(!read||_ns()!==pat){cb(null);return;}
+[driftSnap()].concat(_da._undo||[],_da._redo||[]).forEach(function(s){if(!s.gone)see(s);});cb(held);};
+try{var tx=db.transaction(['meta','snap'],'readonly'),S=tx.objectStore('snap'),q=tx.objectStore('meta').getAll();
+q.onsuccess=function(){var L=(q.result||[]).filter(function(m){return m.pat===pat;}),next=function(){
+if(!L.length||ids.every(function(id){return held[id];}))return;
+var g=S.get(L.pop().id);g.onsuccess=function(){if(typeof g.result==='string')see(g.result);next();};};next();};
+tx.oncomplete=function(){done(true);};tx.onabort=function(){done(false);};}catch(_t){done(false);}});
 }
 function _driftVerGet(id,cb){
 _driftVerDb(function(db){if(!db){cb(null);return;}
