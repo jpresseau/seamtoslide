@@ -651,7 +651,7 @@ keys.forEach(function(k){was[k]=refPhotos[k];});
 return async function(){
 buildImages=b;partImages=p;
 Object.keys(was).forEach(function(k){if(was[k]==null)delete refPhotos[k];else refPhotos[k]=was[k];});
-await _idbPut(_idbDB,'buildimages',_stripBuiltins(b,BUILTIN_BUILD_IMAGES));await _idbPut(_idbDB,'partimages',p||{});await _rwRefPut();
+for(const put of [()=>_idbPut(_idbDB,'buildimages',_stripBuiltins(b,BUILTIN_BUILD_IMAGES)),()=>_idbPut(_idbDB,'partimages',p||{}),_rwRefPut])try{await put();}catch(_n){}
 _updIdbBytes();
 };
 }
@@ -730,22 +730,24 @@ if(cur===null)delta+=kv[0].length*2;
 }
 return _lsUsedBytes()+delta<=_quotaBytes()*0.98;
 }
+function _invPairs(s){
+return [
+['rcgarage_parts',JSON.stringify(s.parts)],
+['rcgarage_refbuilds',JSON.stringify([...s.referenceBuilds])],
+['rcgarage_incomplete',JSON.stringify([...s.incompleteStashes])],
+['rcgarage_partsonly',JSON.stringify([...s.partsOnlyStashes])],
+['rcgarage_ignoredkit',JSON.stringify([...s.ignoredKitParts])],
+['rcgarage_includeddupes',JSON.stringify([...s.includedDupes])],
+['rcgarage_compositions',JSON.stringify(s.buildCompositions)],
+['rcgarage_buildstatus',JSON.stringify(s.buildStatus)],
+['rcgarage_driftbuilds',JSON.stringify([...s.driftBuilds])],
+['rcgarage_buildneeds',JSON.stringify(s.buildNeeds)],
+['rcgarage_brandlogos',JSON.stringify(_stripBuiltins(s.brandLogos,BUILTIN_BRAND_LOGOS))],
+];
+}
 function saveData(skipHistory){
 if(!skipHistory)pushHistory();
-const pairs=[
-['rcgarage_parts',JSON.stringify(parts)],
-['rcgarage_refbuilds',JSON.stringify([...referenceBuilds])],
-['rcgarage_incomplete',JSON.stringify([...incompleteStashes])],
-['rcgarage_partsonly',JSON.stringify([...partsOnlyStashes])],
-['rcgarage_ignoredkit',JSON.stringify([...ignoredKitParts])],
-['rcgarage_includeddupes',JSON.stringify([...includedDupes])],
-['rcgarage_compositions',JSON.stringify(buildCompositions)],
-['rcgarage_buildstatus',JSON.stringify(buildStatus)],
-['rcgarage_driftbuilds',JSON.stringify([...driftBuilds])],
-['rcgarage_buildneeds',JSON.stringify(buildNeeds)],
-];
-const _blSave={};Object.keys(brandLogos).forEach(k=>{if(BUILTIN_BRAND_LOGOS[k]!==brandLogos[k])_blSave[k]=brandLogos[k];});
-pairs.push(['rcgarage_brandlogos',JSON.stringify(_blSave)]);
+const pairs=_invPairs({parts,referenceBuilds,incompleteStashes,partsOnlyStashes,ignoredKitParts,includedDupes,buildCompositions,buildStatus,driftBuilds,buildNeeds,brandLogos});
 let photoBytes=0;
 if(_idbReady){
 saveImagesIDB();
@@ -1430,15 +1432,19 @@ function _rcgSyncPutKeys(pairs){
 var more=function(p){var o=__LS.getItem(p[0]);return (p[1]===null?0:p[0].length+p[1].length)-(o===null?0:p[0].length+o.length);};
 return _lsWriteAll(pairs.map(function(p){return [p,more(p)];}).sort(function(a,b){return a[1]-b[1];}).map(function(x){return x[0];}));
 }
+async function _idbUp(){
+for(var i=0;i<80&&!_idbReady&&!window._rcgIdbSettled&&typeof indexedDB!=='undefined';i++)await new Promise(function(r){setTimeout(r,100);});
+return !!_idbReady;
+}
 async function _rcgSyncPutCopy(data,takes){
-var text=[],pics=[],k,i,n,bad,back=null,maps=false,refs=[],isMap=function(q){return q==='rcgarage_buildimages'||q==='rcgarage_partimages';};
+var text=[],pics=[],k,n,bad,back=null,maps=false,refs=[],isMap=function(q){return q==='rcgarage_buildimages'||q==='rcgarage_partimages';};
 for(k in data){
 if(!Object.prototype.hasOwnProperty.call(data,k)||typeof data[k]!=='string'||!takes(k)||(_isRefKey(k)&&!_rwRefSafe(data[k])))continue;
 (isMap(k)||_isRefKey(k)?pics:text).push([k,data[k]]);
 }
 n=text.length+pics.length;
 if(pics.length){
-for(i=0;i<80&&!_idbReady&&!window._rcgIdbSettled&&typeof indexedDB!=='undefined';i++)await new Promise(function(r){setTimeout(r,100);});
+await _idbUp();
 var of=function(q){return typeof data[q]==='string'&&takes(q)?data[q]:null;};
 back=_photosAsNow(pics.map(function(p){return p[0];}));
 try{maps=await applySyncPhotos(of('rcgarage_buildimages'),of('rcgarage_partimages'));}catch(_p){}
