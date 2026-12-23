@@ -2475,7 +2475,7 @@ driftSetTrackMode(nid,'3d');
 if(lost.length){_driftDeleteNow(nid);return null;}
 return nid;
 }
-function driftTrackKeyList(id){var P=['rcgDWP_','rcgDWPs_','rcgSX_','rcgSY_', 'rcgBox_','rcgStartF_','rcgWorldO_','rcgKerb_', 'rcgRoadMode_','rcgScene_','rcgBiome_','rcgSceneDens_','rcgRiver_','rcgRivers_','rcgRiverW_','rcgRivMix_','rcgStreams_','rcgStreamW_','rcgStreamWs_','rcgWells_','rcgNut_','rcgBays_','rcgWaterBoats_','rcgWet_','rcgBar_','rcgBvr_','rcgKey_','rcgSea_','rcgKarst_','rcgAge_','rcgFlood_','rcgLandW_','rcgTown_','rcgLake_','rcgLakes_','rcgLakeDock_','rcgLWP_','rcgLamps_','rcgRocks_','rcgVillage_','rcgScenery_','rcgMtn_','rcgSigns_','rcgBldRoads_','rcgBldStyle_','rcgGrand_','rcgGrandX_','rcgSpans_','rcgRail_','rcgRailLoop_','rcgRail2Track_','rcgRailType2_','rcgRailCarMult_','rcgTrainType_','rcgTrainType2_','rcgTrainSpeed_','rcgScales_','rcgScaleBase_','rcgFitView_','rcgD3Cars_','rcgDots_','rcgRoadWS_','rcgAircraft_','rcgRunway_','rcgHarbour_','rcgSpeedMul_','rcgDriftSpd_', 'rcgTerr_','rcgLand_','rcgLakeSalt_','rcgMarkers_','rcgRailElev_','rcgRailScale_','rcgRailsX_','rcgVillScale_','rcgLastView_', 'rcgRpgT_','rcgRpgLv_', 'rcgHome_', 'rcgMineOps_', 'rcgMineUG_', 'rcgDrill_', 'rcgMineSite_', 'rcgCountry_', 'rcgBldArchive_', 'rcgResort_', 'rcgIsle_'],o=[],i;for(i=0;i<P.length;i++){o.push(P[i]+id);o.push(P[i]+id+'~3d');}o.push('rcgSeed3d_'+id);return o;}
+function driftTrackKeyList(id){var P=['rcgDWP_','rcgDWPs_','rcgSX_','rcgSY_', 'rcgBox_','rcgStartF_','rcgWorldO_','rcgKerb_', 'rcgRoadMode_','rcgScene_','rcgBiome_','rcgSceneDens_','rcgRiver_','rcgRivers_','rcgRiverW_','rcgRivMix_','rcgStreams_','rcgStreamW_','rcgStreamWs_','rcgWells_','rcgNut_','rcgBays_','rcgWaterBoats_','rcgWet_','rcgBar_','rcgBvr_','rcgKey_','rcgSea_','rcgKarst_','rcgAge_','rcgFlood_','rcgLandW_','rcgTown_','rcgLake_','rcgLakes_','rcgLakeDock_','rcgLWP_','rcgLamps_','rcgRocks_','rcgVillage_','rcgScenery_','rcgMtn_','rcgSigns_','rcgBldRoads_','rcgBldStyle_','rcgGrand_','rcgGrandX_','rcgSpans_','rcgRail_','rcgRailLoop_','rcgRail2Track_','rcgRailType2_','rcgRailCarMult_','rcgTrainType_','rcgTrainType2_','rcgTrainSpeed_','rcgScales_','rcgScaleBase_','rcgFitView_','rcgD3Cars_','rcgDots_','rcgRoadWS_','rcgAircraft_','rcgRunway_','rcgHarbour_','rcgSpeedMul_','rcgDriftSpd_', 'rcgTerr_','rcgLand_','rcgLakeSalt_','rcgMarkers_','rcgRailElev_','rcgRailScale_','rcgRailsX_','rcgVillScale_','rcgLastView_', 'rcgRpgT_','rcgRpgLv_', 'rcgHome_', 'rcgMineOps_', 'rcgMineUG_', 'rcgDrill_', 'rcgDealt_', 'rcgMineSite_', 'rcgCountry_', 'rcgBldArchive_', 'rcgResort_', 'rcgIsle_'],o=[],i;for(i=0;i<P.length;i++){o.push(P[i]+id);o.push(P[i]+id+'~3d');}o.push('rcgSeed3d_'+id);return o;}
 function driftWipeTrackKeys(id){var K=driftTrackKeyList(id),i;for(i=0;i<K.length;i++){try{__LS.removeItem(K[i]);}catch(e){}}try{var a=driftTrackAliases();if(a[id]){delete a[id];_driftPutJSON('rcgTrackAlias',a);}var m=driftTrackModes();if(m[id]){delete m[id];_driftPutJSON('rcgTrackModes',m);}}catch(e){}}
 function driftArchiveList(){try{var s=__LS.getItem('rcgArchive');if(s){var o=JSON.parse(s);if(o&&typeof o==='object')return o;}}catch(e){}return {};}
 function driftArchiveSave(o){return _driftPutJSON('rcgArchive',o);}
@@ -2650,7 +2650,7 @@ row.innerHTML=h;driftSyncPatBtns(_da.pattern);
 try{if(typeof _d3mapsNowSay==='function')_d3mapsNowSay();}catch(_mn){}
 if(_renaming){var inp=document.getElementById('trkRenameIn');if(inp){try{inp.focus();inp.select();}catch(e){}}}
 }
-var _DRIFT_FILE_V=3;
+var _DRIFT_FILE_V=4;
 var _DRIFT_CAREER={rcgHome_:'homes',rcgMineOps_:'mining plant',rcgCountry_:'stockpiles'};
 function _driftCareerKey(k){for(var p in _DRIFT_CAREER)if(String(k).indexOf(p)===0)return true;return false;}
 function _driftMapTake(id){
@@ -2679,10 +2679,16 @@ if(__LS.getItem('rcgStartF_'+id)==null)o['rcgStartF_'+id]=String(driftStartIndex
 return o;
 }
 function _driftIdScale(id){return id==='cust_mqphfv5z'?0.5:1;}
+function _driftDealtBy(id,keys){
+if(id==null)id=_ns();
+var k='rcgDealt_'+id,v=keys?keys[k]:__LS.getItem(k);
+return (typeof v==='string'&&_DRIFT_ID_OK.test(v))?v:id;
+}
 function _driftMapUnder(keys,id,at){
 var A=driftTrackKeyList(id),B=driftTrackKeyList(at),out={},f=_driftIdScale(id)/_driftIdScale(at),v,i;
 for(i=0;i<A.length;i++)if(Object.prototype.hasOwnProperty.call(keys,A[i])&&keys[A[i]]!=null)out[B[i]]=keys[A[i]];
 if(f!==1){v=parseFloat(out['rcgVillScale_'+at]);out['rcgVillScale_'+at]=String((v>0?v:1)*f);}
+if(at!==id)out['rcgDealt_'+at]=_driftDealtBy(id,keys);
 return out;
 }
 function _driftMadeNames(made){
@@ -8233,7 +8239,6 @@ function driftRenderScene(){
 var _mob=((window.innerWidth||999)<=820);
 if(!_da.scene)return;
 var W=_da.vbw||660,H=_da.vbh||520,X=_da.vbx||0,Y=_da.vby||0,name=_da.pattern,p=_da.pts,n=p.length,i,k;
-var rng=driftRng(name.split('').reduce(function(a,c){return a+c.charCodeAt(0);},9)+W*3+H);
 var sx=_da.sx||1,baseW=W/Math.max(1,sx);
 var BCO=driftBiomeCfg();var blank=driftIsBlank(name)&&n<3;
 var _rvw=driftRiverWidth(baseW),_miX=X,_miY=Y,_maX=X+W,_maY=Y+H,_kk;

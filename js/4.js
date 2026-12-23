@@ -61463,6 +61463,7 @@ try{s+='|sea'+((a.lakeSalt||[]).map(function(v){return v?1:0;}).join(''));
 var w9=a.wx||{};if(!keep)s+='|wx'+((typeof _d3season==='function')?_d3season():(w9.season|0))+((typeof _d3snowLies==='function'&&_d3season()===2)?(_d3snowLies()?'.sn':'.bare'):'');
 if(!keep&&typeof _d3season==='function'&&_d3season()===1&&typeof _d3fallStage==='function')s+='.f'+_d3fallStage();}catch(_sw9){}
 try{if(!keep&&typeof _d3fleetSig==='function')s+='|fl'+_d3fleetSig();}catch(_fl9){}
+try{if(!keep)s+='|by'+_driftDealtBy();}catch(_by9){}
 return s;
 }
 function _d3coachRing(){
@@ -79218,7 +79219,7 @@ return {x0:m.cx-half,y0:m.cy-half,w:2*half,h:2*half};
 return {x0:0,y0:0,w:vbw||660,h:vbh||520};
 }
 function _d3proField(){
-var ns='0';try{ns=(typeof _ns==='function')?_ns():'0';}catch(_){}
+var ns='0';try{ns=_ns();ns=_driftDealtBy();}catch(_){}
 var m=null;try{m=(typeof _d3map==='function')?_d3map():null;}catch(_m){}
 var b=_d3geoBox(m,_D3&&_D3.islandHalf,(_da&&_da.vbw)||660,(_da&&_da.vbh)||520);
 var key=ns+'|'+b.x0.toFixed(1)+','+b.y0.toFixed(1)+','+b.w.toFixed(1);
@@ -89220,7 +89221,8 @@ function _d3wildScale(){var ls=(typeof _dsc==='function')?_dsc('life'):1,wm=(typ
 function _d3wildlife(g){
 var D=_D3,T=window.THREE;D.wildSea=[];D._wild=null;
 if(!T||!g||D._noWildlife||!D.hillGrid||typeof _d3groundH!=='function')return 0;
-var H=D.hillGrid,x0=H.x0,z0=H.z0,span=H.cs*(H.n-1),rnd=_d3wildRnd(((typeof _da!=='undefined'&&_da&&_da.pattern)||'map')+'|wild');
+var by='map';try{by=_driftDealtBy()||by;}catch(_i){}
+var H=D.hillGrid,x0=H.x0,z0=H.z0,span=H.cs*(H.n-1),rnd=_d3wildRnd(by+'|wild');
 var lite=(typeof _d3qual==='function')?!!_d3qual().lite:false,ti=lite?0:1,SET=_d3wildSet(),want=_d3wildWant(SET,_D3_WILD_N,ti),LK=_d3wildKindsOn(SET,_D3_WILD),got={land:0,sea:0,sky:0},kinds={},tries=0,shy=0;
 if(!SET.on||!LK.length)return 0;
 var B=_d3wildTown(),K=_d3wildScale()*_d3wildSizeK(SET);
