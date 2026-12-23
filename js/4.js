@@ -38971,9 +38971,9 @@ function _d3lodApply(force,pxOf){try{
 var _fc=null;if(!pxOf&&!_D3._noLodFrameCam&&typeof _d3camNow==='function'){try{var _c9=_d3camNow();if(_c9&&_c9!==_D3.cam&&_c9.isPerspectiveCamera)_fc=_c9;}catch(_fc9){}}
 if(_D3.cam&&_D3.ren){
 var _cs=(_D3.cam.top-_D3.cam.bottom)||1;
-var _ch=(_D3.ren.domElement&&_D3.ren.domElement.clientHeight)||760;
+var _ch=((_D3.ren.domElement&&_D3.ren.domElement.clientHeight)||760)*((typeof _d3lodPxK==='function')?_d3lodPxK():1);
 _d3crowdLOD(((_D3.me&&_D3.me.on)||_fc)?1e3:_ch*_D3.cam.zoom/_cs);
-if(_fc)pxOf=_d3lodPxOf(_fc,_ch*((typeof _d3lodPxK==='function')?_d3lodPxK():1));
+if(_fc)pxOf=_d3lodPxOf(_fc,_ch);
 }
 var B=_D3.bldMeshes;if(!B||!B.length||!_D3.cam||!_D3.ren)return;
 var cam=_D3.cam,z=cam.zoom,span=(cam.top-cam.bottom)||1;
@@ -39708,7 +39708,7 @@ D._cvHid=prev;D._cvHidK=prevK;D._cvHidN=0;D._crowdViewN=null;return 0;}
 cam.updateMatrixWorld();
 var M=D._cvM||(D._cvM=new T.Matrix4()),F=D._cvF||(D._cvF=new T.Frustum());
 M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);F.setFromProjectionMatrix(M);
-var cv=D.ren&&D.ren.domElement,hpx=(cv&&cv.clientHeight)||760,k=map?Infinity:hpx/(2*Math.tan((cam.fov||60)*Math.PI/360)),ce=cam.matrixWorld.elements;
+var cv=D.ren&&D.ren.domElement,hpx=((cv&&cv.clientHeight)||760)*((typeof _d3lodPxK==='function')?_d3lodPxK():1),k=map?Infinity:hpx/(2*Math.tan((cam.fov||60)*Math.PI/360)),ce=cam.matrixWorld.elements;
 var pad=map?Math.max(_D3_CROWD_VIEW_PAD,_D3_CROWD_MAP_PAD*Math.max(cam.right-cam.left,cam.top-cam.bottom)/(2*(cam.zoom||1))):_D3_CROWD_VIEW_PAD;
 var hid=(D._cvHid2&&D._cvHid2!==prev)?D._cvHid2:[],hidK=(D._cvHidK2&&D._cvHidK2!==prevK)?D._cvHidK2:[],st=D._cvStamp=((D._cvStamp|0)+1)|0;
 for(j=0;j<kinds.length;j++){var kd=kinds[j],L=D[kd];if(!L||!L.length)continue;
@@ -50076,7 +50076,7 @@ function _d3tdView(){
 var T=window.THREE,cam=(typeof _d3camNow==='function')?_d3camNow():null;if(!T||!cam||!cam.projectionMatrix)return null;
 var D=_D3,M=D._tdM||(D._tdM=new T.Matrix4()),F=D._tdF||(D._tdF=new T.Frustum()),map=!!cam.isOrthographicCamera,k,ce;
 try{cam.updateMatrixWorld();M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);F.setFromProjectionMatrix(M);}catch(_f){return null;}
-var cv=D.ren&&D.ren.domElement,hpx=(cv&&cv.clientHeight)||760;k=map?Infinity:hpx/(2*Math.tan((cam.fov||60)*Math.PI/360));ce=cam.matrixWorld.elements;
+var cv=D.ren&&D.ren.domElement,hpx=((cv&&cv.clientHeight)||760)*((typeof _d3lodPxK==='function')?_d3lodPxK():1);k=map?Infinity:hpx/(2*Math.tan((cam.fov||60)*Math.PI/360));ce=cam.matrixWorld.elements;
 var pad=map?Math.max(1.2,0.1*Math.max(cam.right-cam.left,cam.top-cam.bottom)/(2*(cam.zoom||1))):1.2;
 return function(p){return _d3crowdSeenOf(F.planes,ce[12],ce[13],ce[14],k,0.34,0.45+pad,p.x,p.y||0,p.z);};
 }
@@ -66093,7 +66093,7 @@ var _D3_LIFE_REGS=['lakeLife','lakeFauna'];
 function _d3lifeLod(){
 var T=window.THREE;if(!T||!_D3)return;
 var off=!!_D3._noLifeLod,cam=(typeof _d3camNow==='function')?_d3camNow():_D3.cam,hpx=0;
-try{hpx=(_D3.ren&&_D3.ren.domElement&&_D3.ren.domElement.clientHeight)||0;}catch(_h9){}
+try{hpx=((_D3.ren&&_D3.ren.domElement&&_D3.ren.domElement.clientHeight)||0)*((typeof _d3lodPxK==='function')?_d3lodPxK():1);}catch(_h9){}
 var ppu=(!off&&cam&&cam.isOrthographicCamera&&typeof _d3reefPpu==='function')?_d3reefPpu(cam,hpx):0;
 var key=(off?'off':ppu.toFixed(5)),r,i;
 for(r=0;r<_D3_LIFE_REGS.length;r++){var A=_D3[_D3_LIFE_REGS[r]];key+='|'+(A?A.length:0);}
@@ -66115,7 +66115,7 @@ _D3._lifeLod={ppu:+ppu.toFixed(4),hid:hid,shown:shown,off:off};
 function _d3lifePacePpu(){
 var D=_D3;if(!D||D._noLifePace)return 0;
 var cam=(typeof _d3camNow==='function')?_d3camNow():D.cam,hpx=0;
-try{hpx=(D.ren&&D.ren.domElement&&D.ren.domElement.clientHeight)||0;}catch(_h){}
+try{hpx=((D.ren&&D.ren.domElement&&D.ren.domElement.clientHeight)||0)*((typeof _d3lodPxK==='function')?_d3lodPxK():1);}catch(_h){}
 return (cam&&cam.isOrthographicCamera&&hpx>0&&typeof _d3reefPpu==='function')?_d3reefPpu(cam,hpx):0;
 }
 var _D3_LIFE_REACH=(typeof WeakMap==='function')?new WeakMap():null;
@@ -76990,7 +76990,7 @@ var cart=(typeof _d3townCartoonDev==='function')&&_d3townCartoonDev();
 if(D._noXmFine||cart||!D._xmG||!D._xmS||!D.scene){if(D._xmf)_d3xmfLetGo();if(D._xmS&&typeof _d3xmasFitIdle==='function')try{_d3xmasFitIdle(D);}catch(_fi){}return 0;}
 var st=D._xmf;if(!st||st.XS!==D._xmS){_d3xmfLetGo();st=D._xmf={XS:D._xmS,L:_d3xmfSubjects(D._xmS),on:new Map(),kept:new Map(),fr:new T.Frustum(),pm:new T.Matrix4(),c:new T.Vector3(),sp:new T.Sphere()};}
 var cam=(typeof _d3camNow==='function'&&_d3camNow())||D.cam;if(!cam||!st.L.length)return 0;st.tick=(st.tick|0)+1;
-var cv=D.ren&&D.ren.domElement,hpx=(cv&&cv.clientHeight)||700,L=st.L,px=[],on=[],seen=[],i,ortho=!!cam.isOrthographicCamera;
+var cv=D.ren&&D.ren.domElement,hpx=((cv&&cv.clientHeight)||700)*((typeof _d3lodPxK==='function')?_d3lodPxK():1),L=st.L,px=[],on=[],seen=[],i,ortho=!!cam.isOrthographicCamera;
 cam.updateMatrixWorld();st.pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);st.fr.setFromProjectionMatrix(st.pm);
 var ce=cam.matrixWorld.elements,span=ortho?(cam.top-cam.bottom)/(cam.zoom||1):0;
 for(i=0;i<L.length;i++){var b=L[i];st.c.set(b.c[0],b.c[1],b.c[2]);
@@ -85074,7 +85074,7 @@ bx.getSize(sz);b.dg=sz.length();}catch(_d9){b.dg=0;}return b.dg;}
 function _d3siteMvLod(){
 var T=window.THREE;if(!T||!_D3)return;
 var off=!!_D3._noSiteMvLod,cam=(typeof _d3camNow==='function')?_d3camNow():_D3.cam,hpx=0;
-try{hpx=(_D3.ren&&_D3.ren.domElement&&_D3.ren.domElement.clientHeight)||0;}catch(_h9){}
+try{hpx=((_D3.ren&&_D3.ren.domElement&&_D3.ren.domElement.clientHeight)||0)*((typeof _d3lodPxK==='function')?_d3lodPxK():1);}catch(_h9){}
 var ppu=(!off&&cam&&cam.isOrthographicCamera&&typeof _d3reefPpu==='function')?_d3reefPpu(cam,hpx):0;
 var key=(off?'off':ppu.toFixed(5))+'|'+(_D3._siteMvGen||0);
 if(key===_D3._siteMvLodK)return;
@@ -91475,7 +91475,7 @@ if(D._noRsFine||cart||!D.resortGrp||!D.scene){if(D._rsf||D._rsfCar)_d3rsfLetGo()
 rec=rec||_d3rsfRec();
 var st=D._rsf;if(!st||st.grp!==D.resortGrp){_d3rsfLetGo();st=D._rsf={grp:D.resortGrp,L:_d3rsfSubjects(D.resortGrp,rec),on:new Map(),fr:new T.Frustum(),pm:new T.Matrix4(),c:new T.Vector3(),sp:new T.Sphere()};}
 var cam=(typeof _d3camNow==='function'&&_d3camNow())||D.cam;if(!cam||!st.L.length)return 0;
-var cv=D.ren&&D.ren.domElement,hpx=(cv&&cv.clientHeight)||700,L=st.L,px=[],on=[],seen=[],i,ortho=!!cam.isOrthographicCamera;
+var cv=D.ren&&D.ren.domElement,hpx=((cv&&cv.clientHeight)||700)*((typeof _d3lodPxK==='function')?_d3lodPxK():1),L=st.L,px=[],on=[],seen=[],i,ortho=!!cam.isOrthographicCamera;
 cam.updateMatrixWorld();st.pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);st.fr.setFromProjectionMatrix(st.pm);
 var ce=cam.matrixWorld.elements,span=ortho?(cam.top-cam.bottom)/(cam.zoom||1):0;
 for(i=0;i<L.length;i++){var b=L[i],sc=1;if(b.site)st.c.copy(b.c);else{b.o.getWorldPosition(st.c);sc=b.o.matrixWorld.getMaxScaleOnAxis();}var rad=b.rad*sc;
@@ -91703,7 +91703,7 @@ function _d3rsfCarFor(X){if(X.L.k==='gondola')return _d3rsfCabinFine(X.hang);if(
 function _d3rsfCarriers(rec){
 var D=_D3,T=window.THREE;if(!rec||!rec.lifts)return 0;if(rec.fbf===rec.bf&&rec.bf!=null)return D._rsfCar?D._rsfCar.chairs|0:0;rec.fbf=rec.bf;
 var off=D._noRsFine||((typeof _d3townCartoonDev==='function')&&_d3townCartoonDev());
-var cam=(typeof _d3camNow==='function'&&_d3camNow())||D.cam,cv=D.ren&&D.ren.domElement,hpx=(cv&&cv.clientHeight)||700,ortho=!!(cam&&cam.isOrthographicCamera);
+var cam=(typeof _d3camNow==='function'&&_d3camNow())||D.cam,cv=D.ren&&D.ren.domElement,hpx=((cv&&cv.clientHeight)||700)*((typeof _d3lodPxK==='function')?_d3lodPxK():1),ortho=!!(cam&&cam.isOrthographicCamera);
 var span=ortho?(cam.top-cam.bottom)/(cam.zoom||1):0,ce=cam?cam.matrixWorld.elements:null,cap=D.lite?_D3_RSF_CAR.lite:_D3_RSF_CAR.max,N={chairs:0,parts:0},li,j;
 for(li=0;li<rec.lifts.length;li++){var X=rec.lifts[li],im=X.im;if(!im)continue;
 if(off||!ce){if(X.fim)X.fim.count=0;continue;}
@@ -91811,7 +91811,7 @@ function _d3rsfFolk(rec){
 var D=_D3,T=window.THREE;if(!rec||!rec.stand||!rec.seat)return 0;if(rec.pbf===rec.bf&&rec.bf!=null)return D._rsfFolk?D._rsfFolk.n:0;rec.pbf=rec.bf;
 var off=D._noRsFine||((typeof _d3townCartoonDev==='function')&&_d3townCartoonDev()),cam=(typeof _d3camNow==='function'&&_d3camNow())||D.cam;
 if(off||!cam){[rec.stand,rec.seat].forEach(function(p){if(p.fc)p.fc.count=p.fr.count=0;});D._rsfFolk={n:0};return 0;}
-var cv=D.ren&&D.ren.domElement,hpx=(cv&&cv.clientHeight)||700,ortho=!!cam.isOrthographicCamera,span=ortho?(cam.top-cam.bottom)/(cam.zoom||1):0,ce=cam.matrixWorld.elements,cap=D.lite?_D3_RSF_FOLK.lite:_D3_RSF_FOLK.max;
+var cv=D.ren&&D.ren.domElement,hpx=((cv&&cv.clientHeight)||700)*((typeof _d3lodPxK==='function')?_d3lodPxK():1),ortho=!!cam.isOrthographicCamera,span=ortho?(cam.top-cam.bottom)/(cam.zoom||1):0,ce=cam.matrixWorld.elements,cap=D.lite?_D3_RSF_FOLK.lite:_D3_RSF_FOLK.max;
 var ski=!!rec.ski,n=_d3rsfFolkPool(rec.stand,_d3rsfPersonFine(ski?'ski':'hike',ski),ce,hpx,ortho,span,cam.fov,cap,T)+_d3rsfFolkPool(rec.seat,_d3rsfPersonFine('sit',ski),ce,hpx,ortho,span,cam.fov,cap,T);
 D._rsfFolk={n:n,parts:_d3rsfPersonFine(ski?'ski':'hike',ski).parts};return n;
 }
@@ -102567,7 +102567,7 @@ var D=_D3._reefLodD;
 if(!D||!D.length)return 0;
 var cam=null,hpx=0;
 try{ cam=(typeof _d3camNow==='function')?_d3camNow():_D3.cam; }catch(_c9){cam=_D3.cam;}
-try{ hpx=(_D3.ren&&_D3.ren.domElement&&_D3.ren.domElement.clientHeight)||0; }catch(_h9){}
+try{ hpx=((_D3.ren&&_D3.ren.domElement&&_D3.ren.domElement.clientHeight)||0)*((typeof _d3lodPxK==='function')?_d3lodPxK():1); }catch(_h9){}
 if(!cam||!(hpx>0))return 0;
 var off=!!(_D3&&_D3._noReefLod);
 var dmax=_D3._reefLodMax;
