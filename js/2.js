@@ -1358,6 +1358,7 @@ var data=JSON.parse(pulledJson9);
 if(bySelf&&!(await _rcgSyncOwnPhotos(data,bySelf==='ask'))){_rcgSyncPendingTs=remoteTs;_rcgSyncAskCopy=_fr9.remote||remote;return {wait:true};}
 var _put9=await _rcgSyncPutCopy(data,function(k){return k!=='rcgSyncPass'&&!_rcgSecret(k)&&!_rcgForeign(k)&&_rcgOwnKey(k)
 &&!(typeof _rcgDevicePref==='function'&&_rcgDevicePref(k));});
+if(_put9.held)return {wait:true};
 if(_put9.failed.length){
 try{console.warn('[RC Garage] the pull does not fit on this device: '+_put9.failed);}catch(_l9){}
 try{__LS.setItem('rcgSyncLastHash',_RCG_SYNC_NO_ROOM);}catch(_lh9){}
@@ -1368,6 +1369,7 @@ rcgAlert('The newer copy in the cloud does not fit on this device, so nothing he
 +_rcgSyncPullFixText()+'\n\nThe first item that would not save: '+_put9.failed[0]);
 return _put9;
 }
+_rcgHold();
 var _dp9=_rcgSyncDropPrefs(data);
 try{var _pm0=data['rcgSyncMeta'];if(_pm0)__LS.setItem('rcgSyncMeta',_pm0);}catch(_pm1){}
 try{__LS.setItem('rcgSyncSnap',JSON.stringify(_rcgSyncSnapOf(_rcgSyncTrimDump())));}catch(_ps1){}
@@ -1464,7 +1466,14 @@ pick=await rcgChoose('This device and the cloud each have their own reference ph
 if(pick==='mine')two.forEach(function(q){delete data[q];});
 return pick==='mine'||pick==='cloud';
 }
+var _rcgSyncPutting=false;
 async function _rcgSyncPutCopy(data,takes){
+for(var i=0;i<200&&_rcgSyncPutting;i++)await new Promise(function(r){setTimeout(r,50);});
+if(__LS.held)return {wrote:0,failed:[],held:true};
+_rcgSyncPutting=true;
+try{return await _rcgSyncPutOne(data,takes);}finally{_rcgSyncPutting=false;}
+}
+async function _rcgSyncPutOne(data,takes){
 var text=[],pics=[],k,n,bad,back=null,maps=false,refs=[],isMap=function(q){return q==='rcgarage_buildimages'||q==='rcgarage_partimages';};
 for(k in data){
 if(!Object.prototype.hasOwnProperty.call(data,k)||typeof data[k]!=='string'||!takes(k)||(_isRefKey(k)&&!_rwRefKnown(data[k])))continue;
@@ -1479,9 +1488,10 @@ try{maps=await applySyncPhotos(of('rcgarage_buildimages'),of('rcgarage_partimage
 try{refs=await applySyncRefPhotos(data);}catch(_r){}
 pics.forEach(function(p){if(isMap(p[0])?!maps:refs.indexOf(p[0])<0)text.push(p);});
 }
-bad=_rcgSyncPutKeys(text);
+var held=!!__LS.held;
+bad=held?{}:_rcgSyncPutKeys(text);
 if(bad&&back)try{await back();}catch(_b){}
-return {wrote:bad?0:n,failed:bad?[bad.key||'?']:[]};
+return held?{wrote:0,failed:[],held:true}:{wrote:bad?0:n,failed:bad?[bad.key||'?']:[]};
 }
 var _RCG_SYNC_KDF={rounds:600000,salt:'rc-garage/sync/v2'};
 var _rcgSyncKeyMemo={};
@@ -2149,6 +2159,7 @@ var got=await _rcgLcFetchBackup(c,pass);
 if(got.err){if(got.pass&&!rcgSyncGetPass())_rcgLcMemPass='';return got;}
 if(typeof _rcgSnapTake==='function'){try{_rcgSnapTake('Before a restore from Ledger Cloud');}catch(_s){}}
 var r;try{r=await _rcgLcApply(got.data);}catch(_a){return {err:'The backup could not be read, so nothing here was changed.'};}
+if(r.held)return {err:'Another copy came in first, and this page is opening again on it. Nothing of this backup was put back.'};
 if(r.failed.length)return {err:'The backup does not fit on this device (storage is full), so nothing here was changed. '+_rcgSyncPullFixText()
 +' The first item that would not save: '+r.failed[0]+'.',wrote:0,failed:r.failed};
 _rcgLcSetState({restoredAt:Date.now(),restoredFrom:got.at});
@@ -2237,6 +2248,7 @@ btns.appendChild(bk);btns.appendChild(rs);btns.appendChild(so);btns.appendChild(
 var m=_rcgLcEl('div','font-size:12.5px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere');m.id='rcgLcMsg';card.appendChild(m);
 }
 async function _rcgLcRestoreAsk(){
+if(__LS.held){_rcgOpenAgain(0);return;}
 _rcgLcSay('Looking in Ledger Cloud…');
 var p=await rcgLcPeek();
 if(p.err){_rcgLcRender();_rcgLcSay(p.err,true);return;}
@@ -2251,7 +2263,7 @@ _rcgLcSay('Restoring…');
 var r=await rcgLcRestore();
 if(r.err){_rcgLcRender();_rcgLcSay(r.err,true);return;}
 _rcgLcSay('Restored '+r.wrote+' items. Reloading…');
-setTimeout(function(){location.reload();},300);
+_rcgOpenAgain(300);
 }
 var _DRIFT_DESIGN={
 b:{n:138,f:['k'],at:/^rcg(Village_|BldArchive)/,store:'rcgCustomBlds'},
@@ -2384,6 +2396,24 @@ return {maps:n('rcgCustom'),designs:keys.filter(k=>/^rcgCustom./.test(k)).reduce
 }
 var _DRIFT_BK_SAYS='Maps, Studio designs and characters that are only on this device are left alone. '
 +'Anything that is also in the backup is replaced by the backup\'s copy, the career being played and the settings included.';
+var _RCG_HOLD_WAIT=10000;
+function _rcgHold(){
+var S=window.__LS,set=S.setItem,ok=S.setOk,del=S.removeItem,wait=_RCG_HOLD_WAIT,due=Date.now()+wait;
+if(S.held)return;
+S.held=true;
+var held=function(k){
+if(!_rcgLcKeyTakes(k))return false;
+if(Date.now()>due){due=Date.now()+(wait*=2);location.reload();}
+return true;
+};
+S.setItem=function(k,v){if(!held(k))set(k,v);};
+S.setOk=function(k,v){return held(k)||ok(k,v);};
+S.removeItem=function(k){if(!held(k))del(k);};
+}
+function _rcgOpenAgain(ms){
+_rcgHold();
+setTimeout(function(){try{location.reload();}catch(_r){}},ms);
+}
 var _da={raf:null,pts:[],head:[],drift:[],len:[],total:0,dist:0,trail:[],pattern:'circle',speed:1,maxDA:50,playing:true,last:0,car:0,smoke:[],editing:false,wp:[],drag:-1,vbw:660,vbh:520,vbx:0,vby:0,sx:1,sy:1,stretchDragging:false,kerb:false,roadMode:0,lineMode:0,scene:false,_goLights:true};
 var DRIFT_CARS=[{"name":"Touge","body":"<path d=\"M0,-44 C12,-44 21,-33 22,-16 L22,32 C22,41 14,44 0,44 C-14,44 -22,41 -22,32 L-22,-16 C-22,-33 -12,-44 0,-44 Z\" fill=\"#5fa12f\" stroke=\"#2c4a16\" stroke-width=\"2.2\"/><path d=\"M-22,22 L22,22 L22,32 C22,41 14,44 0,44 C-14,44 -22,41 -22,32 Z\" fill=\"#E8920C\"/><rect x=\"6\" y=\"-1\" width=\"2.6\" height=\"20\" fill=\"#fff\" opacity=\"0.85\" transform=\"skewX(-12)\"/><rect x=\"10\" y=\"-1\" width=\"2.6\" height=\"20\" fill=\"#fff\" opacity=\"0.7\" transform=\"skewX(-12)\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#cfe4f2\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#1c1d20\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#cfe4f2\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#5fa12f\" stroke=\"#2c4a16\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#5fa12f\" stroke=\"#2c4a16\" stroke-width=\"1\"/><rect x=\"-16\" y=\"-43\" width=\"6.5\" height=\"3.4\" rx=\"1.5\" fill=\"#fff7cf\"/><rect x=\"9.5\" y=\"-43\" width=\"6.5\" height=\"3.4\" rx=\"1.5\" fill=\"#fff7cf\"/><rect x=\"-16\" y=\"40.5\" width=\"6.5\" height=\"3\" rx=\"1.3\" fill=\"#d23b2e\"/><rect x=\"9.5\" y=\"40.5\" width=\"6.5\" height=\"3\" rx=\"1.3\" fill=\"#d23b2e\"/>"},{"name":"Rosso","body":"<path d=\"M0,-44 C12,-44 21,-33 22,-16 L22,32 C22,41 14,44 0,44 C-14,44 -22,41 -22,32 L-22,-16 C-22,-33 -12,-44 0,-44 Z\" fill=\"#f3f3ef\" stroke=\"#23211e\" stroke-width=\"2.2\"/><path d=\"M-22,18 L-22,32 C-22,41 -14,44 0,44 L0,18 Z\" fill=\"#c0392b\"/><path d=\"M-22,-16 L-22,18 L-12,18 L-12,-16 Z\" fill=\"#c0392b\" opacity=\"0.9\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#cfe0ee\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#1c1d20\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#cfe0ee\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#f3f3ef\" stroke=\"#23211e\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#f3f3ef\" stroke=\"#23211e\" stroke-width=\"1\"/><rect x=\"-16\" y=\"-43\" width=\"6.5\" height=\"3.4\" rx=\"1.5\" fill=\"#fff7cf\"/><rect x=\"9.5\" y=\"-43\" width=\"6.5\" height=\"3.4\" rx=\"1.5\" fill=\"#fff7cf\"/><rect x=\"-16\" y=\"40.5\" width=\"6.5\" height=\"3\" rx=\"1.3\" fill=\"#d23b2e\"/><rect x=\"9.5\" y=\"40.5\" width=\"6.5\" height=\"3\" rx=\"1.3\" fill=\"#d23b2e\"/>"},{"name":"Apex GT","body":"<path d=\"M0,-44 C13,-44 22,-32 22,-15 L22,33 C22,41 14,44 0,44 C-14,44 -22,41 -22,33 L-22,-15 C-22,-32 -13,-44 0,-44 Z\" fill=\"#3a4654\" stroke=\"#11161c\" stroke-width=\"2.2\"/><rect x=\"-5\" y=\"-44\" width=\"3.4\" height=\"34\" fill=\"#27e0c8\"/><rect x=\"1.6\" y=\"-44\" width=\"3.4\" height=\"34\" fill=\"#27e0c8\"/><rect x=\"-20\" y=\"34\" width=\"40\" height=\"5\" rx=\"2\" fill=\"#10161d\"/><rect x=\"-20\" y=\"32\" width=\"3.5\" height=\"9\" fill=\"#10161d\"/><rect x=\"16.5\" y=\"32\" width=\"3.5\" height=\"9\" fill=\"#10161d\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#27e0c8\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#10161d\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#27e0c8\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#3a4654\" stroke=\"#11161c\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#3a4654\" stroke=\"#11161c\" stroke-width=\"1\"/><rect x=\"-16\" y=\"-43\" width=\"6.5\" height=\"3.4\" rx=\"1.5\" fill=\"#dffbf6\"/><rect x=\"9.5\" y=\"-43\" width=\"6.5\" height=\"3.4\" rx=\"1.5\" fill=\"#dffbf6\"/><rect x=\"-16\" y=\"40.5\" width=\"6.5\" height=\"3\" rx=\"1.3\" fill=\"#e23b2e\"/><rect x=\"9.5\" y=\"40.5\" width=\"6.5\" height=\"3\" rx=\"1.3\" fill=\"#e23b2e\"/>"},{"name":"Carrera","body":"<path d=\"M0,-43 C14,-43 23,-30 23,-12 L22,30 C22,41 14,44 0,44 C-14,44 -22,41 -22,30 L-23,-12 C-23,-30 -14,-43 0,-43 Z\" fill=\"#cdd0d6\" stroke=\"#23211e\" stroke-width=\"2.2\"/><rect x=\"-22\" y=\"26\" width=\"44\" height=\"6\" rx=\"3\" fill=\"#e8b73d\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#b9d4ea\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#3a3a36\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#b9d4ea\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#cdd0d6\" stroke=\"#23211e\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#cdd0d6\" stroke=\"#23211e\" stroke-width=\"1\"/><rect x=\"-16\" y=\"-42\" width=\"7\" height=\"3.5\" rx=\"1.5\" fill=\"#fff7cf\"/><rect x=\"9\" y=\"-42\" width=\"7\" height=\"3.5\" rx=\"1.5\" fill=\"#fff7cf\"/><rect x=\"-15\" y=\"33\" width=\"6\" height=\"3\" rx=\"1.3\" fill=\"#d23b2e\"/><rect x=\"9\" y=\"33\" width=\"6\" height=\"3\" rx=\"1.3\" fill=\"#d23b2e\"/>"},{"name":"Widebody","body":"<path d=\"M-24,-34 Q-24,-42 -16,-42 L16,-42 Q24,-42 24,-34 L24,34 Q24,44 14,44 L-14,44 Q-24,44 -24,34 Z\" fill=\"#2a2c2e\" stroke=\"#0c0d0e\" stroke-width=\"2.2\"/><rect x=\"-24\" y=\"-20\" width=\"6\" height=\"14\" rx=\"2\" fill=\"#15b9a6\"/><rect x=\"18\" y=\"-20\" width=\"6\" height=\"14\" rx=\"2\" fill=\"#15b9a6\"/><path d=\"M-22,-42 L22,-42 L22,-37 L-22,-37 Z\" fill=\"#15b9a6\"/><rect x=\"-21\" y=\"36\" width=\"42\" height=\"5\" rx=\"2\" fill=\"#15b9a6\"/><rect x=\"-21\" y=\"34\" width=\"3.5\" height=\"9\" fill=\"#15171a\"/><rect x=\"17.5\" y=\"34\" width=\"3.5\" height=\"9\" fill=\"#15171a\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#bfe9e3\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#15171a\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#bfe9e3\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#2a2c2e\" stroke=\"#0c0d0e\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#2a2c2e\" stroke=\"#0c0d0e\" stroke-width=\"1\"/><rect x=\"-15\" y=\"-41\" width=\"6.5\" height=\"3.2\" rx=\"1.3\" fill=\"#dffbf6\"/><rect x=\"8.5\" y=\"-41\" width=\"6.5\" height=\"3.2\" rx=\"1.3\" fill=\"#dffbf6\"/>"},{"name":"Stang","body":"<path d=\"M-20,-43 Q-21,-44 -17,-44 L17,-44 Q21,-44 20,-43 L22,33 C22,41 14,44 0,44 C-14,44 -22,41 -22,33 Z\" fill=\"#E8730C\" stroke=\"#23211e\" stroke-width=\"2.2\"/><rect x=\"-7.5\" y=\"-44\" width=\"5.5\" height=\"52\" fill=\"#1f1e1a\"/><rect x=\"2\" y=\"-44\" width=\"5.5\" height=\"52\" fill=\"#1f1e1a\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#cfe0ee\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#1b1a17\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#cfe0ee\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#E8730C\" stroke=\"#23211e\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#E8730C\" stroke=\"#23211e\" stroke-width=\"1\"/><rect x=\"-19\" y=\"-43\" width=\"8\" height=\"3.5\" rx=\"1.3\" fill=\"#fff2c4\"/><rect x=\"11\" y=\"-43\" width=\"8\" height=\"3.5\" rx=\"1.3\" fill=\"#fff2c4\"/><rect x=\"-18\" y=\"40.5\" width=\"8\" height=\"3\" rx=\"1.3\" fill=\"#e23b2e\"/><rect x=\"10\" y=\"40.5\" width=\"8\" height=\"3\" rx=\"1.3\" fill=\"#e23b2e\"/>"},{"name":"Kaido","body":"<path d=\"M0,-44 L20,-30 L22,33 C22,41 14,44 0,44 C-14,44 -22,41 -22,33 L-20,-30 Z\" fill=\"#7A4F9A\" stroke=\"#2c1c3a\" stroke-width=\"2.2\"/><rect x=\"-22\" y=\"-31\" width=\"44\" height=\"3.2\" fill=\"#e8c34a\"/><rect x=\"-2\" y=\"-30\" width=\"4\" height=\"64\" fill=\"#e8c34a\"/><rect x=\"-22\" y=\"35\" width=\"44\" height=\"6\" rx=\"2\" fill=\"#2c1c3a\"/><rect x=\"-22\" y=\"32\" width=\"3.5\" height=\"11\" fill=\"#2c1c3a\"/><rect x=\"18.5\" y=\"32\" width=\"3.5\" height=\"11\" fill=\"#2c1c3a\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#d9c8ea\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#2c1c3a\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#d9c8ea\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#7A4F9A\" stroke=\"#2c1c3a\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#7A4F9A\" stroke=\"#2c1c3a\" stroke-width=\"1\"/><rect x=\"-16\" y=\"-40\" width=\"7\" height=\"3.2\" rx=\"1.3\" fill=\"#fff7cf\"/><rect x=\"9\" y=\"-40\" width=\"7\" height=\"3.2\" rx=\"1.3\" fill=\"#fff7cf\"/>"}];
 function driftBodyMarkup(idx){var c=DRIFT_CARS[idx]||DRIFT_CARS[0];var m=c.body.match(/d="([^"]+)"/);if(!m)return c.body;var cid='cargl'+idx;return c.body+'<clipPath id="'+cid+'"><path d="'+m[1]+'"/></clipPath>'+'<g clip-path="url(#'+cid+')" style="pointer-events:none">'+'<ellipse cx="-5" cy="-16" rx="20" ry="30" fill="url(#rcgSheen)"/>'+'<ellipse cx="2" cy="40" rx="24" ry="16" fill="#000" opacity="0.13"/>'+'</g>';}
@@ -7575,6 +7605,7 @@ setTimeout(function(){try{location.reload();}catch(_r){}},700);
 return true;
 }
 function driftBackupRestoreText(text){
+if(__LS.held){_rcgOpenAgain(0);return false;}
 if(typeof _driftMapPasteRead==='function'&&_driftMapPasteRead(text)){
 var nid=null;try{nid=driftMapPaste(text);}catch(_mp){nid=null;}
 if(!nid)return _driftFull('that map was not added.');
@@ -7597,7 +7628,7 @@ try{if(typeof showToast==='function')showToast('⚠️ Only '+a.wrote+' of '+r.n
 return;
 }
 try{if(typeof showToast==='function')showToast('✅ '+r.maps+' map'+(r.maps===1?'':'s')+' restored — reloading…');}catch(_t){}
-setTimeout(function(){try{location.reload();}catch(_r){}},900);
+_rcgOpenAgain(900);
 };
 try{if(typeof showConfirm==='function'){showConfirm(msg,go,{title:'Restore this backup?',yesLabel:'Restore'});return true;}}catch(_c){}
 if(confirm(msg))go();

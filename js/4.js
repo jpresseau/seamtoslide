@@ -78874,8 +78874,8 @@ function _d3guideTour(S,C){C=C||_D3_GUIDE;var b=true,a=true,c,nx=-1;for(c=0;c<C.
 for(c=0;c<C.length;c++){var d=_d3guideChDone(S,C,c);if(!d){a=false;if(c<=nx)b=false;}}return {basics:nx>=0&&b,all:a};}
 function _d3guideOffer(S,P,noOffer){return !noOffer&&!S.seen&&!S.on&&!(P&&((P.xp|0)>0||(P.sold|0)>0||(P.worked|0)>0));}
 var _D3_GUIDE_KEY='rcgGuide',_D3G={S:null,B:null,ack:false,iv:0,mode:'',boot:0,said:'',shown:'',turned:''};
-function _d3guideLoad(){if(_D3G.S)return _D3G.S;var o=null;try{o=JSON.parse(localStorage.getItem(_D3_GUIDE_KEY)||'null');}catch(_l){}return (_D3G.S=_d3guideClean(o));}
-function _d3guideSave(){try{localStorage.setItem(_D3_GUIDE_KEY,JSON.stringify(_D3G.S||_d3guideNew()));}catch(_s){}}
+function _d3guideLoad(){if(_D3G.S)return _D3G.S;var o=null;try{o=JSON.parse(__LS.getItem(_D3_GUIDE_KEY)||'null');}catch(_l){}return (_D3G.S=_d3guideClean(o));}
+function _d3guideSave(){try{__LS.setItem(_D3_GUIDE_KEY,JSON.stringify(_D3G.S||_d3guideNew()));}catch(_s){}}
 function _d3guideIsFarm(b){try{if(!b||!_d3rpgKindOf(b))return false;var t=BLD_TYPES[b.k];return !!(t&&!/mine$/.test(t.key));}catch(_f){return false;}}
 function _d3guideIsHandMine(b){try{var kd=b&&_d3rpgKindOf(b),t=kd&&BLD_TYPES[b.k];return !!(t&&/mine$/.test(t.key)&&(typeof _d3rpgTapCollects!=='function'||_d3rpgTapCollects(kd)));}catch(_m){return false;}}
 function _d3guideVis(el){if(!el||!el.isConnected)return false;var r=el.getBoundingClientRect();if(!(r.width>0&&r.height>0))return false;var cs=getComputedStyle(el);
