@@ -67425,7 +67425,8 @@ return '<div style="margin-top:8px;padding-top:6px;border-top:1px solid #2c5a66"
 (w.deep?'':'<button type="button" data-w="'+w.id+'" data-d="1" style="margin:3px 0 0 6px;padding:3px 8px;border-radius:6px;border:1px solid #c9a24a;background:transparent;color:#f0d890">Drill deep ($'+_D3_WELL.deepCost+')</button>')+'</div>';}).join(''):'<div style="margin-top:6px">No farms yet. A farm in the career gets a well.</div>';
 var d=_d3waterCard('wells',{title:'Wells & pumping'});if(!d)return;var box=document.createElement('div');box.innerHTML=rows;d.appendChild(box);
 box.querySelectorAll('button').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-w'),W2=_d3wellsLoad(),w=W2[id]||{};
-if(b.getAttribute('data-d')){try{var Pv=_d3rpgLoad();if((Pv.cash||0)<_D3_WELL.deepCost){showToast('A deep well costs $'+_D3_WELL.deepCost);return;}Pv.cash-=_D3_WELL.deepCost;_d3rpgSave(Pv);}catch(_c){}w.deep=1;}
+if(b.getAttribute('data-d')){var Pv=_d3rpgLoad();if((Pv.cash||0)<_D3_WELL.deepCost){showToast('A deep well costs $'+_D3_WELL.deepCost);return;}
+if(!_d3till(_d3wellsKey(),W2,function(){Pv.cash-=_D3_WELL.deepCost;w.deep=1;W2[id]=w;}))return;}
 else w.pump=+b.getAttribute('data-p');
 W2[id]=w;_d3wellsSave(W2);_D3._wellsDirty=1;_D3._gwB=null;_d3wellsStep();try{_d3buildForce();}catch(_b){}_d3waterCardBuilt(driftWellsPanel);};});
 }
@@ -67582,9 +67583,11 @@ while(q.length){var c=q.pop(),cx=c%n,cz=(c/n)|0;o.cells++;o.sx+=-ext+cx*st;o.sz+
 R2=R2.filter(function(o){return o.cells>=4;});R2.forEach(function(o,j){o.cx=o.sx/o.cells;o.cz=o.sz/o.cells;o.area=o.cells*st*st;o.name=(o.kind==='cove'?'Cove ':o.kind==='bay'?'Bay ':'Sound ')+(j+1);});
 return (D._bays={bc:D.buildCount,n:n,ext:ext,st:st,kind:kind,reg:reg,R:R2});
 }
-function _d3bayState(o){var D=_D3,S=D._bayS||(D._bayS=(function(){try{return JSON.parse(__LS.getItem('rcgBays_'+_ns())||'{}')||{};}catch(_e){return {};}})());
-var k=Math.round(o.cx)+','+Math.round(o.cz);return S[k]||(S[k]={c:0.55,e:0.3,s:0.25,sanct:0});}
-function _d3baysSave(){try{__LS.setItem('rcgBays_'+_ns(),JSON.stringify(_D3._bayS||{}));}catch(_e){}}
+function _d3bayKey(){return 'rcgBays_'+_ns();}
+function _d3bayAll(){var D=_D3,k=_d3bayKey();if(D._bayS&&D._bayK===k)return D._bayS;
+D._bayK=k;try{D._bayS=JSON.parse(__LS.getItem(k)||'{}')||{};}catch(_e){D._bayS={};}return D._bayS;}
+function _d3bayState(o){var S=_d3bayAll(),k=Math.round(o.cx)+','+Math.round(o.cz);return S[k]||(S[k]={c:0.55,e:0.3,s:0.25,sanct:0});}
+function _d3baysSave(){__LS.setItem(_d3bayKey(),JSON.stringify(_d3bayAll()));}
 function _d3bayPull(o){var S=_D3._nutS;if(!S)return 0;var t=0;S.src.forEach(function(q){if(Math.hypot(q.x-o.cx,q.z-o.cz)<25)t+=q.v;});return Math.min(1,t/Math.max(1,o.area)*8);}
 function _d3baysStep(dt){
 var D=_D3;if(!D||D._building||D._noBays)return;var B=null;try{B=_d3baysSort();}catch(_e){D._bayErr=String(_e&&_e.message||_e);}if(!B)return;
@@ -67624,8 +67627,8 @@ var b=function(l,a){return '<button type="button" data-a="'+a+'" style="margin:3
 box.innerHTML=(R.length?R.map(function(o,i){var s=_d3bayState(o);return '<div style="margin-top:8px;padding-top:6px;border-top:1px solid #2c5a66"><b>'+escapeHtml(o.name)+'</b> ('+o.kind+') - clarity '+Math.round(s.c*100)+'%, eelgrass '+Math.round(s.e*100)+'%, shellfish '+Math.round(s.s*100)+'%'+(s.sanct?' · sanctuary':'')+'<br>'+
 b('Seed an oyster reef ($'+_D3_BAY.seed+')','o'+i)+b('Plant eelgrass ($'+_D3_BAY.eelCost+')','e'+i)+b(s.sanct?'End sanctuary':'Make a sanctuary','s'+i)+b('🦀 Crab','c'+i)+b('🐚 Clam','m'+i)+b('Scallop','p'+i)+'</div>';}).join(''):'<div style="margin-top:6px">No bays, sounds or coves on this map - an ocean with a ragged shore makes them.</div>');
 d.appendChild(box);box.querySelectorAll('button').forEach(function(el){el.onclick=function(){var a=el.getAttribute('data-a'),o=R[+a.slice(1)];if(!o)return;var s=_d3bayState(o),P=null;try{P=_d3rpgLoad();}catch(_p){}
-var pay=function(c){if(!P||(P.cash||0)<c){showToast('That costs $'+c);return false;}P.cash-=c;_d3rpgSave();return true;};
-if(a[0]==='o'){if(pay(_D3_BAY.seed))s.s=Math.min(1,s.s+0.25);}else if(a[0]==='e'){if(pay(_D3_BAY.eelCost))s.e=Math.min(1,s.e+0.2);}else if(a[0]==='s')s.sanct=s.sanct?0:1;
+var pay=function(c,put){if(!P||(P.cash||0)<c){showToast('That costs $'+c);return false;}return _d3till(_d3bayKey(),_d3bayAll(),function(){P.cash-=c;put();});};
+if(a[0]==='o'){if(!pay(_D3_BAY.seed,function(){s.s=Math.min(1,s.s+0.25);}))return;}else if(a[0]==='e'){if(!pay(_D3_BAY.eelCost,function(){s.e=Math.min(1,s.e+0.2);}))return;}else if(a[0]==='s')s.sanct=s.sanct?0:1;
 else{if((a[0]==='m'||a[0]==='p')&&typeof _d3shellClosed==='function'){var why=_d3shellClosed();if(why){showToast('The shellfish beds are closed: '+why);return;}}
 var r=_d3bayCatch(a[0],s,_d3tideNow());if(s.sanct&&r.n){showToast('This is a sanctuary - nothing is taken here');return;}if(P&&r.n){_d3rpgEarn(P,r.v,r.n);_d3rpgSave();}if(r.n)s.s=Math.max(0,s.s-0.01*r.n);showToast(r.msg);}
 _d3baysSave();try{_d3baysDress();}catch(_d){}driftBaysPanel();};});
@@ -67825,8 +67828,9 @@ function driftBarrierAt(xy){
 var m=(typeof _d3map==='function')?_d3map():null;if(!m||!xy)return false;var x=(xy.x-m.cx)*m.s,z=(xy.y-m.cy)*m.s,best=null,k=(_da&&_da._barKind)||'dam';
 (_D3.streams||[]).forEach(function(s){var n=_d3barNear(s.pts||[],x,z);if(n.i>0&&n.i<s.pts.length-1&&n.d<_D3_BAR.snap&&(!best||n.d<best.n.d))best={s:s,n:n};});
 if(!best){try{showToast('Tap on a stream to dam it');}catch(_t){}return false;}
-var c=_D3_BAR[k];try{var P=_d3rpgLoad();if((P.cash||0)<c){showToast('A '+_D3_BAR_NAME[k].toLowerCase()+' costs $'+c);return false;}P.cash-=c;_d3rpgSave();}catch(_p){}
-var W=_d3barLoad();W.list.push({k:k,s:best.s.si,i:best.n.i,use:'supply'});_d3barSave(W);_D3._barDirty=(_D3._barDirty|0)+1;_d3barStep(0);try{showToast(_D3_BAR_NAME[k]+' built');}catch(_t2){}return true;
+var c=_D3_BAR[k],W=_d3barLoad(),P=_d3rpgLoad();if((P.cash||0)<c){showToast('A '+_D3_BAR_NAME[k].toLowerCase()+' costs $'+c);return false;}
+if(!_d3till(_d3barKey(),W,function(){P.cash-=c;W.list.push({k:k,s:best.s.si,i:best.n.i,use:'supply'});}))return false;
+_D3._barDirty=(_D3._barDirty|0)+1;_d3barStep(0);try{showToast(_D3_BAR_NAME[k]+' built');}catch(_t2){}return true;
 }
 function driftBarriersPanel(){
 var B=_d3barAll(),R=_d3barRuns(),d=_d3waterCard('passage',{title:'Dams & runs'});if(!d)return;var box=document.createElement('div');
@@ -67839,10 +67843,11 @@ B.map(function(o,i){return '<div style="margin-top:8px;padding-top:6px;border-to
 (o.ladder?'':b('Fish ladder ($'+_D3_BAR.ladder+')','L'+i))+(o.k==='dam'&&!o.eelpass?b('Eel pass ($'+_D3_BAR.eel+')','E'+i):'')+(o.k==='dam'?['supply','hydro','flood'].map(function(u){return u===o.use?'':b(u==='supply'?'Water supply':u==='hydro'?'Hydropower':'Flood control','U'+u+i);}).join(''):'')+b('Remove ($'+_D3_BAR.remove+')','R'+i))+'</div>';}).join('');
 d.appendChild(box);box.querySelectorAll('button').forEach(function(el){el.onclick=function(){var a=el.getAttribute('data-a'),c=a[0];
 if(c==='N'){d.remove();driftBarrierArm(a.slice(1));return;}if(c==='V'){_da.fishpass=!_da.fishpass;if(_da.fishpass)try{_d3waterCardOnce('passage');}catch(_c){}_d3barStep(0);driftBarriersPanel();return;}
-var o=B[+a.replace(/^U(supply|hydro|flood)|^./,'')];if(!o)return;var W=_d3barLoad(),cost={L:_D3_BAR.ladder,E:_D3_BAR.eel,R:_D3_BAR.remove,C:_D3_BAR.culvert}[c]||0;
-if(cost){try{var P=_d3rpgLoad();if((P.cash||0)<cost){showToast('That costs $'+cost);return;}P.cash-=cost;_d3rpgSave();}catch(_p){}}
-if(c==='C'){W.cv[o.key]={replaced:1};}else{var r=W.list[o.j];if(!r)return;if(c==='L')r.ladder=1;else if(c==='E')r.eelpass=1;else if(c==='R')r.removed=1;else if(c==='U')r.use=a.slice(1).replace(/\d+$/,'');}
-_d3barSave(W);_D3._barDirty=(_D3._barDirty|0)+1;_d3barStep(0);driftBarriersPanel();};});
+var o=B[+a.replace(/^U(supply|hydro|flood)|^./,'')];if(!o)return;var W=_d3barLoad(),r=W.list[o.j],cost={L:_D3_BAR.ladder,E:_D3_BAR.eel,R:_D3_BAR.remove,C:_D3_BAR.culvert}[c];if(c!=='C'&&!r)return;
+if(cost){var P=_d3rpgLoad();if((P.cash||0)<cost){showToast('That costs $'+cost);return;}
+if(!_d3till(_d3barKey(),W,function(){P.cash-=cost;if(c==='C')W.cv[o.key]={replaced:1};else r[c==='L'?'ladder':c==='E'?'eelpass':'removed']=1;}))return;}
+else{r.use=a.slice(1).replace(/\d+$/,'');_d3barSave(W);}
+_D3._barDirty=(_D3._barDirty|0)+1;_d3barStep(0);driftBarriersPanel();};});
 }
 function _d3barFloodCtl(si){return (_D3._barL||_d3barAll()).some(function(b){return b.s===si&&b.k==='dam'&&b.use==='flood'&&!b.removed;});}
 function _d3barSupply(){return (_D3._barL||_d3barAll()).filter(function(b){return b.k==='dam'&&b.use==='supply'&&!b.removed;}).length;}
@@ -68397,8 +68402,9 @@ function driftSeawallAt(xy){
 var m=_d3map(),G=_d3seaGrid(),x=(xy.x-m.cx)*m.s,z=(xy.y-m.cy)*m.s,best=null;if(!G||G.none){try{showToast('No sea on this map');}catch(_t){}return false;}
 for(var a=0;a<16;a++)for(var r=1;r<=12;r++){if(_d3inAnySalt(x+Math.cos(a*0.3927)*r,z+Math.sin(a*0.3927)*r)){if(!best||r<best.r)best={r:r,a:a*0.3927};break;}}
 if(!best){try{showToast('A seawall goes on the shore - tap nearer the sea');}catch(_t2){}return false;}
-try{var P=_d3rpgLoad();if((P.cash||0)<_D3_SEA.wallCost){showToast('A seawall costs $'+_D3_SEA.wallCost);return false;}P.cash-=_D3_SEA.wallCost;_d3rpgSave();}catch(_p){}
-var W=_d3seaLoad();W.walls.push({x:+x.toFixed(2),z:+z.toFixed(2),a:+(best.a+Math.PI/2).toFixed(3)});_d3seaSave(W);_d3seaStep(0);try{showToast('Seawall built');}catch(_t3){}return true;
+var W=_d3seaLoad(),P=_d3rpgLoad();if((P.cash||0)<_D3_SEA.wallCost){showToast('A seawall costs $'+_D3_SEA.wallCost);return false;}
+if(!_d3till(_d3seaKey(),W,function(){P.cash-=_D3_SEA.wallCost;W.walls.push({x:+x.toFixed(2),z:+z.toFixed(2),a:+(best.a+Math.PI/2).toFixed(3)});}))return false;
+_d3seaSave(W);_d3seaStep(0);try{showToast('Seawall built');}catch(_t3){}return true;
 }
 function driftSeaPanel(){
 var W=_d3seaLoad(),K=_D3_SEA,d=_d3waterCard('sealevel',{title:'The sea - '+K.riseName[W.rise]});if(!d)return;var box=document.createElement('div');
@@ -68693,9 +68699,11 @@ box.innerHTML='<div style="margin-top:6px">Winter roads: '+(W.sand?'sanded':'sal
 '<div>Erosion and meanders: '+(W.erode?'on':'off')+' '+b(W.erode?'Hold the banks':'Let the rivers move','E')+'</div>'+
 '<div>Phragmites in the marshes: '+Math.round(ph*100)+'% '+(ph>0?b('Cut and treat it ($'+K.cut+')','P'):'')+'</div>'+
 '<div>Zebra mussels in the lakes: '+Math.round(zb*100)+'% '+b(W.clean?'Boat cleaning: on':'Clean the boats ($'+K.boats+')','Z')+'</div>';
-d.appendChild(box);box.querySelectorAll('button').forEach(function(el){el.onclick=function(){var a=el.getAttribute('data-a'),W2=_d3landLoad(),pay=function(c){try{var P=_d3rpgLoad();if((P.cash||0)<c){showToast('That costs $'+c);return false;}P.cash-=c;_d3rpgSave();}catch(_p){}return true;};
+d.appendChild(box);box.querySelectorAll('button').forEach(function(el){el.onclick=function(){var a=el.getAttribute('data-a'),W2=_d3landLoad();
+var pay=function(c,put){var P=_d3rpgLoad();if((P.cash||0)<c){showToast('That costs $'+c);return false;}return _d3till(_d3landKey(),W2,function(){P.cash-=c;put();});};
 if(a==='S')W2.sand=W2.sand?0:1;else if(a==='E')W2.erode=W2.erode?0:1;else if(a==='F'){d.remove();driftWildfire();return;}
-else if(a==='P'){if(!pay(K.cut))return;for(var k in W2.phrag)W2.phrag[k]=_d3invadeOf(W2.phrag[k],K.phrag,1);}else if(a==='Z'){if(!W2.clean){if(!pay(K.boats))return;W2.clean=1;for(var q in W2.zebra)W2.zebra[q]=_d3invadeOf(W2.zebra[q],K.zebra,1);}}
+else if(a==='P'){if(!pay(K.cut,function(){for(var k in W2.phrag)W2.phrag[k]=_d3invadeOf(W2.phrag[k],K.phrag,1);}))return;}
+else if(a==='Z'){if(!W2.clean&&!pay(K.boats,function(){W2.clean=1;for(var q in W2.zebra)W2.zebra[q]=_d3invadeOf(W2.zebra[q],K.zebra,1);}))return;}
 _d3landSave(W2);_d3landStep();driftLandPanel();};});
 }
 var _D3_TOWN={day:30,base:{wells:4,reservoir:6,spring:3},cost:{nitrate:14,salt:18,bloom:12,mud:8,zebra:6,karst:10},setback:3,minCm:30,stock:0.7};
@@ -72489,8 +72497,7 @@ var up=_d3drvUp(i),lv=Math.floor(up[k]||0);
 if(lv>=p.max)return {ok:false,why:p.lbl+' is already at its limit.'};
 var cost=_d3drvCost(k,lv),P=_d3rpgLoad();
 if(P.cash<cost)return {ok:false,why:'That costs '+cost.toLocaleString()+' — you have '+P.cash.toLocaleString()+'.',cost:cost};
-P.cash-=cost;_d3rpgSave();
-up[k]=lv+1;_d3drvSave();
+if(!_d3till(_d3drvStoreKey(),_d3drvGarage(),function(){P.cash-=cost;up[k]=lv+1;}))return {ok:false,why:'Storage is full — nothing was bought.',cost:cost};
 try{if(_d3drvMaxed(up)){var G2=_d3drvGarage(),ck=_d3drvCarKey(i);if(!G2.maxed[ck]){G2.maxed[ck]=1;_d3drvSave();if(typeof _d3careerStat==='function')_d3careerStat('maxed');}}}catch(_mx){}
 try{var D=_D3&&_D3.drive;
 if(D&&D.idx===i){D.up=_d3drvUp(i);D.P=_d3drvParams(D.up);}}catch(_bp){}
@@ -73328,15 +73335,8 @@ var L={};try{var v=__LS.getItem(_d3mineLvKey());if(v)L=JSON.parse(v)||{};}catch(
 _D3._rpgLv=(L&&typeof L==='object')?L:{};
 return _D3._rpgLv;
 }
-function _d3mineLvSave(){
-var k=_d3mineLvKey(),v=JSON.stringify(_d3mineLevels());
-try{__LS.setItem(k,v);}catch(_e){}
-var got=null;try{got=__LS.getItem(k);}catch(_g){}
-if(got===v)return true;
-try{if(typeof showToast==='function')showToast('\u26a0\ufe0f the mine levels could not be saved \u2014 this device is out of room');}catch(_t){}
-return false;
-}
 function _d3mineLv(id){var L=_d3mineLevels();return Math.max(0,Math.min(_D3_MINE_MAX,Math.floor(L[id]||0)));}
+function _d3mineDisc(P){return (typeof _d3perkFor==='function')?_d3perkFor(P).bench:1;}
 function _d3mineBuy(cash,kind,lvl,disc){
 var cost=_d3mineCost(kind,lvl,disc);
 if(!(cost>0))return {ok:false,why:(lvl>=_D3_MINE_MAX)?'max':'nomine',cost:0};
@@ -73461,6 +73461,21 @@ return _D3._rpgT;
 function _d3rpgTSave(){try{__LS.setItem(_d3rpgTKey(),JSON.stringify(_d3rpgTimes()));}catch(_){}}
 function _d3rpgKindOf(b){
 try{var t=(typeof BLD_TYPES!=='undefined')&&BLD_TYPES[b.k];return (t&&_D3_RPG_SITES[t.key])||null;}catch(_){return null;}
+}
+function _d3till(key,rec,deal,what){
+var P=_d3rpgLoad(),p=JSON.stringify(P),r=JSON.stringify(rec),set={};
+deal(P);
+set[key]=JSON.stringify(rec);set[_D3_RPG_KEY]=JSON.stringify(P);
+if(_driftPutAll(set)){_d3rpgSave();return true;}
+_d3tillBack(P,JSON.parse(p));_d3tillBack(rec,JSON.parse(r));
+return _driftFull(what||'nothing was bought.');
+}
+function _d3tillBack(o,w){
+var k,had={},ob=function(v){return !!v&&typeof v==='object';};
+for(k in o){had[k]=o[k];delete o[k];}
+if(Array.isArray(o))o.length=0;
+for(k in w)o[k]=(ob(had[k])&&ob(w[k]))?_d3tillBack(had[k],w[k]):w[k];
+return o;
 }
 var _D3_PERKS={
 Farmhand: {k:'fill', v:0.10,i:'🌾',what:'Farms fill 10% faster'},
@@ -77573,7 +77588,7 @@ return true;
 }
 function _d3mineOffer(r){
 var g=_D3_RPG_BY[r.kind],P=_d3rpgLoad(),first=(r.lv<1);
-var chk=_d3mineBuy(P.cash,r.kind,r.lv,(typeof _d3perkFor==='function')?_d3perkFor(P).bench:1);
+var chk=_d3mineBuy(P.cash,r.kind,r.lv,_d3mineDisc(P));
 var now=first?0:_d3mineYield(r.kind,r.lv,0.5),next=_d3mineYield(r.kind,r.lv+1,0.5);
 var head=first?(g.i+' Sink the shaft'):(g.i+' Cut bench '+(r.lv+1)+' of '+_D3_MINE_MAX);
 if(!chk.ok){
@@ -77590,10 +77605,9 @@ var msg=head+'\n\n$'+chk.cost.toLocaleString()+' of the $'+Math.round(P.cash).to
 +'\n\nIt pays for itself in about '+Math.round(_d3minePayback(r.kind,r.lv))+' collections.';
 var tn=(typeof _d3minePitTrackNote==='function')?_d3minePitTrackNote(r.site.id,r.lv+1,true):'';if(tn)msg+='\n\n\u26a0\ufe0f '+tn;
 var go=function(){
-var P2=_d3rpgLoad(),c2=_d3mineBuy(P2.cash,r.kind,r.lv);
+var P2=_d3rpgLoad(),L=_d3mineLevels(),c2=_d3mineBuy(P2.cash,r.kind,r.lv,_d3mineDisc(P2));
 if(!c2.ok)return;
-P2.cash=c2.cash;_d3rpgSave();
-var L=_d3mineLevels();L[r.site.id]=c2.lv;_d3mineLvSave();
+if(!_d3till(_d3mineLvKey(),L,function(){P2.cash=c2.cash;L[r.site.id]=c2.lv;}))return;
 r.site.lv=c2.lv;
 if(first){var Tm=_d3rpgTimes();Tm[r.site.id]=Date.now();_d3rpgTSave();}
 try{showToast(g.i+' '+(first?'Shaft sunk':'Bench '+c2.lv+' cut')+' — $'+c2.cost.toLocaleString()
@@ -78153,8 +78167,10 @@ try{if(typeof _d3emgSay==='function')_d3emgSay(c,'ruin');}catch(_s){}
 function _d3emgRuinFix(id){
 var R=_d3emgRuins(),r=R[id];if(!r)return {ok:false,why:'none'};var P=_d3rpgLoad(),cost=r.cost||_d3emgRuinCost(1);
 if((P.cash||0)<cost){try{if(typeof showToast==='function')showToast('🏚️ Rebuilding costs $'+cost.toLocaleString()+' — not enough cash yet.',3600);}catch(_t){}return {ok:false,why:'cash',cost:cost};}
-P.cash-=cost;P.stats=P.stats||{};P.stats.rebuilt=(P.stats.rebuilt||0)+1;_D3._carBusy=true;try{_d3rpgSave(P);}finally{_D3._carBusy=false;}
-delete R[id];_d3emgRuinSave();var i=_d3emgBldIdx(id),G=_D3.bldMeshes&&_D3.bldMeshes[i];if(G)G.visible=true;
+var kept=false;_D3._carBusy=true;
+try{kept=_d3till(_D3_EMG_RUIN_LS,_d3emgRuinAll(),function(){P.cash-=cost;P.stats=P.stats||{};P.stats.rebuilt=(P.stats.rebuilt||0)+1;delete R[id];});}finally{_D3._carBusy=false;}
+if(!kept)return {ok:false,why:'room',cost:cost};
+var i=_d3emgBldIdx(id),G=_D3.bldMeshes&&_D3.bldMeshes[i];if(G)G.visible=true;
 try{if(typeof showToast==='function')showToast('🏗️ '+(r.who?r.who+'’s':'The building')+(r.place?' — the '+r.place:'')+' is rebuilt (−$'+cost.toLocaleString()+').',4200);}catch(_t){}
 return {ok:true,cost:cost};
 }
@@ -79005,14 +79021,7 @@ if(h&&isFinite(h.x)&&isFinite(h.y))o.push({x:+h.x,y:+h.y,t:(isFinite(h.t)&&h.t>0
 }
 return o;
 }
-function _d3drillSave(){
-var k=_d3drillKey(),v=JSON.stringify(_d3drillLoad());
-try{__LS.setItem(k,v);}catch(_e){}
-var got=null;try{got=__LS.getItem(k);}catch(_g){}
-if(got===v)return true;
-try{if(typeof showToast==='function')showToast('⚠️ the drill log could not be saved — this device is out of room');}catch(_t){}
-return false;
-}
+function _d3drillSave(){__LS.setItem(_d3drillKey(),JSON.stringify(_d3drillLoad()));}
 function _d3drillCost(n){
 var per=(typeof _d3minePerFill==='function')?_d3minePerFill('manganese'):216;
 return Math.max(50,Math.round(per*2.6*(1+(n||0)*_D3_DRILL_STEP)/50)*50);
@@ -79221,9 +79230,7 @@ return true;
 function _d3drillPut(x,y){
 var L=_d3drillLoad(),P=_d3rpgLoad(),cost=_d3drillCost(L.length);
 if(!((P.cash||0)>=cost))return false;
-P.cash-=cost;_d3rpgSave();
-L.push({x:x,y:y,t:Date.now()});
-_d3drillSave();
+if(!_d3till(_d3drillKey(),L,function(){P.cash-=cost;L.push({x:x,y:y,t:Date.now()});}))return false;
 if(_da)_da._drillPlace=false;
 _d3dpHide('placed');
 try{if(typeof showToast==='function')showToast('🛠️ Hole #'+L.length+' — '+_D3_DRILL_TIME+'s to the assay');}catch(_){}
@@ -79758,7 +79765,7 @@ for(i=0;i<L.length;i++){
 var r=L[i],g=(typeof _D3_RPG_BY!=='undefined')?_D3_RPG_BY[r.kind]:null;
 var bulk=(typeof _d3oreIsBulk==='function')&&_d3oreIsBulk(r.kind);
 var plan=_d3pitPlan(r.lvl);
-var cost=(typeof _d3mineCost==='function')?_d3mineCost(r.kind,r.lvl,(typeof _d3perkFor==='function')?_d3perkFor(P).bench:1):0;
+var cost=(typeof _d3mineCost==='function')?_d3mineCost(r.kind,r.lvl,_d3mineDisc(P)):0;
 var pay=(typeof _d3minePayback==='function')?_d3minePayback(r.kind,r.lvl):0;
 var can=cost>0&&(P.cash||0)>=cost;
 h+='<div style="border-top:1px solid #232b40;padding:8px 0">'+
@@ -79819,11 +79826,10 @@ function _d3mineStep(id){
 var L=_d3mineOnMap(),r=null,i;
 for(i=0;i<L.length;i++)if(L[i].id===id)r=L[i];
 if(!r)return;
-var P=_d3rpgLoad(),chk=_d3mineBuy(P.cash,r.kind,r.lv!=null?r.lv:r.lvl);
+var P=_d3rpgLoad(),Lv=_d3mineLevels(),chk=_d3mineBuy(P.cash,r.kind,r.lvl,_d3mineDisc(P));
 if(!chk.ok){try{if(typeof showToast==='function')showToast(chk.why==='cash'
 ?('Short $'+(chk.cost-Math.round(P.cash)).toLocaleString()+' for that cut'):'Nothing left to cut here');}catch(_t){}return;}
-P.cash=chk.cash;_d3rpgSave();
-var Lv=_d3mineLevels();Lv[id]=chk.lv;_d3mineLvSave();
+if(!_d3till(_d3mineLvKey(),Lv,function(){P.cash=chk.cash;Lv[id]=chk.lv;}))return;
 try{if(typeof showToast==='function')showToast('⛏️ '+(r.lvl<1?'Shaft sunk':'Bench '+chk.lv+' cut')+' — the pit is being dug'+
 ((typeof _d3minePitTrackNote==='function'&&_d3minePitTrackNote(id,chk.lv,true))?'  ·  \u26a0\ufe0f it reaches the drift track':''));}catch(_t){}
 var d=document.getElementById('d3MinePanel');if(d)d.innerHTML=_d3mineMenuHTML();
@@ -80063,14 +80069,7 @@ var O=null;try{var v=__LS.getItem(_d3opsKey());if(v)O=JSON.parse(v);}catch(_){}
 _D3._ops=_d3opsClean(O);
 return _D3._ops;
 }
-function _d3opsSave(){
-var k=_d3opsKey(),v=JSON.stringify(_d3opsLoad());
-try{__LS.setItem(k,v);}catch(_e){}
-var got=null;try{got=__LS.getItem(k);}catch(_g){}
-if(got===v)return true;
-try{if(typeof showToast==='function')showToast('\u26a0\ufe0f the operation could not be saved \u2014 this device is out of room');}catch(_t){}
-return false;
-}
+function _d3opsSave(){__LS.setItem(_d3opsKey(),JSON.stringify(_d3opsLoad()));}
 var _D3_OPS_OFFLINE=8*3600;
 var _D3_OPS_IDLEDT=5;
 var _D3_OPS_MINDT=0.5;
@@ -80139,9 +80138,7 @@ var O=_d3opsLoad(),pile=O.pile.stock,n=_d3pileTotal(pile);
 if(!(n>0))return {n:0,cash:0};
 var cash=_d3pileValue(pile,_D3_ROUTE_ROAD),xp=0,k;
 for(k in pile){var g=_D3_RPG_BY[k];if(g)xp+=g.xp*pile[k]*0.6;}
-var P=_d3rpgLoad();_d3rpgEarn(P,cash,Math.round(xp*_d3opsXpMult(O)));
-_d3rpgSave();
-O.pile.stock={};O.earned=(O.earned||0)+cash;_d3opsSave();
+if(!_d3till(_d3opsKey(),O,function(P){_d3rpgEarn(P,cash,Math.round(xp*_d3opsXpMult(O)));O.pile.stock={};O.earned=(O.earned||0)+cash;},'nothing was sold.'))return {n:0,cash:0,why:'room'};
 return {n:n,cash:cash};
 }
 function _d3rpgRefund(P,cash){if(!P||!(isFinite(cash)&&cash>0))return P;P.cash=(P.cash||0)+cash;if(P.cash>(P.best||0))P.best=P.cash;return P;}
@@ -80312,7 +80309,7 @@ return h;
 }
 function _d3opsAct(a){
 if(a==='sellroad'){
-var r=_d3opsSellRoad();
+var r=_d3opsSellRoad();if(r.why)return;
 try{if(typeof showToast==='function')showToast(r.n>0
 ?('🚚 '+_d3opsFmt(r.n)+' t sold by road — $'+_d3opsFmt(r.cash))
 :'Nothing on the stockpile yet');}catch(_){}
@@ -80321,9 +80318,7 @@ return;
 if(a==='refund'){
 var O9=_d3opsLoad(),P9=_d3rpgLoad(),R9=_d3opsRefundDue(O9,_d3opsFed(O9,P9)),j;
 if(!(R9.cash>0)){try{if(typeof showToast==='function')showToast('Nothing to refund here');}catch(_){}return;}
-_d3rpgRefund(P9,R9.cash);_d3rpgSave();
-for(j=0;j<R9.keys.length;j++)delete O9.gear[R9.keys[j]];
-_d3opsSave();
+if(!_d3till(_d3opsKey(),O9,function(){_d3rpgRefund(P9,R9.cash);for(j=0;j<R9.keys.length;j++)delete O9.gear[R9.keys[j]];},'nothing was sent back.'))return;
 try{if(typeof showToast==='function')showToast('\u21a9 $'+_d3opsFmt(R9.cash)+' back for the gear that carried nothing');}catch(_){}
 try{if(typeof _d3fleetRefresh==='function')_d3fleetRefresh();}catch(_){}
 return;
@@ -80336,8 +80331,7 @@ try{if(typeof showToast==='function')showToast(chk.why==='cash'
 :'Not the next thing to buy');}catch(_){}
 return;
 }
-P.cash=chk.cash;_d3rpgSave();
-O.gear[k]=1;_d3opsSave();
+if(!_d3till(_d3opsKey(),O,function(){P.cash=chk.cash;O.gear[k]=1;}))return;
 var g=_D3_GEAR_BY[k];
 try{if(typeof showToast==='function')showToast(g.i+' '+g.lbl+' — '+g.leg+' is now '+g.rate+'/min');}catch(_){}
 try{if(typeof _d3fleetRefresh==='function')_d3fleetRefresh();}catch(_){}
@@ -85298,14 +85292,6 @@ var L={};try{var v=__LS.getItem(_d3ugKey());if(v)L=JSON.parse(v)||{};}catch(_t){
 _D3._ugLv=(L&&typeof L==='object')?L:{};
 return _D3._ugLv;
 }
-function _d3ugSave(){
-var k=_d3ugKey(),v=JSON.stringify(_d3ugLevels());
-try{__LS.setItem(k,v);}catch(_e){}
-var got=null;try{got=__LS.getItem(k);}catch(_g){}
-if(got===v)return true;
-try{if(typeof showToast==='function')showToast('\u26a0\ufe0f the underground levels could not be saved \u2014 this device is out of room');}catch(_t){}
-return false;
-}
 function _d3ugLv(id){var L=_d3ugLevels();return Math.max(0,Math.min(_D3_UG_MAX,Math.floor(L[id]||0)));}
 function _d3ugLvSig(){
 var L=null;try{L=_d3ugLevels();}catch(_e){return '';}
@@ -85623,8 +85609,7 @@ chk.why==='cash'?('Short $'+Math.round(chk.short).toLocaleString()+' to go under
 :'Nothing left to sink');}catch(_){}
 return;
 }
-P.cash=chk.cash;_d3rpgSave();
-var Lv=_d3ugLevels();Lv[id]=chk.lv;_d3ugSave();
+var Lv=_d3ugLevels();if(!_d3till(_d3ugKey(),Lv,function(){P.cash=chk.cash;Lv[id]=chk.lv;}))return;
 try{if(typeof showToast==='function')showToast('⛏️ Level '+chk.lv+' — the decline is being driven');}catch(_){}
 try{if(typeof _d3build==='function')_d3build();}catch(_){}
 }
@@ -85801,10 +85786,10 @@ if(!s.rail)return {ok:false,why:'norail'};
 if(!s.railhead||s.railhead.tooFar)return {ok:false,why:'far',d:s.railhead&&s.railhead.d};
 var cost=_d3railheadCost();
 if(!(P.cash>=cost))return {ok:false,why:'cash',cost:cost,short:cost-Math.max(0,P.cash)};
-P.cash-=cost;_d3rpgSave();
-O.rail=1;O.railAt={x:s.railhead.x,z:s.railhead.z};
+if(!_d3till(_d3opsKey(),O,function(){
+P.cash-=cost;O.rail=1;O.railAt={x:s.railhead.x,z:s.railhead.z};
 try{if(typeof _d3arcPickRail==='function'){var ls=_d3arcPickRail(O,_d3arcCtx());if(ls)O.railSite={x:ls.x,y:ls.y,rot:ls.rot,lv:ls.lv,s:ls.s};}}catch(_la){}
-_d3opsSave();
+}))return {ok:false,why:'room',cost:cost};
 return {ok:true,cost:cost,at:O.railAt};
 }
 var _D3_REFINERY_FILLS=9;
@@ -85832,10 +85817,10 @@ if(!at)return {ok:false,why:'nomine'};
 if(typeof _d3siteClear==='function'){var ac=_d3siteClear(at.x,at.z,_D3_REFINERY_HALF);at.x=ac.x;at.z=ac.z;}
 var cost=_d3refineryCost();
 if(!(P.cash>=cost))return {ok:false,why:'cash',cost:cost,short:cost-Math.max(0,P.cash)};
-P.cash-=cost;_d3rpgSave();
-O.refinery=1;O.refineryAt={x:at.x,z:at.z};
+if(!_d3till(_d3opsKey(),O,function(){
+P.cash-=cost;O.refinery=1;O.refineryAt={x:at.x,z:at.z};
 try{if(typeof _d3arcPickRef==='function'){var rs=_d3arcPickRef(O,_d3arcCtx());if(rs)O.refSite={of:rs.of,side:rs.side,fit:rs.fit};}}catch(_ra){}
-_d3opsSave();
+}))return {ok:false,why:'room',cost:cost};
 return {ok:true,cost:cost,at:O.refineryAt};
 }
 function _d3buildPort(){
@@ -85845,10 +85830,10 @@ if(!s.coast)return {ok:false,why:'nosea'};
 if(!s.port||s.port.tooFar)return {ok:false,why:'far',d:s.port&&s.port.d};
 var cost=_d3portCost();
 if(!(P.cash>=cost))return {ok:false,why:'cash',cost:cost,short:cost-Math.max(0,P.cash)};
-P.cash-=cost;_d3rpgSave();
-O.port=1;O.portAt={x:s.port.x,z:s.port.z};
+if(!_d3till(_d3opsKey(),O,function(){
+P.cash-=cost;O.port=1;O.portAt={x:s.port.x,z:s.port.z};
 try{if(typeof _d3arcPickPort==='function'){var ps=_d3arcPickPort(O,_d3arcCtx());if(ps)O.portSite={x:ps.x,y:ps.y,rot:ps.rot,s:ps.s};}}catch(_pa){}
-_d3opsSave();
+}))return {ok:false,why:'room',cost:cost};
 return {ok:true,cost:cost,at:O.portAt};
 }
 function _d3portBuild(g,m){try{
@@ -86099,6 +86084,7 @@ function _d3mktAct(a){
 var i=a.indexOf(':'),what=a.slice(0,i),k=a.slice(i+1),O=_d3opsLoad(),P;
 if(what==='build'){
 var r=(k==='rail')?_d3buildRailhead():(k==='refinery')?_d3buildRefinery():_d3buildPort();
+if(r.why==='room')return;
 try{if(typeof showToast==='function')showToast(r.ok
 ?((k==='rail'?'🚂 Railhead built':k==='refinery'?('⚗️ Refinery built — the rare ore can be sold now'+(_D3._noSmelt?'':', and platinum can go by train and ship'))
 :'⚓ Port built')+(k==='refinery'?'':' — the chain reaches further'))
@@ -86123,8 +86109,7 @@ P=_d3rpgLoad();
 var chk=_d3importBuy(P.cash,O,k);
 if(!chk.ok){try{if(typeof showToast==='function')showToast(chk.why==='cash'
 ?('Short $'+_d3opsFmt(chk.short)+' for that contract'):'Already signed');}catch(_){}return;}
-P.cash=chk.cash;_d3rpgSave();
-O.imp=O.imp||{};O.imp[k]=1;_d3opsSave();
+if(!_d3till(_d3opsKey(),O,function(){P.cash=chk.cash;O.imp=O.imp||{};O.imp[k]=1;}))return;
 var c2=_D3_IMPORT_BY[k];
 try{if(typeof showToast==='function')showToast(c2.i+' '+c2.lbl+' signed');}catch(_){}
 }
@@ -86424,8 +86409,7 @@ _d3worldTick(true);
 var C=_d3wCountryLoad(id),have=0;for(i=0;i<c.sites.length;i++)if(c.sites[i]===k)have++;
 if((C.own[k]||0)>=have)return {ok:false,why:'all'};
 var P=_d3rpgLoad();if(!((P.cash||0)>=cost))return {ok:false,why:'cash',cost:cost,short:cost-(P.cash||0)};
-C.own[k]=(C.own[k]||0)+1;if(!_d3wCountrySave(id,C))return {ok:false,why:'room',cost:cost};
-P.cash-=cost;_d3rpgSave();
+if(!_d3till(_D3_W_CKEY+id,C,function(){P.cash-=cost;C.own[k]=(C.own[k]||0)+1;}))return {ok:false,why:'room',cost:cost};
 return {ok:true,cost:cost};
 }
 var _D3_W_ROW='border-top:1px solid #232b40;padding:7px 0';
@@ -86495,7 +86479,7 @@ function _d3wEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){r
 function _d3wAct(a){
 var p=String(a||'').split(':'),say=function(m){try{if(typeof showToast==='function')showToast(m);}catch(_t){}};
 var flip=function(C,on,off){if(_d3wCountrySave(p[1],C))say(C[p[0]]?on:off);else _driftFull('nothing was changed.');};
-if(p[0]==='com'){var r=_d3wCommissionBuy(p[1],p[2]);if(r.why==='room'){_driftFull('nothing was bought.');return;}
+if(p[0]==='com'){var r=_d3wCommissionBuy(p[1],p[2]);if(r.why==='room')return;
 say(r.ok?('🏭 '+_d3wSiteName(p[2])+' commissioned — it is in production'):(r.why==='cash'?('Short '+_d3wMoney(r.short)+' for that'):'Nothing more to commission there'));return;}
 if(p[0]==='sell'){_d3worldTick(true);var C=_d3wCountryLoad(p[1]);C.sell=!C.sell;
 flip(C,'🌍 Selling its surplus to the world','🌍 Keeping everything it makes');return;}
@@ -89519,15 +89503,16 @@ return {ok:n>0,n:n,spent:spent,why:why};
 function _d3rsPayOut(keep){
 var R=_d3rsGet();if(!R)return 0;var amt=_d3rsPayable(R,keep);if(!(amt>0))return 0;
 if(typeof _d3rpgLoad!=='function'||typeof _d3rpgEarn!=='function')return 0;
-R.bank-=amt;R.paid=(+R.paid||0)+amt;_d3rsPut(R);_d3rpgEarn(_d3rpgLoad(),amt,Math.round(amt/500));if(typeof _d3rpgSave==='function')_d3rpgSave();return amt;
+if(!_d3till(_d3rsKey(),R,function(P){R.bank-=amt;R.paid=(+R.paid||0)+amt;_d3rpgEarn(P,amt,Math.round(amt/500));},'nothing was paid out.'))return -1;
+_d3rsPut(R);return amt;
 }
 function _d3rsInvest(amt){
 var R=_d3rsGet();if(!R)return {ok:false,why:'none'};
 amt=Math.floor(+amt);if(!(amt>0)||!isFinite(amt))return {ok:false,why:'amount'};
 if(typeof _d3rpgLoad!=='function')return {ok:false,why:'purse'};
 var P=_d3rpgLoad(),have=Math.floor(+P.cash||0);if(have<amt)return {ok:false,why:'cash',have:have};
-P.cash=(+P.cash||0)-amt;if(typeof _d3rpgSave==='function')_d3rpgSave();try{if(typeof _d3rpgHUD==='function')_d3rpgHUD();}catch(_h){}
-R.bank=(+R.bank||0)+amt;R.inv=(+R.inv||0)+amt;_d3rsPut(R);
+if(!_d3till(_d3rsKey(),R,function(){P.cash=(+P.cash||0)-amt;R.bank=(+R.bank||0)+amt;R.inv=(+R.inv||0)+amt;},'nothing was invested.'))return {ok:false,why:'room'};
+_d3rsPut(R);try{if(typeof _d3rpgHUD==='function')_d3rpgHUD();}catch(_h){}
 return {ok:true,amt:amt,bank:R.bank,cash:P.cash};
 }
 function _d3rsIsle(ck){
@@ -92001,6 +91986,7 @@ function _d3rsInvestTap(want){
 var amt=(want==='all')?_d3rsPurse():parseInt(want,10);
 if(want==='all'&&amt>0&&typeof confirm==='function'&&!confirm('Invest all '+_d3rsMoney(amt)+' of your purse in the resort? It is the resort’s to build and run with: Pay out pays only what it earns.'))return '';
 var r=_d3rsInvest(amt);
+if(r.why==='room')return '';
 if(r.ok)return '💰 '+_d3rsMoney(r.amt)+' invested · the resort’s bank is '+_d3rsMoney(r.bank);
 return (r.why==='cash')?('Your purse has '+_d3rsMoney(r.have)+' — not enough to invest '+_d3rsMoney(amt)):((r.why==='amount')?'Your purse is empty':'⚠️ The resort could not take it');
 }
@@ -92041,7 +92027,7 @@ else if(a.indexOf('closeTrail:')===0||a.indexOf('openTrail:')===0){var sh=a.inde
 if(Tq){_d3rsSay(_d3rsShutSaid(Tq));_d3rsRebuild();}}
 else if(a.indexOf('dropTrail:')===0){var tid=parseInt(a.slice(10),10);if(!_d3rsDropAsk('trail',tid))return;p=_d3rsDrop('trail',tid);_d3rsSay('Removed · '+_d3rsMoney(p)+' back');_d3rsRebuild();}
 else if(a.indexOf('invest:')===0){var said=_d3rsInvestTap(a.slice(7));if(said)_d3rsSay(said);}
-else if(a==='payout'){p=_d3rsPayOut();_d3rsSay(p>0?('💰 '+_d3rsMoney(p)+' into your purse'):('Nothing earned to pay out yet — the resort pays out what it earns, over the '+_d3rsMoney(_D3_RS.keep)+' it keeps to run on'));}
+else if(a==='payout'){p=_d3rsPayOut();if(p>=0)_d3rsSay(p>0?('💰 '+_d3rsMoney(p)+' into your purse'):('Nothing earned to pay out yet — the resort pays out what it earns, over the '+_d3rsMoney(_D3_RS.keep)+' it keeps to run on'));}
 else if(a==='remove'){var left=_d3rsPayable(R);if(typeof confirm==='function'&&!confirm('Take the whole resort down, and the mountain it raised? Its bank of '+_d3rsMoney(R.bank)+' goes with it'+(left>0?' — pay out the '+_d3rsMoney(left)+' it has earned first':'')+'.'))return;
 _d3rsRemove();_d3rsSay('The resort is gone');_d3rsRebuild();}
 _d3rsPanelLit();
