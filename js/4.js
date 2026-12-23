@@ -4252,7 +4252,6 @@ function _d3carScaleSet(i,v){var k=_d3carKey(i);if(!k)return;
 var o=_d3carScaleAll();
 if(v==null)delete o[k];else o[k]=_d3carScaleClamp(v);
 try{if(Object.keys(o).length)__LS.setItem('rcgCarScale',JSON.stringify(o));else __LS.removeItem('rcgCarScale');}catch(e){}}
-var _D3_CARS_NB_OLD=18;
 function _d3carSelKey(i){var c=D3_CARS[i];if(!c)return null;if(c.clId!=null)return 'cl:'+c.clId;return i<_D3_BASE_CARS?_d3carKey(i):null;}
 function _d3carSelIdx(key){if(key==null)return -1;key=String(key);var i;
 if(key.indexOf('cl:')===0){var id=key.slice(3);
@@ -4263,16 +4262,6 @@ for(i=0;i<_D3_BASE_CARS;i++)if(_d3carKey(i)===key)return i;return -1;}
 function _d3carSelLegacy(ix,nb){ix=+ix;nb=nb||_D3_CARS_NB_OLD;if(!(ix>=0))return -1;if(ix<nb)return ix<_D3_BASE_CARS?ix:-1;
 var ids=[];try{ids=Object.keys((typeof _rwCLAll==='function')?_rwCLAll():{});}catch(_ci){}
 var id=ids[ix-nb];return id==null?-1:_d3carSelIdx('cl:'+id);}
-function _d3carPicksNamed(text,ids){
-var o=null,was=false;try{o=JSON.parse(text);}catch(_j){}
-if(!o||typeof o!=='object')return text;
-['lead','chase','lead2','chase2'].forEach(function(k){
-var n=o[k]-(o.nb||_D3_CARS_NB_OLD);
-if(!(n>=0)||(o.keys&&o.keys[k]!=null))return;
-o.keys=o.keys||{};o.keys[k]='cl:'+(ids[n]==null?'?'+n:ids[n]);was=true;
-});
-return was?JSON.stringify(o):text;
-}
 function _d3carsSave(c){try{var o={nb:_D3_BASE_CARS,keys:{}};['lead','chase','lead2','chase2'].forEach(function(k){o[k]=c[k];o.keys[k]=_d3carSelKey(c[k]);});
 __LS.setItem('rcgD3Cars_'+_ns(),JSON.stringify(o));}catch(e){}}
 function _d3cars(){if(!_da.d3cars){var d={lead:0,chase:(D3_CARS.length>1?1:0),lead2:0,chase2:(D3_CARS.length>1?1:0)},mig=false;try{var v=__LS.getItem('rcgD3Cars_'+_ns());if(v){var o=JSON.parse(v);['lead','chase','lead2','chase2'].forEach(function(k){

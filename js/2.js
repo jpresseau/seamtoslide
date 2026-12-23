@@ -2243,6 +2243,129 @@ if(r.err){_rcgLcRender();_rcgLcSay(r.err,true);return;}
 _rcgLcSay('Restored '+r.wrote+' items. Reloading…');
 setTimeout(function(){location.reload();},300);
 }
+var _DRIFT_DESIGN={
+b:{n:138,f:['k'],at:/^rcg(Village_|BldArchive)/,store:'rcgCustomBlds'},
+t:{n:6,f:['trainType','trainType2'],at:/^rcg(RailsX|TrainType2?)_/,store:'rcgCustomTrains'}};
+var _DRIFT_DESIGN_OK=/^[^<>"'&\\\x00-\x1f]{1,80}$/;
+function _driftDesignLists(get){
+var o={};
+Object.keys(_DRIFT_DESIGN).forEach(function(w){
+var D=_DRIFT_DESIGN[w],n=D.n,a=null;o[w]={};
+try{a=JSON.parse(get(D.store));}catch(_j){}
+if(a&&typeof a==='object')Object.keys(a).forEach(function(id){if(a[id])o[w][n++]='cust:'+id;});
+});
+return o;
+}
+var _DRIFT_DESIGN_HERE={};
+function _driftDesignsHere(){
+var b=__LS.getItem(_DRIFT_DESIGN.b.store),t=__LS.getItem(_DRIFT_DESIGN.t.store),H=_DRIFT_DESIGN_HERE;
+if(!H.T||H.b!==b||H.t!==t)H=_DRIFT_DESIGN_HERE={b:b,t:t,T:_driftDesignLists(function(k){return k===_DRIFT_DESIGN.b.store?b:t;})};
+return H.T;
+}
+function _driftDesignNo(w,q,T){for(var n in T[w])if(T[w][n]===q)return +n;return 0;}
+function _driftDesignRead(w,n,of,T){
+if(typeof of==='string'&&_DRIFT_DESIGN_OK.test(of))return of;
+if(typeof n==='string'&&/^\d+$/.test(n))n=+n;
+return (typeof n==='number'&&n>=_DRIFT_DESIGN[w].n)?(T[w][n]||'?'+n):null;
+}
+function _driftDesignsEach(w,L,fix){
+return !Array.isArray(L)?L:L.map(function(e){
+var o=e;
+if(e&&typeof e==='object')_DRIFT_DESIGN[w].f.forEach(function(f){
+var r=fix(e[f],e[f+'Of']);if(r[0]===e[f]&&r[1]===e[f+'Of'])return;
+if(o===e)o=Object.assign({},e);
+o[f]=r[0];delete o[f+'Of'];if(r[1]!=null)o[f+'Of']=r[1];
+});
+return o;
+});
+}
+function _driftTrainRead(v){var m=/^(-?\d+)(?: (.+))?$/.exec(v==null?'':v),e={};if(m){e.trainType=+m[1];if(m[2])e.trainTypeOf=m[2];}return e;}
+function _driftTrainSay(e){return e.trainType+(e.trainTypeOf?' '+e.trainTypeOf:'');}
+var _D3_CARS_NB_OLD=18;
+function _d3carPicksNamed(text,ids){
+var o=null,was=false;try{o=JSON.parse(text);}catch(_j){}
+if(!o||typeof o!=='object')return text;
+['lead','chase','lead2','chase2'].forEach(function(k){
+var n=o[k]-(o.nb||_D3_CARS_NB_OLD);
+if(!(n>=0)||(o.keys&&o.keys[k]!=null))return;
+o.keys=o.keys||{};o.keys[k]='cl:'+(ids[n]==null?'?'+n:ids[n]);was=true;
+});
+return was?JSON.stringify(o):text;
+}
+function _driftDesignKind(key){for(var w in _DRIFT_DESIGN)if(_DRIFT_DESIGN[w].at.test(key))return w;return null;}
+function _driftDesignsNamed(key,text,T,to){
+var w=_driftDesignKind(key),one=/^rcgTrainType/.test(key),L=null,M;
+if(T&&T.cars&&/^rcgD3Cars_/.test(key))return _d3carPicksNamed(text,T.cars);
+if(!w||text==null)return text;
+try{L=one?[_driftTrainRead(text)]:JSON.parse(text);}catch(_j){}
+if(!Array.isArray(L))return text;
+T=T||_driftDesignsHere();
+M=_driftDesignsEach(w,L,function(n,of){
+var q=_driftDesignRead(w,n,of,T);
+return q==null?[n]:q===of&&!to?[n,of]:[_driftDesignNo(w,q,to||T),q];});
+return M.every(function(e,i){return e===L[i];})?text:one?_driftTrainSay(M[0]):JSON.stringify(M);
+}
+function _driftDesignsOwed(all,T,to){
+var set={};
+Object.keys(all).forEach(function(k){
+var v=all[k],A=null,was=0;
+if(k!=='rcgArchive')v=_driftDesignsNamed(k,v,T,to);
+else{
+try{A=JSON.parse(v);}catch(_j){}
+Object.keys(A||{}).forEach(function(id){var K=A[id]&&A[id].keys;if(K&&typeof K==='object')Object.keys(K).forEach(function(q){
+var t=_driftDesignsNamed(q,K[q],T,to);if(t!==K[q]){K[q]=t;was=1;}});});
+if(was)v=JSON.stringify(A);
+}
+if(v!==all[k])set[k]=v;
+});
+return set;
+}
+function _driftDesignsOwedHere(){
+var all={},set,H=null,i,k;
+for(i=0;;i++){k=__LS.key(i);if(k==null)break;if(k==='rcgArchive'||_driftDesignKind(k))all[k]=__LS.getItem(k);}
+set=_driftDesignsOwed(all);if(!Object.keys(set).length)return set;
+try{H=JSON.parse(__LS.getItem('rcgSyncLocalSnap')||__LS.getItem('rcgSyncSnap')||'null');}catch(_h){}
+if(H&&typeof H==='object'){
+Object.keys(set).forEach(function(q){if(H[q]===_rcgSyncCheapHash(all[q]))H[q]=_rcgSyncCheapHash(set[q]);});
+set.rcgSyncLocalSnap=JSON.stringify(H);
+}
+return set;
+}
+var _DRIFT_BK_MERGE={
+rcgCustom:'obj',rcgArchive:'obj',rcgTrackAlias:'obj',rcgTrackModes:'obj',rcgOpenedAt:'obj',rcgEmgRuins:'obj',rcgDerby:'obj',
+rcgBldOverrides:'obj',rcgBldStyles:'obj',rcgCarNames:'obj',rcgCarScale:'obj',rcgVehScale:'obj',rcgBoatFleet:'obj',rcgBoatSizes:'obj',
+rcgFleet:'obj',rcgAirSizes:'obj',rcgMineSizesReal:'obj',
+rcgHidden:String,rcgCarHidden:String,rcgCustomGroups:String,
+rcgChars:function(c){return c.id;},
+rcgBldArchive:function(e){return e.isType?'type '+(e.kOf||e.k):e.aid;}};
+function _driftBackupHow(key){return _DRIFT_BK_MERGE[key]||(/^rcgCustom/.test(key)?'obj':null);}
+function _driftBackupMergeVal(key,fileVal,localVal){
+var how=_driftBackupHow(key),f=null,l=null,M;
+var is=function(v){return !!v&&typeof v==='object'&&Array.isArray(v)===(how!=='obj');};
+if(!how)return fileVal;
+try{f=JSON.parse(fileVal);}catch(_f){}
+try{l=JSON.parse(localVal);}catch(_l){}
+if(!is(l))return fileVal;
+if(!is(f))return localVal;
+if(how==='obj'){
+Object.keys(f).forEach(function(k){if(!(f[k]&&f[k].deleted&&l[k]&&!l[k].deleted))l[k]=f[k];});
+return JSON.stringify(l);
+}
+M=new Map();
+l.concat(f).forEach(function(e){var q=e==null?null:how(e);M.set(q==null?JSON.stringify(e):q,e);});
+return JSON.stringify(Array.from(M.values()));
+}
+function _driftBackupNamed(keys){
+var T=_driftDesignLists(function(q){return keys[q];});
+T.cars=[];try{T.cars=Object.keys(JSON.parse(keys.rcgCustomCarLiveries));}catch(_c){}
+return Object.assign(keys,_driftDesignsOwed(keys,T));
+}
+function _driftBackupInto(keys,own){
+var set={},T,here=function(q){return own&&own[q]!==undefined?own[q]:__LS.getItem(q);};
+Object.keys(keys).forEach(function(k){set[k]=_driftBackupMergeVal(k,keys[k],here(k));});
+T=_driftDesignLists(function(q){return q in set?set[q]:here(q);});
+return Object.assign({},own,set,_driftDesignsOwed(set,T,T));
+}
 var _da={raf:null,pts:[],head:[],drift:[],len:[],total:0,dist:0,trail:[],pattern:'circle',speed:1,maxDA:50,playing:true,last:0,car:0,smoke:[],editing:false,wp:[],drag:-1,vbw:660,vbh:520,vbx:0,vby:0,sx:1,sy:1,stretchDragging:false,kerb:false,roadMode:0,lineMode:0,scene:false,_goLights:true};
 var DRIFT_CARS=[{"name":"Touge","body":"<path d=\"M0,-44 C12,-44 21,-33 22,-16 L22,32 C22,41 14,44 0,44 C-14,44 -22,41 -22,32 L-22,-16 C-22,-33 -12,-44 0,-44 Z\" fill=\"#5fa12f\" stroke=\"#2c4a16\" stroke-width=\"2.2\"/><path d=\"M-22,22 L22,22 L22,32 C22,41 14,44 0,44 C-14,44 -22,41 -22,32 Z\" fill=\"#E8920C\"/><rect x=\"6\" y=\"-1\" width=\"2.6\" height=\"20\" fill=\"#fff\" opacity=\"0.85\" transform=\"skewX(-12)\"/><rect x=\"10\" y=\"-1\" width=\"2.6\" height=\"20\" fill=\"#fff\" opacity=\"0.7\" transform=\"skewX(-12)\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#cfe4f2\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#1c1d20\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#cfe4f2\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#5fa12f\" stroke=\"#2c4a16\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#5fa12f\" stroke=\"#2c4a16\" stroke-width=\"1\"/><rect x=\"-16\" y=\"-43\" width=\"6.5\" height=\"3.4\" rx=\"1.5\" fill=\"#fff7cf\"/><rect x=\"9.5\" y=\"-43\" width=\"6.5\" height=\"3.4\" rx=\"1.5\" fill=\"#fff7cf\"/><rect x=\"-16\" y=\"40.5\" width=\"6.5\" height=\"3\" rx=\"1.3\" fill=\"#d23b2e\"/><rect x=\"9.5\" y=\"40.5\" width=\"6.5\" height=\"3\" rx=\"1.3\" fill=\"#d23b2e\"/>"},{"name":"Rosso","body":"<path d=\"M0,-44 C12,-44 21,-33 22,-16 L22,32 C22,41 14,44 0,44 C-14,44 -22,41 -22,32 L-22,-16 C-22,-33 -12,-44 0,-44 Z\" fill=\"#f3f3ef\" stroke=\"#23211e\" stroke-width=\"2.2\"/><path d=\"M-22,18 L-22,32 C-22,41 -14,44 0,44 L0,18 Z\" fill=\"#c0392b\"/><path d=\"M-22,-16 L-22,18 L-12,18 L-12,-16 Z\" fill=\"#c0392b\" opacity=\"0.9\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#cfe0ee\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#1c1d20\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#cfe0ee\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#f3f3ef\" stroke=\"#23211e\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#f3f3ef\" stroke=\"#23211e\" stroke-width=\"1\"/><rect x=\"-16\" y=\"-43\" width=\"6.5\" height=\"3.4\" rx=\"1.5\" fill=\"#fff7cf\"/><rect x=\"9.5\" y=\"-43\" width=\"6.5\" height=\"3.4\" rx=\"1.5\" fill=\"#fff7cf\"/><rect x=\"-16\" y=\"40.5\" width=\"6.5\" height=\"3\" rx=\"1.3\" fill=\"#d23b2e\"/><rect x=\"9.5\" y=\"40.5\" width=\"6.5\" height=\"3\" rx=\"1.3\" fill=\"#d23b2e\"/>"},{"name":"Apex GT","body":"<path d=\"M0,-44 C13,-44 22,-32 22,-15 L22,33 C22,41 14,44 0,44 C-14,44 -22,41 -22,33 L-22,-15 C-22,-32 -13,-44 0,-44 Z\" fill=\"#3a4654\" stroke=\"#11161c\" stroke-width=\"2.2\"/><rect x=\"-5\" y=\"-44\" width=\"3.4\" height=\"34\" fill=\"#27e0c8\"/><rect x=\"1.6\" y=\"-44\" width=\"3.4\" height=\"34\" fill=\"#27e0c8\"/><rect x=\"-20\" y=\"34\" width=\"40\" height=\"5\" rx=\"2\" fill=\"#10161d\"/><rect x=\"-20\" y=\"32\" width=\"3.5\" height=\"9\" fill=\"#10161d\"/><rect x=\"16.5\" y=\"32\" width=\"3.5\" height=\"9\" fill=\"#10161d\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#27e0c8\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#10161d\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#27e0c8\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#3a4654\" stroke=\"#11161c\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#3a4654\" stroke=\"#11161c\" stroke-width=\"1\"/><rect x=\"-16\" y=\"-43\" width=\"6.5\" height=\"3.4\" rx=\"1.5\" fill=\"#dffbf6\"/><rect x=\"9.5\" y=\"-43\" width=\"6.5\" height=\"3.4\" rx=\"1.5\" fill=\"#dffbf6\"/><rect x=\"-16\" y=\"40.5\" width=\"6.5\" height=\"3\" rx=\"1.3\" fill=\"#e23b2e\"/><rect x=\"9.5\" y=\"40.5\" width=\"6.5\" height=\"3\" rx=\"1.3\" fill=\"#e23b2e\"/>"},{"name":"Carrera","body":"<path d=\"M0,-43 C14,-43 23,-30 23,-12 L22,30 C22,41 14,44 0,44 C-14,44 -22,41 -22,30 L-23,-12 C-23,-30 -14,-43 0,-43 Z\" fill=\"#cdd0d6\" stroke=\"#23211e\" stroke-width=\"2.2\"/><rect x=\"-22\" y=\"26\" width=\"44\" height=\"6\" rx=\"3\" fill=\"#e8b73d\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#b9d4ea\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#3a3a36\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#b9d4ea\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#cdd0d6\" stroke=\"#23211e\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#cdd0d6\" stroke=\"#23211e\" stroke-width=\"1\"/><rect x=\"-16\" y=\"-42\" width=\"7\" height=\"3.5\" rx=\"1.5\" fill=\"#fff7cf\"/><rect x=\"9\" y=\"-42\" width=\"7\" height=\"3.5\" rx=\"1.5\" fill=\"#fff7cf\"/><rect x=\"-15\" y=\"33\" width=\"6\" height=\"3\" rx=\"1.3\" fill=\"#d23b2e\"/><rect x=\"9\" y=\"33\" width=\"6\" height=\"3\" rx=\"1.3\" fill=\"#d23b2e\"/>"},{"name":"Widebody","body":"<path d=\"M-24,-34 Q-24,-42 -16,-42 L16,-42 Q24,-42 24,-34 L24,34 Q24,44 14,44 L-14,44 Q-24,44 -24,34 Z\" fill=\"#2a2c2e\" stroke=\"#0c0d0e\" stroke-width=\"2.2\"/><rect x=\"-24\" y=\"-20\" width=\"6\" height=\"14\" rx=\"2\" fill=\"#15b9a6\"/><rect x=\"18\" y=\"-20\" width=\"6\" height=\"14\" rx=\"2\" fill=\"#15b9a6\"/><path d=\"M-22,-42 L22,-42 L22,-37 L-22,-37 Z\" fill=\"#15b9a6\"/><rect x=\"-21\" y=\"36\" width=\"42\" height=\"5\" rx=\"2\" fill=\"#15b9a6\"/><rect x=\"-21\" y=\"34\" width=\"3.5\" height=\"9\" fill=\"#15171a\"/><rect x=\"17.5\" y=\"34\" width=\"3.5\" height=\"9\" fill=\"#15171a\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#bfe9e3\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#15171a\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#bfe9e3\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#2a2c2e\" stroke=\"#0c0d0e\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#2a2c2e\" stroke=\"#0c0d0e\" stroke-width=\"1\"/><rect x=\"-15\" y=\"-41\" width=\"6.5\" height=\"3.2\" rx=\"1.3\" fill=\"#dffbf6\"/><rect x=\"8.5\" y=\"-41\" width=\"6.5\" height=\"3.2\" rx=\"1.3\" fill=\"#dffbf6\"/>"},{"name":"Stang","body":"<path d=\"M-20,-43 Q-21,-44 -17,-44 L17,-44 Q21,-44 20,-43 L22,33 C22,41 14,44 0,44 C-14,44 -22,41 -22,33 Z\" fill=\"#E8730C\" stroke=\"#23211e\" stroke-width=\"2.2\"/><rect x=\"-7.5\" y=\"-44\" width=\"5.5\" height=\"52\" fill=\"#1f1e1a\"/><rect x=\"2\" y=\"-44\" width=\"5.5\" height=\"52\" fill=\"#1f1e1a\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#cfe0ee\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#1b1a17\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#cfe0ee\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#E8730C\" stroke=\"#23211e\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#E8730C\" stroke=\"#23211e\" stroke-width=\"1\"/><rect x=\"-19\" y=\"-43\" width=\"8\" height=\"3.5\" rx=\"1.3\" fill=\"#fff2c4\"/><rect x=\"11\" y=\"-43\" width=\"8\" height=\"3.5\" rx=\"1.3\" fill=\"#fff2c4\"/><rect x=\"-18\" y=\"40.5\" width=\"8\" height=\"3\" rx=\"1.3\" fill=\"#e23b2e\"/><rect x=\"10\" y=\"40.5\" width=\"8\" height=\"3\" rx=\"1.3\" fill=\"#e23b2e\"/>"},{"name":"Kaido","body":"<path d=\"M0,-44 L20,-30 L22,33 C22,41 14,44 0,44 C-14,44 -22,41 -22,33 L-20,-30 Z\" fill=\"#7A4F9A\" stroke=\"#2c1c3a\" stroke-width=\"2.2\"/><rect x=\"-22\" y=\"-31\" width=\"44\" height=\"3.2\" fill=\"#e8c34a\"/><rect x=\"-2\" y=\"-30\" width=\"4\" height=\"64\" fill=\"#e8c34a\"/><rect x=\"-22\" y=\"35\" width=\"44\" height=\"6\" rx=\"2\" fill=\"#2c1c3a\"/><rect x=\"-22\" y=\"32\" width=\"3.5\" height=\"11\" fill=\"#2c1c3a\"/><rect x=\"18.5\" y=\"32\" width=\"3.5\" height=\"11\" fill=\"#2c1c3a\"/><path d=\"M-13,-25 L13,-25 L15.5,-9 L-15.5,-9 Z\" fill=\"#d9c8ea\"/><rect x=\"-15.5\" y=\"-9\" width=\"31\" height=\"17\" rx=\"2\" fill=\"#2c1c3a\"/><path d=\"M-15.5,8 L15.5,8 L12.5,19 L-12.5,19 Z\" fill=\"#d9c8ea\"/><rect x=\"-24\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#7A4F9A\" stroke=\"#2c1c3a\" stroke-width=\"1\"/><rect x=\"19.5\" y=\"-23\" width=\"4.5\" height=\"6\" rx=\"1.5\" fill=\"#7A4F9A\" stroke=\"#2c1c3a\" stroke-width=\"1\"/><rect x=\"-16\" y=\"-40\" width=\"7\" height=\"3.2\" rx=\"1.3\" fill=\"#fff7cf\"/><rect x=\"9\" y=\"-40\" width=\"7\" height=\"3.2\" rx=\"1.3\" fill=\"#fff7cf\"/>"}];
 function driftBodyMarkup(idx){var c=DRIFT_CARS[idx]||DRIFT_CARS[0];var m=c.body.match(/d="([^"]+)"/);if(!m)return c.body;var cid='cargl'+idx;return c.body+'<clipPath id="'+cid+'"><path d="'+m[1]+'"/></clipPath>'+'<g clip-path="url(#'+cid+')" style="pointer-events:none">'+'<ellipse cx="-5" cy="-16" rx="20" ry="30" fill="url(#rcgSheen)"/>'+'<ellipse cx="2" cy="40" rx="24" ry="16" fill="#000" opacity="0.13"/>'+'</g>';}
@@ -4780,40 +4903,18 @@ if(g){g.style.display='none';g.innerHTML='';}if(svg)svg.style.touchAction='';dri
 }
 driftRockUI();
 }
-var _DRIFT_DESIGN={
-b:{n:138,f:['k'],at:/^rcg(Village_|BldArchive)/,store:'rcgCustomBlds',list:function(){return BLD_TYPES;},
+var _DRIFT_DESIGN_CAT={
+b:{list:function(){return BLD_TYPES;},
 join:function(id){if(typeof _rwCBRegister==='function')_rwCBRegister(id);},
 none:function(q){return {key:'missing:'+q,label:'(Building not on this device)',custom:1,miss:q};}},
-t:{n:6,f:['trainType','trainType2'],at:/^rcg(RailsX|TrainType2?)_/,store:'rcgCustomTrains',list:function(){return DRIFT_TRAINS;},
+t:{list:function(){return DRIFT_TRAINS;},
 join:function(id){if(typeof _rwTSRegister==='function')_rwTSRegister(id);},
 none:function(q){return {n:'(Train not on this device)',tsId:null,custom:1,miss:q,body:'#888888',roof:'#888888',trim:'#888888',win:'#333333',seq:['L','pass','pass','pass']};}}};
-var _DRIFT_DESIGN_OK=/^[^<>"'&\\\x00-\x1f]{1,80}$/;
 var _DRIFT_NO_LISTS={b:{},t:{}};
-function _driftDesignLists(get){
-var o={};
-Object.keys(_DRIFT_DESIGN).forEach(function(w){
-var D=_DRIFT_DESIGN[w],n=D.n,a=null;o[w]={};
-try{a=JSON.parse(get(D.store));}catch(_j){}
-if(a&&typeof a==='object')Object.keys(a).forEach(function(id){if(a[id])o[w][n++]='cust:'+id;});
-});
-return o;
-}
-var _DRIFT_DESIGN_HERE={};
-function _driftDesignsHere(){
-var b=__LS.getItem(_DRIFT_DESIGN.b.store),t=__LS.getItem(_DRIFT_DESIGN.t.store),H=_DRIFT_DESIGN_HERE;
-if(!H.T||H.b!==b||H.t!==t)H=_DRIFT_DESIGN_HERE={b:b,t:t,T:_driftDesignLists(function(k){return k===_DRIFT_DESIGN.b.store?b:t;})};
-return H.T;
-}
-function _driftDesignNo(w,q,T){for(var n in T[w])if(T[w][n]===q)return +n;return 0;}
-function _driftDesignRead(w,n,of,T){
-if(typeof of==='string'&&_DRIFT_DESIGN_OK.test(of))return of;
-if(typeof n==='string'&&/^\d+$/.test(n))n=+n;
-return (typeof n==='number'&&n>=_DRIFT_DESIGN[w].n)?(T[w][n]||'?'+n):null;
-}
 function _driftSlotName(t){var id=t.tsId||t.delId;return t.miss||(id?'cust:'+id:String(t.key||t.n).replace(/^deleted:/,'cust:'));}
 function _driftSlotOf(L,q){for(var i=0;i<L.length;i++)if(L[i]&&_driftSlotName(L[i])===q)return i;return -1;}
 function _driftDesignAt(w,q){
-var D=_DRIFT_DESIGN[w],L=D.list(),i=_driftSlotOf(L,q),T;
+var D=_DRIFT_DESIGN_CAT[w],L=D.list(),i=_driftSlotOf(L,q),T;
 if(i<0||L[i].miss){
 T=_driftDesignsHere()[w];
 Object.keys(T).forEach(function(n){var j=_driftSlotOf(L,T[n]);if(j<0||L[j].miss)D.join(T[n].slice(5));});
@@ -4822,21 +4923,10 @@ i=_driftSlotOf(L,q);
 return i<0?L.push(D.none(q))-1:i;
 }
 function _driftDesignName(w,n){
-var D=_DRIFT_DESIGN[w],t;if(typeof n!=='number'||!(n>=D.n))return null;
-t=D.list()[n];return t?_driftSlotName(t):'?'+n;
+var t;if(typeof n!=='number'||!(n>=_DRIFT_DESIGN[w].n))return null;
+t=_DRIFT_DESIGN_CAT[w].list()[n];return t?_driftSlotName(t):'?'+n;
 }
 function _driftDesignKept(w,n){var q=_driftDesignName(w,n);return q==null?n:_driftDesignNo(w,q,_driftDesignsHere());}
-function _driftDesignsEach(w,L,fix){
-return !Array.isArray(L)?L:L.map(function(e){
-var o=e;
-if(e&&typeof e==='object')_DRIFT_DESIGN[w].f.forEach(function(f){
-var r=fix(e[f],e[f+'Of']);if(r[0]===e[f]&&r[1]===e[f+'Of'])return;
-if(o===e)o=Object.assign({},e);
-o[f]=r[0];delete o[f+'Of'];if(r[1]!=null)o[f+'Of']=r[1];
-});
-return o;
-});
-}
 function _driftDesignsIn(w,L,T){
 T=T||_driftDesignsHere();
 return _driftDesignsEach(w,L,function(n,of){var q=_driftDesignRead(w,n,of,T);return [q==null?n:_driftDesignAt(w,q)];});
@@ -4845,52 +4935,12 @@ function _driftDesignsOut(w,L){
 var T=_driftDesignsHere();
 return _driftDesignsEach(w,L,function(n){var q=_driftDesignName(w,n);return q==null?[n]:[_driftDesignNo(w,q,T),q];});
 }
-function _driftTrainRead(v){var m=/^(-?\d+)(?: (.+))?$/.exec(v==null?'':v),e={};if(m){e.trainType=+m[1];if(m[2])e.trainTypeOf=m[2];}return e;}
-function _driftTrainSay(e){return e.trainType+(e.trainTypeOf?' '+e.trainTypeOf:'');}
 function _driftTrainIn(v){var n=_driftDesignsIn('t',[_driftTrainRead(v)])[0].trainType;return n==null?null:n;}
 function _driftTrainOut(n){return _driftTrainSay(_driftDesignsOut('t',[{trainType:n}])[0]);}
 function _driftDesignsPasted(o){
 var N=_DRIFT_NO_LISTS;o=_driftDesignsIn('t',[o],N)[0];o.village=_driftDesignsIn('b',o.village,N);o.railsExtra=_driftDesignsIn('t',o.railsExtra,N);return o;
 }
-function _driftDesignKind(key){for(var w in _DRIFT_DESIGN)if(_DRIFT_DESIGN[w].at.test(key))return w;return null;}
-function _driftDesignsNamed(key,text,T,to){
-var w=_driftDesignKind(key),one=/^rcgTrainType/.test(key),L=null,M;
-if(T&&T.cars&&/^rcgD3Cars_/.test(key))return _d3carPicksNamed(text,T.cars);
-if(!w||text==null)return text;
-try{L=one?[_driftTrainRead(text)]:JSON.parse(text);}catch(_j){}
-if(!Array.isArray(L))return text;
-T=T||_driftDesignsHere();
-M=_driftDesignsEach(w,L,function(n,of){
-var q=_driftDesignRead(w,n,of,T);
-return q==null?[n]:q===of&&!to?[n,of]:[_driftDesignNo(w,q,to||T),q];});
-return M.every(function(e,i){return e===L[i];})?text:one?_driftTrainSay(M[0]):JSON.stringify(M);
-}
-function _driftDesignsOwed(all,T,to){
-var set={};
-Object.keys(all).forEach(function(k){
-var v=all[k],A=null,was=0;
-if(k!=='rcgArchive')v=_driftDesignsNamed(k,v,T,to);
-else{
-try{A=JSON.parse(v);}catch(_j){}
-Object.keys(A||{}).forEach(function(id){var K=A[id]&&A[id].keys;if(K&&typeof K==='object')Object.keys(K).forEach(function(q){
-var t=_driftDesignsNamed(q,K[q],T,to);if(t!==K[q]){K[q]=t;was=1;}});});
-if(was)v=JSON.stringify(A);
-}
-if(v!==all[k])set[k]=v;
-});
-return set;
-}
-function _driftDesignsSettle(){
-var all={},set,H=null,i,k;
-for(i=0;;i++){k=__LS.key(i);if(k==null)break;if(k==='rcgArchive'||_driftDesignKind(k))all[k]=__LS.getItem(k);}
-set=_driftDesignsOwed(all);if(!Object.keys(set).length)return true;
-try{H=JSON.parse(__LS.getItem('rcgSyncLocalSnap')||__LS.getItem('rcgSyncSnap')||'null');}catch(_h){}
-if(H&&typeof H==='object'){
-Object.keys(set).forEach(function(q){if(H[q]===_rcgSyncCheapHash(all[q]))H[q]=_rcgSyncCheapHash(set[q]);});
-set.rcgSyncLocalSnap=JSON.stringify(H);
-}
-return _driftPutAll(set);
-}
+function _driftDesignsSettle(){var set=_driftDesignsOwedHere();return !Object.keys(set).length||_driftPutAll(set);}
 document.addEventListener('DOMContentLoaded',function(){
 try{_driftDesignsSettle();}catch(_s){}
 try{if(_driftVerOn())_driftVerDb(function(db){if(db)db.close();});}catch(_v){}
@@ -7412,41 +7462,11 @@ if(!_driftBackupPick([k]).length)continue;
 keys[k]=src[k];n++;
 }
 if(!n)return {ok:false,why:'That file has no map data in it.'};
-var T=_driftDesignLists(function(q){return keys[q];});
-T.cars=[];try{T.cars=Object.keys(JSON.parse(keys.rcgCustomCarLiveries));}catch(_c){}
-Object.assign(keys,_driftDesignsOwed(keys,T));
-return {ok:true,keys:keys,n:n,maps:_driftBackupMaps(Object.keys(keys)),
+return {ok:true,keys:_driftBackupNamed(keys),n:n,maps:_driftBackupMaps(Object.keys(keys)),
 at:(typeof o.at==='string'?o.at:(typeof o.exported_at==='string'?o.exported_at:''))};
 }
-var _DRIFT_BK_MERGE={
-rcgCustom:'obj',rcgArchive:'obj',rcgTrackAlias:'obj',rcgTrackModes:'obj',rcgOpenedAt:'obj',rcgEmgRuins:'obj',rcgDerby:'obj',
-rcgBldOverrides:'obj',rcgBldStyles:'obj',rcgCarNames:'obj',rcgCarScale:'obj',rcgVehScale:'obj',rcgBoatFleet:'obj',rcgBoatSizes:'obj',
-rcgFleet:'obj',rcgAirSizes:'obj',rcgMineSizesReal:'obj',
-rcgHidden:String,rcgCarHidden:String,rcgCustomGroups:String,
-rcgChars:function(c){return c.id;},
-rcgBldArchive:function(e){return e.isType?'type '+(e.kOf||e.k):e.aid;}};
-function _driftBackupHow(key){return _DRIFT_BK_MERGE[key]||(/^rcgCustom/.test(key)?'obj':null);}
-function _driftBackupMergeVal(key,fileVal,localVal){
-var how=_driftBackupHow(key),f=null,l=null,M;
-var is=function(v){return !!v&&typeof v==='object'&&Array.isArray(v)===(how!=='obj');};
-if(!how)return fileVal;
-try{f=JSON.parse(fileVal);}catch(_f){}
-try{l=JSON.parse(localVal);}catch(_l){}
-if(!is(l))return fileVal;
-if(!is(f))return localVal;
-if(how==='obj'){
-Object.keys(f).forEach(function(k){if(!(f[k]&&f[k].deleted&&l[k]&&!l[k].deleted))l[k]=f[k];});
-return JSON.stringify(l);
-}
-M=new Map();
-l.concat(f).forEach(function(e){var q=e==null?null:how(e);M.set(q==null?JSON.stringify(e):q,e);});
-return JSON.stringify(Array.from(M.values()));
-}
 function _driftBackupApply(keys){
-var set={},wrote=0,lost=[],T;
-Object.keys(keys).forEach(function(k){set[k]=_driftBackupMergeVal(k,keys[k],__LS.getItem(k));});
-T=_driftDesignLists(function(q){return q in set?set[q]:__LS.getItem(q);});
-Object.assign(set,_driftDesignsOwed(set,T,T));
+var set=_driftBackupInto(keys),wrote=0,lost=[];
 Object.keys(set).forEach(function(k){
 try{__LS.setItem(k,set[k]);}catch(_s){}
 if(__LS.getItem(k)===set[k])wrote++;else lost.push(k);
