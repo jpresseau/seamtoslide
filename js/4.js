@@ -52545,7 +52545,7 @@ var _D3_TP_VS='attribute vec4 aTreeP;\nattribute vec4 aTreeR;\n#ifdef USE_INSTAN
 function _d3tpSh(sh){if(sh&&typeof sh.vertexShader==='string'&&sh.vertexShader.indexOf('tpTreeM')<0)sh.vertexShader=_D3_TP_VS+sh.vertexShader;return sh;}
 var _D3_FOREST_CELL=48;
 var _D3_FOREST_CELLS_MAX=8;
-var _D3_FOREST_LOD=[{px:2.5,rank:1,s:1.25}];
+var _D3_FOREST_LOD=[{px:2.5,rank:1,s:1.3}];
 var _D3_FOREST_BUDGET=120000;
 var _D3_FOREST_TRUNK_PX=3.0;
 var _D3_FOREST_LODU=null,_D3_FOREST_FR=null;
@@ -53212,7 +53212,7 @@ if(!isFinite(lo[0]))return;
 _d3fpSphere(g0.boundingSphere,lo,hi);
 f.box[0]=lo[0];f.box[1]=lo[2];f.box[2]=hi[0];f.box[3]=hi[2];
 f.box3[0]=lo[0];f.box3[1]=lo[1];f.box3[2]=lo[2];f.box3[3]=hi[0];f.box3[4]=hi[1];f.box3[5]=hi[2];f.rmax=rm;
-if(f.gFar){f.gFar.boundingSphere.copy(g0.boundingSphere);f.gFar.boundingSphere.radius+=(f.rmax||1)*(_D3_FOREST_LOD[0].s-1);}
+if(f.gFar){f.gFar.boundingSphere.copy(g0.boundingSphere);f.gFar.boundingSphere.radius+=_d3forestFarReach(f.rmax);}
 }
 function _d3fpSphere(sp,lo,hi){
 var cx=(lo[0]+hi[0])/2,cy=(lo[1]+hi[1])/2,cz=(lo[2]+hi[2])/2;sp.center.set(cx,cy,cz);
@@ -53257,9 +53257,9 @@ return 'the forest\u2019s far ring, planted after the first frame: '+s(N.ms)+' o
 ' (the longest '+Math.round(N.max)+' ms)'+(N.why?' over '+s(N.wall):', still planting')+(N.flushed?', the rest at once as Map was tapped':'')+
 (N.why&&N.why!=='planted'?', '+N.why:'');
 }
-var _D3_FOREST_DIST={px:4,back:0.88,trunkPx:3,band:0.15};
+var _D3_FOREST_DIST={px:4,back:0.88,trunkPx:3,band:0.15,grow:1.35};
 var _D3_FOREST_FARU=null;
-function _d3forestFarU(){if(!_D3_FOREST_FARU)_D3_FOREST_FARU={value:new window.THREE.Vector4(0,_D3_FOREST_DIST.band,1.25,0)};return _D3_FOREST_FARU;}
+function _d3forestFarU(){if(!_D3_FOREST_FARU)_D3_FOREST_FARU={value:new window.THREE.Vector4(0,_D3_FOREST_DIST.band,_D3_FOREST_DIST.grow,0)};return _D3_FOREST_FARU;}
 function _d3forestFarS(d,dF,band,grow,thin){
 if(!(dF>0))return 1;var a=dF*(1-band),t=(d<=a)?0:(d>=dF?1:(d-a)/(dF-a));t=t*t*(3-2*t);
 return thin?1-t:1+(grow-1)*t;
@@ -53301,14 +53301,15 @@ return Math.sqrt(dx*dx+dy*dy+dz*dz);
 }
 function _d3forestFarIs(was,d,dF,back){return was?(d>dF*back):(d>dF);}
 function _d3forestFarPos(p,s){var a=new Float32Array(p.length);for(var i=0;i<p.length;i++)a[i]=p[i]*s;return a;}
+function _d3forestFarReach(rmax){return (rmax||1)*(_D3_FOREST_DIST.grow-1);}
 function _d3forestFarGeo(T,B,c){
 var f=c.userData.forestCell;if(f.gFar)return f.gFar;
-var g0=f.g0||(f.g0=c.geometry),P=B.userData.farPos,s=_D3_FOREST_LOD[0].s,k;
+var g0=f.g0||(f.g0=c.geometry),P=B.userData.farPos,s=_D3_FOREST_DIST.grow,k;
 if(!P||B.userData.farPosOf!==g0.attributes.position){P=B.userData.farPos=new T.BufferAttribute(_d3forestFarPos(g0.attributes.position.array,s),3);B.userData.farPosOf=g0.attributes.position;}
 var g=new T.BufferGeometry();
 for(k in g0.attributes)g.setAttribute(k,(k==='position')?P:g0.attributes[k]);
 g.setIndex(g0.index);g.setDrawRange(g0.drawRange.start,g0.drawRange.count);g.boundingBox=g0.boundingBox;
-g.boundingSphere=g0.boundingSphere.clone();g.boundingSphere.radius+=(f.rmax||1)*(s-1);
+g.boundingSphere=g0.boundingSphere.clone();g.boundingSphere.radius+=_d3forestFarReach(f.rmax);
 g.computeBoundingBox=function(){};g.computeBoundingSphere=function(){};
 var gone=false;
 g0.addEventListener('dispose',function(){if(gone)return;gone=true;g.dispose();});
@@ -53324,7 +53325,7 @@ var R={on:on,cells:0,of:cs?cs.length:0,blobsCut:0,trunksOff:0,dF:0,tree:sh,pt:pr
 var e=on?cam.matrixWorld.elements:null,r0=D._forestR0||0.5,hPx=on?ren.domElement.height/pr:0;
 var dF=on?_d3forestFarDist(r0,hPx,cam.fov,cam.zoom,K.px):Infinity,dT=on?_d3forestFarDist(r0,hPx,cam.fov,cam.zoom,K.trunkPx):Infinity;
 R.dF=isFinite(dF)?+dF.toFixed(1):0;
-if(_D3_FOREST_FARU||sh){var U=_d3forestFarU().value;U.x=(sh&&isFinite(dF))?dF:0;U.y=K.band;U.z=_D3_FOREST_LOD[0].s;}
+if(_D3_FOREST_FARU||sh){var U=_d3forestFarU().value;U.x=(sh&&isFinite(dF))?dF:0;U.y=K.band;U.z=K.grow;}
 if(cs)for(i=0;i<cs.length;i++){var c=cs[i],f=c.userData.forestCell,far=false;
 if(on&&f.box3){var bd=_d3forestBoxDist(e[12],e[13],e[14],f.box3);far=sh?(bd>dF):_d3forestFarIs(!!f.far,bd,dF,K.back);}
 var gw=(far&&!sh)?_d3forestFarGeo(window.THREE,B,c):(f.g0||c.geometry);
