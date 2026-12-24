@@ -30807,7 +30807,8 @@ var p=g9.position,dd=(p.x-t.x)*(p.x-t.x)+(p.z-t.z)*(p.z-t.z);if(dd<bd){bd=dd;bi=
 if(hk)_d3standHeldSet(J,V);
 if(bi<0){var t1=performance.now();
 if(J.swapped||!(nh||nw)){try{_d3dressWalkers();}catch(_dw){}
-try{var P=_d3poolCrowd(true);_d3poolTraffic(P.recs,P.n,true);}catch(_pc){}J.swapped=0;}
+try{var P=_d3poolCrowd(true);_d3poolTraffic(P.recs,P.n,true);}catch(_pc){}J.swapped=0;
+try{if(typeof _d3townDressUp==='function')_d3townDressUp(1);}catch(_tdu){}}
 J.owe=0;J.ms+=performance.now()-t1;D._bldLateDone={n:J.done,ms:Math.round(J.ms),held:nh,wait:nw};
 if(nh||nw){J.hold=1;requestAnimationFrame(function(){setTimeout(_d3bldLateStep,0);});}
 else D._bldLate=null;
@@ -30924,6 +30925,7 @@ if(_d3standGlbPh(G))return false;
 var e=G.matrixWorld.elements,A=_d3standAll(),R=_d3standRec(sz,ctr,y0,e[12],e[13],e[14],bc,rc,t,td,tl,_d3standLin(e));
 if(u._lb9&&u._lb9.length===6)R.lb=u._lb9;
 if(typeof u._wy9==='number'&&u._wy9)R.wy=u._wy9;
+if(u._bx9)R.p=u._bx9.slice(0,5);
 var o=A[k];if(o&&JSON.stringify(o)===JSON.stringify(R))return true;
 delete A[k];A[k]=R;var K=Object.keys(A),i;for(i=0;i<K.length-_D3_STAND.keep;i++)delete A[K[i]];
 _d3standSave();return true;
@@ -30938,6 +30940,7 @@ var u=G&&G.userData,k=u&&u.bldStand;if(!k||!u.bldLate||!_d3standOn())return null
 var R=_d3standAll()[k];if(!R)return null;
 var e=G.matrixWorld.elements;if(!_d3standLinEq(R.L,_d3standLin(e)))return null;
 var T=window.THREE;u._standExact=1;
+u._bx9=(R.p||[R.x-R.w/2,R.x+R.w/2,R.z-R.d/2,R.z+R.d/2,R.y+R.h]).concat(G.rotation.y);
 return {sz:new T.Vector3(R.w,R.h,R.d),ctr:new T.Vector3(e[12]+R.x,0,e[14]+R.z),y0:e[13]+R.y,b:R.b,c:R.c,t:R.t,td:R.td,tl:R.tl};
 }
 function _d3standView(){
@@ -39073,7 +39076,7 @@ var inv=new T.Matrix4().copy(G.matrixWorld).invert();
 var bb=new T.Box3(),any=false,tmp=new T.Box3(),_bxs=[];
 G.traverse(function(o){if(!o.isMesh||(o.userData&&o.userData.puff))return;try{tmp.setFromObject(o);if(isFinite(tmp.min.x)){bb.union(tmp);any=true;_bxs.push(tmp.clone());}}catch(_e){}});
 if(!any)return;
-var sz=bb.getSize(new T.Vector3()),ctr=bb.getCenter(new T.Vector3());
+var sz=bb.getSize(new T.Vector3()),ctr=bb.getCenter(new T.Vector3());if(typeof _d3townBoxNote==='function')_d3townBoxNote(G,bb);
 if(!(sz.y>1e-6))return;
 (function(){
 var _FR9=[0.06,0.10,0.15,0.20,0.25,0.30,0.36,0.42],_NS9=_FR9.length;
@@ -77183,9 +77186,8 @@ try{_d3rpgHUD(true);}catch(_h){}try{_d3rpgPanelRefresh();}catch(_p){}return true
 function _d3townDressBuild(D,T,opt){
 opt=opt||{};var M=D.bldMeshes||[],P=[],i,j,v=new T.Vector3();
 var V=(typeof _da!=='undefined'&&_da&&_da.village)||[],ms=(D.mapM&&D.mapM.s>0)?D.mapM.s:0.018;
-for(i=0;i<M.length;i++){if(!M[i]||!M[i].parent)continue;M[i].getWorldPosition(v);var bw=(V[i]&&V[i].w)||60,fw=Math.max(0.5,bw*ms*0.8),bb=null;
-try{M[i].updateMatrixWorld(true);bb=_d3solidBB(M[i],T);}catch(_b){}var ok=bb&&isFinite(bb.max.y)&&bb.max.x>bb.min.x;
-P.push({x:ok?(bb.min.x+bb.max.x)/2:v.x,y:v.y,z:ok?(bb.min.z+bb.max.z)/2:v.z,hx:ok?(bb.max.x-bb.min.x)/2:fw,hz:ok?(bb.max.z-bb.min.z)/2:fw,top:ok?bb.max.y:v.y+0.6});}
+for(i=0;i<M.length;i++){if(!M[i]||!M[i].parent)continue;M[i].getWorldPosition(v);var bw=(V[i]&&V[i].w)||60,fw=Math.max(0.5,bw*ms*0.8),B=_d3townBox(M[i]);
+P.push(B?{x:(B.x0+B.x1)/2,y:v.y,z:(B.z0+B.z1)/2,hx:(B.x1-B.x0)/2,hz:(B.z1-B.z0)/2,top:B.top}:{x:v.x,y:v.y,z:v.z,hx:fw,hz:fw,top:v.y+0.6});}
 var G=new T.Group();G.name=opt.name||'town-dress';G.userData.noMerge=true;G.userData._noB=1;G.userData._glbFitSkip=1;
 var lg=new T.SphereGeometry(0.035,12,8),lm=_d3dressMat('lan'+(opt.lan||0xffe08a),function(){return new T.MeshBasicMaterial({color:opt.lan||0xffe08a});}),n=0,flags=0,LP=[];
 for(i=0;i<P.length&&opt.lanterns;i++){var p=P[i];
@@ -77204,6 +77206,21 @@ im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpd
 return {G:G,N:{lanterns:n,flags:flags,strings:segs.length/6,spans:spans,buildings:P.length}};
 }
 function _d3townDressIn(P,x,z){var i;for(i=0;i<P.length;i++){var q=P[i];if(Math.abs(x-q.x)<q.hx&&Math.abs(z-q.z)<q.hz)return true;}return false;}
+function _d3townBoxNote(G,bb){
+var e=G.matrixWorld.elements,r=function(x){return Math.round(x*1e3)/1e3;};
+return G.userData._bx9=[r(bb.min.x-e[12]),r(bb.max.x-e[12]),r(bb.min.z-e[14]),r(bb.max.z-e[14]),r(bb.max.y-e[13]),G.rotation.y];
+}
+function _d3townBox(G){
+var b=G.userData._bx9,bb=null;
+if(!b||Math.abs(b[5]-G.rotation.y)>1e-6){try{bb=_d3solidBB(G,window.THREE);}catch(_b){}if(!bb||bb.isEmpty())return null;b=_d3townBoxNote(G,bb);}
+G.updateWorldMatrix(true,false);var e=G.matrixWorld.elements;
+return {x0:e[12]+b[0],x1:e[12]+b[1],z0:e[14]+b[2],z1:e[14]+b[3],top:e[13]+b[4]};
+}
+function _d3townRev(){
+var D=_D3,n=''+(D.buildCount|0);if(D._noTownRev)return n;
+return n+':'+_d3standHash((D.bldMeshes||[]).map(function(G){var b=G&&G.parent?_d3townBox(G):null;
+return b?[b.x0,b.x1,b.z0,b.z1,b.top].map(function(x){return Math.round(x*1e3);}).join():'';}).join('|'));
+}
 function _d3townDressUp(end){
 if(!_D3._noDressWait&&typeof _d3buildBusy==='function'&&_d3buildBusy())return false;
 var up=0;
@@ -77220,7 +77237,7 @@ var _D3_SPIRIT_DRESS=[50,80];
 function _d3spiritDress(){
 var D=(typeof _D3!=='undefined')?_D3:null,T=window.THREE;if(!D||!D.scene||!T)return false;
 var v=0,fest=false;try{var day=_d3jobDay();v=_d3spiritOf(_d3rpgLoad(),day);fest=(typeof _d3festIs==='function')&&_d3festIs(day);}catch(_e){}
-var tier=v>=_D3_SPIRIT_DRESS[1]?2:(v>=_D3_SPIRIT_DRESS[0]?1:0),key=(tier&&!fest&&!D._noSpiritDress)?(tier+':'+(D.buildCount|0)+':'+(D._bldLateSwaps|0)):'';
+var tier=v>=_D3_SPIRIT_DRESS[1]?2:(v>=_D3_SPIRIT_DRESS[0]?1:0),key=(tier&&!fest&&!D._noSpiritDress)?(tier+':'+_d3townRev()):'';
 if(D._spG&&D._spKey===key)return false;
 if(D._spG){try{_d3groupFree(D._spG,1);}catch(_x){}if(D._spG.parent)D._spG.parent.remove(D._spG);D._spG=null;D._spN=null;}
 D._spKey=key;if(!key)return false;
@@ -77781,7 +77798,7 @@ var _D3_FEST_COLS=[0xe74c3c,0xf1c40f,0x2ecc71,0x3498db,0xffffff,0xe67e22];
 var _D3_FEST_STEP=0.25;
 function _d3festDress(){
 var D=(typeof _D3!=='undefined')?_D3:null,T=window.THREE;if(!D||!D.scene||!T)return false;
-var day=0;try{day=_d3jobDay();}catch(_d){}var on=_d3festIs(day),key=on?(day+':'+(D.buildCount|0)+':'+(D._bldLateSwaps|0)):'';
+var day=0;try{day=_d3jobDay();}catch(_d){}var on=_d3festIs(day),key=on?(day+':'+_d3townRev()):'';
 if(D._festG&&D._festKey===key)return false;
 if(D._festG){try{_d3groupFree(D._festG,1);}catch(_x){}if(D._festG.parent)D._festG.parent.remove(D._festG);D._festG=null;D._festN=null;}
 D._festKey=key;if(!on)return false;
@@ -77852,7 +77869,7 @@ return {x:v.x+ev.dx*0.15,z:v.z+ev.dz*0.15,y:v.y};
 function _d3eventDress(){
 var D=(typeof _D3!=='undefined')?_D3:null,T=window.THREE;if(!D||!D.scene||!T)return false;
 var ev=_d3eventNow(),P=null,done=false;if(ev){try{P=_d3rpgLoad();done=_d3eventState(P,ev).done;}catch(_p){}}
-var key=ev&&!done?(ev.day+':'+ev.k+':'+(D.buildCount|0)):'';
+var key=ev&&!done?(ev.day+':'+ev.k+':'+_d3townRev()):'';
 if(D._evG&&D._evKey===key)return false;
 if(D._evG){try{_d3groupFree(D._evG,1);}catch(_x){}
 if(D._evG.parent)D._evG.parent.remove(D._evG);D._evG=null;D._evSpot=null;}
@@ -77974,12 +77991,8 @@ function _d3pjTry(ax,az,r,s,k,size){var a=s*0.9+0.4+(k%12)*0.52,rr=r+size+0.1+Ma
 function _d3pjAnchor(W){
 var D=_D3,T=window.THREE,M=(D&&D.bldMeshes)||[],L=[],i,who=null;try{L=_d3peopleHere();}catch(_p){}
 for(i=0;i<L.length;i++)if(L[i].role===W.role){who=L[i];break;}if(!who)who=L[0]||null;if(!who)return null;
-var G=M[who.i];if(!G||!G.parent)return null;var B=_d3pjBox(G);if(!B)return null;
+var G=M[who.i];if(!G||!G.parent)return null;var B=_d3townBox(G);if(!B)return null;
 return {x:(B.x0+B.x1)/2,z:(B.z0+B.z1)/2,r:Math.hypot(B.x1-B.x0,B.z1-B.z0)/2,who:who.name,role:who.role};
-}
-function _d3pjBox(G){
-var T=window.THREE;try{G.updateMatrixWorld(true);var b=(typeof _d3solidBB==='function')?_d3solidBB(G,T):new T.Box3().setFromObject(G);
-if(!b||b.isEmpty())return null;return {x0:b.min.x,x1:b.max.x,z0:b.min.z,z1:b.max.z};}catch(_b){return null;}
 }
 function _d3pjFree(boxes,x,z,s){for(var i=0;i<boxes.length;i++){var b=boxes[i];if(x>b.x0-s&&x<b.x1+s&&z>b.z0-s&&z<b.z1+s)return false;}return true;}
 function _d3pjShore(x,z){
@@ -78060,14 +78073,14 @@ function _d3projDress(){
 var D=(typeof _D3!=='undefined')?_D3:null,T=window.THREE;if(!D||!D.scene||!T)return false;
 var P=null,done=[];try{P=_d3rpgLoad();}catch(_p){}
 if(P&&!D._noProjDress)for(var i=0;i<_D3_PROJECTS.length;i++)if(_d3projDone(P,_D3_PROJECTS[i].k))done.push(_D3_PROJECTS[i].k);
-var key=done.length?(done.join(',')+':'+(D.buildCount|0)+':'+((typeof _ns==='function')?_ns():'')):'';
+var key=done.length?(done.join(',')+':'+_d3townRev()+':'+((typeof _ns==='function')?_ns():'')):'';
 if(D._pjKey===key&&(!!D._pjG===!!key))return false;
 if(D._pjG){D._pjG.traverse(function(o){if(o.geometry)o.geometry.dispose();});(D._pjMats?Object.keys(D._pjMats).map(function(q){return D._pjMats[q];}):[]).forEach(function(mt){mt.dispose();});
 if(D._pjG.parent)D._pjG.parent.remove(D._pjG);D._pjG=null;D._pjMats=null;}
 D._pjKey=key;D._pjN={};if(!key)return false;
 var R=new T.Group();R.name='town-works';R.userData.noMerge=true;R.userData._noB=1;R.userData._glbFitSkip=1;
 var K=D._pjMats=_d3pjMats(T),m=_d3pjM(),taken=[];
-var boxes=[];(D.bldMeshes||[]).forEach(function(G){if(G&&G.parent){var b=_d3pjBox(G);if(b)boxes.push(b);}});
+var boxes=[];(D.bldMeshes||[]).forEach(function(G){if(G&&G.parent){var b=_d3townBox(G);if(b)boxes.push(b);}});
 var clear=function(x,z,s){for(var j=0;j<taken.length;j++)if(Math.hypot(x-taken[j].x,z-taken[j].z)<s+taken[j].s)return false;
 if(!_d3pjFree(boxes,x,z,s))return false;try{if(typeof _d3drvMu==='function'&&_d3drvMu(x,z)>0.6)return false;}catch(_m){}return _d3meOk(x,z);};
 done.forEach(function(k){
