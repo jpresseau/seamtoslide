@@ -7214,7 +7214,7 @@ if(idx>=0&&typeof _D3!=='undefined'&&_D3&&_D3.bldMeshes&&_D3.bldMeshes[idx]&&_D3
 var T=window.THREE,mesh=_D3.bldMeshes[idx];
 var bb=new T.Box3(),_bbAny=false;
 mesh.updateMatrixWorld(true);
-mesh.traverse(function(o){if(!o.isMesh||o.isSprite)return;if(o.material&&o.material.transparent)return;
+mesh.traverse(function(o){if(!o.isMesh||o.isSprite||(o.userData&&o.userData.puff))return;if(o.material&&o.material.transparent)return;
 try{var _ob=new T.Box3().setFromObject(o);if(isFinite(_ob.min.x)){bb.union(_ob);_bbAny=true;}}catch(_bx){}});
 if(_bbAny&&isFinite(bb.min.x)&&isFinite(bb.max.x)&&isFinite(bb.min.z)&&isFinite(bb.max.z)){
 var hwx=(bb.max.x-bb.min.x)/2,hwz=(bb.max.z-bb.min.z)/2,mapHalf=Math.max(hwx,hwz)/_D3.mapM.s;
