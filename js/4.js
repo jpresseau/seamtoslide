@@ -105058,6 +105058,10 @@ function _d3landHide(o,down){
 if(down){if(o.visible){o.visible=false;o.userData._fell=1;}}
 else if(o.userData._fell){o.visible=true;o.userData._fell=0;}
 }
+function _d3landLine(m){
+if(m.__ll||typeof _d3snlLand!=='function')return;m.__ll=1;var key=m.customProgramCacheKey?m.customProgramCacheKey():'';
+_d3snlLand(m);m.customProgramCacheKey=function(){return key;};
+}
 function _d3landSnow(B){
 var root=B&&B.root,on=new Set(),own=new Map(),off=!!(typeof _D3!=='undefined'&&_D3&&_D3._noLandSnow)||typeof _d3snlMark!=='function',wet=new Set(),n=0;if(!root)return 0;
 root.traverse(function(o){var m=o.isMesh&&o.material;if(!m||!m.isMeshStandardMaterial||_d3landDry(B,o))return;on.add(m);
@@ -105066,7 +105070,7 @@ root.traverse(function(o){var m=o.isMesh&&o.material;if(!m||!on.has(m)||!_d3land
 var c=own.get(m);if(!c){own.set(m,c=m.clone());c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;}o.material=c;});
 on.forEach(function(m){
 if(off){if(m.defines&&'D3_SNL' in m.defines){delete m.defines.D3_SNL;delete m.defines.D3_SNLK;delete m.defines.D3_SNLB;m.needsUpdate=true;}return;}
-var k=wet.has(m)?_D3_LANDW.wet:'';if(typeof _d3lcShare==='function')k=_d3lcShare(m,k);
+var k=wet.has(m)?_D3_LANDW.wet:'';if(typeof _d3lcShare==='function')k=_d3lcShare(m,k);_d3landLine(m);
 _d3snlMark(m,k,(!B.K&&_D3_LANDW.rock.test(m.name||''))?_D3_LANDW.light:'');if(m.defines&&'D3_SNL' in m.defines)n++;});
 return n;
 }
