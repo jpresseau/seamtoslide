@@ -41589,11 +41589,16 @@ try{if(o.isSkinnedMesh&&o.skeleton&&o.skeleton.boneTexture)o.skeleton.dispose();
 }
 function _d3groupFree(G,now){
 if(!G)return 0;if(G.parent)G.parent.remove(G);if(typeof _D3!=='undefined'&&_D3&&_D3._noGpuFree)return 0;
-var seen=new Set(),n=0;
-G.traverse(function(o){_d3gpuFree(o);var g=o.geometry,M=o.material;
+var seen=new Set(),n=0,gl=0;
+G.traverse(function(o){_d3gpuFree(o);var g=o.geometry,M=o.material;if(o.isSprite)gl++;
 if(g&&g.dispose&&!seen.has(g)){seen.add(g);try{g.dispose();n++;}catch(_g){}}
 if(M)(Array.isArray(M)?M:[M]).forEach(function(m){if(m&&!seen.has(m)){seen.add(m);if(!(m.userData&&m.userData._keep)){if(now){try{m.dispose();}catch(_d){}}else _d3matDrop(m);}}});});
+if(gl)_d3glowsOff(G);
 return n;}
+function _d3glowsOff(G){
+var D=_D3,L=D.glows,K=D._regMark&&D._regMark.glows,i,w=0,m=0;if(!L)return 0;
+for(i=0;i<L.length;i++){if(L[i]&&_d3glowUnder(L[i],G))continue;if(K&&K.ref===L&&i<K.len)m++;L[w++]=L[i];}
+i=L.length-w;L.length=w;if(K&&K.ref===L)K.len=m;return i;}
 var _D3_DRESS_M={};
 function _d3dressMat(k,mk){var m=_D3_DRESS_M[k];
 if(typeof _D3!=='undefined'&&_D3&&_D3._noDressKeep){if(m){delete _D3_DRESS_M[k];try{m.dispose();}catch(_d){}}return mk();}
@@ -77133,19 +77138,21 @@ return {G:G,N:{lanterns:n,flags:flags,strings:segs.length/6,spans:spans,building
 function _d3townDressIn(P,x,z){var i;for(i=0;i<P.length;i++){var q=P[i];if(Math.abs(x-q.x)<q.hx&&Math.abs(z-q.z)<q.hz)return true;}return false;}
 function _d3townDressUp(end){
 if(!_D3._noDressWait&&typeof _d3buildBusy==='function'&&_d3buildBusy())return false;
-try{if(typeof _d3festDress==='function')_d3festDress();}catch(_fd){}
-try{if(typeof _d3eventDress==='function')_d3eventDress();}catch(_ed){}
-try{if(typeof _d3projDress==='function')_d3projDress();}catch(_pd){}
-try{if(typeof _d3treasDress==='function')_d3treasDress();}catch(_td){}
-try{if(typeof _d3spiritDress==='function')_d3spiritDress();}catch(_sd){}
-if(!end)try{if(typeof _d3xmasDress==='function')_d3xmasDress();}catch(_xd){}
+var up=0;
+try{if(typeof _d3festDress==='function')up|=_d3festDress();}catch(_fd){}
+try{if(typeof _d3eventDress==='function')up|=_d3eventDress();}catch(_ed){}
+try{if(typeof _d3projDress==='function')up|=_d3projDress();}catch(_pd){}
+try{if(typeof _d3treasDress==='function')up|=_d3treasDress();}catch(_td){}
+try{if(typeof _d3spiritDress==='function')up|=_d3spiritDress();}catch(_sd){}
+if(!end)try{if(typeof _d3xmasDress==='function')up|=_d3xmasDress();}catch(_xd){}
+if(up)try{_d3updateGlows();}catch(_ug){}
 return true;
 }
 var _D3_SPIRIT_DRESS=[50,80];
 function _d3spiritDress(){
 var D=(typeof _D3!=='undefined')?_D3:null,T=window.THREE;if(!D||!D.scene||!T)return false;
 var v=0,fest=false;try{var day=_d3jobDay();v=_d3spiritOf(_d3rpgLoad(),day);fest=(typeof _d3festIs==='function')&&_d3festIs(day);}catch(_e){}
-var tier=v>=_D3_SPIRIT_DRESS[1]?2:(v>=_D3_SPIRIT_DRESS[0]?1:0),key=(tier&&!fest&&!D._noSpiritDress)?(tier+':'+(D.buildCount|0)):'';
+var tier=v>=_D3_SPIRIT_DRESS[1]?2:(v>=_D3_SPIRIT_DRESS[0]?1:0),key=(tier&&!fest&&!D._noSpiritDress)?(tier+':'+(D.buildCount|0)+':'+(D._bldLateSwaps|0)):'';
 if(D._spG&&D._spKey===key)return false;
 if(D._spG){try{_d3groupFree(D._spG,1);}catch(_x){}if(D._spG.parent)D._spG.parent.remove(D._spG);D._spG=null;D._spN=null;}
 D._spKey=key;if(!key)return false;
@@ -77706,7 +77713,7 @@ var _D3_FEST_COLS=[0xe74c3c,0xf1c40f,0x2ecc71,0x3498db,0xffffff,0xe67e22];
 var _D3_FEST_STEP=0.25;
 function _d3festDress(){
 var D=(typeof _D3!=='undefined')?_D3:null,T=window.THREE;if(!D||!D.scene||!T)return false;
-var day=0;try{day=_d3jobDay();}catch(_d){}var on=_d3festIs(day),key=on?(day+':'+(D.buildCount|0)):'';
+var day=0;try{day=_d3jobDay();}catch(_d){}var on=_d3festIs(day),key=on?(day+':'+(D.buildCount|0)+':'+(D._bldLateSwaps|0)):'';
 if(D._festG&&D._festKey===key)return false;
 if(D._festG){try{_d3groupFree(D._festG,1);}catch(_x){}if(D._festG.parent)D._festG.parent.remove(D._festG);D._festG=null;D._festN=null;}
 D._festKey=key;if(!on)return false;
