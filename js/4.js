@@ -99655,6 +99655,8 @@ var _D3_IN_TINY=0.25;
 var _D3_IN_BOXIT=[24,3];
 var _D3_IN_SPAN=45;
 var _D3_IN_CROWN=[2,1.2];
+var _D3_IN_LEAF=[20,0.5];
+var _D3_IN_BALL=[0.8,1.6];
 var _D3_IN_BOXF=[2,6,7,2,7,3,0,5,4,0,1,5,0,4,6,0,6,2,1,3,7,1,7,5,0,2,3,0,3,1,4,5,7,4,7,6];
 function _d3inSkip(o,g){for(var p=o;p&&p!==g;p=p.parent){var u=p.userData;if(u&&(u._lodImp||u._aoPad||u.person||u.me||u.inSkip))return true;}return false;}
 function _d3inMpu(g){var T=window.THREE,s=new T.Vector3();g.updateMatrixWorld(true);g.getWorldScale(s);return ((typeof WORLD_M!=='undefined')?WORLD_M:10)*(s.x||1);}
@@ -99663,18 +99665,27 @@ var T=window.THREE,g=(o.userData&&o.userData._lod0)||o.geometry,u;
 if(!o.isInstancedMesh){if(!g.boundingBox)g.computeBoundingBox();return {g:g,b:g.boundingBox};}
 u=_d3poolUnitBox(g);return {g:g,b:u?new T.Box3(new T.Vector3(u[0],u[1],u[2]),new T.Vector3(u[3],u[4],u[5])):null};
 }
+function _d3inBall(gg,b){
+var P=gg.attributes.position,cx=(b.min.x+b.max.x)/2,cy=(b.min.y+b.max.y)/2,cz=(b.min.z+b.max.z)/2,hx=b.max.x-cx,hy=b.max.y-cy,hz=b.max.z-cz,i;if(!(hx>0&&hy>0&&hz>0))return false;
+for(i=0;i<P.count;i++){var x=(P.getX(i)-cx)/hx,y=(P.getY(i)-cy)/hy,z=(P.getZ(i)-cz)/hz,q=x*x+y*y+z*z;if(q<_D3_IN_BALL[0]||q>_D3_IN_BALL[1])return false;}
+return true;
+}
 function _d3inTris(g,win){
-var T=window.THREE,inv=new T.Matrix4(),M=new T.Matrix4(),IM=new T.Matrix4(),B=new T.Box3(),S=new T.Vector3();
-var mpu=_d3inMpu(g),L=[],job=[],E=[],tot=0;inv.copy(g.matrixWorld).invert();
+var T=window.THREE,inv=new T.Matrix4(),M=new T.Matrix4(),IM=new T.Matrix4(),B=new T.Box3(),S=new T.Vector3(),C=new T.Vector3();
+var mpu=_d3inMpu(g),L=[],job=[],E=[],lv=[],tot=0,no=!!(typeof _D3!=='undefined'&&_D3&&_D3._noInLeaf);inv.copy(g.matrixWorld).invert();
 g.traverse(function(o){if(o.isMesh&&o.geometry&&o.geometry.attributes&&o.geometry.attributes.position&&!_d3inSkip(o,g))L.push(o);});
 L.forEach(function(o){
 var U=_d3inUnit(o),gg=U.g,n=Math.floor((gg.index?gg.index.count:gg.attributes.position.count)/3),m=o.material,i,k;
 var wet=(m&&!Array.isArray(m)&&m.transparent&&m.opacity<0.95)?1:0,c=o.isInstancedMesh?o.count:1;
-if(!n||!U.b)return;
+if(!n||!U.b)return;var leaf=c>=_D3_IN_LEAF[0]&&!no&&_d3inBall(gg,U.b),e=M.elements;
 for(i=0;i<c;i++){M.multiplyMatrices(inv,o.matrixWorld);if(o.isInstancedMesh){o.getMatrixAt(i,IM);M.multiply(IM);}
 B.copy(U.b).applyMatrix4(M);if(B.isEmpty())continue;
 if(win&&(B.max.x<win.x0||B.min.x>win.x1||B.max.z<win.z0||B.min.z>win.z1))continue;
-var box=0;if(o.isInstancedMesh){B.getSize(S);var big=Math.max(S.x,S.y,S.z)*mpu;if(big<_D3_IN_TINY)continue;box=(n>_D3_IN_BOXIT[0]&&big<_D3_IN_BOXIT[1])?1:0;
+var box=0;if(o.isInstancedMesh){B.getSize(S);
+var big=Math.max(S.x,S.y,S.z)*mpu;if(big<_D3_IN_TINY)continue;
+if(leaf&&Math.min(S.x,S.y,S.z)*mpu>big*_D3_IN_LEAF[1]){U.b.getCenter(C).applyMatrix4(M);U.b.getSize(S).multiplyScalar(0.5);
+lv.push(C.x,C.y,C.z,Math.hypot(e[0]*S.x,e[4]*S.y,e[8]*S.z),Math.hypot(e[1]*S.x,e[5]*S.y,e[9]*S.z),Math.hypot(e[2]*S.x,e[6]*S.y,e[10]*S.z));continue;}
+box=(n>_D3_IN_BOXIT[0]&&big<_D3_IN_BOXIT[1])?1:0;
 if(c>=20&&n>_D3_IN_BOXIT[0]&&Math.min(S.x,S.y,S.z)*mpu>big*0.5&&B.min.y*mpu>_D3_IN_CROWN[0]&&big>_D3_IN_CROWN[1])continue;}
 job.push(gg,box?U.b:null,wet);for(k=0;k<16;k++)E.push(M.elements[k]);tot+=box?12:n;}});
 var out=new Float32Array(tot*9),W=new Uint8Array(tot),t=0,j;
@@ -99687,10 +99698,20 @@ continue;}
 var cnt=I?I.count:P.count,a;
 for(a=0;a+2<cnt;a+=3){var q=[I?I.getX(a):a,I?I.getX(a+1):a+1,I?I.getX(a+2):a+2],v2;if(flip){v2=q[1];q[1]=q[2];q[2]=v2;}
 for(v2=0;v2<3;v2++)_d3inPut(out,t*9+v2*3,e,P.getX(q[v2]),P.getY(q[v2]),P.getZ(q[v2]));W[t++]=wt;}}
-return {T:out,n:t,wet:W,mpu:mpu};
+return {T:out,n:t,wet:W,mpu:mpu,lv:lv};
 }
 function _d3inPut(out,b,e,x,y,z){out[b]=e[0]*x+e[4]*y+e[8]*z+e[12];out[b+1]=e[1]*x+e[5]*y+e[9]*z+e[13];out[b+2]=e[2]*x+e[6]*y+e[10]*z+e[14];}
 function _d3inDet(e){return e[0]*(e[5]*e[10]-e[9]*e[6])-e[4]*(e[1]*e[10]-e[9]*e[2])+e[8]*(e[1]*e[6]-e[5]*e[2]);}
+function _d3inLeaves(G,lv){
+var cs=G.cs,hi=_D3_AB_BODY[1]*G.u,up=_D3_IN_CEIL*G.u,i,a,b,f;G.sh=new Uint8Array(G.nx*G.nz);
+for(i=0;i<lv.length;i+=6){var cx=lv[i],cy=lv[i+1],cz=lv[i+2],rx=lv[i+3],ry=lv[i+4],rz=lv[i+5];
+var a0=Math.max(0,Math.floor((cx-rx-G.x0)/cs)),a1=Math.min(G.nx-1,Math.floor((cx+rx-G.x0)/cs)),b0=Math.max(0,Math.floor((cz-rz-G.z0)/cs)),b1=Math.min(G.nz-1,Math.floor((cz+rz-G.z0)/cs));
+_d3abWallAt(G,cx,cz,cy-ry,cy+ry);
+for(a=a0;a<=a1;a++)for(b=b0;b<=b1;b++){var x=G.x0+(a+0.5)*cs,z=G.z0+(b+0.5)*cs,q=1-(x-cx)*(x-cx)/(rx*rx)-(z-cz)*(z-cz)/(rz*rz),F=G.fl[a*G.nz+b];
+if(!(q>0)||!F)continue;var lo=cy-ry*Math.sqrt(q);_d3abWallAt(G,x,z,lo,cy+ry*Math.sqrt(q));
+for(f=0;f<F.length&&f<4;f++)if(lo>=F[f]+hi&&lo<F[f]+up)G.sh[a*G.nz+b]|=1<<f;}}
+for(G.walls=0,i=0;i<G.wl.length;i++)if(G.wl[i])G.walls++;
+}
 var _D3_IN_STOREY_M=2.7;
 function _d3inScale(G,u){
 var h={},q,k,b,best=0,bn=0;
@@ -99704,8 +99725,9 @@ var mpu=_d3inMpu(g),u=1/mpu,half=_D3_IN_SPAN*u,o=(c&&Math.hypot(c.x,c.z)>half*0.
 var win={x0:o.x-half,x1:o.x+half,z0:o.z-half,z1:o.z+half},tr=_d3inTris(g,win),i;if(!tr.n)return null;
 var x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,T=tr.T;
 for(i=0;i<tr.n*3;i++){var X=T[i*3],Z=T[i*3+2];if(X<x0)x0=X;if(X>x1)x1=X;if(Z<z0)z0=Z;if(Z>z1)z1=Z;}
-var G=_d3abGrid(T,tr.n,{u:u,wet:tr.wet,tops:1,walls:!(typeof _D3!=='undefined'&&_D3&&_D3._noInWalls),
+var walls=!(typeof _D3!=='undefined'&&_D3&&_D3._noInWalls),G=_d3abGrid(T,tr.n,{u:u,wet:tr.wet,tops:1,walls:walls,
 x0:Math.max(x0,win.x0)-u,x1:Math.min(x1,win.x1)+u,z0:Math.max(z0,win.z0)-u,z1:Math.min(z1,win.z1)+u});
+if(G&&walls&&tr.lv.length)_d3inLeaves(G,tr.lv);
 return G?{G:G,tr:tr,u:u,mpu:mpu}:null;
 }
 var _D3_IN_CEIL=12;
@@ -99718,7 +99740,7 @@ var _D3_IN_FLOOR_A=12;
 var _D3_IN_DOOR=1.8;
 var _D3_IN_FURN=[['seat',0.35,0.62],['table',0.62,0.85],['counter',0.85,1.3]];
 var _D3_IN_BED=1.5;
-function _d3inCovered(W,nd){var G=W.G,q=nd>>2,k=nd&3,F=nd>=0&&G.fl[q];return !!(F&&k<F.length&&W.rm[nd]&&G.gp[q][k]-F[k]<_D3_IN_CEIL*(W.vu||W.u));}
+function _d3inCovered(W,nd){var G=W.G,q=nd>>2,k=nd&3,F=nd>=0&&G.fl[q];return !!(F&&k<F.length&&W.rm[nd]&&(G.gp[q][k]-F[k]<_D3_IN_CEIL*(W.vu||W.u)||(G.sh&&G.sh[q]>>k&1)));}
 function _d3inPorch(W,nd){return !!(W.sky&&W.sky[nd]>=_D3_IN_PORCH);}
 function _d3inIndoor(W,nd){var r=nd>=0?W.roomOf[nd]:-1;return r>=0&&!W.rooms[r].porch;}
 function _d3inSkies(W){var G=W.G,N=G.nx*G.nz*4,S=new Uint8Array(N),nd;for(nd=0;nd<N;nd++)if(_d3inCovered(W,nd))S[nd]=_d3inSky(W,nd);W.sky=S;return S;}
