@@ -246,13 +246,13 @@ if(b.sails&&typeof _d3sailTrim==='function'){var tr=_d3sailTrim(b,tgt,wind,dt);t
 var dh=tgt-b.hd;
 while(dh>Math.PI)dh-=6.2832;while(dh<-Math.PI)dh+=6.2832;
 var mt=_st9?_st9.w*dt:(b.turn||1.2)*dt*((b.v!=null&&b.spd>0&&!b.sailing&&!(typeof _D3!=='undefined'&&_D3&&_D3._noHull))?Math.max(0.35,Math.min(1,Math.abs(b.v)/b.spd)):1);
-if(_st9){dh+=0.6*_wo9*Math.sin(tsec*_wo9+(b.ph||0))*dt;if(Math.abs(dh)>2.2){if(!b._tc)b._tc=(_sh9&&_sh9.side)?_sh9.side:((dh>0)?1:-1);dh=b._tc*Math.abs(dh);}else if(Math.abs(dh)<1.2)b._tc=0;if(typeof _d3hullTurnHeld==='function')dh=_d3hullTurnHeld(b,dh);}
+if(_st9){dh+=0.6*_wo9*Math.sin(tsec*_wo9+(b.ph||0))*dt;if(Math.abs(dh)>2.2){if(!b._tc)b._tc=(_sh9&&_sh9.side)?_sh9.side:((dh>0)?1:-1);dh=b._tc*Math.abs(dh);}else if(Math.abs(dh)<1.2)b._tc=0;if(typeof _d3hullTurnHeld==='function')dh=_d3hullTurnHeld(b,dh);if(b._ab!=null){dh=_d3hullAbout(b,dh);sk*=0.25;}}
 if(dh>mt)dh=mt;else if(dh<-mt)dh=-mt;
 b.hd+=dh;
 var want=b.spd*slow*(b.throttle!=null?b.throttle:1)*sk,sp=((typeof _d3hullWay==='function'&&!(typeof _D3!=='undefined'&&_D3&&_D3._noHull))?_d3hullWay(b,want,dt):want)*dt;
 b.px=px+Math.cos(b.hd)*sp;b.pz=pz+Math.sin(b.hd)*sp;
 var cf=_d3boatConfine(poly,mrg,b.px,b.pz,b.hd,b.safe,(b.turn||1.2)*dt*2);
-if(cf){b.px=cf.x;b.pz=cf.z;if(!(_st9&&typeof _d3hullTurnKept==='function'&&_d3hullTurnKept(b,cf.hd)))b.hd=cf.hd;b.bumps=(b.bumps||0)+1;}
+if(cf){b.px=cf.x;b.pz=cf.z;if(!(_st9&&typeof _d3hullTurnKept==='function'&&_d3hullTurnKept(b,cf.hd)))b.hd=cf.hd;b.bumps=(b.bumps||0)+1;}if(_st9&&typeof _d3hullHeld==='function')_d3hullHeld(b,poly,mrg,sp,dt);
 b.vx=(b.px-px)/dt;b.vz=(b.pz-pz)/dt;
 b.w=dh/dt;b.roll=_d3boatRoll(b.roll,b.w,dt,0.12);
 return b;
@@ -34181,6 +34181,31 @@ return out;
 }
 function _d3hullTurnHeld(b,dh){return (b._tc&&!(typeof _D3!=='undefined'&&_D3&&_D3._noTurnHeld))?b._tc*Math.abs(dh):dh;}
 function _d3hullTurnKept(b,hd){return !!(b._tc&&(hd-b.hd)*b._tc<0&&!(typeof _D3!=='undefined'&&_D3&&_D3._noTurnHeld));}
+function _d3hullRun(poly,mrg,C,x,z,a,far){
+var c=Math.cos(a),s=Math.sin(a),t=0,k,d,was;
+function at(X,Z){var sd=_d3polySD(poly,X,Z),e=sd?sd.d-mrg:-1,i;for(i=0;i<C.length;i++)e=Math.min(e,Math.hypot(X-C[i].x,Z-C[i].z)-C[i].r);return e;}
+was=Math.min(0,at(x,z));
+for(k=0;k<60&&t<far;k++){t+=0.05;d=at(x+c*t,z+s*t);if(d<-0.01&&d<=was)return t-0.05;was=Math.min(0,d);t+=Math.max(0,d);}
+return Math.min(t,far);
+}
+function _d3hullOpen(poly,mrg,C,x,z,hd,far){
+var best=null,bs=-1,i;for(i=0;i<48;i++){var off=(i-24)*Math.PI/24,r=_d3hullRun(poly,mrg,C,x,z,hd+off,far),v=r*(1-0.1*Math.abs(off)/Math.PI);
+if(v>bs){bs=v;best={off:off,run:r};}}
+return best;
+}
+function _d3hullHeld(b,poly,mrg,sp,dt){
+if(typeof _D3!=='undefined'&&_D3&&_D3._noAbout){b._ab=null;return;}
+var went=(b._hx==null)?sp:(b.px-b._hx)*Math.cos(b.hd)+(b.pz-b._hz)*Math.sin(b.hd);b._hx=b.px;b._hz=b.pz;
+if(b._ab!=null||!(sp>1e-7))return;
+b._held=Math.max(0,(b._held||0)+(0.5-went/sp)*dt);if(b._held<1.5)return;b._held=0;
+var far=Math.max(4,mrg*6),rad=b.rad||0.3,C=[];((b._avK&&b._avK.H)||[]).forEach(function(o){var r=o.hr+rad*0.8;if(Math.hypot(o.x-b.px,o.z-b.pz)<far+r)C.push({x:o.x,z:o.z,r:r});});
+var o=_d3hullOpen(poly,mrg,C,b.px,b.pz,b.hd,far);if(!o||!(o.run>0)||Math.abs(o.off)<0.15)return;
+b._ab=b.hd+o.off;b._abd=(o.off<0)?-1:1;
+}
+function _d3hullAbout(b,dh){
+var r=(b._ab-b.hd)*b._abd;if(!(r>=0.1&&r<3.5)){b._ab=null;b._tc=0;return dh;}
+b._tc=b._abd;return b._abd*r;
+}
 function _d3hullWind(){var w=1;try{if(_D3.wind&&_D3.wind.s>0)w=0.6+Math.min(2,_D3.wind.s*0.4);}catch(_w){}return w;}
 function _d3hullFloat(bo,x,z,hd,v,w,dt,t,baseY,roll0){
 if(!bo||!bo.obj||(_D3&&_D3._noHull))return null;
