@@ -78497,9 +78497,11 @@ function _d3rpgStep(t){
 var S=_D3&&_D3.rpgSites;if(!S||!S.length)return;
 var Tm=_d3rpgTimes(),now=Date.now(),i,j;
 var evd=(typeof _d3eventNow==='function')?_d3eventNow():null,Pv=null;
-var fill=1;try{if(typeof _d3perkPage==='function')fill=_d3perkPage().fill;}catch(_pf){}try{fill*=(typeof _d3seasonFill==='function'&&typeof _d3jobDay==='function')?_d3seasonFill(_d3jobDay()):1;}catch(_sf){}try{fill*=(typeof _d3skyFillNow==='function')?_d3skyFillNow():1;}catch(_sk){}
+var fill=1;try{if(typeof _d3perkPage==='function')fill=_d3perkPage().fill;}catch(_pf){}
+var dig=fill;
+try{fill*=(typeof _d3seasonFill==='function'&&typeof _d3jobDay==='function')?_d3seasonFill(_d3jobDay()):1;}catch(_sf){}try{fill*=(typeof _d3skyFillNow==='function')?_d3skyFillNow():1;}catch(_sk){}
 for(i=0;i<S.length;i++){
-var s=S[i],since=(now-(Tm[s.id]||now))/1000*fill*((typeof _d3wellFill==='function')?_d3wellFill(s):1);
+var s=S[i],since=(now-(Tm[s.id]||now))/1000*(s.lv!=null?dig:fill)*((typeof _d3wellFill==='function')?_d3wellFill(s):1);
 if(evd&&evd.k==='storm'&&evd.site===s.i){try{Pv=Pv||_d3rpgLoad();if(_d3eventSiteDown(Pv,evd,s.i)){Tm[s.id]=now;since=0;}}catch(_ed){}}
 var closed=(s.lv!=null&&s.lv<1);
 if(s.shut)s.shut.visible=closed;
