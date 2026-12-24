@@ -69010,7 +69010,7 @@ for(j=0;j<n;j++)for(i=0;i<n;i++){var dx=-R+i*st,dz=-R+j*st,x=w.x+dx,z=w.z+dz,e=_
 pos.push(x,+_d3seenGnd(x,z)+0.012,z);col.push(c[0]*v,c[1]*v,c[2]*v,e*0.97);}
 for(j=0;j<n-1;j++)for(i=0;i<n-1;i++){var a=j*n+i;idx.push(a,a+n,a+1,a+1,a+n,a+n+1);}
 var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(idx);g.computeVertexNormals();
-var m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,transparent:true,roughness:0.95,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));m.name='wetGround';m.renderOrder=3;m.receiveShadow=true;if(wet)_d3wetUnder(m.material);return m;
+var m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,transparent:true,roughness:0.95,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));m.name='wetGround';m.renderOrder=3;m.receiveShadow=true;_d3wetUnder(m.material,wet?0:_D3_WETW.burn);return m;
 }
 function _d3wetSpots(w,N,seed){var o=[];for(var k=0;k<N;k++){var a=k*2.39996+_d3wetRnd(k+seed)*0.6,rr=w.r*1.05*Math.sqrt((k+_d3wetRnd(k*3+seed))/N),x=w.x+Math.cos(a)*rr,z=w.z+Math.sin(a)*rr,e=_d3wetEdgeOf(x-w.x,z-w.z,w.r,seed);
 if(e<_d3wetRnd(k*5+seed)*0.6)continue;o.push([x,+_d3seenGnd(x,z),z,k,e]);}return o;}
@@ -69087,6 +69087,7 @@ if(!(W&&W.snow))_d3wetInst(G,berry,white,BE,function(s,j){return {x:s[0],y:s[1],
 }
 var _D3_WETW={
 through:0.22,
+burn:0.08,
 needle:{up:[0.30,0.62],rim:0.34,n:0.42,f:34},
 sedge:'0.45',
 ice:{rough:0.22,metal:0.05,edge:0.35},
@@ -69106,7 +69107,7 @@ if(_d3wetWinOff())return m;
 m.onBeforeCompile=function(sh){_d3wetSnl(sh);if(vs)sh.vertexShader=vs[0]+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+vs[1]);
 sh.fragmentShader=pre+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(d3SnL.y>0.5){\n'+_d3snlAtGlsl()+'  float wwK='+_d3snlLineGlsl()+';\n  '+body+'\n}');};
 m.customProgramCacheKey=function(){return key;};return m;}
-function _d3wetUnder(m){_d3wetPatch(m,'rcgWetUnder','','diffuseColor.a*=mix(1.0,'+_D3_WETW.through.toFixed(3)+',wwK);');}
+function _d3wetUnder(m,k){k=(k||_D3_WETW.through).toFixed(3);_d3wetPatch(m,'rcgWetUnder'+k,'','diffuseColor.a*=mix(1.0,'+k+',wwK);');}
 function _d3wetNeedle(m,h){
 var K=_D3_WETW.needle,f=function(v){return (+v).toFixed(4);};
 return _d3wetPatch(m,'rcgWetNeedle','varying float vWwT;\nfloat wwH(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\n'+
@@ -69838,7 +69839,7 @@ var G=new T.Group();G.name='landWater';var W=_d3landW();
 W.scars.forEach(function(c){var d=null,Rr=(typeof _d3wetRnd==='function')?_d3wetRnd:function(k){return (Math.sin(k*91.7)+1)/2;};
 if(typeof _d3wetGround==='function'&&typeof _d3wetLookOn==='function'&&_d3wetLookOn()){d=_d3wetGround({k:'burn',x:c.x,z:c.z,r:c.r},Math.round(c.x*7+c.z*3));}
 else{d=new T.Mesh(new T.CircleGeometry(c.r,32),_mat(0x2e2722,{r:1}));d.rotation.x=-Math.PI/2;d.position.set(c.x,+_d3seenGnd(c.x,c.z)+0.03,c.z);}d.name='burnScar';G.add(d);
-var n=Math.round(c.r*c.r*0.9),I=new T.InstancedMesh(new T.CylinderGeometry(0.012,0.04,1,16),_mat(0x1a1612,{r:1}),Math.max(1,n)),mx=new T.Matrix4(),q=new T.Quaternion(),sc=new T.Vector3(1,1,1),p=new T.Vector3(),e=new T.Euler();
+var n=Math.round(c.r*c.r*0.9),I=new T.InstancedMesh(new T.CylinderGeometry(0.012,0.04,1,16),_d3wetCoat(_mat(0x1a1612,{r:1})),Math.max(1,n)),mx=new T.Matrix4(),q=new T.Quaternion(),sc=new T.Vector3(1,1,1),p=new T.Vector3(),e=new T.Euler();
 for(var i=0;i<n;i++){var a=i*2.39996,r=c.r*0.9*Math.sqrt((i+0.5)/n),x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r,hh=0.25+Rr(i*3+c.x)*0.55,fl=Rr(i*7+c.z)<0.15;
 e.set(fl?1.45:(Rr(i*5)-0.5)*0.2,Rr(i*11)*6,fl?0:(Rr(i*13)-0.5)*0.2);q.setFromEuler(e);sc.set(1,hh,1);p.set(x,+_d3seenGnd(x,z)+(fl?0.03:hh/2),z);mx.compose(p,q,sc);I.setMatrixAt(i,mx);}I.name='burntSnags';G.add(I);try{if(typeof _d3dressMake==='function')_d3dressMake(I);}catch(_dm){}});
 (D._wetL||[]).forEach(function(w){var s=+W.phrag[Math.round(w.x)+','+Math.round(w.z)]||0;if(w.k!=='marsh'||s<0.05)return;if(typeof _d3wdOn==='function'&&_d3wdOn()){_d3phragDress(G,w,s);return;}var n=Math.round(s*70),I=new T.InstancedMesh(new T.CylinderGeometry(0.008,0.01,0.42,16),_mat(0xb59f6a,{r:0.8}),n),mx=new T.Matrix4(),q=new T.Quaternion(),sc=new T.Vector3(1,1,1),p=new T.Vector3();
