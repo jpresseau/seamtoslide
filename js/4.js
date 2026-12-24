@@ -63110,7 +63110,7 @@ var m=_d3wxBoltBuild(),a=m.geometry.attributes.position.array;
 var R=(_D3.islandHalf||44);
 var x=cx+(Math.random()*2-1)*R*0.7,z=cz+(Math.random()*2-1)*R*0.7;
 var top=7.5+Math.random()*2,seg=16,i;
-var fc=(typeof _d3cloudStrikeAt==='function')?_d3cloudStrikeAt(cx,cz):null;if(fc){x=fc.x;z=fc.z;top=fc.y;}
+var fc=(typeof _d3cloudStrikeAt==='function')?_d3cloudStrikeAt(cx,cz):null;if(fc===false)return;if(fc){x=fc.x;z=fc.z;top=fc.y;}
 var y=top,jg=0.7*Math.max(1,top/8.5);
 for(i=0;i<seg;i++){
 var y2=top-(top+0.4)*((i+1)/seg);
@@ -64172,7 +64172,7 @@ U.uCam.value.set(tl.c0+sx,0,tl.c0+sz);U.uEdge.value.set(2,tl.k,tl.fray,0);U.uRim
 else if(!D._noCloudCover){U.uEdge.value.set(1,0,CC.ringFray,0);U.uRim.value.set(CP*CC.ring[0],CP*CC.ring[1]);U.uTile.value.set(1,0,0,0);}
 else{U.uEdge.value.set(0,0,0,0);U.uRim.value.set(CP*0.38,CP*0.49);U.uTile.value.set(1,0,0,0);}
 D._cloudTl=tl;var Q=_d3cloudRuleOf(tl,CP,U.uCam.value.x,U.uCam.value.z,!!D._noCloudCover),oW=D._cloudOffW||{x:0,z:0};
-Q.sx=sx;Q.sz=sz;Q.ou={x:off.x+oW.x*CP,z:off.z+oW.z*CP};
+Q.sx=sx;Q.sz=sz;Q.ou={x:off.x+oW.x*CP,z:off.z+oW.z*CP};if(cam===((typeof _d3camNow==='function'&&_d3camNow())||D.cam))D._cloudRule=Q;
 U.uMap.value.set(o?1:0,_D3_CLOUD.mapM);U.uFogK.value=o?K.fogMap:K.fogSky;
 var hk=0;
 if(ho&&!D._noCloudHole){hk=ho.k;U.uHole.value.set(hk,ho.r0*ht,ho.r1*ht,asp);U.uTv.value.copy(D.target).applyMatrix4(cam.matrixWorldInverse);}
@@ -64213,15 +64213,16 @@ if(!S||F.near!==S.wn||F.far!==S.wf)S=D._cloudFogS={n:F.near,f:F.far,c:F.color.ge
 var kk=Math.min(1,k),T=window.THREE,col=new T.Color(S.c).lerp(new T.Color((typeof _D3_WX_COVER!=='undefined'&&L&&_D3_WX_COVER[L.dial])?_D3_WX_COVER[L.dial].col:0xe8ecf0),kk);
 F.near=S.n*(1-kk)+0.5*kk;F.far=S.f*(1-kk)+(4+10*(1-kk))*kk;F.color.copy(col);S.wn=F.near;S.wf=F.far;D._cloudIn=+kk.toFixed(3);
 }
-var _D3_CLOUD_LIFE={wrap:1200,aloft:[0.3,0.45],flash:{gap:[1.4,5.5],dur:0.45,k:1.3,reach:0.32,r:1.5}};
+var _D3_CLOUD_LIFE={wrap:1200,aloft:[0.3,0.45],flash:{gap:[1.4,5.5],dur:0.45,k:1.3,reach:0.32,r:1.5,seen:0.5}};
 function _d3cloudDriftOf(s){var A=_D3_CLOUD_LIFE.aloft;return A[0]+A[1]*Math.max(0,+s||0);}
 function _d3cloudLifeT(now){var W=_D3_CLOUD_LIFE.wrap,t=((+now||0)/1000)%W;return t<0?t+W:t;}
 function _d3cloudFlashK(u){if(!(u>=0&&u<1))return 0;return Math.exp(-4.5*u)*(0.55+0.45*Math.cos(u*31.4))*(1-u);}
-function _d3cloudFlashAt(plan,x,z,off,rnd,K){
+function _d3cloudFlashAt(plan,x,z,off,rnd,K,Q){
 K=K||_D3_CLOUD;if(!plan||!plan.clouds||!plan.clouds.length)return null;
-var near=[],i,re=K.P*_D3_CLOUD_LIFE.flash.reach;off=off||{x:0,z:0};
+var F=_D3_CLOUD_LIFE.flash,near=[],i,re=K.P*F.reach,S=(Q&&plan.data)?(plan._cid||(plan._cid=_d3cloudCidOf(plan))).s:null;off=off||{x:0,z:0};
 for(i=0;i<plan.clouds.length;i++){var c=plan.clouds[i];if(c.kind!==1)continue;
-var dx=_d3cloudWrap(c.x+off.x-x,K.P),dz=_d3cloudWrap(c.z+off.z-z,K.P),d2=dx*dx+dz*dz;if(d2<=re*re)near.push([d2,i]);}
+var dx=_d3cloudWrap(c.x+off.x-x,K.P),dz=_d3cloudWrap(c.z+off.z-z,K.P),d2=dx*dx+dz*dz;if(d2>re*re)continue;
+if(S&&!(_d3cloudKeepAt(x+dx,z+dz,S[i],Q)>=F.seen))continue;near.push([d2,i]);}
 if(!near.length)return null;
 near.sort(function(a,b){return a[0]-b[0];});var r=Math.max(0,Math.min(0.999999,+rnd||0));
 var c2=plan.clouds[near[Math.floor(r*r*near.length)][1]];
@@ -64235,7 +64236,7 @@ v.set(_d3cloudLifeT(now),on?1:0,(w&&w.x)||0,(w&&w.z)||0);
 var cb=on&&P&&(P.kind==='cb'||P.kind==='storm')&&P.puffs;
 if(cb){D._cloudFlNext=(D._cloudFlNext==null)?F.gap[0]*Math.random():D._cloudFlNext-dt;
 if(D._cloudFlNext<=0){D._cloudFlNext=F.gap[0]+Math.random()*(F.gap[1]-F.gap[0]);
-_d3cloudFlash(_d3cloudFlashAt(P.puffs,at.x,at.z,D._cloudOff,Math.random()),now,at.x,at.z);}}
+_d3cloudFlash(_d3cloudFlashAt(P.puffs,at.x,at.z,D._cloudOff,Math.random(),null,D._cloudRule),now,at.x,at.z);}}
 else D._cloudFlNext=null;
 var fl=D._cloudFl,k=0;
 if(fl&&on){k=_d3cloudFlashK((now-fl.t0)/(F.dur*1000));if(!(k>0)&&now-fl.t0>F.dur*1000)D._cloudFl=null;}
@@ -64246,7 +64247,7 @@ if(fl&&U.uFlW){var o=D._cloudOff||{x:0,z:0},Pp=_D3_CLOUD.P;U.uFlW.value.set(type
 function _d3cloudStrikeAt(cx,cz){
 var D=_D3,P=D._cloudPlan,L=D._cloudL,off=D._cloudOff||{x:0,z:0};
 if(!P||!L||!P.puffs||D._noCloudLife)return null;
-var c=_d3cloudFlashAt(P.puffs,cx,cz,off,Math.random());if(!c)return null;
+var c=_d3cloudFlashAt(P.puffs,cx,cz,off,Math.random(),null,D._cloudRule);if(!c)return P.puffs.clouds.some(function(q){return q.kind===1;})?false:null;
 var a=Math.random()*6.2832,r=c.R*0.55*Math.sqrt(Math.random()),K=_D3_CLOUD;
 var x=cx+_d3cloudWrap(c.x+off.x-cx,K.P)+Math.cos(a)*r,z=cz+_d3cloudWrap(c.z+off.z-cz,K.P)+Math.sin(a)*r;
 _d3cloudFlash(c,(typeof performance!=='undefined')?performance.now():Date.now(),cx,cz);
