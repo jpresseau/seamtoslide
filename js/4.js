@@ -42267,63 +42267,84 @@ return {gs:out,b:b,left:left};
 }
 var _D3_TB_MB={lite:8,full:48};
 function _d3tbCap(D){return ((D&&D.lite)?_D3_TB_MB.lite:_D3_TB_MB.full)*1048576;}
-function _d3tbVal(A,i,c){
-var v=A.array[i*A.itemSize+c];if(!A.normalized)return v;var C=A.array.constructor;
-return C===Int8Array?Math.max(v/127,-1):C===Uint8Array?v/255:C===Int16Array?Math.max(v/32767,-1):C===Uint16Array?v/65535:v;
+var _D3TB_ROOM=null;
+function _d3tbRead(A,n){
+var S=A.array,C=S.constructor,e=n*A.itemSize,i,R,d=!A.normalized?0:C===Int8Array?127:C===Uint8Array?255:C===Int16Array?32767:C===Uint16Array?65535:0;
+if(C===Float32Array)return S;
+R=(_D3TB_ROOM&&_D3TB_ROOM.length>=e)?_D3TB_ROOM:(_D3TB_ROOM=new Float64Array(Math.max(e,65536)));
+if(d)for(i=0;i<e;i++)R[i]=Math.max(S[i]/d,-1);else for(i=0;i<e;i++)R[i]=S[i];
+return R;
 }
+function _d3tbPlaces(S,s,n,e,c,a,b){
+var m0=e[0],m1=e[1],m2=e[2],m3=e[3],m4=e[4],m5=e[5],m6=e[6],m7=e[7],m8=e[8],m9=e[9],m10=e[10],m11=e[11],m12=e[12],m13=e[13],m14=e[14],m15=e[15],
+cx=c.x,cy=c.y,cz=c.z,p=0,j,x,y,z,w;
+for(j=0;j<n;j++){x=S[p];y=S[p+1];z=S[p+2];w=1/(m3*x+m7*y+m11*z+m15);
+a[b]=(m0*x+m4*y+m8*z+m12)*w-cx;a[b+1]=(m1*x+m5*y+m9*z+m13)*w-cy;a[b+2]=(m2*x+m6*y+m10*z+m14)*w-cz;p+=s;b+=3;}
+}
+function _d3tbTurned(S,s,n,e,a,b,t){
+var m0=e[0],m1=e[1],m2=e[2],m3=e[3],m4=e[4],m5=e[5],m6=e[6],m7=e[7],m8=e[8],p=0,j,x,y,z,X,Y,Z,k;
+for(j=0;j<n;j++){x=S[p];y=S[p+1];z=S[p+2];X=m0*x+m3*y+m6*z;Y=m1*x+m4*y+m7*z;Z=m2*x+m5*y+m8*z;
+k=1/(Math.sqrt(X*X+Y*Y+Z*Z)||1);a[b]=X*k;a[b+1]=Y*k;a[b+2]=Z*k;p+=s;b+=t;}
+}
+function _d3tbCorners(I,c,vo,src,io,flip){
+var j;
+if(flip)for(j=0;j<c;j++)src[io+j-(j%3)+2-(j%3)]=(I?I[j]:j)+vo;
+else if(I)for(j=0;j<c;j++)src[io+j]=I[j]+vo;
+else for(j=0;j<c;j++)src[io+j]=j+vo;
+}
+function _d3tbByte(x){return Math.max(0,Math.min(255,Math.round(x*255)));}
 function _d3tbFoldCol(o,q,a,vo,n){
-var m=o.material,c=m.color,ge=o.geometry,V=(m.vertexColors&&ge.attributes.color)?ge.attributes.color:null,I=o.instanceColor,ir=1,ig=1,ib=1,j,b;
+var m=o.material,c=m.color,V=(m.vertexColors&&o.geometry.attributes.color)||null,I=o.instanceColor,ir=1,ig=1,ib=1,b=vo*3,p=0,j,S;
 if(I){ir=I.array[q*3];ig=I.array[q*3+1];ib=I.array[q*3+2];}
-var r=c.r*ir,g=c.g*ig,bl=c.b*ib,cl=function(x){return Math.max(0,Math.min(255,Math.round(x*255)));};
-for(j=0;j<n;j++){b=(vo+j)*3;
-if(V){a[b]=cl(r*_d3tbVal(V,j,0));a[b+1]=cl(g*_d3tbVal(V,j,1));a[b+2]=cl(bl*_d3tbVal(V,j,2));}
-else{a[b]=cl(r);a[b+1]=cl(g);a[b+2]=cl(bl);}}
+var r=c.r*ir,g=c.g*ig,bl=c.b*ib,R=_d3tbByte(r),G=_d3tbByte(g),B=_d3tbByte(bl);
+if(!V){for(j=0;j<n;j++){a[b]=R;a[b+1]=G;a[b+2]=B;b+=3;}return;}
+S=_d3tbRead(V,n);
+for(j=0;j<n;j++){a[b]=_d3tbByte(r*S[p]);a[b+1]=_d3tbByte(g*S[p+1]);a[b+2]=_d3tbByte(bl*S[p+2]);p+=V.itemSize;b+=3;}
 }
 function _d3tbAt(o,q,M){return o.isInstancedMesh?M.fromArray(o.instanceMatrix.array,q*16).premultiply(o.matrixWorld):o.matrixWorld;}
 function _d3tbWorld(gr){var D=(typeof _D3!=='undefined')?_D3:null;return !(gr&&gr.m&&gr.m.transparent)&&!(D&&D._noTbWorld);}
-function _d3tbMerge(gr,T,X){
+function _d3tbMerge(gr,T){
 var its=gr.items,g0=its[0].geometry,nv=0,ni=0,i,j,k,q;
 for(i=0;i<its.length;i++){var g=its[i].geometry,nc=_d3tbN(its[i]);nv+=g.attributes.position.count*nc;ni+=(g.index?g.index.count:g.attributes.position.count)*nc;}
-var big=nv>65535,src=big?new Uint32Array(ni):new Uint16Array(ni),out={},recs=[],vo=0,io=0,v3=new T.Vector3(),n3=new T.Matrix3(),m3=new T.Matrix3(),bx=new T.Box3(),MI=new T.Matrix4(),bi=new T.Box3(),w3=new T.Vector3();
+var src=nv>65535?new Uint32Array(ni):new Uint16Array(ni),out={},recs=[],vo=0,io=0,v3=new T.Vector3(),n3=new T.Matrix3(),m3=new T.Matrix3(),MI=new T.Matrix4(),bi=new T.Box3();
 if(gr.f){out.position={a:new Float32Array(nv*3),s:3,n:false};if(g0.attributes.normal)out.normal={a:new Float32Array(nv*3),s:3,n:false};out.color={a:new Uint8Array(nv*3),s:3,n:true};}
 else for(k in g0.attributes){var A0=g0.attributes[k],fl=(k==='position'||k==='normal'||k==='tangent');
 out[k]={a:new (fl?Float32Array:A0.array.constructor)(nv*A0.itemSize),s:A0.itemSize,n:fl?false:A0.normalized};}
-var C=new T.Vector3(),nC=0,wf=_d3tbWorld(gr);if(!wf){for(i=0;i<its.length;i++){var g1=its[i].geometry,c1=_d3tbN(its[i]);if(!g1.boundingSphere)g1.computeBoundingSphere();
+var C=new T.Vector3(),nC=0;if(!_d3tbWorld(gr)){for(i=0;i<its.length;i++){var g1=its[i].geometry,c1=_d3tbN(its[i]);if(!g1.boundingSphere)g1.computeBoundingSphere();
 for(q=0;q<c1;q++){C.add(v3.copy(g1.boundingSphere.center).applyMatrix4(_d3tbAt(its[i],q,MI)));nC++;}}C.multiplyScalar(1/Math.max(1,nC));}
-var RU=(wf&&X&&typeof _d3tbReuseRecs==='function')?_d3tbReuseRecs(X,gr,out):null,nr=0,vr=0;
-for(i=0;i<its.length;i++){var o=its[i],ge=o.geometry,n=ge.attributes.position.count,cn=_d3tbN(o),i0=io,v0=vo,inst=!!o.isInstancedMesh,ib=inst&&o.frustumCulled===false,u=RU?RU.get(o):null;
-if(u){_d3tbReuseCopy(X,u,out,src,vo,io);io+=u.ic;vo+=u.vn;nr++;vr+=u.vn;recs.push(_d3tbReuseRec(u,o,i0,v0));continue;}
-bi.makeEmpty();
+for(i=0;i<its.length;i++){var o=its[i],ge=o.geometry,n=ge.attributes.position.count,c=ge.index?ge.index.count:n,cn=_d3tbN(o),i0=io,v0=vo,inst=!!o.isInstancedMesh;
 for(q=0;q<cn;q++){var M=_d3tbAt(o,q,MI),flip=M.determinant()<0;
 n3.getNormalMatrix(M);m3.setFromMatrix4(M);
-for(k in out){var A=ge.attributes[k],O=out[k],a=O.a,b;
-if(gr.f&&k==='color'){_d3tbFoldCol(o,q,a,vo,n);continue;}
-if(k==='position'){for(j=0;j<n;j++){v3.set(_d3tbVal(A,j,0),_d3tbVal(A,j,1),_d3tbVal(A,j,2)).applyMatrix4(M);if(ib)bi.expandByPoint(v3);v3.sub(C);b=(vo+j)*3;a[b]=v3.x;a[b+1]=v3.y;a[b+2]=v3.z;}}
-else if(k==='normal'){for(j=0;j<n;j++){v3.set(_d3tbVal(A,j,0),_d3tbVal(A,j,1),_d3tbVal(A,j,2)).applyMatrix3(n3).normalize();b=(vo+j)*3;a[b]=v3.x;a[b+1]=v3.y;a[b+2]=v3.z;}}
-else if(k==='tangent'){for(j=0;j<n;j++){v3.set(_d3tbVal(A,j,0),_d3tbVal(A,j,1),_d3tbVal(A,j,2)).applyMatrix3(m3).normalize();b=(vo+j)*4;a[b]=v3.x;a[b+1]=v3.y;a[b+2]=v3.z;a[b+3]=(flip?-1:1)*_d3tbVal(A,j,3);}}
+for(k in out){var A=ge.attributes[k],a=out[k].a;
+if(gr.f&&k==='color')_d3tbFoldCol(o,q,a,vo,n);
+else if(k==='position')_d3tbPlaces(_d3tbRead(A,n),A.itemSize,n,M.elements,C,a,vo*3);
+else if(k==='normal')_d3tbTurned(_d3tbRead(A,n),A.itemSize,n,n3.elements,a,vo*3,3);
+else if(k==='tangent'){var S=_d3tbRead(A,n);_d3tbTurned(S,4,n,m3.elements,a,vo*4,4);for(j=0;j<n;j++)a[(vo+j)*4+3]=(flip?-1:1)*S[j*4+3];}
 else a.set(A.array.subarray(0,n*A.itemSize),vo*A.itemSize);}
-if(ge.index){var I=ge.index.array,c=ge.index.count;for(j=0;j<c;j++)src[io+(flip?j-(j%3)+2-(j%3):j)]=I[j]+vo;io+=c;}
-else{for(j=0;j<n;j++)src[io+(flip?j-(j%3)+2-(j%3):j)]=vo+j;io+=n;}
-vo+=n;}
+_d3tbCorners(ge.index?ge.index.array:null,c,vo,src,io,flip);io+=c;vo+=n;}
 if(!ge.boundingSphere)ge.computeBoundingSphere();
 var sp=ge.boundingSphere,cw,rw;
-if(ib){cw=bi.getCenter(new T.Vector3());rw=bi.getSize(w3).length()/2;}else{cw=sp.center.clone().applyMatrix4(o.matrixWorld);rw=sp.radius*o.matrixWorld.getMaxScaleOnAxis();}
+if(inst&&o.frustumCulled===false){_d3tbBoxOf(bi,out.position.a,v0,vo);cw=bi.getCenter(new T.Vector3()).add(C);rw=bi.getSize(v3).length()/2;}
+else{cw=sp.center.clone().applyMatrix4(o.matrixWorld);rw=sp.radius*o.matrixWorld.getMaxScaleOnAxis();}
 recs.push({o:o,m:o.material,g:ge,mask:o.layers.mask,i0:i0,ic:io-i0,cs:!!o.castShadow,c:cw,r:rw,e:new Float64Array(o.matrixWorld.elements),v:-1,s:-1,
-iv:inst?o.instanceMatrix.version:-1,n:cn,col:gr.f?o.material.color.getHex():-1,icv:(inst&&o.instanceColor)?o.instanceColor.version:-1,v0:v0,vn:vo-v0,ib:ib?1:0});}
+iv:inst?o.instanceMatrix.version:-1,n:cn,col:gr.f?o.material.color.getHex():-1,icv:(inst&&o.instanceColor)?o.instanceColor.version:-1});}
 var attrs={};for(k in out)attrs[k]=new T.BufferAttribute(out[k].a,out[k].s,out[k].n);
 try{if(typeof _d3ownLetGoAttrs==='function')_d3ownLetGoAttrs(Object.keys(attrs).map(function(q2){return attrs[q2];}),'town');}catch(_lg){}
 var mk=function(){var bg=new T.BufferGeometry();for(var q in attrs)bg.setAttribute(q,attrs[q]);bg.setIndex(new T.BufferAttribute(src.slice(0),1));return bg;};
-var gv=mk();if(typeof _D3!=='undefined'&&_D3&&_D3._noTbBounds){gv.computeBoundingBox();gv.computeBoundingSphere();}else _d3tbBounds(gv,out.position.a,nv,T);bx.copy(gv.boundingBox);
-var gs=mk();gs.boundingBox=bx.clone();gs.boundingSphere=gv.boundingSphere.clone();
-return {gv:gv,gs:gs,src:src,recs:recs,c:C,w:wf?1:0,ru:{p:nr,v:vr}};
+var gv=mk();if(typeof _D3!=='undefined'&&_D3&&_D3._noTbBounds){gv.computeBoundingBox();gv.computeBoundingSphere();}else _d3tbBounds(gv,out.position.a,nv,T);
+var gs=mk();gs.boundingBox=gv.boundingBox.clone();gs.boundingSphere=gv.boundingSphere.clone();
+return {gv:gv,gs:gs,src:src,recs:recs,c:C};
 }
 function _d3tbBounds(g,a,n,T){
-var x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity,i,x,y,z,e=n*3;
-for(i=0;i<e;i+=3){x=a[i];y=a[i+1];z=a[i+2];if(x<x0)x0=x;if(y<y0)y0=y;if(z<z0)z0=z;if(x>x1)x1=x;if(y>y1)y1=y;if(z>z1)z1=z;}
-var B=g.boundingBox||(g.boundingBox=new T.Box3()),S=g.boundingSphere||(g.boundingSphere=new T.Sphere()),c=S.center,m=0,dx,dy,dz;
-B.min.set(x0,y0,z0);B.max.set(x1,y1,z1);B.getCenter(c);
+var B=_d3tbBoxOf(g.boundingBox||(g.boundingBox=new T.Box3()),a,0,n),S=g.boundingSphere||(g.boundingSphere=new T.Sphere()),c=S.center,m=0,i,e=n*3,dx,dy,dz;
+B.getCenter(c);
 for(i=0;i<e;i+=3){dx=c.x-a[i];dy=c.y-a[i+1];dz=c.z-a[i+2];m=Math.max(m,dx*dx+dy*dy+dz*dz);}
 S.radius=Math.sqrt(m);return g;
+}
+function _d3tbBoxOf(B,a,v0,v1){
+var x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity,i,x,y,z,e=v1*3;
+for(i=v0*3;i<e;i+=3){x=a[i];y=a[i+1];z=a[i+2];if(x<x0)x0=x;if(y<y0)y0=y;if(z<z0)z0=z;if(x>x1)x1=x;if(y>y1)y1=y;if(z>z1)z1=z;}
+B.min.set(x0,y0,z0);B.max.set(x1,y1,z1);return B;
 }
 function _d3tbHost(D){
 var h=D._tbHost;
@@ -42366,14 +42387,13 @@ return out;
 function _d3tbPreLetGo(D){var L=D._tbPre,i;D._tbPre=null;if(L)for(i=0;i<L.length;i++){try{L[i].dispose();}catch(_d){}}}
 function _d3tbFoldMat(m){var mt=m.clone();mt.color.setRGB(1,1,1);mt.vertexColors=true;mt.needsUpdate=true;mt.userData=mt.userData||{};mt.userData._tbFold=1;return mt;}
 function _d3tbCompute(B,D){
-var T=window.THREE,F=_d3tbFound(B,D),L=[],i,kept=0,RM=(typeof _d3tbReuseMap==='function')?_d3tbReuseMap():null,ru={g:0,p:0,v:0,fresh:0};
+var T=window.THREE,F=_d3tbFound(B,D),L=[],i,kept=0,nv=0;
 for(i=0;i<F.gs.length;i++){var gr=F.gs[i],x=_d3tbKeepTake(gr);
 if(x){kept++;L.push({gr:gr,M:x.M,mt:x.mt});continue;}
-var M=_d3tbMerge(gr,T,RM?_d3tbReuseOf(gr,RM):null);
-if(M.ru&&M.ru.p){ru.g++;ru.p+=M.ru.p;ru.v+=M.ru.v;}ru.fresh+=M.gv.attributes.position.count-((M.ru&&M.ru.v)|0);
+var M=_d3tbMerge(gr,T);nv+=M.gv.attributes.position.count;
 L.push({gr:gr,M:M,mt:gr.f?_d3tbFoldMat(gr.m):gr.m});}
-_d3tbKeepDrop();
-return {F:F,L:L,kept:kept,ru:ru};
+_d3tbKeepDrop();_D3TB_ROOM=null;
+return {F:F,L:L,kept:kept,nv:nv};
 }
 function _d3tbMake(B,D){
 var T=window.THREE;if(!T||!D.scene)return null;
@@ -42384,10 +42404,10 @@ var v=new T.Mesh(M.gv,mt),s=new T.Mesh(M.gs,mt);v.position.copy(M.c);s.position.
 v.name='townBatch';s.name='townShade';v.castShadow=false;v.receiveShadow=gr.r;s.castShadow=true;s.receiveShadow=false;
 v.matrixAutoUpdate=false;s.matrixAutoUpdate=false;v.visible=false;s.visible=false;
 [v,s].forEach(function(mm){mm.userData.noMerge=true;mm.userData._noB=1;mm.userData._townBatch=1;grp.add(mm);mm.updateMatrixWorld(true);});
-var q={v:v,s:s,src:M.src,recs:M.recs,m:mt,f:gr.f,it:gr.items,c:M.c,w:M.w};P.G.push(q);
+var q={v:v,s:s,src:M.src,recs:M.recs,m:mt,f:gr.f,it:gr.items,c:M.c};P.G.push(q);
 for(j=0;j<q.recs.length;j++){q.recs[j].o.layers.set(_D3_TB_LAYER);P.n++;}}
 _D3TB=P;
-try{var I=D._townBatch;D._townBatch={groups:P.G.length,clear:P.G.filter(function(q){return !!q.m.transparent;}).length,parts:P.n,inst:P.G.reduce(function(a,q){return a+q.recs.filter(function(r){return r.iv>=0;}).length;},0),roots:B.length,fold:P.G.filter(function(q){return !!q.f;}).length,view:0,shade:0,made:((I&&I.made)|0)+1,kept:C.kept,reuse:C.ru,ms:Math.round(performance.now()-t0),writes:(I&&I.writes)|0,out:(I&&I.out)|0,mb:+(F.b/1048576).toFixed(2),left:F.left};}catch(_r){}
+try{var I=D._townBatch;D._townBatch={groups:P.G.length,clear:P.G.filter(function(q){return !!q.m.transparent;}).length,parts:P.n,inst:P.G.reduce(function(a,q){return a+q.recs.filter(function(r){return r.iv>=0;}).length;},0),roots:B.length,fold:P.G.filter(function(q){return !!q.f;}).length,view:0,shade:0,made:((I&&I.made)|0)+1,kept:C.kept,merged:C.nv,ms:Math.round(performance.now()-t0),writes:(I&&I.writes)|0,out:(I&&I.out)|0,mb:+(F.b/1048576).toFixed(2),left:F.left};}catch(_r){}
 return P;
 }
 function _d3tbWrite(q,k){
@@ -42448,7 +42468,7 @@ return true;
 var _D3TB_KEEP=null;
 function _d3tbKeepOn(){var D=(typeof _D3!=='undefined')?_D3:null;return !!D&&!D._noTbKeepGroups;}
 function _d3tbKeepPut(q){
-(_D3TB_KEEP=_D3TB_KEEP||[]).push({it:q.it,f:q.f,r:!!q.v.receiveShadow,M:{gv:q.v.geometry,gs:q.s.geometry,src:q.src,recs:q.recs,c:q.c,w:q.w},mt:q.m});
+(_D3TB_KEEP=_D3TB_KEEP||[]).push({it:q.it,f:q.f,r:!!q.v.receiveShadow,M:{gv:q.v.geometry,gs:q.s.geometry,src:q.src,recs:q.recs,c:q.c},mt:q.m});
 }
 function _d3tbKeepWhy(x,gr){
 var a=gr.items,b=x.it,R=x.M.recs,i;
@@ -42485,41 +42505,6 @@ var t0=performance.now(),C=_d3tbCompute(_d3tbRoots(D),D);C.ms=Math.round(perform
 if(!C.L.length)return null;
 for(var i=0;i<C.L.length;i++){var x=C.L[i];(_D3TB_KEEP=_D3TB_KEEP||[]).push({it:x.gr.items,f:x.gr.f,r:!!x.gr.r,M:x.M,mt:x.mt});}
 return C;
-}
-function _d3tbReuseOn(){var D=(typeof _D3!=='undefined')?_D3:null;return !!D&&!D._noTbReuse&&_d3tbKeepOn();}
-function _d3tbReuseMap(){
-var K=_D3TB_KEEP,R=new Map(),i,j;if(!K||!K.length||!_d3tbReuseOn())return null;
-for(i=0;i<K.length;i++){var x=K[i];if(!x||!x.M||!x.M.w||!x.it)continue;for(j=0;j<x.it.length;j++)R.set(x.it[j],x);}
-return R.size?R:null;
-}
-function _d3tbReuseOf(gr,R){
-if(!R||typeof _d3tbWorld!=='function'||!_d3tbWorld(gr))return null;var n=new Map(),best=null,bn=0,i;
-for(i=0;i<gr.items.length;i++){var x=R.get(gr.items[i]);if(!x||x.f!==!!gr.f||x.r!==!!gr.r)continue;var c=(n.get(x)|0)+1;n.set(x,c);if(c>bn){bn=c;best=x;}}
-return best;
-}
-function _d3tbReuseSame(r,o,f){
-if(!r||r.o!==o||r.v0==null||o.material!==r.m||o.geometry!==r.g||!_d3impSame(r.e,o.matrixWorld.elements))return false;
-var inst=!!o.isInstancedMesh;if(inst!==(r.iv>=0))return false;
-if(inst&&(!o.instanceMatrix||o.instanceMatrix.version!==r.iv||o.count!==r.n||((o.frustumCulled===false)?1:0)!==(r.ib|0)))return false;
-if(f&&(o.material.color.getHex()!==r.col||(r.icv>=0?(!o.instanceColor||o.instanceColor.version!==r.icv):(inst&&!!o.instanceColor))))return false;
-return true;
-}
-function _d3tbReuseRecs(X,gr,out){
-var M=X&&X.M,A=M&&M.gv&&M.gv.attributes,R=new Map(),k,i;if(!A||!M.src||!M.w||!M.recs)return null;
-for(k in A)if(!out[k])return null;
-for(k in out){var a=A[k];if(!a||a.itemSize!==out[k].s||!a.array||a.array.constructor!==out[k].a.constructor||a.array.length<a.count*a.itemSize)return null;}
-var inG=new Set(gr.items);
-for(i=0;i<M.recs.length;i++){var r=M.recs[i];if(inG.has(r.o)&&_d3tbReuseSame(r,r.o,!!gr.f))R.set(r.o,r);}
-return R.size?R:null;
-}
-function _d3tbReuseCopy(X,u,out,src,vo,io){
-var A=X.M.gv.attributes,S=X.M.src,d=vo-u.v0,k,j;
-for(k in out){var s=out[k].s;out[k].a.set(A[k].array.subarray(u.v0*s,(u.v0+u.vn)*s),vo*s);}
-for(j=0;j<u.ic;j++)src[io+j]=S[u.i0+j]+d;
-}
-function _d3tbReuseRec(u,o,i0,v0){
-return {o:o,m:o.material,g:o.geometry,mask:o.layers.mask,i0:i0,ic:u.ic,cs:!!o.castShadow,c:u.c.clone(),r:u.r,e:new Float64Array(o.matrixWorld.elements),v:-1,s:-1,
-iv:u.iv,n:u.n,col:u.col,icv:u.icv,v0:v0,vn:u.vn,ib:u.ib};
 }
 var _D3_DIRTY_N={visited:0,composed:0,multiplied:0,hid:0,fresh:0};
 var _D3_MWC=0,_D3_MWF=-2,_D3_MWT=-2,_D3_MWS=true;
