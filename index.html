@@ -2170,6 +2170,25 @@ body.dark #rcgBoatStudio .st-item .bs-sz,body.dark #rcgAirStudio .st-item .bs-sz
 body.dark #rcgBoatStudio .st-size label,body.dark #rcgAirStudio .st-size label,body.dark #rcgLandStudio .st-size label,body.dark #rcgMineStudio .st-size label{color:#9fb0c0}
 body.dark #rcgBoatStudio .st-size output,body.dark #rcgAirStudio .st-size output,body.dark #rcgLandStudio .st-size output,body.dark #rcgMineStudio .st-size output{color:#e6ecf2}
 body.dark #rcgBoatStudio .st-mini,body.dark #rcgAirStudio .st-mini,body.dark #rcgLandStudio .st-mini,body.dark #rcgMineStudio .st-mini{background:#232830;border-color:#3a4654;color:#9fb0c0}
+:is(#rcgStudio,#rcgCarStudio,#rcgVehStudio,#rcgTrainStudio,#rcgBoatStudio,#rcgAirStudio,#rcgLandStudio,#rcgMineStudio){padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#rcgStudio .st-tools{display:contents}
+@media (min-width:760.02px){
+ :is(#rcgStudio,#rcgCarStudio,#rcgVehStudio,#rcgTrainStudio,#rcgBoatStudio,#rcgAirStudio,#rcgLandStudio,#rcgMineStudio) .st-head{position:relative;flex-wrap:wrap;row-gap:8px;padding-right:60px}
+ :is(#rcgStudio,#rcgCarStudio,#rcgVehStudio,#rcgTrainStudio,#rcgBoatStudio,#rcgAirStudio,#rcgLandStudio,#rcgMineStudio) .st-head h2{flex:none;white-space:nowrap;line-height:32px}
+ :is(#rcgStudio,#rcgCarStudio,#rcgVehStudio,#rcgTrainStudio,#rcgBoatStudio,#rcgAirStudio,#rcgLandStudio,#rcgMineStudio) .st-head .st-btn{flex:none;white-space:nowrap}
+ :is(#rcgStudio,#rcgCarStudio,#rcgVehStudio,#rcgTrainStudio,#rcgBoatStudio,#rcgAirStudio,#rcgLandStudio,#rcgMineStudio) .st-head .hint{flex:1 1 0;min-width:0;margin-left:-12px;height:16px;line-height:16px;overflow:hidden;white-space:nowrap;display:flex;flex-wrap:wrap}
+ :is(#rcgStudio,#rcgCarStudio,#rcgVehStudio,#rcgTrainStudio,#rcgBoatStudio,#rcgAirStudio,#rcgLandStudio,#rcgMineStudio) .st-head .hint::before{content:'';width:12px;height:16px}
+ :is(#rcgStudio,#rcgCarStudio,#rcgVehStudio,#rcgTrainStudio,#rcgBoatStudio,#rcgAirStudio,#rcgLandStudio,#rcgMineStudio) .st-x{position:absolute;top:12px;right:16px}
+ #rcgStudio .st-tools{flex:1 1 490px;min-width:0;display:flex;align-items:center;gap:12px}
+ #rcgStudio .st-search{flex-grow:4;min-width:150px}
+ #rcgStudio .st-head h2{line-height:36px}
+ #rcgStudio .st-x{top:14px}
+}
+@media (min-width:760.02px) and (max-width:1023.98px){
+ :is(#rcgStudio,#rcgCarStudio,#rcgVehStudio,#rcgTrainStudio,#rcgBoatStudio,#rcgAirStudio,#rcgLandStudio,#rcgMineStudio) .st-swap{order:9;flex:1 0 calc(100% + 44px);margin:0 -44px 0 0}
+ :is(#rcgStudio,#rcgCarStudio,#rcgVehStudio,#rcgTrainStudio,#rcgBoatStudio,#rcgAirStudio,#rcgLandStudio,#rcgMineStudio) .st-swap button{flex:1 1 auto;padding:5px 4px}
+ #rcgStudio .st-tools{flex-basis:400px}
+}
 @media (max-width:760px){#rcgBoatStudio .st-size input[type=range]{width:72px}}
 @media (max-width:760px){
  #rcgStudio .st-listbtn,#rcgCarStudio .st-listbtn,#rcgVehStudio .st-listbtn,#rcgTrainStudio .st-listbtn,#rcgBoatStudio .st-listbtn,#rcgAirStudio .st-listbtn,#rcgLandStudio .st-listbtn,#rcgMineStudio .st-listbtn{display:inline-flex}
@@ -3049,7 +3068,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='ad321b8';
+var RCG_BUILD='f0eaa8d';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -3228,9 +3247,9 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 <script defer src="vendor/js/meshopt_decoder.js"></script>
 <script src="js/2.js?v=7d7827914c"></script>
 <script src="js/3.js?v=7429776bad"></script>
-<script src="js/4.js?v=0e838cb3ed"></script>
+<script src="js/4.js?v=0eb92d2cb6"></script>
 
 
 </script>
-<script src="js/5.js?v=863ada468b"></script>
+<script src="js/5.js?v=b924ae335f"></script>
 <script src="js/6.js?v=4ea59a952f"></script>
