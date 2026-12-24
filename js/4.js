@@ -78186,13 +78186,14 @@ var tarp=mk(new T.PlaneGeometry(0.9,0.8),new T.MeshStandardMaterial({color:0x2d6
 mk(new T.BoxGeometry(0.05,0.5,0.05),wood,fx+0.5,fy+0.25,fz+0.3);mk(new T.BoxGeometry(0.05,0.5,0.05),wood,fx-0.5,fy+0.25,fz+0.3);
 D._evN={k:'storm',parts:R.children.length};
 }else if(ev.k==='merchant'){
-dr=_d3eventDoor(G,fx+fw*0.9-0.31,fz,0.8,0.33);var cx=dr.x+0.31,cz=dr.z;fy=dr.y;
-mk(new T.BoxGeometry(0.9,0.42,0.5),wood,cx,fy+0.45,cz);
-mk(new T.BoxGeometry(0.96,0.06,0.56),new T.MeshStandardMaterial({color:0xc9b27a,roughness:0.9}),cx,fy+0.72,cz);
-var wg=new T.CylinderGeometry(0.22,0.22,0.05,16),wm=new T.MeshStandardMaterial({color:0x4a3a2a,roughness:0.8});
-mk(wg,wm,cx,fy+0.22,cz+0.29).rotation.x=Math.PI/2;mk(wg,wm,cx,fy+0.22,cz-0.29).rotation.x=Math.PI/2;
-mk(new T.BoxGeometry(0.7,0.04,0.04),wood,cx-0.75,fy+0.36,cz+0.15);mk(new T.BoxGeometry(0.7,0.04,0.04),wood,cx-0.75,fy+0.36,cz-0.15);
-try{_d3glow(R,cx+0.4,fy+0.95,cz,0xffb347,0.45,0.8);}catch(_g){}
+var q=1/3;
+dr=_d3eventDoor(G,fx+fw*0.9-0.31*q,fz,0.8*q,0.33*q);var cx=dr.x+0.31*q,cz=dr.z;fy=dr.y;
+mk(new T.BoxGeometry(0.9*q,0.42*q,0.5*q),wood,cx,fy+0.45*q,cz);
+mk(new T.BoxGeometry(0.96*q,0.06*q,0.56*q),new T.MeshStandardMaterial({color:0xc9b27a,roughness:0.9}),cx,fy+0.72*q,cz);
+var wg=new T.CylinderGeometry(0.22*q,0.22*q,0.05*q,16),wm=new T.MeshStandardMaterial({color:0x4a3a2a,roughness:0.8});
+mk(wg,wm,cx,fy+0.22*q,cz+0.29*q).rotation.x=Math.PI/2;mk(wg,wm,cx,fy+0.22*q,cz-0.29*q).rotation.x=Math.PI/2;
+mk(new T.BoxGeometry(0.7*q,0.04*q,0.04*q),wood,cx-0.75*q,fy+0.36*q,cz+0.15*q);mk(new T.BoxGeometry(0.7*q,0.04*q,0.04*q),wood,cx-0.75*q,fy+0.36*q,cz-0.15*q);
+try{_d3glow(R,cx+0.4*q,fy+0.95*q,cz,0xffb347,0.45*q,0.8);}catch(_g){}
 D._evN={k:'merchant',parts:R.children.length};
 }else{
 var sp=_d3eventSpot(ev);if(!sp)return false;D._evSpot=sp;
