@@ -64771,7 +64771,7 @@ _D3_TSU={T:{value:_d3tsTex(new Float32Array(1),1,1)},A:v(),B:v(),L:v()};return _
 }
 function _d3tsTex(a,w,h){var T=window.THREE,t=new T.DataTexture(a,w,h,T.RedFormat,T.FloatType);t.internalFormat='R32F';t.minFilter=t.magFilter=T.NearestFilter;t.generateMipmaps=false;t.unpackAlignment=4;t.needsUpdate=true;t.clone=function(){return this;};return t;}
 function _d3tsGlsl(K){K=K||_D3_TSNOW;var f=function(v){return (+v).toFixed(4);};
-return '#if !defined( D3_SNL ) && __VERSION__ >= 300\nif ( d3TsA.w > 0.5 && diffuseColor.a > 0.99 ) {\n'+_d3snlAtGlsl()+
+return '#if defined( STANDARD ) && !defined( D3_SNL ) && __VERSION__ >= 300\nif ( d3TsA.w > 0.5 && diffuseColor.a > 0.99 ) {\n'+_d3snlAtGlsl()+
 '  float tsP = max( length( dFdx( snW ) ), length( dFdy( snW ) ) );\n'+
 '  float snK = '+_d3snlLineGlsl().replace(/d3SnL/g,'d3TsL')+' * smoothstep( '+f(K.up[0])+', '+f(K.up[1])+', snN.y );\n'+
 '#ifndef D3_TSO\n  if ( snK > 0.0 ) {\n    float tsO = 0.0; vec2 tsQ = ( snW.xz - d3TsA.xy ) / d3TsA.z; ivec2 tsC = ivec2( floor( tsQ ) ); int tsN = int( d3TsB.x );\n'+
