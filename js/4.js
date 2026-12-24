@@ -68670,7 +68670,7 @@ if(k%5===0){var f=new T.Mesh(new T.SphereGeometry(0.025,20,14),fl);f.position.se
 });
 if(keep)_d3iceKeepDrop(keep);
 G.traverse(function(o){if(o.isMesh)o.raycast=_d3noPick;});
-D.scene.add(G);D._lkG=G;D._lkDrop0=D._lakeDrop||0;
+D.scene.add(G);D._lkG=G;D._lkDrop0=(D._rgBC===D.buildCount)?(D._lakeDrop||0):0;
 }
 function _d3noPick(){}
 function _d3lakesStep(){
