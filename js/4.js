@@ -33748,7 +33748,7 @@ s.t-=dt;var due=0;
 while(s.t<=0&&due<s.pool.length){var over=-s.t;s.t+=life/_D3_BOAT_PUFFS;due++;
 if(over>=life)continue;
 p=s.pool[s.n];s.n=(s.n+1)%s.pool.length;
-v.set(0,0,0);s.o.localToWorld(v);gp.worldToLocal(v);
+s.o.updateWorldMatrix(true,false);v.set(0,0,0);s.o.localToWorld(v);gp.worldToLocal(v);
 p.wet=v.y<0;if(p.wet)v.y=0.004*h.len;
 gp.localToWorld(v);par.worldToLocal(v);
 p.x=v.x;p.y=v.y;p.z=v.z;p.age=over;p.sp.visible=true;

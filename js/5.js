@@ -2184,8 +2184,8 @@ if(e2&&e2.state==='load')return;
 _rbsLoad();});
 }
 if(g&&st.sc){
-st.fit=_rcgStMeasure(g,st.eye,{high:0.50,wide:1.30,sz:Math.pow(st.size||1,0.55)});_rcgStFit(st);
-var holder=new T.Group();holder.add(g);holder.rotation.y=keepRot;st.sc.add(holder);st.holder=holder;st.g=holder;}
+var hull=new T.Group();hull.add(g);st.fit=_rcgStMeasure(hull,st.eye,{high:0.50,wide:1.30,sz:Math.pow(st.size||1,0.55)});_rcgStFit(st);
+var holder=new T.Group();holder.add(hull);holder.rotation.y=keepRot;st.sc.add(holder);st.holder=holder;st.g=holder;}
 }catch(_le){try{window._rwBSt.err=(_le&&(_le.message||_le))+'';}catch(_le2){}}}
 function _rbsSizeNow(){var st=window._rwBSt;if(!st)return 1;var b=st.list[st.idx];
 if(!b||typeof driftBoatSizeGet!=='function')return 1;
