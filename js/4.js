@@ -39242,7 +39242,7 @@ var ud=G.userData,px=(ud.lodH||0)*ppu,_st=_plan[i];
 var wantD=_st>=1,wantL=_st>=2;
 if(wantD!==ud.lodDetOff){ud.lodDetOff=wantD;var D=ud.lodDet||[];
 for(j=0;j<D.length;j++){if(D[j])D[j].visible=!wantD;}}
-if(wantL!==ud.lodOn){ud.lodOn=wantL;ud.lodLo.visible=wantL;
+if(wantL!==ud.lodOn){ud.lodOn=wantL;ud.lodLo.visible=wantL;_D3._lodSwaps=(_D3._lodSwaps|0)+1;
 var L=ud.lodHi||[];
 for(j=0;j<L.length;j++){if(L[j])L[j].visible=!wantL;}}
 if(!wantL){var D2=ud.lodDet||[];for(j=0;j<D2.length;j++){if(D2[j])D2[j].visible=!ud.lodDetOff;}}
@@ -39739,12 +39739,16 @@ for(var j=c-1;j>=0;j--){var n=P[j];P[j]=null;if(n.visible===false)ok=false;d++;n
 if(q0===root||!q0)return true;
 return (q0._cvD<=16)?q0._cvO:null;
 }
+function _d3bodyBld(root){
+for(var p=root.parent,h=0;p&&h++<24;p=p.parent)if(p.userData&&p.userData.lodLo)return p;
+return null;
+}
 var _D3_CPW=[];function _d3cpNoMark(){}
-function _d3crowdStep(){
+function _d3crowdStep(only){
 try{
-var D=window._D3,PG=D&&D._crowdPoolG;if(!PG)return;
-try{if(typeof _d3crowdViewCull==='function')_d3crowdViewCull();}catch(_cv){}
-try{if(typeof _d3tvLodStep==='function')_d3tvLodStep();}catch(_tl){}
+var D=window._D3,PG=D&&D._crowdPoolG;if(!PG)return;only=only===true;
+try{if(!only&&typeof _d3crowdViewCull==='function')_d3crowdViewCull();}catch(_cv){}
+try{if(!only&&typeof _d3tvLodStep==='function')_d3tvLodStep();}catch(_tl){}
 var T=window.THREE;if(!_d3cpM4){_d3cpM4=new T.Matrix4();_d3cpZ=new T.Matrix4().makeScale(0,0,0);}
 var m4=_d3cpM4,recs=D._crowdRecs||['walkers'],W=_D3_CPW,wn=0,a,b9;
 var mv0=-1,mv1=-1,mv2=-1,mv3=-1;
@@ -39759,11 +39763,14 @@ if(cs&&!D._noCrowdTurns&&typeof _d3poseN==='function'&&((pN=_d3poseN())>1||pF)){
 for(var _o=0,a2=0;a2<recs.length;a2++){var _ar=D[recs[a2]];if(recs[a2]==='walkers'){if(_ar&&_ar.length){wA=_o;wN=_ar.length;}break;}_o+=(_ar&&_ar.length)||0;}}
 var mp=cs?_d3crowdMoveOn(D):0,mfc=(D._cpfc=(D._cpfc|0)+1),mw=0;
 var VP=(cs&&typeof _d3poolViewPlanes==='function')?_d3poolViewPlanes(D):null,vpad=VP?(+D._crowdViewN.pad||0):0,pvh=0,pvc=0,shOn9=!!(D.ren&&D.ren.shadowMap&&D.ren.shadowMap.enabled),SF9=(VP&&shOn9&&typeof _d3crowdShFrustum==='function')?_d3crowdShFrustum(D):null;
+var hs=D._noPoolStand?null:PG.parent,std=0;
 for(i=0;i<wn;i++){
 var wk=W[i],sl=wk&&wk._inst;if(!sl||!sl.length)continue;
 var root=wk.obj||wk.grp;if(!root)continue;
+var hb9=(hs&&root.parent!==hs)?_d3bodyBld(root):null;if(only&&!hb9)continue;
 var vis=true,n=root,hops=0;
 while(n&&hops++<24){if(n.visible===false){vis=false;break;}n=n.parent;}
+if(vis&&hb9&&hb9.userData.lodOn===true){vis=false;std++;}
 if(vis&&VP&&wk._pvK&&wk._pvR>=0&&!_d3poolViewIn(VP,root.parent?root.parent.matrixWorld.elements:null,root.position,wk._pvR+vpad)&&(wk._pvK===1||_d3poolViewMay(wk._pvK,wk._shAll,shOn9,SF9&&!_d3poolViewIn(SF9.planes,root.parent?root.parent.matrixWorld.elements:null,root.position,wk._pvR),!!D._noTrainView))){vis=false;if(wk._pvK===2)pvc++;else pvh++;}
 var pNi=pF?(wk._tN|0):pN;if(vis&&wA>=0&&i>=wA&&i<wA+wN&&wk._cpT===PG&&pNi>1&&((pfc+i-wA)%pNi)!==0){root._mwF=tok;tw++;vb++;continue;}
 var mb=mp>0&&vis&&((i>=mv0&&i<mv1)||(i>=mv2&&i<mv3));
@@ -39798,16 +39805,16 @@ for(i=0;i<IM.length;i++){var im=IM[i],ia=im.instanceMatrix;if(dm&&!im._cpw){if(i
 if(spn&&im._cpw===1){_d3poolSpan(ia,im._cpL*16,(im._cpH+1)*16);sF+=(im._cpH-im._cpL+1)*16;}
 else{if(typeof _d3poolSpan==='function')_d3poolSpan(ia,0,ia.array.length);sF+=ia.array.length;}
 im._cpw=0;ia.needsUpdate=true;if(im.frustumCulled)_d3poolBounds(im);}
-D._crowdStepN={written:wr,skipped:sk,uploaded:up,pools:IM.length,hidden:hb,left:hz,bodies:wn,shown:vb,slots:vs,turn:tw,turnN:pN,still:mw,view:pvh,viewCar:pvc,spanKB:sF*4/1024,wholeKB:aF*4/1024};
+D._crowdStepN={written:wr,skipped:sk,uploaded:up,pools:IM.length,hidden:hb,left:hz,bodies:wn,shown:vb,slots:vs,turn:tw,turnN:pN,still:mw,view:pvh,viewCar:pvc,stood:std,spanKB:sF*4/1024,wholeKB:aF*4/1024};
 mark('upload');
-try{if(typeof _d3poolLod==='function')_d3poolLod();}catch(_pl){}
+try{if(!only&&typeof _d3poolLod==='function')_d3poolLod();}catch(_pl){}
 try{if(typeof _d3dotStep==='function')_d3dotStep();}catch(_dp){D._dotErr=String(_dp&&_dp.message||_dp);}
 mark('lod');
-if(D._skinIM&&D._skinIM.length&&D._skinIM[0].skeleton){var _sk9=D._skinIM[0].skeleton;_sk9.update();
+if(!only&&D._skinIM&&D._skinIM.length&&D._skinIM[0].skeleton){var _sk9=D._skinIM[0].skeleton;_sk9.update();
 try{var _ri9=D.ren&&D.ren.info;if(_ri9&&_ri9.render&&!D._noSkinOnce)_sk9.frame=_ri9.render.frame;}catch(_sf9){}
 if(D._poolParts&&typeof _d3ppSkinMore==='function')_d3ppSkinMore(D,_sk9);}
 mark('skin');
-if(D._crowdShIM&&typeof _d3crowdShadowStep==='function')_d3crowdShadowStep();
+if(!only&&D._crowdShIM&&typeof _d3crowdShadowStep==='function')_d3crowdShadowStep();
 mark('shadow');
 for(i=0;i<wn;i++)W[i]=null;
 }catch(_cs){}
@@ -105615,7 +105622,7 @@ if(k==='sent'){var sl=(typeof _d3pfSentLine==='function')?_d3pfSentLine(PK):'';i
 L.push('  '+(PN[k]||k)+' by part (ms a frame): '+PK[k].sort(function(a,b){return b[1]-a[1];}).map(function(x){return x[0]+' '+f2(x[1]);}).join(', '));
 if(k==='drawing'&&d.dirtyN)L.push('    the scene’s matrices, its last update: '+(d.dirtyN.visited|0)+' objects visited, '+(d.dirtyN.composed|0)+' composed, '+(d.dirtyN.multiplied|0)+' multiplied out ('+(d.dirtyN.hid|0)+' hidden and '+(d.dirtyN.fresh|0)+' crowd bodies left as they were)');
 if(k==='loop'&&d.tfN)L.push('    on the map: '+(d.tfN.cars|0)+' vehicles in the traffic, '+(d.tfN.walkers|0)+' walkers'+(d.tfN.wait?' ('+(d.tfN.wait|0)+' of them not stepped that frame: a small or an unseen one walks on its turn)':''));});
-if(d.crowdN)L.push('  the crowd step’s last frame: '+(d.crowdN.shown|0)+' bodies shown of '+(d.crowdN.bodies|0)+' ('+(d.crowdN.left|0)+' hidden and left whole'+(d.crowdN.turn?', '+d.crowdN.turn+' small walkers waiting their turn of '+d.crowdN.turnN:'')+(d.crowdN.still?', '+d.crowdN.still+' vehicles and lake creatures not moved a pixel since they were written':'')+(d.crowdN.view?', '+d.crowdN.view+' lake and creek creatures outside the view':'')+(d.crowdN.viewCar?', '+d.crowdN.viewCar+' carriages outside the view':'')+'), '+(d.crowdN.slots|0)+' slots visited, '+(d.crowdN.written|0)+' written, '+(d.crowdN.uploaded|0)+' pools sent'
+if(d.crowdN)L.push('  the crowd step’s last frame: '+(d.crowdN.shown|0)+' bodies shown of '+(d.crowdN.bodies|0)+' ('+(d.crowdN.left|0)+' hidden and left whole'+(d.crowdN.turn?', '+d.crowdN.turn+' small walkers waiting their turn of '+d.crowdN.turnN:'')+(d.crowdN.still?', '+d.crowdN.still+' vehicles and lake creatures not moved a pixel since they were written':'')+(d.crowdN.view?', '+d.crowdN.view+' lake and creek creatures outside the view':'')+(d.crowdN.viewCar?', '+d.crowdN.viewCar+' carriages outside the view':'')+(d.crowdN.stood?', '+d.crowdN.stood+' of buildings drawn as their stand-ins':'')+'), '+(d.crowdN.slots|0)+' slots visited, '+(d.crowdN.written|0)+' written, '+(d.crowdN.uploaded|0)+' pools sent'
 +(d.skinN?('; bones '+(d.skinN.bones|0)+', '+(d.skinN.written|0)+' written, '+(d.skinN.kept|0)+' kept'+(d.skinN.sent?', the texture sent':', the texture not sent')):''));
 if(d.packN&&typeof _d3poolPackLine==='function'){var pk9=_d3poolPackLine(d.packN);if(pk9)L.push(pk9);}
 if(d.lodN&&typeof _d3poolLodLine==='function'){var pl9=_d3poolLodLine(d.lodN);if(pl9)L.push(pl9);}
