@@ -99570,24 +99570,29 @@ var _D3_IN_CROWN=[2,1.2];
 var _D3_IN_BOXF=[2,6,7,2,7,3,0,5,4,0,1,5,0,4,6,0,6,2,1,3,7,1,7,5,0,2,3,0,3,1,4,5,7,4,7,6];
 function _d3inSkip(o,g){for(var p=o;p&&p!==g;p=p.parent){var u=p.userData;if(u&&(u._lodImp||u._aoPad||u.person||u.me||u.inSkip))return true;}return false;}
 function _d3inMpu(g){var T=window.THREE,s=new T.Vector3();g.updateMatrixWorld(true);g.getWorldScale(s);return ((typeof WORLD_M!=='undefined')?WORLD_M:10)*(s.x||1);}
+function _d3inUnit(o){
+var T=window.THREE,g=(o.userData&&o.userData._lod0)||o.geometry,u;
+if(!o.isInstancedMesh){if(!g.boundingBox)g.computeBoundingBox();return {g:g,b:g.boundingBox};}
+u=_d3poolUnitBox(g);return {g:g,b:u?new T.Box3(new T.Vector3(u[0],u[1],u[2]),new T.Vector3(u[3],u[4],u[5])):null};
+}
 function _d3inTris(g,win){
 var T=window.THREE,inv=new T.Matrix4(),M=new T.Matrix4(),IM=new T.Matrix4(),B=new T.Box3(),S=new T.Vector3();
 var mpu=_d3inMpu(g),L=[],job=[],E=[],tot=0;inv.copy(g.matrixWorld).invert();
 g.traverse(function(o){if(o.isMesh&&o.geometry&&o.geometry.attributes&&o.geometry.attributes.position&&!_d3inSkip(o,g))L.push(o);});
 L.forEach(function(o){
-var gg=o.geometry,n=Math.floor((gg.index?gg.index.count:gg.attributes.position.count)/3),m=o.material,i,k;
+var U=_d3inUnit(o),gg=U.g,n=Math.floor((gg.index?gg.index.count:gg.attributes.position.count)/3),m=o.material,i,k;
 var wet=(m&&!Array.isArray(m)&&m.transparent&&m.opacity<0.95)?1:0,c=o.isInstancedMesh?o.count:1;
-if(!n)return;if(!gg.boundingBox)gg.computeBoundingBox();
+if(!n||!U.b)return;
 for(i=0;i<c;i++){M.multiplyMatrices(inv,o.matrixWorld);if(o.isInstancedMesh){o.getMatrixAt(i,IM);M.multiply(IM);}
-B.copy(gg.boundingBox).applyMatrix4(M);if(B.isEmpty())continue;
+B.copy(U.b).applyMatrix4(M);if(B.isEmpty())continue;
 if(win&&(B.max.x<win.x0||B.min.x>win.x1||B.max.z<win.z0||B.min.z>win.z1))continue;
 var box=0;if(o.isInstancedMesh){B.getSize(S);var big=Math.max(S.x,S.y,S.z)*mpu;if(big<_D3_IN_TINY)continue;box=(n>_D3_IN_BOXIT[0]&&big<_D3_IN_BOXIT[1])?1:0;
 if(c>=20&&n>_D3_IN_BOXIT[0]&&Math.min(S.x,S.y,S.z)*mpu>big*0.5&&B.min.y*mpu>_D3_IN_CROWN[0]&&big>_D3_IN_CROWN[1])continue;}
-job.push(o,box,wet);for(k=0;k<16;k++)E.push(M.elements[k]);tot+=box?12:n;}});
+job.push(gg,box?U.b:null,wet);for(k=0;k<16;k++)E.push(M.elements[k]);tot+=box?12:n;}});
 var out=new Float32Array(tot*9),W=new Uint8Array(tot),t=0,j;
 for(j=0;j<job.length;j+=3){
-var o=job[j],box=job[j+1],wt=job[j+2],e=E.slice(j/3*16,j/3*16+16),flip=_d3inDet(e)<0,gg=o.geometry,P=gg.attributes.position,I=gg.index;
-if(box){var bb=gg.boundingBox,X=[bb.min.x,bb.max.x],Y=[bb.min.y,bb.max.y],Z=[bb.min.z,bb.max.z],f;
+var gg=job[j],bb=job[j+1],wt=job[j+2],e=E.slice(j/3*16,j/3*16+16),flip=_d3inDet(e)<0,P=gg.attributes.position,I=gg.index;
+if(bb){var X=[bb.min.x,bb.max.x],Y=[bb.min.y,bb.max.y],Z=[bb.min.z,bb.max.z],f;
 for(f=0;f<36;f+=3){var c3=[_D3_IN_BOXF[f],_D3_IN_BOXF[f+1],_D3_IN_BOXF[f+2]],v;if(flip){v=c3[1];c3[1]=c3[2];c3[2]=v;}
 for(v=0;v<3;v++)_d3inPut(out,t*9+v*3,e,X[c3[v]&1],Y[c3[v]>>1&1],Z[c3[v]>>2&1]);W[t++]=wt;}
 continue;}
@@ -99694,12 +99699,12 @@ for(k=1;k<n;k++){var f=k/n,x=a.x+(b.x-a.x)*f,z=a.z+(b.z-a.z)*f,y=a.y+(b.y-a.y)*f
 if(isFinite(h)&&h>y+G.step)return false;}
 return true;
 }
-function _d3inStairPairs(W,near){
-var S=W.storeys,out=[],i;
-for(i=0;i+1<S.length;i++)S[i+1].rooms.forEach(function(B){if(B.area<6)return;var over={};B.nodes.forEach(function(nd){over[nd>>2]=nd;});
+function _d3inStairPairs(W,near,k){
+var S=W.storeys,out=[],i;k=k||1;
+for(i=0;i+k<S.length;i++)S[i+k].rooms.forEach(function(B){if(B.area<6)return;var over={};B.nodes.forEach(function(nd){over[nd>>2]=nd;});
 S[i].rooms.forEach(function(A){var ba=-1,bb=-1,bd=1e18;A.nodes.forEach(function(nd){var m=over[nd>>2];if(m==null)return;
 var p=_d3abNodeAt(W,nd),d=Math.hypot(p.x-near.x,p.z-near.z);if(d<bd){bd=d;ba=nd;bb=m;}});
-if(ba>=0)out.push({A:A.i,B:B.i,d:bd,a:ba,b:bb,up:'Up the stairs to the '+S[i+1].name.toLowerCase(),dn:'Down the stairs to the '+S[i].name.toLowerCase()});});});
+if(ba>=0)out.push({A:A.i,B:B.i,d:bd,a:ba,b:bb,up:'Up the stairs to the '+S[i+k].name.toLowerCase(),dn:'Down the stairs to the '+S[i].name.toLowerCase()});});});
 return out;
 }
 function _d3inDoorPairs(W){
@@ -99733,6 +99738,8 @@ W.storeys.forEach(function(s,i){var t=W.storeys[i+1];if(!t)return;
 t.rooms.slice().sort(function(x,y){return y.area-x.area;}).forEach(function(B){if(B.area<6||s.rooms.some(function(A){return f(A.i)===f(B.i);}))return;
 var A=null,g=1e18;s.rooms.forEach(function(r){var e=gap(r,B);if(e<g){g=e;A=r;}});var q=A&&_d3inNearPair(W,A,B);
 if(q)link({A:A.i,B:B.i,a:q.a,b:q.b,up:'Up the stairs to the '+t.name.toLowerCase(),dn:'Down the stairs to the '+s.name.toLowerCase()},true);});});
+function apart(r){return r.area>=6&&f(r.i)!==f(W.roomOf[sp.node]);}
+for(var k=2;k<W.storeys.length&&W.rooms.some(apart);k++)_d3inStairPairs(W,sp,k).sort(function(x,y){return x.d-y.d;}).forEach(function(p){link(p,true);});
 return out;
 }
 var _D3_IN_NARROW={seat:0.3,table:0.45,counter:0.4,bed:0.8};
