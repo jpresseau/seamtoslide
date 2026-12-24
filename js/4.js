@@ -60350,6 +60350,7 @@ try{s=(typeof _d3season==='function')?_d3season():0;}catch(_s){}
 try{if(typeof _d3wetStep==='function'){var k=D._wetKey;_d3wetStep();if(D._wetKey!==k)n++;}}catch(_w){}
 try{if(typeof _d3seaDue==='function'&&_d3seaDue())n++;}catch(_e){}
 try{if(typeof _d3fldDue==='function'&&_d3fldDue(s))n++;}catch(_f){}
+try{if(typeof _d3landStep==='function'){var q=D._landKey;_d3landStep();if(D._landKey!==q)n++;}}catch(_l){}
 return (D._preDress={n:n,ms:Math.round(performance.now()-t0)});
 }
 function _d3preProgs(){
@@ -69812,14 +69813,21 @@ var c=Math.max(1,Math.ceil(n/4)),salt=Math.min(1,near/c*4),mud=Math.min(1,bld/c*
 return _d3landHarmOf(salt,mud);
 }
 function _d3burnPave(){var D=_D3;if(!D||D._noLand)return 0;return _D3_LAND.burnPave*_d3landW().scars.length;}
+function _d3burnFell(L){
+var FB=[];L.forEach(function(c){for(var gx=-c.r;gx<=c.r;gx+=1)for(var gz=-c.r;gz<=c.r;gz+=1)if(gx*gx+gz*gz<=c.r*c.r)FB.push({x:c.x+gx,z:c.z+gz,h:0.5});});if(!FB.length)return;
+if(typeof _d3carveScatterMany==='function')_d3carveScatterMany(FB);else FB.forEach(function(o){try{_d3carveScatter({x:o.x,z:o.z,c:1,s:0,h:o.h});}catch(_c){}});
+try{if(typeof _d3wlUploadAll==='function')_d3wlUploadAll();}catch(_u){}
+}
+function _d3burnBare(){
+var D=_D3,T=D.parkTrunks,B=D.parkBlobs,key=(D.buildCount|0)+':'+(D._landDirty|0)+':'+(T?T.uuid:'')+':'+(B?B.uuid:'');if(D._noBurnBare||D._burnBareK===key)return;
+D._burnBareK=key;_d3burnFell(_d3landW().scars);
+}
 function driftWildfire(x,z){
 var K=_D3_LAND,R=K.fireR,wet=[];if(x==null){var tk=_D3.parkTrunks,cv=tk&&tk.geometry&&tk.geometry.userData.carve;if(!cv||!cv.n)return null;var q=(_d3landW().yr*7919)%cv.n;x=cv.xz[q*2];z=cv.xz[q*2+1];}
 try{(typeof _d3wetAll==='function'?_d3wetAll():[]).forEach(function(w){wet.push(Math.max(0,Math.hypot(w.x-x,w.z-z)-w.r));});}catch(_w){}
 try{(typeof _d3bvrAll==='function'?_d3bvrAll():[]).forEach(function(b){if(b.stage==='pond')wet.push(Math.hypot(b.x-x,b.z-z));});}catch(_b){}
 var r=_d3fireReachOf(R,wet);if(r<1){try{showToast('The fire died at the wet ground round the wetland');}catch(_t){}return {r:0};}
-var FB=[];for(var gx=-r;gx<=r;gx+=1)for(var gz=-r;gz<=r;gz+=1)if(gx*gx+gz*gz<=r*r)FB.push({x:x+gx,z:z+gz,h:0.5});
-if(typeof _d3carveScatterMany==='function')_d3carveScatterMany(FB);else FB.forEach(function(o){try{_d3carveScatter({x:o.x,z:o.z,c:1,s:0,h:o.h});}catch(_c){}});
-try{if(typeof _d3wlUploadAll==='function')_d3wlUploadAll();}catch(_u){}
+_d3burnFell([{x:x,z:z,r:r}]);
 var W=_d3landLoad();W.scars.push({x:+x.toFixed(2),z:+z.toFixed(2),r:+r.toFixed(2),yr:W.yr});_d3landSave(W);try{_d3waterCardOnce('wildfire');showToast('🔥 A wildfire burned the slope');}catch(_t2){}
 return {r:r,x:x,z:z};
 }
@@ -69848,6 +69856,7 @@ G.traverse(function(o){if(o.isMesh){o.raycast=function(){};o.userData.noMerge=tr
 }
 function _d3landStep(){
 var D=_D3;if(!D||D._building||D._noLand)return;var key=D.buildCount+':'+(D._landDirty|0);if(D._landKey!==key){D._landKey=key;try{_d3landDress();}catch(_e){D._landErr=String(_e&&_e.message||_e);}}
+_d3burnBare();
 var s=0;try{s=(typeof _d3season==='function')?_d3season():0;}catch(_s){}if(s===3&&D._landSeason!=null&&D._landSeason!==3)_d3landYear();D._landSeason=s;
 }
 function driftLandPanel(){
