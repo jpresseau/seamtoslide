@@ -59069,6 +59069,7 @@ return P;
 function _d3warmPrograms(){
 var D=_D3;if(D._noWarm||!D.ren||!D.scene||!D.cam||typeof D.ren.compile!=='function')return null;
 var ren=D.ren,n=function(){return (ren.info&&ren.info.programs)?ren.info.programs.length:0;},p0=n(),t0=performance.now();
+try{if(typeof _d3preWinter==='function')_d3preWinter(D);}catch(_wn){}
 try{if(typeof _d3kitSync==='function')_d3kitSync();}catch(_ks){}try{if(typeof _d3impSync==='function')_d3impSync();}catch(_is){}
 try{ren.compile(D.scene,D.cam);}catch(_wc){D._warmErr=(_wc&&_wc.message)||String(_wc);}
 return (D._warm={ms:Math.round(performance.now()-t0),programs:n()-p0});
@@ -59082,7 +59083,7 @@ var now=performance.now();if(!D._settleT0)D._settleT0=now;
 if(now-D._settleT0<_D3_SETTLE_HOLD){if(b&&b.style.display!=='none')b.textContent='Settling the map\u2026';
 setTimeout(_d3bootBuilt,50);return false;}}
 D._settleT0=0;try{if(typeof _d3preDone==='function')_d3preDone();}catch(_pd){}
-if(b&&b.style.display!=='none'&&!D._buildErr){try{_d3warmPrograms();}catch(_wp){}}
+if(b&&b.style.display!=='none'&&!D._buildErr){try{if(typeof _d3preDress==='function')_d3preDress();}catch(_pdr){}try{_d3warmPrograms();}catch(_wp){}}
 if(D._bootFrames&&b&&b.style.display!=='none'&&!D._buildErr&&typeof _d3bootHold==='function'){
 if(!D._bootHolding){D._bootHolding=1;_d3bootHold(D,function(){D._bootHolding=0;D._bootFrames=0;if(typeof driftBootDone==='function')driftBootDone();if(b)b.textContent='Loading the map\u2026';});}
 return true;}
@@ -59814,6 +59815,13 @@ S.fog=rt?null:D.scene.fog;S.environment=rt?null:D.scene.environment;S.autoUpdate
 try{if(rt)ren.setRenderTarget(rt);ren.compile(S,D.cam);}catch(_c){D._preProgsErr=(_c&&_c.message)||String(_c);}
 finally{S.children=[];if(rt)ren.setRenderTarget(r0,f0,l0);}
 return objs.length;
+}
+function _d3preWinter(D){
+var T=window.THREE,n=0,se;if(!D||D._noWinterPre||!T||!D.scene)return 0;se=_d3season();
+try{if(se===2&&!D._noPrints&&!D._prints&&D.walkers&&typeof _d3printMesh==='function'){_d3printMesh();n++;}}catch(_p){}
+try{if(typeof _d3xmasOn==='function'&&_d3xmasOn(se,!!D._noXmas)&&!D._xmG&&(D.bldMeshes||[]).length){
+var X=_d3xmasBuild(T,[],{name:'xmasPre',bigTree:[0,0,0,_D3_XMAS.tree.h]});_d3preCompileAs(X.G.children.slice(),null);_d3groupFree(X.G,1);n++;}}catch(_x){}
+return n;
 }
 function _d3preGrow(D,ren){
 if(typeof _d3fhdGrowWanted!=='function'||!_d3fhdGrowWanted(D,ren))return false;
