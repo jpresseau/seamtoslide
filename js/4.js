@@ -34382,6 +34382,15 @@ r={st:0.5,o:_d3iceOpenOf(W?W.L:D.riverLen,0.5,h+_D3_ICE_MOOR.lead,function(d){va
 K.m.set(P,r);return r;
 }
 function _d3iceRiverOpen(R,d){return !R||!!R.o[Math.max(0,Math.min(R.o.length-1,Math.round(d/R.st)))];}
+function _d3iceRiverAt(x,z){
+if(!_d3iceNow())return false;var L=_d3riversAll(),n=_d3derbyRiverNearOf(L,0,x,z);if(!n)return false;
+var P=L[n.ri].P,W=null,i;
+if(P!==_D3.riverPath){var E=(_D3.riverExtra||[]).filter(function(r){return r&&r.P===P;})[0];W=E?_d3bwRiverWalk(E.i):null;if(!W)return false;}
+var R=_d3iceRiver(W),C=W?W.C:_D3.riverCum,a=P[n.k];if(!R)return false;
+return !_d3iceRiverOpen(R,C[n.k]+Math.abs((x-a.x)*n.tx+(z-a.z)*n.tz));
+}
+function _d3iceFish(x,z,river){return river?_d3iceRiverAt(x,z):_d3iceAt(x,z);}
+function _d3iceFishSay(river){try{showToast('The '+(river?'river':'lake')+' is frozen over \u2014 no fishing on it until the thaw. The sea and the creeks stay open.',5200);}catch(_t){}}
 function _d3iceUnder(b){
 if(!_d3iceNow())return false;
 if(b.river&&(b.rvI!=null||_D3.riverPath)){
@@ -70975,6 +70984,7 @@ function _d3fishStep(dt){
 var S=_D3&&_D3.fishing;if(!S||!S.on)return;
 var T=window.THREE;
 if(dt>0.1)dt=0.1;
+if(S.mode!=='stream'&&S.c0&&typeof _d3iceFish==='function'&&_d3iceFish(S.c0.x,S.c0.z,S.river)){var rv9=S.river;_d3fishEnd();_d3iceFishSay(rv9);return;}
 if(S.mode==='derby'&&S.db){_d3derbyStep(S,dt);return;}
 S.t=(S.t||0)+dt;
 var surf=S.surf;
@@ -71120,9 +71130,10 @@ function drift3DFish(spot){
 try{
 if(!_D3||!_D3.scene)return;
 if(_D3.fishing&&_D3.fishing.on){_d3fishEnd();return;}
+var s=(spot&&spot.x!=null)?spot:_d3fishSpot();
+if(s&&typeof _d3iceFish==='function'&&_d3iceFish(s.x,s.z,s.river)){_d3iceFishSay(s.river);return;}
 try{if(_D3.pilot&&_D3.pilot.on&&typeof _d3pilotEnd==='function')_d3pilotEnd();}catch(_pl9){}try{if(_D3.fly&&_D3.fly.on&&typeof _d3flyEnd==='function')_d3flyEnd();}catch(_fl9){}
 if(typeof _d3ownAsk==='function'&&(!_d3ownAsk('fish')||(!(spot&&spot.bank)&&!_d3ownAsk('boatfish'))))return;
-var s=(spot&&spot.x!=null)?spot:_d3fishSpot();
 if(!s){
 try{if(typeof showToast==='function')showToast('This map has no lake to fish in - draw one with the Lake tool');}catch(_t){}
 return;
@@ -71688,7 +71699,7 @@ if(S&&S.on&&S.mode==='derby'){_d3fishEnd();return;}
 if(S&&S.on)_d3fishEnd();
 if(reef){spot=_d3derbyReefSpot();if(!spot){try{showToast('This map has no reef under the sea to fish \u2014 place a Coral Reef on its ocean');}catch(_t){}return;}_d3derbyReefReg();}
 else if(sea){spot=_d3derbySeaSpot();if(!spot){try{showToast('This map has no ocean to fish \u2014 add one with the Ocean tool');}catch(_t){}return;}_d3derbySeaReg();}
-else if(river){spot=_d3derbyRiverSpot();if(!spot){try{showToast('This map has no river wide enough to fish \u2014 draw one: Land & Water \u203a River');}catch(_t){}return;}}
+else if(river){spot=_d3derbyRiverSpot();if(!spot&&_d3iceNow()&&_d3riversAll().length){_d3iceFishSay(true);return;}if(!spot){try{showToast('This map has no river wide enough to fish \u2014 draw one: Land & Water \u203a River');}catch(_t){}return;}}
 drift3DFish(spot);S=_D3.fishing;
 if(!S||!S.on)return;
 if(river)S.boat.visible=false;
@@ -72968,7 +72979,7 @@ if(surf!=null&&Math.abs(n.surf-surf)>0.15)return 0;
 var d=n.surf-((typeof _d3drawnH==='function')?_d3drawnH(x,z):n.surf);
 return (d>0)?Math.min(_D3_DERBY.col,d):0;
 }
-function _d3derbyRiverDepth(S,x,z){return _d3derbyRiverDepthAt(S.surf,x,z);}
+function _d3derbyRiverDepth(S,x,z){return (typeof _d3iceRiverAt==='function'&&_d3iceRiverAt(x,z))?0:_d3derbyRiverDepthAt(S.surf,x,z);}
 function _d3derbyRiverPlaces(){
 var L=_d3riversAll(),out=[],ri,i;
 for(ri=0;ri<L.length;ri++){var r=L[ri],P=r.P,n=P.length,acc=0;
