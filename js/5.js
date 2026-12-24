@@ -372,7 +372,7 @@ var g=null,_rm9=_d3regMark();st.anim=null;st.fit=null;
 if(editing&&st.edit.mode==='style'){
 window._rwLiveLayout=(st.edit.style&&st.edit.style.layout)||null;
 try{g=_rwRealModel(st.edit.key,1.4);
-if(g){_rwApplyStyle(g,st.edit.style,1.4);_rwGrounds(g,st.edit.key,1.4);if(typeof _d3tkDressAsked==='function')_d3tkDressAsked(g);}}catch(_bs){g=null;}
+if(g){_d3bldOwnMats(g); _rwApplyStyle(g,st.edit.style,1.4);_rwGrounds(g,st.edit.key,1.4);if(typeof _d3tkDressAsked==='function')_d3tkDressAsked(g);}}catch(_bs){g=null;}
 window._rwLiveLayout=null;}
 else if(editing){try{g=_rwBuildCustom(st.edit.spec,1.4);_rwGrounds(g,'cust:preview',1.4);}catch(_be){g=null;}}
 else{try{g=_d3sig(t.key,1.4);}catch(_se){g=null;}}
@@ -650,7 +650,7 @@ if(st.edit.mode==='style'){
 _rwStySave(st.edit.key,st.edit.style);
 st.edit.orig=JSON.parse(JSON.stringify(st.edit.style));st.edit.dirty=false;
 rcgStudioPanel();rcgStudioFilter(true);_rcgStLoad();
-var n3=document.getElementById('stNote');if(n3){n3.textContent='Saved \u2014 '+(st.list[st.idx].label)+' now looks like this everywhere it\u2019s used. Open maps update on rebuild/reload.';setTimeout(function(){if(n3)n3.textContent='';},5200);}
+var n3=document.getElementById('stNote');if(n3){n3.textContent='Saved \u2014 '+(st.list[st.idx].label)+' now looks like this everywhere it\u2019s used. The map shows it once you close the Studio.';setTimeout(function(){if(n3)n3.textContent='';},5200);}
 return;
 }
 var sp=st.edit.spec;
@@ -658,7 +658,7 @@ if(!sp.name||!sp.name.trim()){alert('Give the building a name first.');return;}
 if(!asCopy&&st.edit.mode==='override'){
 _rwOvSave(st.edit.key,sp);st.edit.orig=JSON.parse(JSON.stringify(sp));st.edit.dirty=false;
 rcgStudioFilter(true);_rcgStLoad();
-var n1=document.getElementById('stNote');if(n1){n1.textContent='Saved \u2014 '+(st.list[st.idx].label)+' is edited everywhere it\u2019s placed. Open maps pick it up on next rebuild/reload.';setTimeout(function(){if(n1)n1.textContent='';},5200);}
+var n1=document.getElementById('stNote');if(n1){n1.textContent='Saved \u2014 '+(st.list[st.idx].label)+' is edited everywhere it\u2019s placed. The map shows it once you close the Studio.';setTimeout(function(){if(n1)n1.textContent='';},5200);}
 return;
 }
 var id=(!asCopy&&st.edit.id)?st.edit.id:('cb_'+Date.now().toString(36));
