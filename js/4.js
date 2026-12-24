@@ -37479,20 +37479,23 @@ var rows=K.rows,base=new Int32Array(m),nc=0;for(j=0;j<m;j++)base[j]=(B[j]||B[(j+
 var nv=nc*rows,P=new Float32Array(nv*3),C=new Uint8Array(nv*3),HC=g.attributes.color,hs=(HC&&HC.normalized)?1/255:1,
 Rv=[0,0,0,0],C3=[0,0,0],sh=(typeof _d3rockShade==='function')?_d3rockShade():1,rk=(typeof _d3rfColour==='function'&&typeof _d3rfRelief==='function'),
 sc=(typeof _d3rockTone==='function')?_d3rockTone(0.686,0.32,0.137):[0.686,0.32,0.137],SN=(typeof _d3rockSnowOn==='function')?_d3rockSnowOn():null,
-sR=R/half,foot=_D3_SOIL_TOP,by=function(c){c=Math.round(c*255);return c<0?0:c>255?255:c;};
+sR=R/half,foot=_D3_SOIL_TOP,by=function(c){c=Math.round(c*255);return c<0?0:c>255?255:c;},
+OW=(typeof _d3rockSnowOwn==='function'&&_d3rockSnowOwn())?1:0,HO=g.attributes.rockSnow,RS=HO?new Float32Array(nv):null;
 for(j=0;j<m;j++){var b0=base[j];if(b0<0)continue;
 var v=N[j],x=hp.getX(v),y=Y[j],z=hp.getZ(v),fy=Math.min(foot,y),ox=x*sR-x,oz=z*sR-z,ol=Math.hypot(ox,oz)||1,
-ny=ol/Math.hypot(ol,y-fy),tt=_d3rimRows(y,fy,K),tr=HC?HC.getX(v)*hs:0.4,tg=HC?HC.getY(v)*hs:0.45,tb=HC?HC.getZ(v)*hs:0.3,k;
+ny=ol/Math.hypot(ol,y-fy),tt=_d3rimRows(y,fy,K),tr=HC?HC.getX(v)*hs:0.4,tg=HC?HC.getY(v)*hs:0.45,tb=HC?HC.getZ(v)*hs:0.3,s0=HO?HO.getX(v):0,k;
 for(k=0;k<rows;k++){var t=tt[k],h=Math.pow(t,K.bow),px=x+ox*h,py=y+(fy-y)*t,pz=z+oz*h,q=(b0+k)*3,cr=tr,cg=tg,cb=tb;
 if(k>0&&rk){_d3rfRelief(px,py,pz,K.sand,Rv);
 if(k<rows-1){var pu=K.push*(Rv[0]-0.32);px+=ox/ol*pu;pz+=oz/ol*pu;}
 _d3rfColour(px,py,pz,Rv,ny,K.sand,sc,C3);cr=C3[0]*sh;cg=C3[1]*sh;cb=C3[2]*sh;
 if(SN&&typeof _d3rockSnowK==='function'){var sk=_d3rockSnowK(ny,py/SN.ref,_d3rockSnowN(px,py,pz),SN.K),SC=SN.K.col;cr+=(SC[0]-cr)*sk;cg+=(SC[1]-cg)*sk;cb+=(SC[2]-cb)*sk;}
 if(k===1){cr=(cr+tr)*0.5;cg=(cg+tg)*0.5;cb=(cb+tb)*0.5;}}
+if(RS)RS[b0+k]=(k<1||!rk)?s0:k===1?(OW+s0)*0.5:OW;
 P[q]=px;P[q+1]=py;P[q+2]=pz;C[q]=by(cr);C[q+1]=by(cg);C[q+2]=by(cb);}}
 var IX=_d3rimQuads(B,base,rows),geo=new T.BufferGeometry();
 geo.setAttribute('position',new T.BufferAttribute(P,3));geo.setAttribute('color',new T.BufferAttribute(C,3,true));
 geo.setAttribute('bluffDress',new T.BufferAttribute(new Float32Array(nv),1));
+if(RS)geo.setAttribute('rockSnow',new T.BufferAttribute(RS,1));
 geo.setIndex(IX);geo.computeVertexNormals();geo.computeBoundingSphere();
 var me=new T.Mesh(geo,hm.material);me.name='rimBank';me.receiveShadow=true;me.castShadow=false;me.userData.noMerge=true;
 hm.parent.add(me);D.rimBank=me;D._rimBankN.cols=nc;
@@ -51526,6 +51529,7 @@ var fast=!!(na&&pa.itemSize===3&&!pa.normalized&&!pa.isInterleavedBufferAttribut
 &&(!ix||ix.array));
 plan.push({o:o,n:n,nv:pa.count,f:fast,r:cr,g:cg,b:cb,s:(o.userData&&o.userData.snowy)|0});total+=n;totalV+=pa.count;}catch(_ge){}}
 plan.sn=(typeof _d3rockSnowOn==='function')?_d3rockSnowOn():null;
+plan.own=(typeof _d3rockSnowOwn==='function')&&_d3rockSnowOwn();
 var _ln=!_D3._noLeanMerge;
 if(!total){if(typeof _d3mrBack==='function')_d3mrBack(objs);return;}
 yield 0;
@@ -51549,7 +51553,7 @@ var _c3=_ln?[_d3c8(pl.r),_d3c8(pl.g),_d3c8(pl.b)]:[pl.r,pl.g,pl.b];
 for(v=0;v<pl.n;v++){colA[(off+v)*sw]=_c3[0];colA[(off+v)*sw+1]=_c3[1];colA[(off+v)*sw+2]=_c3[2];if(sw===4)colA[(off+v)*4+3]=255;}
 if(geo!==c0&&geo.dispose)geo.dispose();if(c0.dispose)c0.dispose();
 }_d3bakeVcol(o,o.geometry.index?o.geometry.index.array:null,pl.n,colA,off,pl.r,pl.g,pl.b,sw);
-if(pl.s&&plan.sn)_d3rockSnowPart(plan.sn,pl,pos,nor,colA,off,pl.n);}catch(_ge2){}
+if(pl.s&&plan.sn)_d3rockSnowPart(plan.sn,pl,pos,nor,colA,off,pl.n);if(pl.s&&plan.own)_d3rockSnowMine(colA,off,pl.n,sw);}catch(_ge2){}
 off+=pl.n;}
 var out=new T.BufferGeometry();out.setAttribute('position',new T.BufferAttribute(pos,3));out.setAttribute('normal',new T.BufferAttribute(nor,sw,_ln));out.setAttribute('color',new T.BufferAttribute(colA,sw,_ln));
 yield* _d3mergeFinishSteps(g,objs,out,T);
@@ -51559,7 +51563,7 @@ var _gn9=new Set(objs),_dd9=new Set();objs.forEach(function(o2){if(o2.parent)_dd
 yield 0;
 objs.forEach(function(o2){if(o2.parent){o2.parent=null;o2.dispatchEvent({type:'removed'});}if(o2.geometry&&o2.geometry.dispose&&!(o2.geometry.userData&&o2.geometry.userData._shared))o2.geometry.dispose();if(o2.material&&o2.material.dispose)o2.material.dispose();});
 yield 0;if(typeof _d3mrDone==='function')_d3mrDone(objs);
-var mat=new T.MeshStandardMaterial({vertexColors:true,roughness:0.92,metalness:0.0,side:T.DoubleSide});if(typeof _d3snlMark==='function')_d3snlMark(mat); var mesh=new T.Mesh(out,mat);mesh.matrixAutoUpdate=false;mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=true;_D3.mergedMesh=mesh;g.add(mesh);
+var mat=new T.MeshStandardMaterial({vertexColors:true,roughness:0.92,metalness:0.0,side:T.DoubleSide});if(typeof _d3snlMark==='function')_d3snlMark(mat,out.attributes.color.itemSize===4?'step(0.5,vColor.a)':''); var mesh=new T.Mesh(out,mat);mesh.matrixAutoUpdate=false;mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=true;_D3.mergedMesh=mesh;g.add(mesh);
 yield 0;try{if(typeof _d3mergeCells==='function')_d3mergeCells(mesh,T);}catch(_mc9){}yield 0;
 try{if(typeof _d3worldSlope==='function')_d3worldSlope(mesh,T);}catch(_ws9){}
 }
@@ -51584,7 +51588,7 @@ for(v=0;v<pl.nv;v++){colA[(vo+v)*sw]=_c3[0];colA[(vo+v)*sw+1]=_c3[1];colA[(vo+v)
 if(geo.dispose)geo.dispose();
 }
 _d3bakeVcol(o,null,pl.nv,colA,vo,pl.r,pl.g,pl.b,sw);
-if(pl.s&&plan.sn)_d3rockSnowPart(plan.sn,pl,pos,nor,colA,vo,pl.nv);
+if(pl.s&&plan.sn)_d3rockSnowPart(plan.sn,pl,pos,nor,colA,vo,pl.nv);if(pl.s&&plan.own)_d3rockSnowMine(colA,vo,pl.nv,sw);
 for(j=0;j<pl.n;j++)IX[io+j]=vo+(src?src[j]:j);
 }catch(_mi){return null;}
 vo+=pl.nv;io+=pl.n;}
@@ -51977,6 +51981,40 @@ function _d3rockSnowPart(S,pl,pos,nor,col,v0,n){
 var D=_D3,R=D._rockSnow;if(!R||R.bc!==D.buildCount)R=D._rockSnow={bc:D.buildCount,parts:0,plants:0,verts:0,k:0};
 var k=_d3rockSnowBake(pos,nor,col,v0,n,pl.s,S);R.parts++;if(pl.s===2)R.plants++;R.verts+=n;R.k+=k;return k;
 }
+function _d3rockSnowNy(hp,N,cs,k){
+var i=k%N,j=(k-i)/N,a=i?1:0,b=i<N-1?1:0,c=j?1:0,d=j<N-1?1:0,
+x=(hp.getY(k+b)-hp.getY(k-a))/((a+b)*cs),z=(hp.getY(k+d*N)-hp.getY(k-c*N))/((c+d)*cs);
+return 1/Math.sqrt(1+x*x+z*z);
+}
+function _d3rockSnowOwn(){
+if(typeof _D3==='undefined'||!_D3||_D3._noSnowLine||typeof _d3snlMark!=='function')return false;
+try{return typeof _d3snowLies==='function'&&_d3snowLies();}catch(_l){return false;}
+}
+function _d3rockSnowMine(col,v0,n,st){
+if(st!==4||col.BYTES_PER_ELEMENT!==1)return 0;
+for(var i=v0*4+3,e=(v0+n)*4;i<e;i+=4)col[i]=0;return n;
+}
+function _d3rockSnowShare(geo,mat,a){
+geo.setAttribute('rockSnow',new window.THREE.BufferAttribute(a,1));_d3snlMark(mat,'(1.0-vRockSnow)');
+var ob=mat.onBeforeCompile,ck=mat.customProgramCacheKey;
+mat.onBeforeCompile=function(sh,r){if(ob)ob.call(this,sh,r);
+sh.vertexShader='attribute float rockSnow;varying float vRockSnow;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n  vRockSnow=rockSnow;');
+sh.fragmentShader='varying float vRockSnow;\n'+sh.fragmentShader;};
+mat.customProgramCacheKey=function(){return (ck?ck.call(this):'')+'rockSnow';};
+mat.needsUpdate=true;
+}
+function _d3rockSnowSheet(geo,mat,M){
+var O=M&&M.own,n=geo.attributes.position.count,c=0,k,a;if(M)M.own=null;if(!_d3rockSnowOwn())return 0;
+a=new Float32Array(n);if(O)for(k=Math.min(n,O.length);k--;)if(M.a[k]>0&&O[k]>0){a[k]=O[k]/255;c++;}
+_d3rockSnowShare(geo,mat,a);return c;
+}
+function _d3rockSnowMouth(hg,geo,seg,cs,bx){
+var S=hg.attributes.rockSnow,p=geo.attributes.position,N=seg+1,a,i;if(!S)return 0;
+for(a=new Float32Array(p.count),i=0;i<a.length;i++){
+var fx=Math.max(0,Math.min(seg,(p.getX(i)+bx)/cs)),fz=Math.max(0,Math.min(seg,(p.getZ(i)+bx)/cs)),ix=Math.min(seg-1,Math.floor(fx)),iz=Math.min(seg-1,Math.floor(fz)),u=fx-ix,v=fz-iz,k=iz*N+ix;
+a[i]=(S.getX(k)*(1-u)+S.getX(k+1)*u)*(1-v)+(S.getX(k+N)*(1-u)+S.getX(k+N+1)*u)*v;}
+geo.setAttribute('rockSnow',new window.THREE.BufferAttribute(a,1));return a.length;
+}
 var _D3_RF_CELL=[0.5,0.36];
 var _D3_RF_RISE=0.8;
 var _D3_RF_KMAX=32;
@@ -52151,6 +52189,7 @@ geo.setIndex(IX);geo.computeVertexNormals();yield 0;
 var NM=geo.attributes.normal,CL=new Float32Array(nv*3),C3=[0,0,0],Rv=[0,0,0,0];
 var sh=(typeof _d3rockShade==='function')?_d3rockShade():1;
 var sc=_d3rockTone(0.686,0.32,0.137),SN=(typeof _d3rockSnowOn==='function')?_d3rockSnowOn():null;
+var OW=(typeof _d3rockSnowOwn==='function'&&_d3rockSnowOwn())?new Float32Array(nv).fill(1):null,HO=OW&&HG&&HG.attributes.rockSnow;
 for(k9=0;k9<nv;k9++){if((k9&4095)===4095)yield 0;
 var px=P[k9*3],py=P[k9*3+1],pz=P[k9*3+2];Rv[1]=RR[k9*3];Rv[2]=RR[k9*3+1];Rv[3]=RR[k9*3+2];
 _d3rfColour(px,py,pz,Rv,NM.getY(k9),LF[k9],sc,C3);
@@ -52162,6 +52201,7 @@ var tr9=[HC.getX(c0),HC.getX(c0+1),HC.getX(c0+n),HC.getX(c0+n+1)],tg9=[HC.getY(c
 var bw=function(A){return (A[0]*(1-fx9)*(1-fz9)+A[1]*fx9*(1-fz9)+A[2]*(1-fx9)*fz9+A[3]*fx9*fz9)*sn;};
 var m9=e9<=0.3?1:(0.75-e9)/0.45;m9=m9*m9*(3-2*m9);
 cr+=(bw(tr9)-cr)*m9;cg+=(bw(tg9)-cg)*m9;cb+=(bw(tb9)-cb)*m9;
+if(OW)OW[k9]=1-m9*(1-(HO?bw([HO.getX(c0),HO.getX(c0+1),HO.getX(c0+n),HO.getX(c0+n+1)])/sn:0));
 }
 if(SN){var sk9=_d3rockSnowK(NM.getY(k9),py/SN.ref,_d3rockSnowN(px,py,pz),SN.K),SC9=SN.K.col;cr+=(SC9[0]-cr)*sk9;cg+=(SC9[1]-cg)*sk9;cb+=(SC9[2]-cb)*sk9;}
 CL[k9*3]=cr>1?1:cr;CL[k9*3+1]=cg>1?1:cg;CL[k9*3+2]=cb>1?1:cb;
@@ -52170,6 +52210,7 @@ geo.setAttribute('color',new T.BufferAttribute(CL,3));
 var mat=new T.MeshStandardMaterial({vertexColors:true,roughness:0.93,metalness:0,flatShading:true,
 polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
 if(typeof _d3snlMark==='function')_d3snlMark(mat);
+if(OW)_d3rockSnowShare(geo,mat,OW);
 var mh=new T.Mesh(geo,mat);mh.name='rockFace';
 mh.castShadow=true;mh.receiveShadow=true;
 mh.userData.noMerge=true;mh.userData.rockFace=1;
@@ -52249,7 +52290,7 @@ R.seeds=o.seeds;R.marked=o.marked;if(!o.marked)return R;
 var rsh=(typeof _d3rockShade==='function')?_d3rockShade():1,st=_d3rfStone(0.5,1,[0.686,0.32,0.137],[0,0,0]);
 var tc=(typeof _d3rockTone==='function')?_d3rockTone(st[0]*rsh,st[1]*rsh,st[2]*rsh):[st[0]*rsh,st[1]*rsh,st[2]*rsh];
 for(k=0;k<NN;k++){var w=o.W[k];if(!(w>0))continue;
-var a=Math.round(w*255);if(a>M.a[k])M.a[k]=a;
+var a=Math.round(w*255);if(a>M.a[k])M.a[k]=a;if(M.own)M.own[k]=Math.round(M.own[k]*(1-w));
 if(hc)for(var c=0;c<3;c++){var t=Math.max(0,Math.min(255,tc[c]*255));hc[k*3+c]=Math.round(hc[k*3+c]+(t-hc[k*3+c])*w);}}
 return R;
 }
@@ -56704,7 +56745,8 @@ var _rr8=(0.686+_gr+_bv8)*_rsh8,_rg8=(0.32+_gr*0.96+_bv8*0.8)*_rsh8,_rb8=(0.137+
 var _rt8=_d3rockTone(_rr8,_rg8,_rb8);_rr8=_rt8[0];_rg8=_rt8[1];_rb8=_rt8[2];if(_rr8>1)_rr8=1;if(_rg8>1)_rg8=1;if(_rb8>1)_rb8=1;
 var _mo=(1-_rk)*0.5;
 _rr8-=_mo*0.05;_rg8+=_mo*0.03;_rb8-=_mo*0.04;
-var _rkc8=_rk*(1-(_rsn9?_d3rockSnowK(1/Math.sqrt(1+_slA[_i8]*_slA[_i8]),vy8/_rsn9.ref,_d3rockSnowN(vx8,vy8,vz8),_rsn9.K):0));
+var _rkc8=_rk*(1-(_rsn9?_d3rockSnowK(_d3rockSnowNy(hp,_N8,_cs8,_i8),vy8/_rsn9.ref,_d3rockSnowN(vx8,vy8,vz8),_rsn9.K):0));
+if(_rkc8<_rk){var _snw8=(_rk-_rkc8)/(1-_rkc8),_rsc8=_rsn9.K.col;vr+=(_rsc8[0]-vr)*_snw8;vg+=(_rsc8[1]-vg)*_snw8;vb+=(_rsc8[2]-vb)*_snw8;}
 vr+=(_rr8-vr)*_rkc8;vg+=(_rg8-vg)*_rkc8;vb+=(_rb8-vb)*_rkc8;
 }
 if(typeof _d3pitPaint==='function'){
@@ -56732,7 +56774,8 @@ if(_pp7.w>0.5)_rkA[_i8]=0;
 }
 hc[_i8*3]=Math.max(0,Math.min(255,vr*255));hc[_i8*3+1]=Math.max(0,Math.min(255,vg*255));hc[_i8*3+2]=Math.max(0,Math.min(255,vb*255));
 }
-_D3.rockMask={a:_rkA,n:_N8,x0:-_bx9,cs:_cs8};try{if(typeof _d3rockBluffMark==='function')_d3rockBluffMark(_D3.rockMask,hp,hc);}catch(_bm9){_D3._bluffErr=(_bm9&&_bm9.message)||String(_bm9);}
+_D3.rockMask={a:_rkA,n:_N8,x0:-_bx9,cs:_cs8};if(typeof _d3rockSnowOwn==='function'&&_d3rockSnowOwn())_D3.rockMask.own=_rkA.slice();
+try{if(typeof _d3rockBluffMark==='function')_d3rockBluffMark(_D3.rockMask,hp,hc);}catch(_bm9){_D3._bluffErr=(_bm9&&_bm9.message)||String(_bm9);}
 var _sk8=_D3.hillSheet&&_D3.hillSheet.sinkArr;if(_sk8&&_sk8.length===_rkA.length)for(var _k8=0;_k8<_sk8.length;_k8++)if(_sk8[_k8]>0)_rkA[_k8]=0;
 try{if(typeof _d3bluffRockOff==='function')_D3._bluffBayRock=_d3bluffRockOff(_rkA,_N8,-_bx9,_cs8);}catch(_bb8){}
 try{if(typeof _d3bluffDressRockOff==='function')_D3._bluffDressRock=_d3bluffDressRockOff(_rkA,hp);}catch(_br8){}
@@ -56749,6 +56792,7 @@ try{if(typeof _d3floorPatch==='function')_d3floorPatch(hm.material,'sheet');}cat
 try{if(typeof _d3grassPatch==='function')_d3grassPatch(hm.material);}catch(_gp9){}
 try{if(typeof _d3groundPatch==='function')_d3groundPatch(hm.material);}catch(_gl9){}
 try{if(typeof _d3bluffDressPatch==='function')_d3bluffDressPatch(hm.material);}catch(_bp9){}
+try{if(typeof _d3rockSnowSheet==='function')_d3rockSnowSheet(hg,hm.material,_D3.rockMask);}catch(_rs9){}
 hm.receiveShadow=true;hm.castShadow=false;hm.userData.noMerge=true;
 _d3tp('sheet');
 _D3.hillMesh=hm;g.add(hm);
@@ -57072,7 +57116,7 @@ var pgm=new T.BufferGeometry();
 pgm.setAttribute('position',new T.Float32BufferAttribute(pos,3));
 pgm.setAttribute('color',new T.Float32BufferAttribute(col,3));
 pgm.setIndex(idx);pgm.computeVertexNormals();pgm.computeBoundingSphere();
-var sm=_D3.hillMesh,own=!!sm&&sm.geometry===hg;if(own&&typeof _d3bluffDressAttr==='function')_d3bluffDressAttr(pgm);
+var sm=_D3.hillMesh,own=!!sm&&sm.geometry===hg;if(own&&typeof _d3bluffDressAttr==='function')_d3bluffDressAttr(pgm);if(own&&typeof _d3rockSnowMouth==='function')_d3rockSnowMouth(hg,pgm,seg,cs,bx);
 var pm=new T.Mesh(pgm,own?sm.material:(typeof _d3tunMouthMat==='function')?_d3tunMouthMat():new T.MeshStandardMaterial({vertexColors:true,roughness:0.96,metalness:0}));
 pm.receiveShadow=true;pm.castShadow=false;pm.userData.noMerge=true;pm.userData._tunCut=1;
 _D3.portalCuts=pm;g.add(pm);
@@ -64263,13 +64307,13 @@ function _d3snlU(){if(_D3_SNLU)return _D3_SNLU;var T=window.THREE,v=new T.Vector
 var _D3_SNLCU=null;
 function _d3snlCrownU(){return _D3_SNLCU||(_D3_SNLCU={value:new window.THREE.Vector4(1e6,0,_D3_SNL.band,0)});}
 function _d3snlGlsl(K){K=K||_D3_SNL;var f=function(v){return (+v).toFixed(4);};
-return '#ifdef D3_SNL\nif ( d3SnL.y > 0.5 ) {\n'+
+return '#ifdef D3_SNL\nfloat snO = 1.0;\n#ifdef D3_SNLK\nsnO = D3_SNLK;\n#ifdef USE_COLOR_ALPHA\ndiffuseColor.a = opacity;\n#endif\n#endif\nif ( d3SnL.y > 0.5 ) {\n'+
 '  mat3 snR = mat3( viewMatrix ); vec3 snW = ( -vViewPosition - viewMatrix[ 3 ].xyz ) * snR; vec3 snN = normal * snR;\n'+
 '  vec2 snI = floor( snW.xz * 0.11 ), snF = fract( snW.xz * 0.11 ); snF = snF * snF * ( 3.0 - 2.0 * snF );\n'+
 '  float snA = fract( sin( dot( snI, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ), snB = fract( sin( dot( snI + vec2( 1.0, 0.0 ), vec2( 127.1, 311.7 ) ) ) * 43758.5453 );\n'+
 '  float snC = fract( sin( dot( snI + vec2( 0.0, 1.0 ), vec2( 127.1, 311.7 ) ) ) * 43758.5453 ), snD = fract( sin( dot( snI + vec2( 1.0, 1.0 ), vec2( 127.1, 311.7 ) ) ) * 43758.5453 );\n'+
 '  float snZ = mix( mix( snA, snB, snF.x ), mix( snC, snD, snF.x ), snF.y ) - 0.5;\n'+
-'  float snK = smoothstep( d3SnL.x - d3SnL.z, d3SnL.x + d3SnL.z, snW.y + snZ * 3.0 * d3SnL.z ) * smoothstep( '+f(K.up[0])+', '+f(K.up[1])+', snN.y );\n'+
+'  float snK = smoothstep( d3SnL.x - d3SnL.z, d3SnL.x + d3SnL.z, snW.y + snZ * 3.0 * d3SnL.z ) * smoothstep( '+f(K.up[0])+', '+f(K.up[1])+', snN.y ) * snO;\n'+
 '  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( '+K.col.map(f).join(', ')+' ), snK );\n}\n#endif\n';}
 function _d3snlInstall(){
 if(_d3snlInstall.done)return true;var T=typeof window!=='undefined'&&window.THREE;if(!T||!T.ShaderChunk||!T.ShaderLib)return false;
@@ -64280,7 +64324,8 @@ var U=_d3snlU();['standard','physical'].forEach(function(k){var L=T.ShaderLib[k]
 _d3snlInstall.done=true;return true;
 }
 try{_d3snlInstall();}catch(_sni){}
-function _d3snlMark(m){if(!m||(typeof _D3!=='undefined'&&_D3&&_D3._noSnowLine))return m;m.defines=m.defines||{};if(!('D3_SNL' in m.defines)){m.defines.D3_SNL='';m.needsUpdate=true;}return m;}
+function _d3snlMark(m,k){if(!m||(typeof _D3!=='undefined'&&_D3&&_D3._noSnowLine))return m;m.defines=m.defines||{};if(!('D3_SNL' in m.defines)){m.defines.D3_SNL='';m.needsUpdate=true;}
+if(k&&m.defines.D3_SNLK!==k){m.defines.D3_SNLK=k;m.needsUpdate=true;}return m;}
 function _d3snlStep(){
 var U=_D3_SNLU;if(!U)return;var v=U.value,l=_d3snowLine(),D=_D3;
 var top=(D&&D.hillMesh&&D.hillMesh.geometry&&D.hillMesh.geometry.boundingBox)?D.hillMesh.geometry.boundingBox.max.y:1e6;
