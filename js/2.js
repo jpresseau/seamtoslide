@@ -472,9 +472,10 @@ for(const j of jobs){
 const kind=j[0],key=j[1];
 const cur=kind==='build'?buildImages[key]:partImages[key];
 const out=await _shrinkDataUrl(cur,1200,0.8);
-if(out&&out.length<cur.length){
+const map=kind==='build'?buildImages:partImages;
+if(out&&out.length<cur.length&&map[key]===cur){
 savedBytes+=(cur.length-out.length)*2;replaced++;
-if(kind==='build')buildImages[key]=out;else partImages[key]=out;
+map[key]=out;
 }
 done++;showToast('Shrinking photos… '+done+'/'+jobs.length);
 }
@@ -511,21 +512,21 @@ return JSON.stringify({v:2,parts:parts,buildStatus:buildStatus,buildCompositions
 referenceBuilds:[...referenceBuilds],incompleteStashes:[...incompleteStashes],partsOnlyStashes:[...partsOnlyStashes],
 ignoredKitParts:[...ignoredKitParts],includedDupes:[...includedDupes],driftBuilds:[...driftBuilds]});
 }
+let _histNow=null;
 function pushHistory(){
-if(historyIndex<history.length-1)history=history.slice(0,historyIndex+1);
-const snap=snapshotState();
-if(history.length&&history[history.length-1]===snap){historyIndex=history.length-1;updUndoBtn();return;}
-history.push(snap);
+const now=snapshotState(),was=_histNow;_histNow=now;
+if(was!==null&&was!==now)history.push({b:was,a:now});
 if(history.length>50)history.shift();
-historyIndex=history.length-1;
+historyIndex=history.length;
 updUndoBtn();
 }
 function undo(){
-if(historyIndex<=0){showToast('Nothing to undo');return;}
-historyIndex--;
-const s=JSON.parse(history[historyIndex]);
-if(Array.isArray(s)){parts=s;}
-else{
+const tabs=window.__RCG_TABS;if(tabs)tabs.in();
+if(!history.length){showToast('Nothing to undo');return;}
+const step=history.pop(),now=snapshotState();let s,said='Undo';
+historyIndex=history.length;
+if(now!==step.a&&tabs)[s,said]=tabs.undo(step,now);
+else s=JSON.parse(step.b);
 parts=s.parts||[];
 buildStatus=s.buildStatus||{};
 buildCompositions=s.buildCompositions||[];
@@ -536,9 +537,8 @@ partsOnlyStashes=new Set(s.partsOnlyStashes||[]);
 ignoredKitParts=new Set(s.ignoredKitParts||[]);
 includedDupes=new Set(s.includedDupes||[]);
 driftBuilds=new Set(s.driftBuilds||[]);
-}
-_dupeIds=null;
-selected.clear();updBulkBar();updUndoBtn();saveData(true);render();showToast('Undo');
+_dupeIds=null;_histNow=snapshotState();
+selected.clear();updBulkBar();updUndoBtn();saveData(true);render();showToast(said);
 }
 function updUndoBtn(){
 const b=document.getElementById('undoBtn');if(!b)return;
@@ -558,6 +558,11 @@ t.onsuccess=function(){res(t.result);};t.onerror=function(){rej(t.error);};
 function _idbPut(db,key,val){return new Promise(function(res,rej){
 const t=db.transaction('kv','readwrite');t.objectStore('kv').put(val,key);
 t.oncomplete=function(){res();};t.onerror=t.onabort=function(){rej(t.error);};
+});}
+function _idbEdit(db,key,edit){return new Promise(function(res,rej){
+const t=db.transaction('kv','readwrite'),s=t.objectStore('kv'),g=s.get(key);let v;
+g.onsuccess=function(){v=edit(g.result);s.put(v,key);};
+t.oncomplete=function(){res(v);};t.onerror=t.onabort=function(){rej(t.error);};
 });}
 var refPhotos={},_refSaveT=null;
 function _isRefKey(k){return typeof k==='string'&&/^rcg[A-Z][a-z]+Ref_/.test(k);}
@@ -589,8 +594,8 @@ _rwRefPut().then(_updIdbBytes).catch(function(){});
 },300);
 }
 async function _rwRefPut(){
-var m=refPhotos||{},in_=Object.keys(m);
-await _idbPut(_idbDB,'refphotos',m);
+var in_=Object.keys(refPhotos||{});
+await _phPut('refphotos');
 in_.forEach(function(k){try{__LS.removeItem(k);}catch(_r){}});
 }
 function _rwRefMigrateLS(){
@@ -619,10 +624,7 @@ function saveImagesIDB(){
 if(!_idbReady||!_idbDB)return;
 if(_imgSaveT)clearTimeout(_imgSaveT);
 _imgSaveT=setTimeout(function(){_imgSaveT=null;
-Promise.all([
-_idbPut(_idbDB,'buildimages',_stripBuiltins(buildImages,BUILTIN_BUILD_IMAGES)),
-_idbPut(_idbDB,'partimages',partImages||{})
-]).then(_updIdbBytes).catch(function(){});
+Promise.all([_phPut('buildimages'),_phPut('partimages')]).then(_updIdbBytes).catch(function(){});
 },300);
 }
 function syncPhotoPayload(){try{
@@ -639,8 +641,9 @@ if(!b&&!p)return false;
 if(!_idbReady||!_idbDB)return false;
 if(b)buildImages=Object.assign({},BUILTIN_BUILD_IMAGES,b);
 if(p)partImages=p;
-if(b)await _idbPut(_idbDB,'buildimages',_stripBuiltins(buildImages,BUILTIN_BUILD_IMAGES));
-if(p)await _idbPut(_idbDB,'partimages',partImages||{});
+if(b)await _phWhole('buildimages');
+if(p)await _phWhole('partimages');
+_phTell();
 try{var _sw=_rwRefMigrateLS();if(_sw.n||_sw.gone)await _rwRefPut();}catch(_rs){}
 _updIdbBytes();
 return true;
@@ -653,10 +656,59 @@ keys.forEach(function(k){was[k]=refPhotos[k];});
 return async function(){
 buildImages=b;partImages=p;
 Object.keys(was).forEach(function(k){if(was[k]==null)delete refPhotos[k];else refPhotos[k]=was[k];});
-for(const put of [()=>_idbPut(_idbDB,'buildimages',_stripBuiltins(b,BUILTIN_BUILD_IMAGES)),()=>_idbPut(_idbDB,'partimages',p||{}),_rwRefPut])try{await put();}catch(_n){}
-_updIdbBytes();
+for(const put of [()=>_phWhole('buildimages'),()=>_phWhole('partimages'),_rwRefPut])try{await put();}catch(_n){}
+_updIdbBytes();_phTell();
 };
 }
+var _PH_KEY='hwPhotosPut',_PH_MAPS=['buildimages','partimages','refphotos'],_phHas={},_phSeen=null,_phNews=false,_phLooks=Promise.resolve();
+function _phOwn(o,x){return Object.prototype.hasOwnProperty.call(o,x);}
+function _phLive(k){return k==='buildimages'?buildImages:k==='partimages'?partImages:refPhotos;}
+function _phPage(k){return k==='buildimages'?_stripBuiltins(buildImages,BUILTIN_BUILD_IMAGES):Object.assign({},_phLive(k));}
+function _phDiff(a,b){return Object.keys(Object.assign({},a,b)).filter(function(x){return _phOwn(a,x)!==_phOwn(b,x)||a[x]!==b[x];});}
+async function _phPut(k){
+var was=_phHas[k]||{},mine=_phPage(k),own=_phDiff(was,mine);
+if(!own.length)return;
+_phTake(k,await _idbEdit(_idbDB,k,function(now){
+now=Object.assign({},now);
+own.forEach(function(x){if(_phOwn(mine,x))now[x]=mine[x];else delete now[x];});
+return now;
+}),mine);
+_phTell();
+}
+async function _phWhole(k){var m=_phPage(k);await _idbPut(_idbDB,k,m);_phHas[k]=m;}
+function _phTake(k,now,base){
+var live=_phLive(k),mine=_phPage(k),has={},n=0;
+_phDiff(base,now).forEach(function(x){
+if(_phOwn(mine,x)!==_phOwn(base,x)||mine[x]!==base[x])return;
+if(_phOwn(now,x))live[x]=now[x];else delete live[x];
+n++;
+});
+Object.keys(now).forEach(function(x){has[x]=live[x]===now[x]?live[x]:now[x];});
+_phHas[k]=has;
+return n;
+}
+function _phTell(){_phSeen=Date.now().toString(36)+Math.random().toString(36).slice(2,6);__LS.setOk(_PH_KEY,_phSeen);}
+function _phLook(news){if(news===true)_phNews=true;return _phLooks=_phLooks.then(_phLookNow,_phLookNow);}
+async function _phLookNow(){
+var at=__LS.getItem(_PH_KEY),n=0,i,now;
+if(!_idbReady||!_idbDB||(!_phNews&&at===_phSeen))return;
+_phNews=false;_phSeen=at;
+try{
+for(i=0;i<_PH_MAPS.length;i++){
+now=(await _idbGet(_idbDB,_PH_MAPS[i]))||{};
+if(_PH_MAPS[i]==='refphotos')_rwRefKeepSafe(now);
+n+=_phTake(_PH_MAPS[i],now,_phHas[_PH_MAPS[i]]||{});
+}
+}catch(e){_phSeen=null;}
+if(n){_updIdbBytes();if(window.__RCG_TABS)window.__RCG_TABS.draw(true);}
+}
+try{
+window.addEventListener('storage',function(e){if(e&&e.key===_PH_KEY&&e.newValue!==null)_phLook(true);});
+window.addEventListener('pageshow',function(e){if(e&&e.persisted)_phLook();});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')_phLook();});
+}catch(_pe){}
+var _TAB_CLEARED='hwCleared',_TAB_ABC='0123456789abcdefghijklmnopqrstuvwxyz.= ',_TAB_BLANK=' \t\n\r';
+function _tabTail(on){return Array.from(on.join(' '),function(c){var i=_TAB_ABC.indexOf(c);return _TAB_BLANK[i>>4]+_TAB_BLANK[i>>2&3]+_TAB_BLANK[i&3];}).join('');}
 async function applySyncRefPhotos(data){
 var took=[];
 try{
@@ -673,22 +725,25 @@ return took;
 async function initImageStore(){
 try{
 if(typeof indexedDB==='undefined')return;
+const early=window.__rcgIdbEarly;
+_phSeen=early?early.mark:__LS.getItem(_PH_KEY);
 _idbDB=await _idbOpen();
 const bi=await _idbGet(_idbDB,'buildimages');
 const pi=await _idbGet(_idbDB,'partimages');
 refPhotos=(await _idbGet(_idbDB,'refphotos'))||{};
-if(_rwRefKeepSafe(refPhotos))await _idbPut(_idbDB,'refphotos',refPhotos);
+_phHas={buildimages:Object.assign({},bi),partimages:Object.assign({},pi),refphotos:Object.assign({},refPhotos)};
+if(_rwRefKeepSafe(refPhotos))await _phPut('refphotos');
 const refMoved=_rwRefMigrateLS();
 if(refMoved.n||refMoved.gone)try{await _rwRefPut();}catch(_rf){}
 const lsBI=__LS.getItem('rcgarage_buildimages');
 const lsPI=__LS.getItem('rcgarage_partimages');
 if(lsBI||lsPI){
-const mBI=Object.assign({},bi||{},lsBI?JSON.parse(lsBI):{});
-const mPI=Object.assign({},pi||{},lsPI?JSON.parse(lsPI):{});
-await _idbPut(_idbDB,'buildimages',_stripBuiltins(mBI,BUILTIN_BUILD_IMAGES));
-await _idbPut(_idbDB,'partimages',mPI);
+const into=(k,ls)=>_idbEdit(_idbDB,k,now=>Object.assign({},now,ls));
+const mBI=await into('buildimages',_stripBuiltins(JSON.parse(lsBI||'{}'),BUILTIN_BUILD_IMAGES));
+const mPI=await into('partimages',JSON.parse(lsPI||'{}'));
 buildImages=Object.assign({},BUILTIN_BUILD_IMAGES,mBI);
 partImages=mPI;
+Object.assign(_phHas,{buildimages:Object.assign({},mBI),partimages:Object.assign({},mPI)});_phTell();
 __LS.removeItem('rcgarage_buildimages');
 __LS.removeItem('rcgarage_partimages');
 _idbReady=true;
@@ -706,6 +761,7 @@ if(refMoved.n)showToast('📦 '+refMoved.n+' reference photo'+(refMoved.n===1?''
 }
 if(typeof updateStorageMeter==='function')updateStorageMeter();
 if(typeof render==='function')render();
+_phLook();
 }catch(e){_idbReady=false; }
 finally{window._rcgIdbSettled=true;}
 }
@@ -719,6 +775,7 @@ if(!__LS.setOk(kv[0],kv[1])){const q=new Error('QuotaExceededError');q.name='Quo
 return null;
 }catch(e){
 for(let i=undo.length-1;i>=0;i--){
+if(__LS.getItem(undo[i][0])===undo[i][1])continue;
 try{undo[i][1]===null?__LS.removeItem(undo[i][0]):__LS.setItem(undo[i][0],undo[i][1]);}catch(_){}
 }
 return e;
@@ -733,36 +790,53 @@ if(cur===null)delta+=kv[0].length*2;
 }
 return _lsUsedBytes()+delta<=_quotaBytes()*0.98;
 }
-function _invPairs(s){
-return [
-['rcgarage_parts',JSON.stringify(s.parts)],
-['rcgarage_refbuilds',JSON.stringify([...s.referenceBuilds])],
-['rcgarage_incomplete',JSON.stringify([...s.incompleteStashes])],
-['rcgarage_partsonly',JSON.stringify([...s.partsOnlyStashes])],
-['rcgarage_ignoredkit',JSON.stringify([...s.ignoredKitParts])],
-['rcgarage_includeddupes',JSON.stringify([...s.includedDupes])],
-['rcgarage_compositions',JSON.stringify(s.buildCompositions)],
-['rcgarage_buildstatus',JSON.stringify(s.buildStatus)],
-['rcgarage_driftbuilds',JSON.stringify([...s.driftBuilds])],
-['rcgarage_buildneeds',JSON.stringify(s.buildNeeds)],
-['rcgarage_brandlogos',JSON.stringify(_stripBuiltins(s.brandLogos,BUILTIN_BRAND_LOGOS))],
-];
+const _invList=v=>Array.isArray(v)?v:undefined;
+const _invMap=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:undefined;
+const _INV={
+rcgarage_parts:[s=>s.parts,v=>Array.isArray(v)?_invParts(v):undefined,v=>{parts=v;}],
+rcgarage_refbuilds:[s=>[...s.referenceBuilds],_invList,v=>{referenceBuilds=new Set(v);}],
+rcgarage_incomplete:[s=>[...s.incompleteStashes],_invList,v=>{incompleteStashes=new Set(v);}],
+rcgarage_partsonly:[s=>[...s.partsOnlyStashes],_invList,v=>{partsOnlyStashes=new Set(v);}],
+rcgarage_ignoredkit:[s=>[...s.ignoredKitParts],_invList,v=>{ignoredKitParts=new Set(v);}],
+rcgarage_includeddupes:[s=>[...s.includedDupes],_invList,v=>{includedDupes=new Set(v);}],
+rcgarage_compositions:[s=>s.buildCompositions,_invList,v=>{buildCompositions=v;}],
+rcgarage_buildstatus:[s=>s.buildStatus,_invMap,v=>{buildStatus=v;}],
+rcgarage_driftbuilds:[s=>[...s.driftBuilds],_invList,v=>{driftBuilds=new Set(v);}],
+rcgarage_buildneeds:[s=>s.buildNeeds,_invMap,v=>{buildNeeds=v;}],
+rcgarage_brandlogos:[s=>_stripBuiltins(s.brandLogos,BUILTIN_BRAND_LOGOS),v=>_invMap(v)&&_rcgDropBrokenLogos(v),v=>{brandLogos=Object.assign({},BUILTIN_BRAND_LOGOS,v);}],
+};
+const _INV_PH={
+rcgarage_buildimages:[s=>_stripBuiltins(s.buildImages,BUILTIN_BUILD_IMAGES),_invMap,v=>{buildImages=Object.assign({},BUILTIN_BUILD_IMAGES,v);}],
+rcgarage_partimages:[s=>s.partImages,_invMap,v=>{partImages=v;}],
+};
+function _invState(){return {parts,referenceBuilds,incompleteStashes,partsOnlyStashes,ignoredKitParts,includedDupes,buildCompositions,buildStatus,driftBuilds,buildNeeds,brandLogos,buildImages,partImages};}
+function _invPairs(s,rows){rows=rows||_INV;return Object.keys(rows).map(k=>[k,JSON.stringify(rows[k][0](s))]);}
+function _invParts(a){
+let old=0;
+const out=_rcgCleanParts(a).map(p=>{
+let np=p;
+if(np.location==='On display'){old++;np={...np,location:'Display'};}
+if(np.location==='In storage'){old++;np={...np,location:'Storage'};}
+if(np.car&&String(np.car).trim().toLowerCase()==='parts'){old++;np={...np,car:'Unassigned'};}
+return np;
+});
+_invParts.old=old;
+return out;
 }
 function saveData(skipHistory){
 if(!skipHistory)pushHistory();
-const pairs=_invPairs({parts,referenceBuilds,incompleteStashes,partsOnlyStashes,ignoredKitParts,includedDupes,buildCompositions,buildStatus,driftBuilds,buildNeeds,brandLogos});
+const tabs=window.__RCG_TABS;if(tabs)tabs.in();
+const pairs=_invPairs(_invState());
 let photoBytes=0;
 if(_idbReady){
 saveImagesIDB();
 }else{
 if(!_quotaProbed)probeQuota();
-const _biSave={};Object.keys(buildImages).forEach(k=>{if(BUILTIN_BUILD_IMAGES[k]!==buildImages[k])_biSave[k]=buildImages[k];});
-const imgPairs=[['rcgarage_buildimages',JSON.stringify(_biSave)],
-['rcgarage_partimages',JSON.stringify(partImages)]];
+const imgPairs=_invPairs(_invState(),_INV_PH);
 if(_lsFits(pairs.concat(imgPairs)))pairs.push(imgPairs[0],imgPairs[1]);
 else photoBytes=(imgPairs[0][1].length+imgPairs[1][1].length)*2;
 }
-const err=_lsWriteAll(pairs);
+const err=tabs?tabs.put(pairs):_lsWriteAll(pairs);
 const dot=document.getElementById('saveDot'),txt=document.getElementById('saveTxt');
 if(err){
 if(dot)dot.style.background='#E24B4A';
@@ -781,47 +855,17 @@ if(dot)dot.style.background='#1D9E75';
 if(txt)txt.textContent='Saved';
 }
 function loadSavedData(){
-try{
-const saved=__LS.getItem('rcgarage_parts');
-if(saved){
-parts=_rcgCleanParts(JSON.parse(saved));
-let migrated=0;
-parts=parts.map(p=>{
-let np=p;
-if(np.location==='On display'){migrated++;np={...np,location:'Display'};}
-if(np.location==='In storage'){migrated++;np={...np,location:'Storage'};}
-if(np.car&&String(np.car).trim().toLowerCase()==='parts'){migrated++;np={...np,car:'Unassigned'};}
-return np;
-});
-if(migrated){__LS.setItem('rcgarage_parts',JSON.stringify(parts));showToast('Migrated '+migrated+' parts to new naming');}
-if(parts.length)document.getElementById('uz').style.display='none';
-if(!migrated&&parts.length)showToast('Restored '+parts.length+' parts');
+const rows={..._INV,..._INV_PH};let old=0;
+for(const k in rows){
+const raw=__LS.getItem(k);if(!raw)continue;
+let v;try{v=rows[k][1](JSON.parse(raw));}catch(e){}
+if(v===undefined)continue;
+rows[k][2](v);
+if(k==='rcgarage_parts')old=_invParts.old;
 }
-const savedRef=__LS.getItem('rcgarage_refbuilds');
-if(savedRef){referenceBuilds=new Set(JSON.parse(savedRef));}
-const savedInc=__LS.getItem('rcgarage_incomplete');
-if(savedInc){incompleteStashes=new Set(JSON.parse(savedInc));}
-const savedPO=__LS.getItem('rcgarage_partsonly');
-if(savedPO){partsOnlyStashes=new Set(JSON.parse(savedPO));}
-const savedIK=__LS.getItem('rcgarage_ignoredkit');
-if(savedIK){ignoredKitParts=new Set(JSON.parse(savedIK));}
-const savedDup=__LS.getItem('rcgarage_includeddupes');
-if(savedDup){includedDupes=new Set(JSON.parse(savedDup)||[]);}
-const savedComp=__LS.getItem('rcgarage_compositions');
-if(savedComp){buildCompositions=JSON.parse(savedComp)||[];}
-const savedBS=__LS.getItem('rcgarage_buildstatus');
-if(savedBS){buildStatus=JSON.parse(savedBS)||{};}
-const savedDB=__LS.getItem('rcgarage_driftbuilds');
-if(savedDB){driftBuilds=new Set(JSON.parse(savedDB)||[]);}
-const savedBN=__LS.getItem('rcgarage_buildneeds');
-if(savedBN){buildNeeds=JSON.parse(savedBN)||{};}
-const savedBI=__LS.getItem('rcgarage_buildimages');
-buildImages=Object.assign({},BUILTIN_BUILD_IMAGES,savedBI?(JSON.parse(savedBI)||{}):{});
-const savedPI=__LS.getItem('rcgarage_partimages');
-if(savedPI){partImages=JSON.parse(savedPI)||{};}
-const savedBL=__LS.getItem('rcgarage_brandlogos');
-if(savedBL){brandLogos=Object.assign({},BUILTIN_BRAND_LOGOS,_rcgDropBrokenLogos(JSON.parse(savedBL)));}
-}catch(e){parts=[];}
+if(parts.length){const uz=document.getElementById('uz');if(uz)uz.style.display='none';if(!old)showToast('Restored '+parts.length+' parts');}
+const tabs=window.__RCG_TABS;if(tabs)tabs.read(Object.keys(rows));
+if(old){(tabs?tabs.put:_lsWriteAll)([['rcgarage_parts',JSON.stringify(parts)]]);showToast('Migrated '+old+' parts to new naming');}
 }
 document.getElementById('fi').onchange=e=>{if(e.target.files[0])doImport(e.target.files[0]);e.target.value='';};
 function doImport(file){
@@ -1445,7 +1489,16 @@ return b.join(', ')||'nothing placed';
 var _RCG_SYNC_NO_ROOM='no room';
 function _rcgSyncPutKeys(pairs){
 var more=function(p){var o=__LS.getItem(p[0]);return (p[1]===null?0:p[0].length+p[1].length)-(o===null?0:p[0].length+o.length);};
-return _lsWriteAll(pairs.map(function(p){return [p,more(p)];}).sort(function(a,b){return a[1]-b[1];}).map(function(x){return x[0];}));
+var named=[];
+pairs=pairs.map(function(p){
+var o=__LS.getItem(p[0]),v=p[1];
+if(v===null||!/^rcgarage_/.test(p[0]))return p;
+v=v.trimEnd();if(o!==null&&o.trimEnd()===v)return null;
+p=[p[0],v];if(o===null?p[0]==='rcgarage_parts'&&__LS.getItem(_TAB_CLEARED)!==null:/^\W/.test(o)&&/\s$/.test(o))named.push(p);
+return p;
+}).filter(Boolean);
+var put=function(name){return _lsWriteAll(pairs.map(function(p){return named.indexOf(p)<0?p:[p[0],p[1]+name];}).map(function(p){return [p,more(p)];}).sort(function(a,b){return a[1]-b[1];}).map(function(x){return x[0];}));};
+return named.length&&!put(_tabTail(['='+Date.now().toString(36)]))?null:put('');
 }
 async function _idbUp(){
 for(var i=0;i<80&&!_idbReady&&!window._rcgIdbSettled&&typeof indexedDB!=='undefined';i++)await new Promise(function(r){setTimeout(r,100);});

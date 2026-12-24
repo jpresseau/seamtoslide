@@ -238,7 +238,7 @@ if(k.indexOf('rcg_d3')===0||k.indexOf('rcgGfx')===0||k==='rcgSharp'||k.indexOf('
 try{var d=__LS.getItem('hwDraft');return !!d&&k.replace(/~3d$/,'').slice(-d.length-1)==='_'+d;}catch(_d){return false;}
 }
 function _rcgOwnKey(k){return typeof k==='string'&&k.indexOf('rcg')===0;}
-function _rcgDumpAllLS(){var dump={},i,k;for(i=0;;i++){k=__LS.key(i);if(k==null)break;if(!_rcgOwnKey(k)||k==='rcgCrumb'||k==='rcgLastError'||_rcgSecret(k)||_rcgForeign(k)||_rcgDevicePref(k))continue;var v=__LS.getItem(k);if(v!=null)dump[k]=v;}return dump;}
+function _rcgDumpAllLS(){var dump={},i,k;for(i=0;;i++){k=__LS.key(i);if(k==null)break;if(!_rcgOwnKey(k)||k==='rcgCrumb'||k==='rcgLastError'||_rcgSecret(k)||_rcgForeign(k)||_rcgDevicePref(k))continue;var v=__LS.getItem(k);if(v!=null)dump[k]=/^rcgarage_/.test(k)?v.trimEnd():v;}return dump;}
 </script>
 <script>
 window._rwRefGet=function(key){try{if(__LS.getItem('rcgBldRefClr_'+key)==='1')return null;}catch(_t){}
@@ -3049,7 +3049,7 @@ return (versioned||!mine)?null:c.delete(rq);
 })); });
 }); })); }).then(go,go); return; } }catch(e){}
 go(); }
-var RCG_BUILD='a846e1b';
+var RCG_BUILD='c2c35a9';
 try{window.RCG_BUILD=RCG_BUILD;}catch(_rb){}
 function addRefresh(){ if(document.getElementById('rcgAppRefresh'))return;
 var host=document.getElementById('topActions')||document.getElementById('topNav');
@@ -3226,7 +3226,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 
 <script defer src="vendor/js/GLTFLoader.js"></script>
 <script defer src="vendor/js/meshopt_decoder.js"></script>
-<script src="js/2.js?v=42c7fecd34"></script>
+<script src="js/2.js?v=445ad7b760"></script>
 <script src="js/3.js?v=7429776bad"></script>
 <script src="js/4.js?v=1864ba080e"></script>
 
