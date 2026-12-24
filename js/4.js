@@ -246,13 +246,13 @@ if(b.sails&&typeof _d3sailTrim==='function'){var tr=_d3sailTrim(b,tgt,wind,dt);t
 var dh=tgt-b.hd;
 while(dh>Math.PI)dh-=6.2832;while(dh<-Math.PI)dh+=6.2832;
 var mt=_st9?_st9.w*dt:(b.turn||1.2)*dt*((b.v!=null&&b.spd>0&&!b.sailing&&!(typeof _D3!=='undefined'&&_D3&&_D3._noHull))?Math.max(0.35,Math.min(1,Math.abs(b.v)/b.spd)):1);
-if(_st9){dh+=0.6*_wo9*Math.sin(tsec*_wo9+(b.ph||0))*dt;if(Math.abs(dh)>2.2){if(!b._tc)b._tc=(_sh9&&_sh9.side)?_sh9.side:((dh>0)?1:-1);dh=b._tc*Math.abs(dh);}else if(Math.abs(dh)<1.2)b._tc=0;}
+if(_st9){dh+=0.6*_wo9*Math.sin(tsec*_wo9+(b.ph||0))*dt;if(Math.abs(dh)>2.2){if(!b._tc)b._tc=(_sh9&&_sh9.side)?_sh9.side:((dh>0)?1:-1);dh=b._tc*Math.abs(dh);}else if(Math.abs(dh)<1.2)b._tc=0;if(typeof _d3hullTurnHeld==='function')dh=_d3hullTurnHeld(b,dh);}
 if(dh>mt)dh=mt;else if(dh<-mt)dh=-mt;
 b.hd+=dh;
 var want=b.spd*slow*(b.throttle!=null?b.throttle:1)*sk,sp=((typeof _d3hullWay==='function'&&!(typeof _D3!=='undefined'&&_D3&&_D3._noHull))?_d3hullWay(b,want,dt):want)*dt;
 b.px=px+Math.cos(b.hd)*sp;b.pz=pz+Math.sin(b.hd)*sp;
 var cf=_d3boatConfine(poly,mrg,b.px,b.pz,b.hd,b.safe,(b.turn||1.2)*dt*2);
-if(cf){b.px=cf.x;b.pz=cf.z;b.hd=cf.hd;b.bumps=(b.bumps||0)+1;}
+if(cf){b.px=cf.x;b.pz=cf.z;if(!(_st9&&typeof _d3hullTurnKept==='function'&&_d3hullTurnKept(b,cf.hd)))b.hd=cf.hd;b.bumps=(b.bumps||0)+1;}
 b.vx=(b.px-px)/dt;b.vz=(b.pz-pz)/dt;
 b.w=dh/dt;b.roll=_d3boatRoll(b.roll,b.w,dt,0.12);
 return b;
@@ -34179,6 +34179,8 @@ var r2=Math.min(la,mrg*2),sl=_d3polySD(poly,px-fz*r2,pz+fx*r2),sr=_d3polySD(poly
 out.side=((sl?sl.d:-1e9)>=(sr?sr.d:-1e9))?1:-1;
 return out;
 }
+function _d3hullTurnHeld(b,dh){return (b._tc&&!(typeof _D3!=='undefined'&&_D3&&_D3._noTurnHeld))?b._tc*Math.abs(dh):dh;}
+function _d3hullTurnKept(b,hd){return !!(b._tc&&(hd-b.hd)*b._tc<0&&!(typeof _D3!=='undefined'&&_D3&&_D3._noTurnHeld));}
 function _d3hullWind(){var w=1;try{if(_D3.wind&&_D3.wind.s>0)w=0.6+Math.min(2,_D3.wind.s*0.4);}catch(_w){}return w;}
 function _d3hullFloat(bo,x,z,hd,v,w,dt,t,baseY,roll0){
 if(!bo||!bo.obj||(_D3&&_D3._noHull))return null;
