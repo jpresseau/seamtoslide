@@ -54910,11 +54910,14 @@ if(ident||W===8){for(i=0;i<W;i++)out[n*W+i]=a[q+i];if(th)_d3forestPinePose(out,n
 else{var m4=F.m4||(F.m4=new T.Matrix4());m4.fromArray(a,q);if(th)_d3forestPinePose(m4.elements,0,16,th[j]);m4.premultiply(cl.matrixWorld);m4.toArray(out,n*16);}
 if(csw){F.sw[n*2]=csw[j*2];F.sw[n*2+1]=csw[j*2+1];}
 n++;}}
-if(F.fresh||!S.instanceMatrix||S.instanceMatrix.array!==out){
+var own=typeof _d3fvOwnOn==='function'&&_d3fvOwnOn();
+var v0=_d3tpVer(S.instanceMatrix),on=function(){(S.instanceMatrix.isInterleavedBufferAttribute?S.instanceMatrix.data:S.instanceMatrix).version=v0;};
+if(own){if(n>0){_d3fvOwn(S,n,out,null,mix?F.sw:null,null);on();F.own=(F.own|0)+1;}}
+else if(F.fresh||!S.instanceMatrix||S.instanceMatrix.array!==out){
 if(S.instanceMatrix&&S.instanceMatrix.array!==out){try{S.dispatchEvent({type:'dispose'});}catch(_d){}}
-if(W===8)_d3tpAttach(T,S,S.geometry,out);else S.instanceMatrix=new T.InstancedBufferAttribute(out,16);F.fresh=false;}
+if(W===8)_d3tpAttach(T,S,S.geometry,out);else S.instanceMatrix=new T.InstancedBufferAttribute(out,16);on();F.fresh=false;}
 if(W===8&&pk<1&&!S.matrix.equals(H.matrix)){S.matrix.copy(H.matrix);S.matrixWorldNeedsUpdate=true;}
-if(mix){var sa=S.geometry.attributes.swayAP;if(!sa||sa.array!==F.sw)S.geometry.setAttribute('swayAP',(sa=new T.InstancedBufferAttribute(F.sw,2,true)));
+if(mix&&!own){var sa=S.geometry.attributes.swayAP;if(!sa||sa.array!==F.sw)S.geometry.setAttribute('swayAP',(sa=new T.InstancedBufferAttribute(F.sw,2,true)));
 if(n>0){sa.updateRange.offset=0;sa.updateRange.count=n*2;sa.needsUpdate=true;}}
 S.count=n;
 if(n>0){var ur=(S.instanceMatrix.isInterleavedBufferAttribute?S.instanceMatrix.data:S.instanceMatrix).updateRange;ur.offset=0;ur.count=n*W;S.instanceMatrix.needsUpdate=true;}
