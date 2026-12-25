@@ -54797,6 +54797,7 @@ n++;}}
 var mi=N.mesh.instanceMatrix,mc=N.mesh.instanceColor,ms=N.mesh.geometry.attributes.swayAP;
 if(mi.isInterleavedBufferAttribute)mi.data.updateRange={offset:0,count:n*W};else mi.updateRange={offset:0,count:n*16};mc.updateRange={offset:0,count:n*3};ms.updateRange={offset:0,count:n*2};
 mi.needsUpdate=true;mc.needsUpdate=true;ms.needsUpdate=true;
+if(typeof _d3fvOwnOn==='function'&&_d3fvOwnOn())_d3fvOwn(N.mesh,N.cap,MA,CA,SA,null);
 N.n=n;N.x=x;N.z=z;N.r=r;N.key=key;N.builds++;N.inside=cnt;
 return n;
 }
@@ -55422,7 +55423,7 @@ g.computeBoundingSphere=function(){};g.computeBoundingBox=function(){};
 V={H:B,mesh:null,col:!!c0.instanceColor,swT:A.swayAP?A.swayAP.array.constructor:null,thT:A.fdThin?A.fdThin.array.constructor:null,
 inb:null,made:null,key:'',n:0,of:0,builds:0,renders:0,now:-1,why:'',W:_d3tpW(B)};
 V.cap=_d3fvCap(cs);_d3fvArrays(V,V.cap>0?(D._noFvRoomStep?V.cap:Math.min(V.cap,(typeof _d3fvRoom0==='function')?_d3fvRoom0():_D3_FV_ROOM0)):256);
-var M=new T.InstancedMesh(g,c0.material,0);
+V.len=V.room;var M=new T.InstancedMesh(g,c0.material,0);
 if(V.W===8)_d3tpAttach(T,M,g,V.MA);else M.instanceMatrix=new T.InstancedBufferAttribute(V.MA,16);if(V.col)M.instanceColor=new T.InstancedBufferAttribute(V.CA,3);
 if(V.SA)g.setAttribute('swayAP',new T.InstancedBufferAttribute(V.SA,2,true));if(V.TA)g.setAttribute('fdThin',new T.InstancedBufferAttribute(V.TA,1,true));
 M.count=0;M.visible=false;M.frustumCulled=false;M.matrixAutoUpdate=false;M.castShadow=false;M.receiveShadow=false;M.name='forestView';
@@ -55487,9 +55488,8 @@ MA.set(a2.subarray(j0*V.W,(j0+L)*V.W),n*V.W);if(ca)CA.set(ca.subarray(j0*3,(j0+L
 if(sa)SA.set(sa.subarray(j0*2,(j0+L)*2),n*2);if(ta)TA.set(ta.subarray(j0,j0+L),n);n+=L;}
 k+=cn2;}
 if(!D._noFvSort&&n>1)try{_d3fvSort(V,n,bx.fw,id?null:mw);}catch(_so){}}
-if(fresh){try{M.dispatchEvent({type:'dispose'});}catch(_d){}
-if(V.W===8)_d3tpAttach(T,M,G,MA);else M.instanceMatrix=new T.InstancedBufferAttribute(MA,16);if(CA)M.instanceColor=new T.InstancedBufferAttribute(CA,3);
-if(SA)G.setAttribute('swayAP',new T.InstancedBufferAttribute(SA,2,true));if(TA)G.setAttribute('fdThin',new T.InstancedBufferAttribute(TA,1,true));
+var ow=_d3fvOwnOn(),len=ow?n:V.room;
+if(fresh||ow||V.len!==len){_d3fvOwn(M,len,MA,CA,SA,TA);V.len=len;if(ow)V.own=(V.own|0)+1;
 V.fresh=1;}
 }
 function _d3fvSend(V,o,c){
@@ -55662,14 +55662,34 @@ else return 'being made';
 if(key!==V.key||!_d3fvInside(V.made,bx)){
 var E={near:0,of:0},e=D._noFvSteps?0:_d3fvEst(V,B,cs,bx,E);
 if(D._noFvSteps||V.whole||e<=_D3_FVJ.sync){_d3fvMake(V,B,cs,bx);V.key=key;}
-else if(e>E.near*_D3_FV.worth*_D3_FVJ.most){V.made=bx;V.key=key;V.n=e;V.of=E.of;V.skip=1;V.guessed=(V.guessed|0)+1;}
+else if(e>E.near*_D3_FV.worth*_D3_FVJ.most||(e>_D3_FVC.whole&&_d3fvOwnOn())){
+V.made=bx;V.key=key;V.n=e;V.of=E.of;V.skip=1;V.guessed=(V.guessed|0)+1;}
 else if(V.stillN<_D3_FVJ.still)return 'moving';
 else{J=V.job=_d3fvJobStart(V,B,cs,bx,key);if(!_d3fvJobStep(V,J,_D3_FVJ.ms))return 'being made';_d3fvJobEnd(V,J);}
 }
 if(V.skip)return 'most in view';
 V.now=V.renders;return 'drawn';
 }
-var _D3_FVC={spots:8,every:250,bad:2};
+var _D3_FVC={spots:8,every:250,bad:2,whole:262144};
+var _D3_FVC_AP=null;
+function _d3fvApple(){
+if(_D3._fvApple!=null)return !!_D3._fvApple;
+if(_D3_FVC_AP===null){var s='';try{s=String((navigator.platform||'')+' '+(navigator.userAgent||''));}catch(_n){}_D3_FVC_AP=/Mac|iPhone|iPad/.test(s);}
+return _D3_FVC_AP;
+}
+function _d3fvOwnOn(){return !_D3._noFvOwn&&_d3fvApple();}
+function _d3fvLetGo(o,a,b){
+var L=o._listeners&&o._listeners.dispose,f=L&&L[0];if(!f||!a)return false;
+try{f({target:{removeEventListener:function(){},instanceMatrix:a,instanceColor:b||null}});}catch(_f){return false;}return true;
+}
+function _d3fvOwn(o,n,P,C,S,H){
+var T=window.THREE,g=o.geometry,A=g.attributes,W=_d3tpW(o),I=T.InstancedBufferAttribute;
+if(A.swayAP)_d3fvLetGo(o,A.swayAP,A.fdThin);
+try{o.dispatchEvent({type:'dispose'});}catch(_d){}
+if(W===8)_d3tpAttach(T,o,g,P.subarray(0,n*8));else o.instanceMatrix=new I(P.subarray(0,n*16),16);
+if(C)o.instanceColor=new I(C.subarray(0,n*3),3);
+if(S)g.setAttribute('swayAP',new I(S.subarray(0,n*2),2,true));if(H)g.setAttribute('fdThin',new I(H.subarray(0,n),1,true));
+}
 function _d3fvFail(where,e,cam){
 var D=_D3,F=D._fvFails||(D._fvFails={}),m=String((e&&e.message)||e),r=F[where]||(F[where]={n:0,msg:m});r.n++;r.msg=m;
 if(r.n===1)try{console.warn('[HighWall] the forest’s step failed ('+where+'): '+((e&&e.stack)||m));}catch(_c){}
@@ -55683,18 +55703,29 @@ function _d3fvcAfter(ren,o){
 var D=(typeof _D3!=='undefined')?_D3:null,V=D&&D._fv,B=D&&D.parkBlobs,N=B&&B.userData.canopyNear,k=!D?'':(V&&o===V.mesh)?'list':(N&&o===N.mesh)?'near':'';
 if(!k||D._noFvCard||!D._renderLoop||!(o.count>0)||!ren.capabilities.isWebGL2)return;
 var K=D._fvc||(D._fvc={list:{},near:{},log:[],asked:0,ok:0,dead:0}),S=K[k],gl=ren.getContext(),now=performance.now(),made=k==='list'?V.builds:N.builds;if(K.dead)return;
-var cx=(typeof _RCGCTX!=='undefined'&&_RCGCTX.log)?_RCGCTX.log.length:0;if(cx!==K.ctx){K.ctx=cx;K.list={};K.near={};S=K[k];}
+var cx=(typeof _RCGCTX!=='undefined'&&_RCGCTX.log)?_RCGCTX.log.length:0;if(cx!==K.ctx){K.ctx=cx;K.list={};K.near={};K.X=null;S=K[k];}
 try{
 if(S.q){_d3fvcRead(gl,K,S,k,o);return;}
 if((S.of===o&&S.at===made)||now-(S.t||-1e9)<_D3_FVC.every||(k==='list'&&V.job))return;
-var im=o.instanceMatrix,A=(im.isInterleavedBufferAttribute?im.data:im).array,W=_d3tpW(o),p=gl.getParameter(gl.CURRENT_PROGRAM),
-l=gl.getAttribLocation(p,W===8?'aTreeP':'instanceMatrix'),b=l>=0?gl.getVertexAttrib(l,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING):null;if(!b)return;
-var at=_d3fvcSpots(o.count,_D3_FVC.spots),R=gl.createBuffer(),w=new Float32Array(at.length*W),i;
-gl.bindBuffer(gl.COPY_READ_BUFFER,b);gl.bindBuffer(gl.COPY_WRITE_BUFFER,R);gl.bufferData(gl.COPY_WRITE_BUFFER,w.byteLength,gl.STREAM_READ);
-for(i=0;i<at.length;i++){gl.copyBufferSubData(gl.COPY_READ_BUFFER,gl.COPY_WRITE_BUFFER,at[i]*W*4,i*W*4,W*4);w.set(A.subarray(at[i]*W,at[i]*W+W),i*W);}
-gl.bindBuffer(gl.COPY_READ_BUFFER,null);gl.bindBuffer(gl.COPY_WRITE_BUFFER,null);
-S.of=o;S.at=made;S.t=now;S.q={f:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),b:R,w:w,W:W,n:o.count,k:at.length};K.asked++;
+var im=o.instanceMatrix,A=(im.isInterleavedBufferAttribute?im.data:im).array,W=_d3tpW(o),oX=_d3tpX(W),p=gl.getParameter(gl.CURRENT_PROGRAM),
+l=gl.getAttribLocation(p,W===8?'aTreeP':'instanceMatrix'),n=Math.min(o.count,_D3_FVC.whole);if(l<0)return;if(W!==8)l+=3;
+var at=_d3fvcSpots(n,_D3_FVC.spots),R=gl.createBuffer(),F=gl.createBuffer(),w=new Float32Array(at.length*4),i,X=K.X&&K.X.l===l?K.X:(K.X=_d3fvcProg(gl,l));if(!X){K.dead=1;return;}
+for(i=0;i<at.length;i++)w.set(A.subarray(at[i]*W+oX,at[i]*W+oX+4),i*4);
+gl.bindBuffer(gl.COPY_WRITE_BUFFER,F);gl.bufferData(gl.COPY_WRITE_BUFFER,n*16,gl.STREAM_COPY);gl.bindBuffer(gl.COPY_WRITE_BUFFER,null);
+gl.useProgram(X.p);gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,0,F);gl.enable(gl.RASTERIZER_DISCARD);
+try{gl.beginTransformFeedback(gl.POINTS);gl.drawArraysInstanced(gl.POINTS,0,1,n);gl.endTransformFeedback();}
+finally{gl.disable(gl.RASTERIZER_DISCARD);gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,0,null);gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER,null);gl.useProgram(p);}
+gl.bindBuffer(gl.COPY_READ_BUFFER,F);gl.bindBuffer(gl.COPY_WRITE_BUFFER,R);gl.bufferData(gl.COPY_WRITE_BUFFER,w.byteLength,gl.STREAM_READ);
+for(i=0;i<at.length;i++)gl.copyBufferSubData(gl.COPY_READ_BUFFER,gl.COPY_WRITE_BUFFER,at[i]*16,i*16,16);
+gl.bindBuffer(gl.COPY_READ_BUFFER,null);gl.bindBuffer(gl.COPY_WRITE_BUFFER,null);gl.deleteBuffer(F);
+S.of=o;S.at=made;S.t=now;S.q={f:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),b:R,w:w,W:4,n:o.count,k:at.length};K.asked++;
 }catch(_e){K.dead=1;}
+}
+function _d3fvcProg(gl,l){
+var p=gl.createProgram();[[gl.VERTEX_SHADER,'#version 300 es\nin vec4 a;out vec4 v;void main(){v=a;gl_Position=vec4(0.0);gl_PointSize=1.0;}'],[gl.FRAGMENT_SHADER,'#version 300 es\nprecision lowp float;out vec4 c;void main(){c=vec4(0.0);}']].forEach(function(q){
+var s=gl.createShader(q[0]);gl.shaderSource(s,q[1]);gl.compileShader(s);gl.attachShader(p,s);gl.deleteShader(s);});
+gl.bindAttribLocation(p,l,'a');gl.transformFeedbackVaryings(p,['v'],gl.INTERLEAVED_ATTRIBS);gl.linkProgram(p);
+return gl.getProgramParameter(p,gl.LINK_STATUS)?{p:p,l:l}:null;
 }
 function _d3fvcRead(gl,K,S,k,o){
 var q=S.q,D=_D3,g,i,bad=0;if(gl.getSyncParameter(q.f,gl.SYNC_STATUS)!==gl.SIGNALED)return;
@@ -55707,11 +55738,8 @@ if(w==='again'){_d3fvcResend(o);S.at=-1;return;}
 if(k==='list'){D._noForestView=1;if(D._fv)D._fv.now=-1;}else D._canopyHiOff=1;
 }
 function _d3fvcResend(o){
-var T=window.THREE,g=o.geometry,k,A=g.attributes,im=o.instanceMatrix;
-try{o.dispatchEvent({type:'dispose'});}catch(_d){}
-if(_d3tpW(o)===8)_d3tpAttach(T,o,g,im.data.array);else o.instanceMatrix=new T.InstancedBufferAttribute(im.array,16);
-if(o.instanceColor)o.instanceColor=new T.InstancedBufferAttribute(o.instanceColor.array,3);
-for(k in A)if(A[k].isInstancedBufferAttribute&&!A[k].isInterleavedBufferAttribute)g.setAttribute(k,new T.InstancedBufferAttribute(A[k].array,A[k].itemSize,A[k].normalized));
+var A=o.geometry.attributes,im=o.instanceMatrix,P=(im.isInterleavedBufferAttribute?im.data:im).array;
+_d3fvOwn(o,P.length/_d3tpW(o),P,o.instanceColor?o.instanceColor.array:null,A.swayAP?A.swayAP.array:null,A.fdThin?A.fdThin.array:null);
 }
 function _d3fvcWordsOf(K,F,off){
 var h='\nThe forest’s lists on the graphics card: ',L=(K&&K.log)||[],W={again:'sent again',off:'put down, the cells drawn'},o;
