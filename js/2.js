@@ -8217,6 +8217,337 @@ function ang(v){var t=Math.atan2(v[1]-box.y,v[0]-box.x);while(t<a0-1e-9)t+=Math.
 V.sort(function(p,q){return ang(p)-ang(q);});
 return V;
 }
+var _ROAD_BEND={R:4,wide:2.5,turn:0.122,step:0.09,far:6,shift:1.4,house:1.7,near:1.35,wall:1.05,side:1.7,part:5,side2:6,lean:0.45};
+function _roadBendsOn(){return !(typeof _D3!=='undefined'&&_D3&&_D3._noRoadBend);}
+function _roadBendCubic(p,u,q,v){
+var cx=q[0]-p[0],cy=q[1]-p[1],c=Math.hypot(cx,cy);if(!(c>1e-9))return null;
+var st=(cx*u[1]-cy*u[0])/c,ct=(cx*u[0]+cy*u[1])/c,sf=(cy*v[0]-cx*v[1])/c,cf=(cx*v[0]+cy*v[1])/c;
+if(ct<-0.34||cf<-0.34)return null;
+var a=Math.SQRT2*(st-sf/16)*(sf-st/16)*(ct-cf),r=c*(2+a)/(3*(1+0.6180339887*ct+0.3819660113*cf)),s=c*(2-a)/(3*(1+0.6180339887*cf+0.3819660113*ct));
+return [p,[p[0]+u[0]*r,p[1]+u[1]*r],[q[0]-v[0]*s,q[1]-v[1]*s],q];
+}
+function _roadBendFrom(p,q,v){
+var cx=q[0]-p[0],cy=q[1]-p[1],c=Math.hypot(cx,cy);if(!(c>1e-9))return null;
+var x=cx/c,y=cy/c,d=x*v[0]+y*v[1];return _roadBendCubic(p,[2*d*x-v[0],2*d*y-v[1]],q,v);
+}
+function _roadBendAt(C,t){
+var m=1-t,a=m*m*m,b=3*m*m*t,c=3*m*t*t,d=t*t*t,p=C[0],q=C[1],r=C[2],s=C[3];
+var x1=3*(m*m*(q[0]-p[0])+2*m*t*(r[0]-q[0])+t*t*(s[0]-r[0])),y1=3*(m*m*(q[1]-p[1])+2*m*t*(r[1]-q[1])+t*t*(s[1]-r[1]));
+return {x:a*p[0]+b*q[0]+c*r[0]+d*s[0],y:a*p[1]+b*q[1]+c*r[1]+d*s[1],h:Math.atan2(y1,x1)};
+}
+function _roadBendWrap(a){while(a>Math.PI)a-=Math.PI*2;while(a<=-Math.PI)a+=Math.PI*2;return a;}
+function _roadBendLeast(C){
+var p=C[0],q=C[1],r=C[2],s=C[3],i,m=Infinity,ax=q[0]-p[0],ay=q[1]-p[1],bx=r[0]-q[0],by=r[1]-q[1],cx=s[0]-r[0],cy=s[1]-r[1];
+for(i=0;i<=20;i++){var t=i/20,u=1-t,x1=u*u*ax+2*u*t*bx+t*t*cx,y1=u*u*ay+2*u*t*by+t*t*cy,x2=u*(bx-ax)+t*(cx-bx),y2=u*(by-ay)+t*(cy-by),
+v=x1*x1+y1*y1,k=Math.abs(x1*y2-y1*x2);if(k>1e-12)m=Math.min(m,1.5*v*Math.sqrt(v)/k);}
+return m;
+}
+function _roadBendPts(C,step,ell){
+var i,N=24,A=[],cum=[0],e=ell>0?1/ell:0;
+for(i=0;i<=N;i++){var a=_roadBendAt(C,i/N);A.push(a);if(i){var b=A[i-1];cum.push(cum[i-1]+Math.abs(_roadBendWrap(a.h-b.h))/step+(e?Math.hypot(a.x-b.x,a.y-b.y)*e:0));}}
+var T=cum[N],n=Math.max(1,Math.ceil(T-1e-9)),P=[C[0].slice(0,2)],j=1;
+for(i=1;i<n;i++){var c=T*i/n;while(j<N&&cum[j]<c)j++;var d=cum[j]-cum[j-1],q=_roadBendAt(C,(j-1+(d>1e-12?(c-cum[j-1])/d:0))/N);P.push([q.x,q.y]);}
+P.push(C[3].slice(0,2));return P;
+}
+function _roadBendTaps(T,closed,ell){
+var n=T.length,m=closed?n:n-1,out=[],i;if(n<3)return T.map(function(p){return [p[0],p[1]];});
+function at(j){if(closed)return T[((j%n)+n)%n];if(j<0)return [2*T[0][0]-T[1][0],2*T[0][1]-T[1][1]];
+if(j>n-1)return [2*T[n-1][0]-T[n-2][0],2*T[n-1][1]-T[n-2][1]];return T[j];}
+for(i=0;i<m;i++){var a=at(i-1),b=at(i),c=at(i+1),d=at(i+2),
+P=_roadBendPts([[b[0],b[1]],[b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6],[c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6],[c[0],c[1]]],_ROAD_BEND.step,
+ell>0?Math.max(ell,Math.hypot(c[0]-b[0],c[1]-b[1])/12):0),k;
+for(k=i?1:0;k<P.length;k++)out.push(P[k]);}
+return out;
+}
+function _roadBendLine(P){
+var n=P.length,s=[0],h=[],t=[0],i;for(i=1;i<n;i++){var dx=P[i][0]-P[i-1][0],dy=P[i][1]-P[i-1][1];s.push(s[i-1]+Math.hypot(dx,dy));h.push(Math.atan2(dy,dx));}
+for(i=1;i<n-1;i++)t.push(_roadBendWrap(h[i]-h[i-1]));t.push(0);
+return {n:n,s:s,h:h,t:t,L:s[n-1]};
+}
+function _roadBendOn(P,K,s,side){
+var i;if(side<0){i=1;while(i<K.n-1&&K.s[i]<s-1e-9)i++;}else{i=K.n-1;while(i>1&&K.s[i-1]>s+1e-9)i--;}
+var l=K.s[i]-K.s[i-1]||1e-9,f=Math.max(0,Math.min(1,(s-K.s[i-1])/l)),a=P[i-1],b=P[i];
+return {p:f<=0?[a[0],a[1]]:(f>=1?[b[0],b[1]]:[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]),u:[Math.cos(K.h[i-1]),Math.sin(K.h[i-1])],i:i};
+}
+function _roadBendCut(P,K,a,b){var o=[_roadBendOn(P,K,a,1).p],i;for(i=0;i<P.length;i++)if(K.s[i]>a+1e-6&&K.s[i]<b-1e-6)o.push(P[i]);o.push(_roadBendOn(P,K,b,-1).p);return o;}
+function _roadBendOff(p,Q){var m=Infinity,i;for(i=1;i<Q.length;i++){var a=Q[i-1],dx=Q[i][0]-a[0],dy=Q[i][1]-a[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l)):0;
+m=Math.min(m,Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dy*t));}return m;}
+function _roadBendWorst(P,K,R,turn,skip){
+var n=K.n,w=R*0.6,w0=R*0.15,b=null,i,j;
+for(i=1;i<n-1;i++){if(skip&&skip(P[i]))continue;
+var S=0,la=Math.min(w0,K.s[i]-K.s[i-1])/2;
+for(j=i;j<n-1&&K.s[j]-K.s[i]<=w;j++){S+=K.t[j];var A=Math.abs(S);if(A<0.06)continue;
+var len=Math.max(w0,K.s[j]-K.s[i]+la+Math.min(w0,K.s[j+1]-K.s[j])/2),k=A/len;
+if(!(k>1/(R*0.9)||(j===i&&A>turn)))continue;
+if(!b||k>b.k*1.0001)b={i:i,j:j,T:S,k:k};}}
+if(!b)return null;
+var sg=b.T<0?-1:1;
+function on(q,g){var l=(Math.min(w,K.s[q]-K.s[q-1])+Math.min(w,K.s[q+1]-K.s[q]))/2;
+return g<w&&!(skip&&skip(P[q]))&&K.t[q]*sg>0&&K.t[q]*sg>Math.max(w0*0.2,l)/(R*0.95)*0.9;}
+while(b.i>1&&Math.abs(b.T)<2.6&&on(b.i-1,K.s[b.i]-K.s[b.i-1])){b.i--;b.T+=K.t[b.i];}
+while(b.j<n-2&&Math.abs(b.T)<2.6&&on(b.j+1,K.s[b.j+1]-K.s[b.j])){b.j++;b.T+=K.t[b.j];}
+return b;
+}
+function _roadBendWide(P,K,w,R,lock){
+var V=[],B=_ROAD_BEND,sg=w.T<0?-1:1,mid=_roadBendOn(P,K,(K.s[w.i]+K.s[w.j])/2,1).p;
+[0.12,0.25,0.4,0.6,0.85].forEach(function(f){[0.5,0.8,1.2,1.7,2.4,3.3].forEach(function(l){
+var s0=K.s[w.i]-l*R,s1=K.s[w.j]+l*R;if(s0<lock[0]||s1>K.L-lock[1]||s0<=0||s1>=K.L)return;
+var p=_roadBendOn(P,K,s0,1),q=_roadBendOn(P,K,s1,-1),x=p.u[0]+q.u[0],y=p.u[1]+q.u[1],d=Math.hypot(x,y);if(d<0.3)return;x/=d;y/=d;
+var m=[mid[0]+y*sg*f*R,mid[1]-x*sg*f*R],C=[_roadBendCubic(p.p,p.u,m,[x,y]),_roadBendCubic(m,[x,y],q.p,q.u)],r;if(!C[0]||!C[1])return;r=Math.min(_roadBendLeast(C[0]),_roadBendLeast(C[1]));
+V.push({P:_roadBendPts(C[0],B.step).concat(_roadBendPts(C[1],B.step).slice(1)),r:r,s0:s0,s1:s1});});});
+return V;
+}
+function _roadBendHold(P,R,o){
+o=o||{};var B=_ROAD_BEND,lock=o.lock||[0,0],free=o.free||[1,1],far=B.far*R,shift=B.shift*R,out=0,left=[],done=[],g,cap=60+4*P.length;
+function skip(p){for(var i=0;i<done.length;i++)if(Math.hypot(p[0]-done[i][0],p[1]-done[i][1])<done[i][2])return true;return false;}
+for(g=0;g<cap;g++){
+var K=_roadBendLine(P),w=_roadBendWorst(P,K,R,B.turn,skip);if(!w)break;
+var A=Math.min(2.6,Math.abs(w.T)),goal=R*Math.max(B.wide,Math.min(4,1.9/A)),u0=K.s[w.i],u1=K.s[w.j],L=K.L,was=1/w.k,best=null,c,k,V=[],top=0;
+var a=0.4*R*Math.tan(Math.min(A,1.8)/2),b=a;
+for(;;){
+var s0=u0-a,s1=u1+b,C=[],e0=s0<=lock[0]+1e-9,e1=s1>=L-lock[1]-1e-9;if(e0)s0=Math.min(u0,lock[0]);if(e1)s1=Math.max(u1,L-lock[1]);
+var p=_roadBendOn(P,K,s0,1),q=_roadBendOn(P,K,s1,-1),h=Math.atan2(q.p[1]-p.p[1],q.p[0]-p.p[0]),
+ap=Math.abs(_roadBendWrap(h-Math.atan2(p.u[1],p.u[0]))),aq=Math.abs(_roadBendWrap(Math.atan2(q.u[1],q.u[0])-h));
+if(s1-s0>1e-6){
+if(u0-s0>1e-6&&s1-u1>1e-6)C.push(_roadBendCubic(p.p,p.u,q.p,q.u));
+if(e0&&!(lock[0]>0)&&free[0]&&s1-u1>1e-6)C.push(_roadBendFrom(p.p,q.p,q.u));
+if(e1&&!(lock[1]>0)&&free[1]&&u0-s0>1e-6){var F=_roadBendFrom(q.p,p.p,[-p.u[0],-p.u[1]]);C.push(F&&F.reverse());}}
+for(k=0;k<C.length;k++){if(!C[k])continue;var r=_roadBendLeast(C[k]);if(r<=was*1.05||r<=top*1.02)continue;
+c={P:_roadBendPts(C[k],B.step),r:r,s0:s0,s1:s1};if(_roadBendOff(P[w.i],c.P)>shift||_roadBendOff(P[w.j],c.P)>shift)continue;V.push(c);top=r;}
+if(top>=goal||(e0&&e1)||a+b>far*2)break;
+var da=Math.max((a+b)*0.07,R*0.04);if(!e0&&(e1||ap>=aq*0.98))a+=da;if(!e1&&(e0||aq>=ap*0.98))b+=da;}
+for(var W=null,t=0;t<2&&(!best||best.r<R*0.7);t++){if(t&&!o.ok)break;
+for(k=V.length-1;k>=0&&(!best||V[k].r>best.r*1.15);k--)if(!o.ok||o.ok(V[k].P,V[k].s0,V[k].s1,P,K,t)){best=V[k];break;}
+if(!o.ok||(best&&best.r>=R*0.7))break;W=W||_roadBendWide(P,K,w,R,lock).sort(function(x,y){return y.r-x.r;});
+for(k=0;k<W.length&&W[k].r>Math.max(was*1.05,best?best.r*1.15:0);k++)if(o.ok(W[k].P,W[k].s0,W[k].s1,P,K,t)){best=W[k];break;}}
+if(!best){done.push([P[w.i][0],P[w.i][1],R*0.3]);left.push([P[w.i][0],P[w.i][1],was]);continue;}
+var N=[],i;for(i=0;i<P.length&&K.s[i]<best.s0-1e-6;i++)N.push(P[i]);
+best.P.forEach(function(p){N.push(p);});for(i=0;i<P.length;i++)if(K.s[i]>best.s1+1e-6)N.push(P[i]);
+P=N;out++;
+if(best.r<R*0.9){var m=best.P[best.P.length>>1];done.push([m[0],m[1],Math.max(R*0.3,(best.s1-best.s0)*0.35)]);left.push([m[0],m[1],best.r]);}}
+if(left.length){var S=_roadBendSoft(P,R*0.09,lock);if(S!==P){P=S;out++;}}
+return {P:P,n:out,left:left};
+}
+function _roadBendSoft(P,cut,lock){
+var g,i,k,st=_ROAD_BEND.step*1.3;
+for(g=0;g<6;g++){var K=_roadBendLine(P),N=[],n=0;for(i=0;i<P.length;i++){if(i<1||i>P.length-2||Math.abs(K.t[i])<=st||K.s[i]<=lock[0]||K.s[i]>=K.L-lock[1]){N.push(P[i]);continue;}
+n++;for(k=-1;k<2;k+=2){var l=Math.abs(K.s[i+k]-K.s[i]),c=Math.min(l*0.3,cut);N.push([P[i][0]+(P[i+k][0]-P[i][0])*c/l,P[i][1]+(P[i+k][1]-P[i][1])*c/l]);}}
+if(!n)break;P=N;}
+return P;
+}
+function _roadBendBoxOff(B,Q){
+var m=Infinity,i,k,A=Q.map(function(p){return _driftRoadLoc(B,p[0],p[1]);}),C=[[B.hx,B.hy],[-B.hx,B.hy],[-B.hx,-B.hy],[B.hx,-B.hy]];
+for(i=1;i<Q.length;i++)if(_driftRoadSegHits(B,Q[i-1],Q[i],0))return 0;
+for(i=0;i<A.length;i++)m=Math.min(m,Math.hypot(Math.max(0,Math.abs(A[i][0])-B.hx),Math.max(0,Math.abs(A[i][1])-B.hy)));
+for(k=0;k<4;k++)m=Math.min(m,_roadBendOff(C[k],A));
+return m;
+}
+function _roadBendNear(p,Q){var m=Infinity,o=Q[0],i;for(i=1;i<Q.length;i++){var a=Q[i-1],dx=Q[i][0]-a[0],dy=Q[i][1]-a[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l)):0,x=a[0]+dx*t,y=a[1]+dy*t,d=Math.hypot(p[0]-x,p[1]-y);
+if(d<m){m=d;o=[x,y];}}return [o[0],o[1]];}
+function _roadBendBox(P,e){var b=[Infinity,Infinity,-Infinity,-Infinity],i;for(i=0;i<P.length;i++){var x=P[i][0],y=P[i][1];if(x<b[0])b[0]=x;if(y<b[1])b[1]=y;if(x>b[2])b[2]=x;if(y>b[3])b[3]=y;}
+return [b[0]-e,b[1]-e,b[2]+e,b[3]+e];}
+function _roadBendMeet(a,b,e){return a[0]-e<=b[2]&&b[0]<=a[2]+e&&a[1]-e<=b[3]&&b[1]<=a[3]+e;}
+function _roadBendTo(Q,E,W,m,t,e){
+var n=0,d=Infinity,i,k,q=Q.length-1,z=E.length-1;
+function by(x,y,p,r){return r>0&&Math.hypot(x-p[0],y-p[1])<=r;}
+function off(p,a,b){var dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,f=l?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l)):0;return Math.hypot(p[0]-a[0]-dx*f,p[1]-a[1]-dy*f);}
+for(k=1;k<=z;k++){var c=E[k-1],f=E[k];if(Math.min(c[0],f[0])>W[2]+m||Math.max(c[0],f[0])<W[0]-m||Math.min(c[1],f[1])>W[3]+m||Math.max(c[1],f[1])<W[1]-m)continue;
+for(i=1;i<=q;i++){var a=Q[i-1],b=Q[i],rx=b[0]-a[0],ry=b[1]-a[1],sx=f[0]-c[0],sy=f[1]-c[1],den=rx*sy-ry*sx;
+if(Math.abs(den)>1e-12){var u=((c[0]-a[0])*sy-(c[1]-a[1])*sx)/den,v=((c[0]-a[0])*ry-(c[1]-a[1])*rx)/den;
+if(u>1e-9&&u<=1&&v>1e-9&&v<=1){var x=a[0]+rx*u,y=a[1]+ry*u;d=0;if(!by(x,y,Q[0],t)&&!by(x,y,Q[q],t)&&!by(x,y,E[0],e)&&!by(x,y,E[z],e))n++;continue;}}
+if(d>0)d=Math.min(d,off(a,c,f),off(b,c,f),off(c,a,b),off(f,a,b));}}
+return {n:n,d:d};
+}
+function _roadBendX(a,b,c,d){var rx=b[0]-a[0],ry=b[1]-a[1],sx=d[0]-c[0],sy=d[1]-c[1],q=rx*sy-ry*sx,u,v;if(Math.abs(q)<1e-12)return -1;
+u=((c[0]-a[0])*sy-(c[1]-a[1])*sx)/q;v=((c[0]-a[0])*ry-(c[1]-a[1])*rx)/q;return u>=0&&u<=1&&v>=0&&v<=1?u:-1;}
+function _roadBendUnlace(EP,c){
+var N={},out={};function from(q){var P=EP[q.k].pts;return q.z?P.slice().reverse():P;}
+Object.keys(EP).forEach(function(k){var e=EP[k];if(!e.closed)[0,1].forEach(function(z){var d=String(z?(e.jb||e.b):(e.ja||e.a));(N[d]=N[d]||[]).push({k:k,z:z});});});
+Object.keys(N).forEach(function(d){N[d].forEach(function(b,n){N[d].forEach(function(a,m){if(m>=n||a.k===b.k)return;
+var W=[a,b].map(from),K=W.map(_roadBendLine),h=c.rw*Math.max(c.w?c.w(a.k):1,c.w?c.w(b.k):1),i,j,S=[0,0];
+for(i=1;i<W[0].length&&K[0].s[i-1]<h*8;i++)for(j=1;j<W[1].length&&K[1].s[j-1]<h*8;j++){var u=_roadBendX(W[0][i-1],W[0][i],W[1][j-1],W[1][j]);if(u<0)continue;
+var s=K[0].s[i-1]+u*(K[0].s[i]-K[0].s[i-1]),x=_roadBendOn(W[0],K[0],s,1).p,t=K[1].s[j-1]+Math.hypot(x[0]-W[1][j-1][0],x[1]-W[1][j-1][1]);if(s>h*0.3&&t>h*0.3&&s>S[0])S=[s,t];}
+if(!S[0])return;var q=S[1]>=S[0]?1:0,to=S[q]+h*3,e=q?b:a;if(to>K[q].L-h*2||(c.keep&&c.keep(e.k)))return;
+var Q=[W[q][0]].concat(_roadBendCut(W[q],K[q],to,K[q].L));EP[e.k].pts=e.z?Q.reverse():Q;out[e.k]=1;});});});
+return out;
+}
+function _roadBendClear(Q,O,h,c){
+var K=_ROAD_BEND,W=_roadBendBox(Q.concat(O),0),i,d,o,need=h*(c.tight?K.near:(c.house||K.house)),bx=c.boxes||[],G=c.near||[],En=c.ends||[];
+function ends(P){return [P[0],P[P.length-1]].some(function(p){return Math.min(Math.hypot(p[0]-O[0][0],p[1]-O[0][1]),Math.hypot(p[0]-O[O.length-1][0],p[1]-O[O.length-1][1]))<h*0.3;});}
+for(i=0;i<bx.length;i++){var B=bx[i],r=Math.hypot(B.hx,B.hy);if(!_roadBendMeet(W,[B.x-r,B.y-r,B.x+r,B.y+r],need))continue;
+d=_roadBendBoxOff(B,Q);if(d<need&&d<_roadBendBoxOff(B,O)-(c.tight&&d>=h*K.wall?h*0.12:1e-6))return 'house';}
+for(i=0;i<G.length;i++){var E=G[i],m=h*K.side+E.w;if(!_roadBendMeet(W,E.b,m))continue;
+d=_roadBendTo(Q,E.P,W,m,h*0.05,E.e||0);if(!E.x&&!d.n&&d.d>=m)continue;o=_roadBendTo(O,E.P,W,m,h*0.05,E.e||0);
+if(E.x?(c.less?d.n>o.n:d.n!==o.n):d.n>o.n+(d.n===1&&o.d<h*0.2&&!ends(E.P)?1:0))return E.x?'line':'road';if(!d.n&&d.d<m&&d.d<o.d*0.9-1e-6)return E.x?'line':'road';}
+for(i=0;i<En.length;i++)if(_roadBendOff(En[i],O)<c.reach&&_roadBendOff(En[i],Q)>=c.reach*0.9)return 'end';
+return '';
+}
+function _roadBendPart(EP,c){
+var B=_ROAD_BEND,N={},out={},teed={};
+function nid(k,z){var e=EP[k];return String(z?(e.jb||e.b):(e.ja||e.a));}
+function joined(u,v){return u===v||Object.keys(EP).some(function(k){var x=nid(k,0),y=nid(k,1);return (x===u&&y===v)||(x===v&&y===u);});}
+function half(k){return c.rw*(c.w?c.w(k):1);}
+function from(k,z){var P=EP[k].pts;return z?P.slice().reverse():P;}
+function bear(P,l){var n=P.length,q=P[0],i,s=0;for(i=1;i<n&&s<l;i++){s+=Math.hypot(P[i][0]-q[0],P[i][1]-q[1]);q=P[i];}return Math.atan2(q[1]-P[0][1],q[0]-P[0][0]);}
+Object.keys(EP).forEach(function(k){if(EP[k].closed)return;[0,1].forEach(function(z){var d=nid(k,z);(N[d]=N[d]||[]).push({k:k,z:z});});});
+function parts(L,K,A,KA,off){var s,st=off/8;for(s=st;s<K.L;s+=st){var p=_roadBendOn(L,K,s,1).p;if(_roadBendOff(p,A)<off)continue;var f=foot(p,A,KA);return {s:s,p:p,a:f};}return null;}
+function foot(p,A,KA){var o=0,m=Infinity,i;for(i=1;i<A.length;i++){var a=A[i-1],dx=A[i][0]-a[0],dy=A[i][1]-a[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l)):0,d=Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dy*t);if(d<m-1e-9){m=d;o=KA.s[i-1]+t*Math.sqrt(l);}}return o;}
+Object.keys(N).forEach(function(d){
+var A=N[d],g=0;if(A.length<2||(c.pin&&c.pin(d,from(A[0].k,A[0].z)[0])))return;
+while(g++<4&&A.length>=2){
+var best=null,i,j;
+for(i=0;i<A.length;i++)for(j=0;j<A.length;j++){if(i===j||A[i].k===A[j].k||out[A[j].k])continue;
+var a=A[i],b=A[j],ha=half(a.k),hb=half(b.k),h=Math.max(ha,hb),P=from(a.k,a.z),Q=from(b.k,b.z),KP=_roadBendLine(P),KQ=_roadBendLine(Q),D=h*B.part;
+var two=A.length===2,near=parts(Q,KQ,P,KP,h*2.6);if(!near||near.s<h*(two?4:B.side2))continue;
+var ang=bear(P,h*6),str=0;A.forEach(function(q){if(q===a||q===b)return;str=Math.max(str,-Math.cos(bear(from(q.k,q.z),h*6)-ang));});
+var sc=(str>0.8?8:0)+str+ha*4/c.rw+Math.min(1,KP.L/(KQ.L+KP.L));if(best&&best.sc>=sc)continue;
+var f=null,off;for(off=two?D*0.65:D;off<=D*2.4&&!f;off+=D*0.35){var o=parts(Q,KQ,P,KP,off);if(!o)break;var at=o.a-off*B.lean;
+var was=function(t){return _roadBendCut(Q,KQ,0,o.s).reverse().concat(_roadBendCut(P,KP,0,t).slice(1));};
+if(at>KP.L-h*8&&KQ.L-o.s>h*4){
+if(joined(nid(a.k,1-a.z),nid(b.k,1-b.z)))break;
+var z9=P[P.length-1],V=[z9,o.p].concat(_roadBendCut(Q,KQ,o.s,KQ.L).slice(1));
+if(!(c.clear&&c.clear([z9,o.p],was(KP.L),h,{a:a.k,b:b.k})))f={P:V,far:nid(a.k,1-a.z)};continue;}
+if(at<h*(two?2.5:6)||at>KP.L-h*4||KQ.L-o.s<h*4)continue;if((teed[a.k]||[]).some(function(t){var s=t.z===a.z?t.s:KP.L-t.s;return Math.abs(s-at)<h*7;}))continue;
+var F=_roadBendOn(P,KP,at,1).p;if(c.open&&!c.open(F,h))continue;var W=[F,o.p].concat(_roadBendCut(Q,KQ,o.s,KQ.L).slice(1));
+if(c.clear&&c.clear([F,o.p],was(at),h,{a:a.k,b:b.k}))continue;f={P:W,F:F,at:at};}
+if(f)best={sc:sc,a:a,b:b,f:f};}
+if(!best)break;
+var e=EP[best.b.k],id=best.f.far||'t'+best.b.k+(best.b.z?'b':'a');e.pts=best.b.z?best.f.P.slice().reverse():best.f.P;if(best.b.z)e.jb=id;else e.ja=id;
+if(!best.f.far)(teed[best.a.k]=teed[best.a.k]||[]).push({z:best.a.z,s:best.f.at});out[best.b.k]={z:best.b.z,id:id,on:best.f.far?null:best.a.k,n:d,at:best.f.F||null};
+if(best.f.far)N[id].push(best.b);
+A=A.filter(function(q){return q!==best.b;});}});
+return out;
+}
+function _roadBendLead(P,z,p,len){
+var K=_roadBendLine(P),n=K.n,e=P[z?n-1:0],dx=p[0]-e[0],dy=p[1]-e[1],l=Math.min(len,K.L),Q=[],i,st=l/8,S;
+S=P.map(function(q,i){return {q:q,s:z?K.L-K.s[i]:K.s[i]};});if(z)S.reverse();
+for(i=0;i<S.length;i++){Q.push(S[i]);if(i<S.length-1&&S[i].s<l){var g=Math.min(l,S[i+1].s)-S[i].s,m=Math.floor(g/st),k;for(k=1;k<=m;k++){var s=S[i].s+k*g/(m+1),f=(s-S[i].s)/(S[i+1].s-S[i].s);Q.push({q:[S[i].q[0]+(S[i+1].q[0]-S[i].q[0])*f,S[i].q[1]+(S[i+1].q[1]-S[i].q[1])*f],s:s});}}}
+Q=Q.map(function(o){var u=Math.min(1,o.s/l),w=1-u*u*(3-2*u);return w>0?[o.q[0]+dx*w,o.q[1]+dy*w]:o.q;});Q[0]=[p[0],p[1]];
+return z?Q.reverse():Q;
+}
+function _driftRoadBends(EP,c){
+var ks=Object.keys(EP),N={},T={},seen={},CH=[],RD={},out={n:0,ch:0,moved:{},keys:{},left:[],why:{}},B=_ROAD_BEND,ends=c.ends||[];
+function nid(k,z){var e=EP[k];return String(z?(e.jb||e.b):(e.ja||e.a));}
+function fix(k){return !!(c.fix&&c.fix(k));}
+function half(k){return c.rw*(c.w?c.w(k):1);}
+function at(k,z){var P=EP[k].pts;return P[z?P.length-1:0];}
+function bear(P,z,l){var n=P.length,p=P[z?n-1:0],q=p,i,s=0;for(i=1;i<n&&s<l;i++){var r=P[z?n-1-i:i];s+=Math.hypot(r[0]-q[0],r[1]-q[1]);q=r;}var d=Math.hypot(q[0]-p[0],q[1]-p[1])||1;return [(q[0]-p[0])/d,(q[1]-p[1])/d];}
+function road(k){RD[k]={P:EP[k].pts,b:_roadBendBox(EP[k].pts,0),w:fix(k)?half(k):half(k)*B.side,x:fix(k)?1:0};}
+ks.forEach(function(k){road(k);if(!EP[k].closed)[0,1].forEach(function(z){var d=nid(k,z);(N[d]=N[d]||[]).push({k:k,z:z});});});
+function thru(d){var A=N[d];if(A.length!==2||A[0].k===A[1].k||fix(A[0].k)||fix(A[1].k)||(c.pin&&c.pin(d,at(A[0].k,A[0].z))))return false;var p=at(A[0].k,A[0].z),q=at(A[1].k,A[1].z);
+if(Math.hypot(p[0]-q[0],p[1]-q[1])>c.rw*0.01)return false;return !ends.some(function(e){return Math.hypot(e[0]-p[0],e[1]-p[1])<c.reach;});}
+function past(d){var A=N[d];if(A.length!==3||typeof _d3rcDecide!=='function'||(typeof _D3!=='undefined'&&_D3&&_D3._noBendPast)||(c.pin&&c.pin(d,at(A[0].k,A[0].z))))return null;
+var i,j,p=at(A[0].k,A[0].z);for(i=0;i<3;i++){if(fix(A[i].k)||EP[A[i].k].closed)return null;for(j=0;j<i;j++)if(A[i].k===A[j].k)return null;var q=at(A[i].k,A[i].z);if(Math.hypot(p[0]-q[0],p[1]-q[1])>c.rw*0.01)return null;}
+if(ends.some(function(e){return Math.hypot(e[0]-p[0],e[1]-p[1])<c.reach;}))return null;
+var C=_d3rcDecide(A.map(function(a){var b=bear(EP[a.k].pts,a.z,half(a.k)*2);return {ang:Math.atan2(b[1],b[0]),rc:c.cls?c.cls(a.k):'lane'};}));
+return C.kind==='priority'&&C.thru?C.thru:null;}
+Object.keys(N).forEach(function(d){T[d]=thru(d)?[0,1]:past(d);});
+function link(k,z){var d=nid(k,z),t=T[d],A=N[d],i;if(!t)return null;for(i=0;i<2;i++){var a=A[t[i]];if(a.k===k&&a.z===z)return A[t[1-i]];}return null;}
+function stems(d){var t=T[d];return t?N[d].filter(function(a,i){return i!==t[0]&&i!==t[1];}):[];}
+function walk(k,z){var L=[],u={k:k,z:z};while(u&&!seen[u.k]){seen[u.k]=1;L.push(u);u=link(u.k,1-u.z);}return L;}
+ks.forEach(function(k){if(fix(k)){seen[k]=1;return;}if(EP[k].closed){seen[k]=1;CH.push({L:[{k:k,z:0}],ring:1,lone:1});}});
+ks.forEach(function(k){[0,1].forEach(function(z){if(!seen[k]&&!link(k,z))CH.push({L:walk(k,z)});});});
+ks.forEach(function(k){if(!seen[k])CH.push({L:walk(k,0),ring:1});});
+CH.forEach(function(H){
+var P=[],M=[],h=0,own={},ring=!!H.ring,K,i,ar=[[],[]],free=[1,1],lock=[0,0],r,side={};
+H.L.forEach(function(u,i){own[u.k]=1;h=Math.max(h,half(u.k));var Q=EP[u.k].pts,q;if(u.z)Q=Q.slice().reverse();if(i)M.push({d:nid(u.k,u.z),p:Q[0]});
+for(q=0;q<Q.length;q++){var l=P[P.length-1];if(!l||Math.hypot(Q[q][0]-l[0],Q[q][1]-l[1])>1e-6)P.push(Q[q]);}});
+if(P.length<3||!_roadBendWorst(P,_roadBendLine(P),h*B.R,B.turn)&&!ring)return;
+if(ring){if(!H.lone)M.push({d:nid(H.L[0].k,H.L[0].z),p:P[0]});K=_roadBendLine(P);var b=1;for(i=1;i<P.length;i++)if(K.s[i]-K.s[i-1]>K.s[b]-K.s[b-1])b=i;
+var m=[(P[b-1][0]+P[b][0])/2,(P[b-1][1]+P[b][1])/2];P=[m].concat(P.slice(b),P.slice(1,b),[m.slice()]);free=[0,0];}
+else [0,1].forEach(function(z){var u=H.L[z?H.L.length-1:0],e=z?1-u.z:u.z,g=bear(P,z,h*2);
+(N[nid(u.k,e)]||[]).forEach(function(q){if(q.k===u.k&&q.z===e)return;ar[z].push(bear(EP[q.k].pts,q.z,h*2));});
+if(ar[z].some(function(v){return v[0]*g[0]+v[1]*g[1]<-0.82;}))free[z]=0;if(c.lock)lock[z]=c.lock(u.k,e)||0;});
+M.forEach(function(q){stems(q.d).forEach(function(a){if(own[a.k])return;var A=EP[a.k].pts,L=_roadBendLine(A),t=h*B.R*2;
+side[a.k]=(t<L.L*0.9)?{P:a.z?_roadBendCut(A,L,0,L.L-t):_roadBendCut(A,L,t,L.L),b:RD[a.k].b,w:RD[a.k].w,x:0}:null;if(side[a.k]===null)own[a.k]=2;});});
+var C={boxes:c.boxes,house:c.house,ends:ends,reach:c.reach,near:ks.filter(function(k){return !own[k];}).map(function(k){return side[k]||RD[k];}).filter(Boolean).concat(c.lines||[])};
+r=_roadBendHold(P,h*B.R,{free:free,lock:lock,ok:function(Q,a,b,P0,K0,tight){var y='',z;
+for(z=0;z<2&&!y;z++)if(free[z]&&ar[z].length&&(z?b>=K0.L-1e-6:a<=1e-6)){var g=bear(Q,z,h*2),g0=bear(P0,z,h*2);
+if(ar[z].some(function(v){var d=Math.acos(Math.max(-1,Math.min(1,v[0]*g[0]+v[1]*g[1])));return d<0.87&&d<Math.acos(Math.max(-1,Math.min(1,v[0]*g0[0]+v[1]*g0[1])))-0.02;}))y='junction';}
+C.tight=tight;y=y||_roadBendClear(Q,_roadBendCut(P0,K0,a,b),h,C);if(y)out.why[y]=(out.why[y]||0)+1;return !y;}});
+r.left.forEach(function(q){out.left.push(q);});if(!r.n)return;out.n+=r.n;out.ch++;
+K=_roadBendLine(r.P);var S=[],s0=0,g=Math.min(h*0.5,K.L/(M.length+1)*0.5);
+function near(p,from){var o={s:from,d:Infinity,p:null},i;for(i=1;i<K.n;i++){if(K.s[i]<from)continue;var a=r.P[i-1],e=r.P[i],l=K.s[i]-K.s[i-1],t=l?((p[0]-a[0])*(e[0]-a[0])+(p[1]-a[1])*(e[1]-a[1]))/(l*l):0;
+t=Math.max(0,Math.min(1,t));if(K.s[i-1]+t*l<from)t=(from-K.s[i-1])/l;var x=[a[0]+(e[0]-a[0])*t,a[1]+(e[1]-a[1])*t],d=Math.hypot(p[0]-x[0],p[1]-x[1]);if(t>=1)x=e;else if(t<=0)x=a;
+if(d<o.d-1e-9)o={s:t>=1?K.s[i]:(t<=0?K.s[i-1]:K.s[i-1]+t*l),d:d,p:x};}return o;}
+if(ring)M.sort(function(x,y){return near(x.p,0).s-near(y.p,0).s;});
+M.forEach(function(q){var o=near(q.p,s0);s0=o.s;S.push({d:q.d,s:o.s,p:o.p,o:q.p});});
+function to(q,s){if(Math.abs(q.s-s)>1e-9){q.s=s;q.p=_roadBendOn(r.P,K,s,1).p;}}
+for(i=0;i<S.length;i++)to(S[i],Math.max(S[i].s,(i?S[i-1].s:0)+g));for(i=S.length-1;i>=0;i--)to(S[i],Math.min(S[i].s,(i<S.length-1?S[i+1].s:K.L)-g));
+S.forEach(function(q){if(!q.p||Math.hypot(q.p[0]-q.o[0],q.p[1]-q.o[1])>1e-6){out.moved[q.d]=[q.p[0],q.p[1]];
+stems(q.d).forEach(function(a){EP[a.k].pts=_roadBendLead(EP[a.k].pts,a.z,q.p,half(a.k)*B.R*2);out.keys[a.k]=1;road(a.k);});}});
+function put(u,Q){var o=EP[u.k].pts;if(u.z)Q.reverse();if(Q.length===o.length&&Q.every(function(p,i){return p[0]===o[i][0]&&p[1]===o[i][1];}))return;EP[u.k].pts=Q;out.keys[u.k]=1;road(u.k);}
+if(H.lone)put(H.L[0],r.P.slice());
+else if(!ring){var z0=0;H.L.forEach(function(u,i){var e=i<S.length?S[i].s:K.L;put(u,_roadBendCut(r.P,K,z0,e));z0=e;});}
+else{
+var by={};S.forEach(function(q,i){by[q.d]=i;});H.L.forEach(function(u){var a=S[by[nid(u.k,u.z)]].s,e=S[by[nid(u.k,1-u.z)]].s;
+put(u,e>a?_roadBendCut(r.P,K,a,e):_roadBendCut(r.P,K,a,K.L).concat(_roadBendCut(r.P,K,0,e).slice(1)));});}
+});
+return out;
+}
+function _driftDrawnLines(paths,rw){
+var Q=(paths||[]).filter(function(p){return p&&p.pts&&p.pts.length>=2;}),C;
+try{C=(typeof _d3roadChains==='function')?_d3roadChains(Q):Q.map(function(p){return {pts:p.pts,c:p.c};});}catch(_c){C=[];}
+return C.filter(function(h){return h&&h.pts&&h.pts.length>=2;}).map(function(h){
+var T=h.pts.map(function(p){return [p[0],p[1]];}),cl=!!h.closed&&T.length>=4,c=h.c||'lane';if(cl)T.pop();
+try{if(c==='highway'&&T.length>=3&&rw>0&&typeof _d3hwHold==='function'&&_d3hwSmoothOn()){var K=_D3_HW_SMOOTH;
+T=_d3hwHold(T.map(function(p){return {x:p[0],z:p[1]};}),rw*K.lanes,rw*2,cl,K.per,K.passes,K.share,rw*K.cap).T.map(function(p){return [p.x,p.z];});}}catch(_h){}
+return {c:c,w:(typeof _d3roadClass==='function')?_d3roadClass(c).w:1,closed:cl,P:_roadBendTaps(T,cl,rw>0?rw*1.6:0)};});
+}
+function _driftRoadBendLines(o){
+var out=[],A=(typeof _da!=='undefined'&&_da)||{},m=null,rw=o.rw,sc=1;
+function add(P,w,e,j){if(P&&P.length>1)out.push({P:P,b:_roadBendBox(P,0),w:w,x:1,e:e||0,j:j||0});}
+function ring(P){return P.concat([P[0]]);}
+function xy(L){return L.map(function(p){return (p&&p.x!=null)?[p.x,p.y]:[p[0],p[1]];});}
+function each(all,one,k,f){var L=(Array.isArray(all)?all:[]).slice();if(one&&L.indexOf(one)<0){if(k!=null&&k>=0&&k<L.length)L[k]=one;else L.push(one);}
+L.forEach(function(r,i){if(r&&r.length>1)f(xy(r),i);});}
+try{m=(typeof _d3map==='function')?_d3map():null;}catch(_m){m=null;}
+_driftDrawnLines(o.paths,rw).forEach(function(d){add(d.P,d.w*rw,rw,d.c==='highway'?0:d.w*rw+rw*0.3);});
+try{var cf=(m&&m.s>0&&typeof _d3offRailCfgs==='function')?_d3offRailCfgs():[],SC;
+if(cf.length){SC=Math.max(0.05,_d3realRailSC());_d3offRailLinesOf(cf,m,SC,SC*_D3_TRACK_OFF,_d3railBedHW(SC)).forEach(function(l){
+add(l.P.map(function(p){return [m.cx+p.x/m.s,m.cy+p.z/m.s];}),l.hw/m.s);});}}catch(_r){}
+if(A.pts&&A.pts.length>=3)add(ring(xy(A.pts)),(m&&m.s>0)?0.9/m.s:rw);
+each(A.rivers,A.river,A.riverIdx,function(P){add((P.length>2&&typeof _catmullOpen==='function')?xy(_catmullOpen(P,8)):P,(o.rvw||rw*4)*0.62);});
+try{sc=(typeof _d3streamHalf==='function'&&m&&m.s>0)?1/m.s:0;}catch(_s){sc=0;}
+each(A.streams,A.stream,A.streamIdx,function(P,i){add((P.length>2&&typeof _catmullOpen==='function')?xy(_catmullOpen(P,8)):P,sc?_d3streamHalf((A.streamWs||[])[i])*sc:rw);});
+(o.waters||[]).forEach(function(P){if(P&&P.length>=3)add(ring(xy(P)),0);});
+return out;
+}
+var _ROAD_BEND_KEPT=[];
+function _driftRoadBendNet(EP,nodes,BX,o){
+if(!_roadBendsOn())return null;
+var ks=Object.keys(EP),K=[],I=[],k,i,r=null,L=_driftRoadBendLines(o),W={},CL={},E=[],pin=o.pin||{};if(!ks.length)return null;
+function num(P){K.push(P.length);for(var q=0;q<P.length;q++)K.push(P[q][0],P[q][1]);}
+ks.forEach(function(k){var e=EP[k];CL[k]=(typeof _d3roadClassAt==='function')?_d3roadClassAt(e.ring||k)||'lane':'lane';W[k]=(typeof _d3roadClassAt==='function')?_d3roadClass(CL[k]).w:1;
+I.push(k,e.a,e.b,e.ja||'',e.jb||'');K.push(W[k]);num(e.pts);});
+I.push('/');Object.keys(pin).forEach(function(d){I.push(d);});
+K.push(o.rw);o.boxes.forEach(function(B){K.push(B.x,B.y,B.c,B.s,B.hx,B.hy);});L.forEach(function(l){K.push(l.w,l.e,l.j);num(l.P);});
+I=I.join('\n');
+for(i=0;i<_ROAD_BEND_KEPT.length&&!r;i++){var c=_ROAD_BEND_KEPT[i];if(c.I!==I||c.K.length!==K.length)continue;
+for(k=0;k<K.length&&K[k]===c.K[k];k++);if(k===K.length){r=c.r;_ROAD_BEND_KEPT.splice(i,1);_ROAD_BEND_KEPT.unshift(c);}}
+if(!r){var PT={};
+(o.paths||[]).forEach(function(p){if(p&&p.pts&&p.pts.length>1)E.push(p.pts[0],p.pts[p.pts.length-1]);});
+var J=L.filter(function(l){return l.j>0;}),N={};ks.forEach(function(k){N[k]={a:EP[k].a,b:EP[k].b,ja:EP[k].ja,jb:EP[k].jb,pts:EP[k].pts};});
+function wd(k){return W[k];}
+function pinned(d,p){return !!pin[d]||J.some(function(l){return p[0]>l.b[0]-l.j&&p[0]<l.b[2]+l.j&&p[1]>l.b[1]-l.j&&p[1]<l.b[3]+l.j&&_roadBendOff(p,l.P)<l.j;});}
+function part(){var T={},n=0;if(typeof _D3!=='undefined'&&_D3&&_D3._noRoadPart)return 0;
+T=_roadBendPart(N,{rw:o.rw,w:wd,pin:pinned,open:function(p,h){return !L.some(function(l){return _roadBendOff(p,l.P)<l.w+h*3;});},clear:function(Q,O,h,x){
+return _roadBendClear(Q,O,h,{boxes:o.boxes,less:1,tight:1,near:L.concat(ks.filter(function(k){return k!==x.a&&k!==x.b;}).map(function(k){return {P:N[k].pts,b:_roadBendBox(N[k].pts,0),w:o.rw*W[k]*_ROAD_BEND.side,x:0};}))});}});
+Object.keys(T).forEach(function(k){n++;(PT[k]=PT[k]||[]).push(T[k]);if(T[k].at)E.push(T[k].at);});return n;}
+function lock(k,z){return (PT[k]||[]).some(function(t){return t.on&&t.z===z;})?o.rw*W[k]*1.5:0;}
+function hold(){return _driftRoadBends(N,{rw:o.rw,boxes:o.boxes,lines:L,ends:E,reach:o.rw*0.8,w:wd,cls:function(k){return CL[k];},pin:pinned,lock:lock});}
+part();var ul=_roadBendUnlace(N,{rw:o.rw,w:wd,keep:function(k){return Object.keys(PT).some(function(q){return PT[q].some(function(t){return t.on===k;});});}}),h=hold(),h2;Object.keys(ul).forEach(function(k){h.keys[k]=1;});
+if(part()){h2=hold();h2.n+=h.n;h2.moved=Object.assign(h.moved,h2.moved);Object.keys(h.keys).forEach(function(k){h2.keys[k]=1;});h=h2;}
+r={P:{},moved:h.moved,n:h.n,left:h.left,why:h.why,T:PT};
+Object.keys(PT).forEach(function(k){PT[k].forEach(function(t){var P=N[k].pts;if(t.on)N[k].pts=_roadBendLead(P,t.z,_roadBendNear(P[t.z?P.length-1:0],N[t.on].pts),o.rw*W[k]*4);r.P[k]=N[k].pts;});});
+Object.keys(h.keys).forEach(function(k){r.P[k]=N[k].pts;});
+_ROAD_BEND_KEPT.unshift({I:I,K:K,r:r});_ROAD_BEND_KEPT.length=Math.min(4,_ROAD_BEND_KEPT.length);}
+Object.keys(r.P).forEach(function(k){EP[k].pts=r.P[k].map(function(p){return [p[0],p[1]];});});
+Object.keys(r.T||{}).forEach(function(k){var e=EP[k];e.dr=1;r.T[k].forEach(function(t){if(t.z)e.jb=t.id;else e.ja=t.id;if(t.on){e.on=e.on||[null,null];e.on[t.z]=t.on;}});});
+Object.keys(r.moved).forEach(function(d){var nd=nodes[d],p=r.moved[d];if(!nd||!nd.door)return;
+nd.door={x:p[0],y:p[1],a:nd.door.a};nd.drive=nd.block?null:_driftRoadDrive(BX[d],nd.door);});
+return r;
+}
 var _DRIFT_SHOREHOME={reach:12,drive:4,wet:4,tol:2.36,seg:6};
 function _driftShoreOn(){return !(typeof _D3!=='undefined'&&_D3&&_D3._noShoreDrive);}
 function _driftShoreKeep(){return !(typeof _D3!=='undefined'&&_D3&&_D3._noShoreKeep);}
@@ -8331,14 +8662,9 @@ for(i=0;i<P.length;i++){var x=P[i][0],y=P[i][1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y
 var e=1e-6*(1+Math.max(x1-x0,y1-y0,Math.abs(x0),Math.abs(x1),Math.abs(y0),Math.abs(y1)));
 return [x0-e,y0-e,x1+e,y1+e];
 }
-function _driftShoreDrawnRoads(paths){
-var P=(paths||[]).filter(function(p){return p&&p.pts&&p.pts.length>=2;}),C,out={roads:[],hw:[]};
-try{C=(typeof _d3roadChains==='function')?_d3roadChains(P):P.map(function(p){return {pts:p.pts,c:p.c};});}catch(_c){C=[];}
-C.forEach(function(ch){if(!ch||!ch.pts||ch.pts.length<2)return;var Q=ch.pts,R=null,cl=!!ch.closed&&Q.length>=4,n=Q.length;
-try{if(cl&&typeof _catmullClosed==='function')R=_catmullClosed(Q.slice(0,-1),12);
-else if(n>=3&&typeof _catmullOpen==='function')R=_catmullOpen([[2*Q[0][0]-Q[1][0],2*Q[0][1]-Q[1][1]]].concat(Q,[[2*Q[n-1][0]-Q[n-2][0],2*Q[n-1][1]-Q[n-2][1]]]),12).slice(12,12*n+1);}catch(_r){R=null;}
-var A=R?R.map(function(e){return [e.x,e.y];}):Q.map(function(p){return [p[0],p[1]];});if(R&&cl)A.push(A[0].slice());
-((ch.c||'lane')==='highway'?out.hw:out.roads).push(A);});
+function _driftShoreDrawnRoads(paths,rw){
+var out={roads:[],hw:[]};
+_driftDrawnLines(paths,rw).forEach(function(l){(l.c==='highway'?out.hw:out.roads).push(l.P);});
 return out;
 }
 function _ptInPoly(px,py,poly){var inside=false,i,j,n=poly.length;for(i=0,j=n-1;i<n;j=i++){var xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))inside=!inside;}return inside;}
@@ -8478,17 +8804,20 @@ var _ov={};_ov[e.a]=A.gap;_ov[e.b]=B.gap;
 if(!(WP&&WP.length))_rs=_driftRoadRouteBox([dA.x,dA.y],[dB.x,dB.y],BXR,pad,_ov);
 if(_rs.length>2)_rs=_driftRoadSmooth(_rs,8);
 _rs=_driftRoadPushBox(_rs,BXR,pad,_ov);
-edgePaths[key]={a:e.a,b:e.b,pts:_rs};if(jA||jB){edgePaths[key].ja=jA&&jA.id;edgePaths[key].jb=jB&&jB.id;edgePaths[key].dr=1;}var _d='M'+f(_rs[0][0])+','+f(_rs[0][1]),_ri;for(_ri=1;_ri<_rs.length;_ri++)_d+=' L'+f(_rs[_ri][0])+','+f(_rs[_ri][1]);svg+=_roadStrokes(_d);});
+edgePaths[key]={a:e.a,b:e.b,pts:_rs};if(jA||jB){edgePaths[key].ja=jA&&jA.id;edgePaths[key].jb=jB&&jB.id;edgePaths[key].dr=1;}});
 BLK.list.forEach(function(b){var R=nodes[b.rep],bk='blk|'+R.id;if(_off[bk])return;
 var ring=_driftRoadRingAll(b.box,pad,_bj[b.rep],rwH*2),k,L=ring.length,SBm=b.members.filter(function(q){return SBi[q]!=null;}).map(function(q){return SB[SBi[q]-n];});
 for(k=0;k<L;k++){var A=ring[k],B=ring[(k+1)%L],ia=A[2]||('blk'+R.id+'c'+k),ib=B[2]||('blk'+R.id+'c'+((k+1)%L)),pts=[[A[0],A[1]],[B[0],B[1]]];
 if(_driftShoreCrossed(SBm,pts[0],pts[1]))continue;
-edgePaths[bk+'|'+k]={a:ia,b:ib,pts:pts,ring:bk,dr:1};svg+=_roadStrokes('M'+f(A[0])+','+f(A[1])+' L'+f(B[0])+','+f(B[1]));}});
+edgePaths[bk+'|'+k]={a:ia,b:ib,pts:pts,ring:bk,dr:1};}});
+if(typeof _driftRoadBendNet==='function'){var _pin={};nodes.forEach(function(nd,q){var t=(typeof BLD_TYPES!=='undefined')&&BLD_TYPES[blds[q].k];if(t&&t.key==='greenburb')_pin[q]=1;});
+_driftRoadBendNet(edgePaths,nodes,BX,{rw:rwH,boxes:BX0.concat(SB),pin:_pin,paths:BR.paths,waters:SW.length?SW:[lake],rvw:rvw});}
+Object.keys(edgePaths).forEach(function(k){svg+=_roadStrokes(edgePaths[k].pts.map(function(p,q){return (q?' L':'M')+f(p[0])+','+f(p[1]);}).join(''));});
 var _offB={};(BR.off||[]).forEach(function(k){(''+k).split('|').forEach(function(id){if(_idx[id]!=null)_offB[_idx[id]]=1;});});
 var _paths=Object.keys(edgePaths).map(function(k){return edgePaths[k].pts;}),_wr=null,_wb=null;
 for(i=0;i<n;i++){if((graph[i].length&&!nodes[i].block)||(_offB[i]&&!(_driftShoreKeep()&&_driftShoreWant(blds[i])>0)))continue;
 var _gs=_driftShoreKeep()&&_sh(i),_bk=_gs?_driftShoreDoor(i,_sh(i),BXR,pad,pad,SW,SBi[i]):null,_fr=_bk?[_bk,BX0[i]]:[BX0[i]],_fi2,_ci2;
-if(_ap&&SH[i]){if(!_wr){_wr=_driftShoreDrawnRoads(BR.paths);_wr.roads=_paths.concat(_wr.roads);_wb=BX0.concat(SB);}
+if(_ap&&SH[i]){if(!_wr){_wr=_driftShoreDrawnRoads(BR.paths,rwH);_wr.roads=_paths.concat(_wr.roads);_wb=BX0.concat(SB);}
 var _wi=_driftShoreWayIn(BX0[i],_fr,_wr.roads,Infinity,rwH*2,_wb,function(k){return k===i;},
 function(ax,ay,bx,by){return _driftShoreBarred(SW,_wr.hw,ax,ay,bx,by,rwH*2)||_segWet(ax,ay,bx,by,null,rvpts,rvw);});
 if(_wi)nodes[i].spur=_wi;continue;}
@@ -8500,7 +8829,7 @@ for(j=0;_driftShoreKeep()&&j<SB.length&&!_blk;j++){if(_driftRoadSegHits(SB[j],[_
 if(!_blk){nodes[i].spur={x:_q.x,y:_q.y,wx:_w.x,wy:_w.y};break;}}}}
 for(i=0;i<n;i++)if(SH[i]&&((nodes[i].door&&nodes[i].drive)||nodes[i].spur))nodes[i].priv=1;
 var signSeeds=[];for(i=0;i<n;i++){if(graph[i].length<2)continue;var _c=BX[i],_sa=[],_gi;for(_gi=0;_gi<graph[i].length;_gi++)_sa.push(_dirOf(i,graph[i][_gi]));_sa.sort(function(a,b){return a-b;});var _bg=-1,_bm=Math.PI/2,_gg;for(_gg=0;_gg<_sa.length;_gg++){var _a0=_sa[_gg],_a1=(_gg+1<_sa.length)?_sa[_gg+1]:_sa[0]+2*Math.PI,_gp=_a1-_a0;if(_gp>_bg){_bg=_gp;_bm=(_a0+_a1)/2;}}var _rr=_driftRoadReach(_c,Math.cos(_bm),Math.sin(_bm),pad*1.05);signSeeds.push({x:Math.round(_c.x+Math.cos(_bm)*_rr),y:Math.round(_c.y+Math.sin(_bm)*_rr),t:0});}
-return {svg:svg,graph:graph,nodes:nodes,edges:edgePaths,signSeeds:signSeeds,nextDoor:nextDoor,
+return {svg:svg,graph:graph,nodes:nodes,edges:edgePaths,signSeeds:signSeeds,nextDoor:nextDoor,off:BX0.concat(SB),
 rw:rwD};}
 function _driftRoadPublish(net,drawn){
 try{
