@@ -1279,7 +1279,7 @@ el.className='st-badge';el.style.cursor='default';el.title='Downloading '+glb+'.
 el.textContent='⏳ loading model — showing the built-in body';
 }else{
 el.className='st-badge warn';el.style.cursor='pointer';
-el.title='Could not load assets/cars/'+glb+'.glb — click to try again';
+el.title='Could not load assets/'+(glb.indexOf('/')<0?'cars/':'')+glb+'.glb — click to try again';
 el.textContent='⚠ model failed to load — tap to retry';
 }
 }
