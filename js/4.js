@@ -2750,7 +2750,7 @@ _d3regCut(_rm9);if(!g)return null; if(g.userData&&g.userData.bldGlb&&!g.userData
 function _d3plate(w,h,d,m){var T=window.THREE,x=new T.Mesh(new T.BoxGeometry(w,h,d),m);
 x.castShadow=true;return x;}
 var _D3GLB={};
-var _D3GLBV={"aircraft/airliner":"095fcd415e","aircraft/bheli":"6b5003eaab","aircraft/biplane":"d4ff959d06","aircraft/bizjet":"a582776e84","aircraft/drone":"ab4e902479","aircraft/fighter":"ae9a78e8cf","aircraft/glider":"d0297f83de","aircraft/lheli":"f476f66505","aircraft/mheli":"7f69cf3ab8","aircraft/regional":"d37577a862","aircraft/seaplane":"06717b4d6d","aircraft/transport":"7ade2fb01f","airfield/hangar":"1b79a4ef3d","airfield/terminal":"7ed19bf69d","airfield/tower":"f0ea639ccd","audir8lmsevo29":"964de4e4cc","boats/barge":"bf4f567c9e","boats/cabin":"c7ca04dd5b","boats/cargo":"061c560e26","boats/cruise":"7bb2165896","boats/dinghy":"20a7c686d0","boats/ferry":"6c9b8d396c","boats/fishingtrawler":"296038d157","boats/megayacht":"51d14e7186","boats/naval":"5a7bef3335","boats/sailboat":"30483633bb","boats/speedboat":"48a9ad82ae","boats/trawler":"f5dfed739d","boats/tug":"0f8890914e","boats/yacht":"69afba4553","buildings/ballpark":"76d3cc8af5","buildings/beachcoffeeshop":"c4b88ee061","buildings/churchgreen":"573c758920","buildings/coasterpark":"2fdb7f494b","buildings/colonialhome":"ef1cb98426","buildings/fairycottage":"8bc9d20b73","buildings/fourseasons":"47fbdddaaf","buildings/mayfairmansion":"32aeceb902","buildings/nantucketporch":"99fc13ba1c","buildings/stadium":"1455bca49c","buildings/villaserena":"4e44e67223","cars/skins/amgdrift":"be651cc115","cars/skins/gtrgarage":"e358e6ab34","cars/skins/r8evo176":"f6e2ec2c95","cars/skins/r8evo33":"7780b910e8","cars/skins/r8evo38":"4aadd0edef","cars/skins/r8evo48":"613778fb9e","cars/skins/r8evo7":"f50617ce3b","cars/skins/r8evo72":"188da9ff23","cars/skins/r8evo91":"ea9474661f","cars/tiles/488-gte":"d130c83132","cars/tiles/488-gte-race":"b0facd0a16","cars/tiles/911-gt3-24h":"dc292e1d08","cars/tiles/911-gt3-24h-race":"24537a98ee","cars/tiles/911-gt3-r-race":"2b15b227c2","cars/tiles/911-gulf":"53f37837f5","cars/tiles/911-gulf-race":"8fa7298118","cars/tiles/992-manthey":"d4baa2d56f","cars/tiles/992-manthey-race":"24854ef55c","cars/tiles/ae86-race":"08700deb21","cars/tiles/amg-drift-spec":"738b542ccb","cars/tiles/amg-drift-spec-race":"69b95de807","cars/tiles/amg-gt3":"dfb0daa4c9","cars/tiles/amg-gt3-nasa":"9300137205","cars/tiles/amg-gt3-nasa-race":"eed9f2f5e0","cars/tiles/amg-gt3-race":"2879f6a8b9","cars/tiles/astra-v8-dtm":"8881c45f3d","cars/tiles/astra-v8-dtm-race":"a6b6981691","cars/tiles/c-coupe-dtm":"55f964c926","cars/tiles/c-coupe-dtm-race":"14e5465449","cars/tiles/grello-911":"d5840112f9","cars/tiles/grello-911-race":"68ddd8cbe6","cars/tiles/gt-r-eva":"8a64722de9","cars/tiles/gt-r-eva-race":"c5052e5279","cars/tiles/gt-r-garage":"d9af0fd189","cars/tiles/gt-r-garage-race":"6955b0bf38","cars/tiles/gt-r-kcmg-18":"10a6abd5fe","cars/tiles/gt-r-kcmg-18-race":"da654c1de1","cars/tiles/gt-r-toon":"411d29cfed","cars/tiles/gt-r-toon-race":"8f3c9ac3ea","cars/tiles/gtr-r35":"fa88b04cdd","cars/tiles/gtr-r35-race":"94d1d7dc86","cars/tiles/kaido-s13-race":"03baa542af","cars/tiles/r8-176-red-bull":"4b8eadc643","cars/tiles/r8-176-red-bull-race":"32603a0be7","cars/tiles/r8-29-audi-sport":"d9b5c14b79","cars/tiles/r8-29-audi-sport-race":"25d1604fe6","cars/tiles/r8-33-red-bull":"8a73330a3c","cars/tiles/r8-33-red-bull-race":"f44e1f9f15","cars/tiles/r8-38-evisu-dragon":"8516e0e1c5","cars/tiles/r8-38-evisu-dragon-race":"8de67c4d28","cars/tiles/r8-48-aape":"89581b894d","cars/tiles/r8-48-aape-race":"409bdbdcdc","cars/tiles/r8-7-absolute":"a811df3441","cars/tiles/r8-7-absolute-race":"14a41ee7fa","cars/tiles/r8-72-hello-kitty":"0a365afa00","cars/tiles/r8-72-hello-kitty-race":"9c57d139fb","cars/tiles/r8-91-castrol":"44fc71ecdb","cars/tiles/r8-91-castrol-race":"2a0743de34","cars/tiles/r8-aape":"6d5c7711e5","cars/tiles/r8-aape-race":"efcc4ab598","cars/tiles/r8-absolute":"6e65add78a","cars/tiles/r8-absolute-race":"4409bdf9ba","cars/tiles/r8-castrol":"078e43163f","cars/tiles/r8-castrol-race":"b415986b07","cars/tiles/r8-golden-dragon":"e8595423cd","cars/tiles/r8-golden-dragon-race":"fe5b9c1e9e","cars/tiles/r8-hello-kitty":"e6bfb99878","cars/tiles/r8-hello-kitty-race":"cc16eff268","cars/tiles/r8-red-bull":"f5d5f592aa","cars/tiles/r8-red-bull-176":"b626776060","cars/tiles/r8-red-bull-176-race":"bb6f2c4fac","cars/tiles/r8-red-bull-race":"9f3be2b12a","cars/tiles/r8-verstappen-race":"714d738fc4","cars/tiles/silvia-s15-race":"1ee2bebe75","cars/tiles/vista-54":"6a93a66c9e","cars/tiles/vista-54-race":"2bba5e4f5e","driftcargt3":"fbd48f729a","driftcoupe_4":"907c7866ee","environment/canyon-railway":"245eea9339","environment/canyon-trains":"cdc0ba1d7e","environment/neighborhood":"baac1f5dbd","environment/neighborhood-life":"4764113bf5","environment/neighborhood-trees":"a910d08bbd","environment/ocean-bluff":"c548d46525","ferrarivista54":"1359f64d4d","grello911gt3r":"a798252143","gt3drift00":"4ba118118a","gtracer89":"af452f7531","gtrcloudnine":"7a3561aa5a","gtrvioletchrome":"c942819dd6","harbour/boathouse":"75d9a61bf6","harbour/clubhouse":"93b3191dda","harbour/fueldock":"cb883d5cb3","harbour/gate":"1e67127eb6","harbour/gym":"38c3973e43","harbour/harbourmaster":"28483c8756","harbour/lighthouse":"7989d113f0","mercedesamggt3nasa":"e63b818164","mercedesccoupedtm2018":"e99b57971f","meridian911gt3r":"03ab87c662","mine/annealingmill":"2c9e1a2218","mine/bevplant":"94d60f7f0d","mine/cementplant":"7d0717a717","mine/coalmine":"6e0b87d9aa","mine/coalpower":"2cec4cd577","mine/dmsplant":"8ab0aa2cb3","mine/driplant":"181d14dfaa","mine/eafminimill":"ab75af6f4d","mine/hydropower":"b92d83942a","mine/lateritemine":"e2f7e73c98","mine/lionsmelter":"839d6785e1","mine/longproducts":"80e54e88cf","mine/openpitmine":"de731680f9","mine/pelletizing":"d21b7fbca2","mine/portandrail":"2c03f15b0a","mine/railloadout":"d0eba1ab74","mine/rollingmill":"14bcca6eb6","mine/sinterplant":"81abbe5cc7","mine/solarpower":"efec00e0a7","mine/steelplant":"970424e009","mine/tailings":"b93c5437dc","mine/undergroundmine":"3c565b4426","mine/washplant":"f4f7ee648c","mine/windfarm":"25ed7320bd","nissangtrnismogt3":"305377cfbd","opelastrav8dtm2003":"54bea38db8","people/adult":"8866645854","people/kit/child":"97b26d0798","people/kit/man":"b87cecb509","people/kit/woman":"15884d1e5d","porsche992gt3r2024":"0f305a239b","r8lmsevo176":"7d2ea7c03c","r8lmsevo33":"38cd8efeab","r8lmsevo38":"174ea28da6","r8lmsevo48":"fb091ee69a","r8lmsevo7":"b3e7129d0f","r8lmsevo72":"91b0960667","r8lmsevo91":"4f0fa812c0","town/488-gte-LOD1":"a9db3f5019","town/488-gte-LOD2":"cd9005f725","town/488-gte-LOD3":"25eccea502","town/911-gt3-24h-LOD1":"b5bae610e4","town/911-gt3-24h-LOD2":"1ae4565430","town/911-gt3-24h-LOD3":"c7d8377940","town/911-gt3-r-LOD1":"4161ab201d","town/911-gt3-r-LOD2":"f872924ae3","town/911-gt3-r-LOD3":"76212841fe","town/911-gulf-LOD1":"ceee9bee0c","town/911-gulf-LOD2":"e6bc2e7816","town/911-gulf-LOD3":"57b0193c96","town/992-manthey-LOD1":"9bfd030559","town/992-manthey-LOD2":"9262ef2c67","town/992-manthey-LOD3":"6e950b4a5a","town/EX780-LOD1":"adc874fc9a","town/EX780-LOD2":"5611a4a572","town/EX780-LOD3":"56da1caf2d","town/HX360-LOD1":"4eaa3f639d","town/HX360-LOD2":"fa054d60c1","town/HX360-LOD3":"920892a1d7","town/ae86-LOD1":"6e3a531ada","town/ae86-LOD2":"63dac5356b","town/ae86-LOD3":"d1aed783a5","town/ambulance-LOD1":"35d27e242f","town/ambulance-LOD2":"a740f64fd6","town/ambulance-LOD3":"104df1cb85","town/amg-drift-spec-LOD1":"c266c1b5a7","town/amg-drift-spec-LOD2":"146d092e6e","town/amg-drift-spec-LOD3":"b636d5f7c1","town/amg-gt3-LOD1":"9a03385b2f","town/amg-gt3-LOD2":"ac0f6a6e9b","town/amg-gt3-LOD3":"b8e26338ca","town/amg-gt3-nasa-LOD1":"7944799f1c","town/amg-gt3-nasa-LOD2":"72c8463afd","town/amg-gt3-nasa-LOD3":"c77cf3dca1","town/apresbar-LOD1":"f366c1cd14","town/apresbar-LOD2":"6022df0200","town/apresbar-LOD3":"1bbdcd023e","town/astra-v8-dtm-LOD1":"de96dbdb55","town/astra-v8-dtm-LOD2":"3cdf441237","town/astra-v8-dtm-LOD3":"1e394084e5","town/autoshop-LOD1":"5e86a85c7e","town/autoshop-LOD2":"0cb8124572","town/autoshop-LOD3":"b444f26a44","town/autumnmanor-LOD1":"26eaea747e","town/autumnmanor-LOD2":"ad0cf16c36","town/autumnmanor-LOD3":"70858aa471","town/ballpark-LOD1":"e183a32739","town/ballpark-LOD2":"36bb5b706f","town/ballpark-LOD3":"f47d390331","town/barn-LOD1":"2dd7b5db53","town/barn-LOD2":"8382e6deeb","town/barn-LOD3":"ff70b44913","town/beachcoffeeshop-LOD1":"b7540414b7","town/beachcoffeeshop-LOD2":"48d13c17af","town/beachcoffeeshop-LOD3":"aaf781ab96","town/bluecorner-LOD1":"b569c30918","town/bluecorner-LOD2":"226fefba11","town/bluecorner-LOD3":"7563cb1646","town/bluehouse-LOD1":"b6bccea61b","town/bluehouse-LOD2":"c9aa8376d8","town/bluehouse-LOD3":"47546ee782","town/boxtruck-LOD1":"ab043fa284","town/boxtruck-LOD2":"0be183ef4f","town/boxtruck-LOD3":"00fa061f5b","town/brickcottage-LOD1":"c565e8eafa","town/brickcottage-LOD2":"bda0458911","town/brickcottage-LOD3":"7fc6e20240","town/burgerking-LOD1":"021a016165","town/burgerking-LOD2":"49c82c826c","town/burgerking-LOD3":"b247744509","town/bus-LOD1":"14d3203baf","town/bus-LOD2":"879af52e71","town/bus-LOD3":"1ba4f7bbd5","town/c-coupe-dtm-LOD1":"20dca157fc","town/c-coupe-dtm-LOD2":"bb29962d14","town/c-coupe-dtm-LOD3":"9a59dffba3","town/cafecorner-LOD1":"dffbf5a41f","town/cafecorner-LOD2":"e7087ecb75","town/cafecorner-LOD3":"cbca8b1c1e","town/car-LOD1":"69c51ca56a","town/car-LOD2":"c0c9d838ca","town/car-LOD3":"88c6ce1149","town/cargarage-LOD1":"6de9c96454","town/cargarage-LOD2":"34ecbee40f","town/cargarage-LOD3":"8b26a05319","town/castle-LOD1":"1c26821f91","town/castle-LOD2":"0ce2fea7ab","town/castle-LOD3":"e818310d8e","town/chromiummine-LOD1":"de2651a697","town/chromiummine-LOD2":"9bbd7a330f","town/chromiummine-LOD3":"1c0b5cefce","town/church-LOD1":"6444819202","town/church-LOD2":"f26fce202f","town/church-LOD3":"f6b338d3c3","town/churchgreen-LOD1":"d3bf8bec51","town/churchgreen-LOD2":"43dabe68d9","town/churchgreen-LOD3":"c23352ae17","town/cityblock-LOD1":"f92a8c4bcb","town/cityblock-LOD2":"2134ffdcd1","town/cityblock-LOD3":"76f062f3e6","town/coasterpark-LOD1":"d823fdab8e","town/coasterpark-LOD2":"1a6f73d1f8","town/coasterpark-LOD3":"0b36a1bee8","town/colonialhome-LOD1":"542db0de90","town/colonialhome-LOD2":"939585f96e","town/colonialhome-LOD3":"53070e1ce9","town/cornercafe-LOD1":"5cc1875e7c","town/cornercafe-LOD2":"ceea553b0a","town/cornercafe-LOD3":"d945776b99","town/cottage-LOD1":"c92bcd9fd9","town/cottage-LOD2":"2cdb946d14","town/cottage-LOD3":"0e62fa3b1f","town/crookedhouse-LOD1":"971822b286","town/crookedhouse-LOD2":"ead5230200","town/crookedhouse-LOD3":"7dc1001208","town/crookedtower-LOD1":"50d12a59c0","town/crookedtower-LOD2":"eb49fe7832","town/crookedtower-LOD3":"9f1326859a","town/crystalmine-LOD1":"6941c3fb6f","town/crystalmine-LOD2":"b70de91a7f","town/crystalmine-LOD3":"3fcde54080","town/decocorner-LOD1":"d50ba618e5","town/decocorner-LOD2":"fcfe168ad6","town/decocorner-LOD3":"f3218b636a","town/desertvilla-LOD1":"ddf039380a","town/desertvilla-LOD2":"6a6539d66a","town/desertvilla-LOD3":"aae5cd229b","town/diamondmine-LOD1":"c5efa79e15","town/diamondmine-LOD2":"33c2d627b9","town/diamondmine-LOD3":"6f01edbb2d","town/dolltower-LOD1":"0ffe397345","town/dolltower-LOD2":"8282500438","town/dolltower-LOD3":"115dad994b","town/duskmanor-LOD1":"56163e4e18","town/duskmanor-LOD2":"df15f82bb3","town/duskmanor-LOD3":"34ddeaadf1","town/emeraldmanor-LOD1":"7585a3f1e9","town/emeraldmanor-LOD2":"ba9686e8a3","town/emeraldmanor-LOD3":"d0069c77a4","town/f150-LOD1":"ad50cfc533","town/f150-LOD2":"4464323f14","town/f150-LOD3":"ae5576bc4e","town/fairycottage-LOD1":"116d27d36d","town/fairycottage-LOD2":"40025e4c07","town/fairycottage-LOD3":"bbf54331f0","town/fairymanor-LOD1":"12bbae182d","town/fairymanor-LOD2":"40c4b7c42e","town/fairymanor-LOD3":"793705b6e2","town/fantasyforge-LOD1":"ab565735fa","town/fantasyforge-LOD2":"d19a1e8550","town/fantasyforge-LOD3":"6d42b1dfec","town/farmhouse-LOD1":"dfb0b8d113","town/farmhouse-LOD2":"ea53a30ba5","town/farmhouse-LOD3":"32ee10d555","town/farmstead-LOD1":"197d45cbd2","town/farmstead-LOD2":"d932eb5a87","town/farmstead-LOD3":"48ecdb2e6d","town/ferrari-LOD1":"ceba0ddb42","town/ferrari-LOD2":"a2e6a041dd","town/ferrari-LOD3":"a57cb408eb","town/firestation-LOD1":"aeccc23727","town/firestation-LOD2":"98aed2eaa9","town/firestation-LOD3":"8f50869a12","town/firetruck-LOD1":"499015ab1d","town/firetruck-LOD2":"264c080a3c","town/firetruck-LOD3":"1528e9dd3b","town/floatisle-LOD1":"7d7637000a","town/floatisle-LOD2":"cd95f67fb7","town/floatisle-LOD3":"9c3738add1","town/flowercottage-LOD1":"db079f4c74","town/flowercottage-LOD2":"3aa992cb58","town/flowercottage-LOD3":"c9fcfbac4c","town/forest-LOD1":"6368e4da3e","town/forest-LOD2":"e6396ba8ec","town/forest-LOD3":"2b46dfbca1","town/forestcabin-LOD1":"94f4e7cc5f","town/forestcabin-LOD2":"00ff60a56f","town/forestcabin-LOD3":"9f591d6961","town/forestretreat-LOD1":"f96e637757","town/forestretreat-LOD2":"d2bafb1e89","town/forestretreat-LOD3":"9323e18b02","town/forge-LOD1":"ea0cc913c4","town/forge-LOD2":"3b410276f0","town/forge-LOD3":"868313dfcb","town/fourseasons-LOD1":"5c1e94d7c5","town/fourseasons-LOD2":"e0808a1898","town/fourseasons-LOD3":"53365f16fb","town/gablehouse-LOD1":"f23b04deb6","town/gablehouse-LOD2":"9db4e6cf27","town/gablehouse-LOD3":"eddbe23be9","town/garage-LOD1":"fbdfe1819f","town/garage-LOD2":"701f8ef421","town/garage-LOD3":"8ff9eec0b3","town/garbage-LOD1":"7d3968cfd9","town/garbage-LOD2":"2b7f4794bd","town/garbage-LOD3":"d8a707f9e6","town/gardencottage-LOD1":"a722ead0e6","town/gardencottage-LOD2":"65165df7a8","town/gardencottage-LOD3":"e7ab16da52","town/glassmanor-LOD1":"6b4dcfdb5b","town/glassmanor-LOD2":"568604053b","town/glassmanor-LOD3":"c3033fc1c7","town/goldmine-LOD1":"1e1cf26e3b","town/goldmine-LOD2":"1defb392d4","town/goldmine-LOD3":"b59ddb8313","town/gothicmanor-LOD1":"2c5eb2f75a","town/gothicmanor-LOD2":"903bd150bb","town/gothicmanor-LOD3":"d73899676a","town/grainbins-LOD1":"59ae802cb2","town/grainbins-LOD2":"d2e36ac1a2","town/grainbins-LOD3":"cd5c17ab5c","town/grandcastle-LOD1":"afaf187c62","town/grandcastle-LOD2":"b5a5ed3dd9","town/grandcastle-LOD3":"e2669885e3","town/grandhotel-LOD1":"1b5213b0e1","town/grandhotel-LOD2":"303334b5d8","town/grandhotel-LOD3":"6077a02adf","town/greenburb-LOD1":"a6ba204c04","town/greenburb-LOD2":"59c84cecf4","town/greenburb-LOD3":"0bc750edea","town/greenhouse-LOD1":"d0592f806c","town/greenhouse-LOD2":"4b5d39a0a4","town/greenhouse-LOD3":"99998acf9b","town/grello-911-LOD1":"e3c7b59730","town/grello-911-LOD2":"7013ba06ed","town/grello-911-LOD3":"6af3b4b929","town/gt-r-eva-LOD1":"a47dc26a9c","town/gt-r-eva-LOD2":"991a11fcc7","town/gt-r-eva-LOD3":"af18281dd2","town/gt-r-garage-LOD1":"67bd89c718","town/gt-r-garage-LOD2":"1e31637c5a","town/gt-r-garage-LOD3":"2d22e28c71","town/gt-r-kcmg-18-LOD1":"621f911c47","town/gt-r-kcmg-18-LOD2":"93c22923ca","town/gt-r-kcmg-18-LOD3":"6b1aa263ae","town/gt-r-toon-LOD1":"ebf48e5696","town/gt-r-toon-LOD2":"129a10d0e9","town/gt-r-toon-LOD3":"6d5fb17ef1","town/gtr-r35-LOD1":"4b75f26da8","town/gtr-r35-LOD2":"98dd7719c6","town/gtr-r35-LOD3":"3da776012a","town/hauntedcottage-LOD1":"c44e9fa688","town/hauntedcottage-LOD2":"c2f195b8a9","town/hauntedcottage-LOD3":"9dab14d7b6","town/haunteddollhouse-LOD1":"74898ec9e1","town/haunteddollhouse-LOD2":"baece960c6","town/haunteddollhouse-LOD3":"c15b855727","town/hospital-LOD1":"9b2c08fd18","town/hospital-LOD2":"7a26f474c8","town/hospital-LOD3":"291ab1c92b","town/house1-LOD1":"2ef8e2ecf0","town/house1-LOD2":"071d867a89","town/house1-LOD3":"a0a1dc1536","town/house2-LOD1":"d5fb9ddd4b","town/house2-LOD2":"af94b1adb0","town/house2-LOD3":"5fd07f2d54","town/house3-LOD1":"44504e123c","town/house3-LOD2":"c62123e02e","town/house3-LOD3":"50565ecb8e","town/imgbld0-LOD1":"e19411e487","town/imgbld0-LOD2":"c2536917d0","town/imgbld0-LOD3":"5c95cfe94d","town/imgbld1-LOD1":"33e03076fb","town/imgbld1-LOD2":"cbed071ae0","town/imgbld1-LOD3":"2b6b1cf803","town/imgbld2-LOD1":"cbd66ef166","town/imgbld2-LOD2":"a11e7d0f79","town/imgbld2-LOD3":"cf43347be1","town/imgbld3-LOD1":"efee9c9b7e","town/imgbld3-LOD2":"270896ef9e","town/imgbld3-LOD3":"8f5b06e13a","town/imgbld4-LOD1":"b2bdf7d0c2","town/imgbld4-LOD2":"ee7c2016c0","town/imgbld4-LOD3":"6abbba70c9","town/imgbld5-LOD1":"0404bf2574","town/imgbld5-LOD2":"4d518a16b7","town/imgbld5-LOD3":"c6d543c9a9","town/imgbld6-LOD1":"20057c3aff","town/imgbld6-LOD2":"5840b7fe55","town/imgbld6-LOD3":"cc7cb3243f","town/imgbld7-LOD1":"b279ca40d0","town/imgbld7-LOD2":"6c71314335","town/imgbld7-LOD3":"95718c476e","town/imgbld8-LOD1":"ff1f271479","town/imgbld8-LOD2":"2b373a1780","town/imgbld8-LOD3":"80c6be4591","town/inn-LOD1":"52ceee1448","town/inn-LOD2":"41ce91e8aa","town/inn-LOD3":"1ffef4165a","town/island-LOD1":"b33cdf0a09","town/island-LOD2":"5e044dc2ed","town/island-LOD3":"fa9795404e","town/islandresort-LOD1":"61efff0281","town/islandresort-LOD2":"ca14adaade","town/islandresort-LOD3":"fbc83c9106","town/kaido-s13-LOD1":"99c064dace","town/kaido-s13-LOD2":"b471b3eac6","town/kaido-s13-LOD3":"2b28afacd8","town/kingscastle-LOD1":"c0151e24f7","town/kingscastle-LOD2":"5a1725f0cf","town/kingscastle-LOD3":"c0fb6652b2","town/lakehouse-LOD1":"596c4034a5","town/lakehouse-LOD2":"305531f7e3","town/lakehouse-LOD3":"36cd20c5ac","town/lanternhouse-LOD1":"f0ce868e3c","town/lanternhouse-LOD2":"9b976c6163","town/lanternhouse-LOD3":"3e360cb8aa","town/lanterntown-LOD1":"d24c376fe6","town/lanterntown-LOD2":"7b5a5252cc","town/lanterntown-LOD3":"539fabe477","town/lavaforge-LOD1":"0b5bedc684","town/lavaforge-LOD2":"adb16ecb88","town/lavaforge-LOD3":"eea02fbd5a","town/lavafort-LOD1":"fac3c3e3ac","town/lavafort-LOD2":"b10d418c7c","town/lavafort-LOD3":"e200b67a81","town/logcottage-LOD1":"9330e50b30","town/logcottage-LOD2":"ea273bc746","town/logcottage-LOD3":"dba24c563e","town/manganesemine-LOD1":"23ee4845b6","town/manganesemine-LOD2":"d4f6e41b5c","town/manganesemine-LOD3":"111df2fd2b","town/markethall-LOD1":"607f55621e","town/markethall-LOD2":"2705a559f8","town/markethall-LOD3":"e39258ddc9","town/mayfairmansion-LOD1":"15f9e2f2c0","town/mayfairmansion-LOD2":"2827d32f7f","town/mayfairmansion-LOD3":"0c9bf275be","town/mcdonalds-LOD1":"7b23db9d0d","town/mcdonalds-LOD2":"37acc058de","town/mcdonalds-LOD3":"b048789b74","town/medvilla-LOD1":"df26e16a4b","town/medvilla-LOD2":"66776bfd08","town/medvilla-LOD3":"82bc98b5c8","town/metrotower-LOD1":"537ef29bb0","town/metrotower-LOD2":"109f5672c1","town/metrotower-LOD3":"91e1b1b830","town/mountainvillage-LOD1":"11a42637ed","town/mountainvillage-LOD2":"0526ea1480","town/mountainvillage-LOD3":"fa859163bf","town/nantucketporch-LOD1":"68de4ba48e","town/nantucketporch-LOD2":"7998c9377f","town/nantucketporch-LOD3":"9622d44357","town/nickelmine-LOD1":"1b20ba0fa4","town/nickelmine-LOD2":"a47d743be0","town/nickelmine-LOD3":"9df9565598","town/nightblock-LOD1":"97e52be141","town/nightblock-LOD2":"d9e5e99ecb","town/nightblock-LOD3":"7aae27bc5f","town/office-LOD1":"9ab882ef76","town/office-LOD2":"4a9d44c6d5","town/office-LOD3":"52d02d0726","town/pagodacastle-LOD1":"8a127fd9dd","town/pagodacastle-LOD2":"b272cdecca","town/pagodacastle-LOD3":"e44efd2c3f","town/palmvilla-LOD1":"af849405c2","town/palmvilla-LOD2":"64090d80ce","town/palmvilla-LOD3":"ad95699a38","town/parkgarage-LOD1":"3749205611","town/parkgarage-LOD2":"4945b4a821","town/parkgarage-LOD3":"e3f9c6799c","town/pickup-LOD1":"7faa63dd68","town/pickup-LOD2":"0cb05a869d","town/pickup-LOD3":"3d26228696","town/platinummine-LOD1":"a2969ad022","town/platinummine-LOD2":"8f289d5974","town/platinummine-LOD3":"0e814a3595","town/playground-LOD1":"a184bc41d6","town/playground-LOD2":"4121efcca2","town/playground-LOD3":"c4824adb95","town/plazaisle-LOD1":"86f4488450","town/plazaisle-LOD2":"a83cbdfe82","town/plazaisle-LOD3":"e268ee8585","town/police-LOD1":"2f97b0743c","town/police-LOD2":"9e44d8ff49","town/police-LOD3":"4b23eec79b","town/policestation-LOD1":"1d92d96feb","town/policestation-LOD2":"191935e8c4","town/policestation-LOD3":"84b06ff802","town/pondhouse-LOD1":"5d50d5829b","town/pondhouse-LOD2":"45da29fda0","town/pondhouse-LOD3":"e1c4287188","town/poolvilla-LOD1":"ea2af9c068","town/poolvilla-LOD2":"c0c0527ff3","town/poolvilla-LOD3":"0ff380bd10","town/popeyes-LOD1":"3492a338c5","town/popeyes-LOD2":"a320a30c7f","town/popeyes-LOD3":"143b0cd6e3","town/r8-176-red-bull-LOD1":"664b63fa79","town/r8-176-red-bull-LOD2":"d9c9c76c51","town/r8-176-red-bull-LOD3":"5d7add055c","town/r8-29-audi-sport-LOD1":"794c2c1139","town/r8-29-audi-sport-LOD2":"fb6fe56bbb","town/r8-29-audi-sport-LOD3":"56464d8090","town/r8-33-red-bull-LOD1":"5e2cc99688","town/r8-33-red-bull-LOD2":"90d91f16b3","town/r8-33-red-bull-LOD3":"8546e665b1","town/r8-38-evisu-dragon-LOD1":"9d1a7a1d96","town/r8-38-evisu-dragon-LOD2":"6f22d5ae60","town/r8-38-evisu-dragon-LOD3":"1f447c3f31","town/r8-48-aape-LOD1":"179227fc69","town/r8-48-aape-LOD2":"a6962492f3","town/r8-48-aape-LOD3":"a57bd7eac1","town/r8-7-absolute-LOD1":"20601183fa","town/r8-7-absolute-LOD2":"b068e48d67","town/r8-7-absolute-LOD3":"3f64a9f076","town/r8-72-hello-kitty-LOD1":"555e40d80e","town/r8-72-hello-kitty-LOD2":"7c928db0ac","town/r8-72-hello-kitty-LOD3":"63e5512ea1","town/r8-91-castrol-LOD1":"e664103ced","town/r8-91-castrol-LOD2":"1194b3767e","town/r8-91-castrol-LOD3":"b9ace75807","town/r8-aape-LOD1":"59e595336a","town/r8-aape-LOD2":"21408494af","town/r8-aape-LOD3":"7c7924ad3a","town/r8-absolute-LOD1":"5b455ccec4","town/r8-absolute-LOD2":"f8b1d3bbe0","town/r8-absolute-LOD3":"a2832fa5a7","town/r8-castrol-LOD1":"21933df9ee","town/r8-castrol-LOD2":"ad466756f0","town/r8-castrol-LOD3":"aedc34dd46","town/r8-golden-dragon-LOD1":"5157d57bb4","town/r8-golden-dragon-LOD2":"684d88ce40","town/r8-golden-dragon-LOD3":"c16119fa0d","town/r8-hello-kitty-LOD1":"0d394240d8","town/r8-hello-kitty-LOD2":"3b9fa15431","town/r8-hello-kitty-LOD3":"b53e941165","town/r8-red-bull-176-LOD1":"095f0d12f1","town/r8-red-bull-176-LOD2":"61652492ae","town/r8-red-bull-176-LOD3":"5eb0dcf3f8","town/r8-red-bull-LOD1":"6e2df86e3c","town/r8-red-bull-LOD2":"4d85f356c1","town/r8-red-bull-LOD3":"fb2ddbd2e6","town/r8-verstappen-LOD1":"fda1d30271","town/r8-verstappen-LOD2":"3b1a15ca4a","town/r8-verstappen-LOD3":"c66e8d1517","town/railshed-LOD1":"85a6607ce4","town/railshed-LOD2":"705bf12d14","town/railshed-LOD3":"45c0d287bb","town/rangerover-LOD1":"553fa0da5c","town/rangerover-LOD2":"f39227cfc2","town/rangerover-LOD3":"68d8c6f0c7","town/ravenhollow-LOD1":"bb00737006","town/ravenhollow-LOD2":"2c3e298592","town/ravenhollow-LOD3":"6bc2bf058b","town/rhodiummine-LOD1":"7441907100","town/rhodiummine-LOD2":"bc77d64286","town/rhodiummine-LOD3":"717a824253","town/rooftopvilla-LOD1":"a282eb0d6b","town/rooftopvilla-LOD2":"79022ad77c","town/rooftopvilla-LOD3":"1f502b043e","town/school-LOD1":"9c774ac6ac","town/school-LOD2":"d324e95927","town/school-LOD3":"8835253ca8","town/schoolbus-LOD1":"fe95b286a1","town/schoolbus-LOD2":"4df590cdb3","town/schoolbus-LOD3":"eacf1171bb","town/semi-LOD1":"eec966310e","town/semi-LOD2":"c4242605d1","town/semi-LOD3":"e66cdcbbb7","town/shop-LOD1":"50717df12b","town/shop-LOD2":"8fb200f56e","town/shop-LOD3":"d53ea2d23a","town/shoprow-LOD1":"7cf59437db","town/shoprow-LOD2":"2a409eb955","town/shoprow-LOD3":"4daaa15718","town/silo-LOD1":"46c4a5ca10","town/silo-LOD2":"e3121c9824","town/silo-LOD3":"4f4086d9c4","town/silvia-s15-LOD1":"e604b229fe","town/silvia-s15-LOD2":"ab9b09bbdf","town/silvia-s15-LOD3":"2afbb60c41","town/skicafe-LOD1":"5e63c7b2a7","town/skicafe-LOD2":"e876dd1af9","town/skicafe-LOD3":"1c3ac6502c","town/skiinn-LOD1":"085c919b72","town/skiinn-LOD2":"27828f9a1a","town/skiinn-LOD3":"a01764bb33","town/skilodge-LOD1":"d5baeaf079","town/skilodge-LOD2":"daa9a294a8","town/skilodge-LOD3":"bd05acb131","town/skipatrol-LOD1":"5946481ec1","town/skipatrol-LOD2":"f9becf0035","town/skipatrol-LOD3":"e0b9fd56af","town/skirental-LOD1":"3b4d18e845","town/skirental-LOD2":"0c83bdc152","town/skirental-LOD3":"209622bc74","town/skischool-LOD1":"d33945fd87","town/skischool-LOD2":"103a11d9ef","town/skischool-LOD3":"178c0fa2f1","town/skylinetower-LOD1":"ffd0c08c83","town/skylinetower-LOD2":"cb4ec1a5cc","town/skylinetower-LOD3":"897252efba","town/spirepalace-LOD1":"eb7b6d9613","town/spirepalace-LOD2":"371bf887db","town/spirepalace-LOD3":"6a72678338","town/stadium-LOD1":"85f19940f9","town/stadium-LOD2":"8ef170b14b","town/stadium-LOD3":"d7a9c1e8f9","town/storybook-LOD1":"b639e89570","town/storybook-LOD2":"bd69f1a572","town/storybook-LOD3":"239c12a56d","town/street-LOD1":"d97939789c","town/street-LOD2":"aaf4a72ee5","town/street-LOD3":"3853a5b17c","town/studioblock-LOD1":"53a2ed675c","town/studioblock-LOD2":"ae83e92096","town/studioblock-LOD3":"1b86363a68","town/sunsettower-LOD1":"d21656ec01","town/sunsettower-LOD2":"69028c2f7a","town/sunsettower-LOD3":"06b1d64bfc","town/suv-LOD1":"6b7c4b437a","town/suv-LOD2":"f0ad0700a9","town/suv-LOD3":"ef636457e2","town/tacobell-LOD1":"564ebb5f51","town/tacobell-LOD2":"1f744b599b","town/tacobell-LOD3":"23eb3b6aa0","town/tavern-LOD1":"39338dfba0","town/tavern-LOD2":"d44ddf9607","town/tavern-LOD3":"dec9309ca2","town/terracevilla-LOD1":"56063e5612","town/terracevilla-LOD2":"c4130dcba7","town/terracevilla-LOD3":"e5158b06ce","town/themepark-LOD1":"274d370f8a","town/themepark-LOD2":"8ad64f8b04","town/themepark-LOD3":"4330b23d83","town/timberhouse-LOD1":"adc55abbf1","town/timberhouse-LOD2":"c9b37c3502","town/timberhouse-LOD3":"b443942dc8","town/townhouse-LOD1":"29f533a2f2","town/townhouse-LOD2":"070967a4f3","town/townhouse-LOD3":"ffbaa9a102","town/townshop-LOD1":"5ffd32cf50","town/townshop-LOD2":"60a386d6f8","town/townshop-LOD3":"6f4dd20604","town/toychurch-LOD1":"1cb1f8478f","town/toychurch-LOD2":"a26acfc3c2","town/toychurch-LOD3":"7d6b4b9bd1","town/trainstation-LOD1":"f465910f4b","town/trainstation-LOD2":"267ef9b75e","town/trainstation-LOD3":"82620e8f80","town/truck-LOD1":"b32d70df0f","town/truck-LOD2":"5e0ddb2a86","town/truck-LOD3":"c5ddc34501","town/tudorcottage-LOD1":"61201454a4","town/tudorcottage-LOD2":"5e7758cc7d","town/tudorcottage-LOD3":"4d2172fbe4","town/van-LOD1":"02f660666d","town/van-LOD2":"3b160de51d","town/van-LOD3":"e2b9d7b7f9","town/vikingvillage-LOD1":"1d8af73f43","town/vikingvillage-LOD2":"3940347ef3","town/vikingvillage-LOD3":"9bca1c8ae3","town/villaserena-LOD1":"f79f5c8089","town/villaserena-LOD2":"908b3de567","town/villaserena-LOD3":"5ed54674b0","town/vista-54-LOD1":"115a572168","town/vista-54-LOD2":"6332f38f5a","town/vista-54-LOD3":"55b8399666","town/wagon-LOD1":"d346e8762e","town/wagon-LOD2":"1e4e87807e","town/wagon-LOD3":"04685f1576","town/warehouse-LOD1":"77dc0b643b","town/warehouse-LOD2":"c476fdce94","town/warehouse-LOD3":"8d374522e8","town/watertower-LOD1":"8441785e35","town/watertower-LOD2":"b53d5dd173","town/watertower-LOD3":"8ba52443dc","town/wendys-LOD1":"31b3d32976","town/wendys-LOD2":"5794cb8e5d","town/wendys-LOD3":"26381b27e6","town/windmill-LOD1":"563ec61806","town/windmill-LOD2":"3df407e90d","town/windmill-LOD3":"45c8915b4d","town/witchhouse-LOD1":"76c038b30f","town/witchhouse-LOD2":"bc73b966e5","town/witchhouse-LOD3":"9358985f26","town/workshop-LOD1":"48b07b4ba6","town/workshop-LOD2":"b07807a259","town/workshop-LOD3":"53e5b7a8dc"};
+var _D3GLBV={"aircraft/airliner":"095fcd415e","aircraft/bheli":"6b5003eaab","aircraft/biplane":"d4ff959d06","aircraft/bizjet":"a582776e84","aircraft/drone":"ab4e902479","aircraft/fighter":"ae9a78e8cf","aircraft/glider":"d0297f83de","aircraft/lheli":"f476f66505","aircraft/mheli":"7f69cf3ab8","aircraft/regional":"d37577a862","aircraft/seaplane":"06717b4d6d","aircraft/transport":"7ade2fb01f","airfield/hangar":"1b79a4ef3d","airfield/terminal":"7ed19bf69d","airfield/tower":"f0ea639ccd","audir8lmsevo29":"964de4e4cc","boats/barge":"bf4f567c9e","boats/cabin":"c7ca04dd5b","boats/cargo":"061c560e26","boats/cruise":"7bb2165896","boats/dinghy":"20a7c686d0","boats/ferry":"6c9b8d396c","boats/fishingtrawler":"296038d157","boats/megayacht":"51d14e7186","boats/naval":"5a7bef3335","boats/sailboat":"30483633bb","boats/speedboat":"48a9ad82ae","boats/trawler":"f5dfed739d","boats/tug":"0f8890914e","boats/yacht":"69afba4553","buildings/ballpark":"76d3cc8af5","buildings/beachcoffeeshop":"c4b88ee061","buildings/churchgreen":"573c758920","buildings/coasterpark":"2fdb7f494b","buildings/colonialhome":"ef1cb98426","buildings/fairycottage":"8bc9d20b73","buildings/fourseasons":"47fbdddaaf","buildings/mayfairmansion":"32aeceb902","buildings/nantucketporch":"99fc13ba1c","buildings/stadium":"1455bca49c","buildings/villaserena":"4e44e67223","cars/skins/amgdrift":"be651cc115","cars/skins/gtrgarage":"e358e6ab34","cars/skins/r8evo176":"f6e2ec2c95","cars/skins/r8evo33":"7780b910e8","cars/skins/r8evo38":"4aadd0edef","cars/skins/r8evo48":"613778fb9e","cars/skins/r8evo7":"f50617ce3b","cars/skins/r8evo72":"188da9ff23","cars/skins/r8evo91":"ea9474661f","cars/tiles/488-gte":"d130c83132","cars/tiles/488-gte-race":"b0facd0a16","cars/tiles/911-gt3-24h":"dc292e1d08","cars/tiles/911-gt3-24h-race":"24537a98ee","cars/tiles/911-gt3-r-race":"2b15b227c2","cars/tiles/911-gulf":"53f37837f5","cars/tiles/911-gulf-race":"8fa7298118","cars/tiles/992-manthey":"d4baa2d56f","cars/tiles/992-manthey-race":"24854ef55c","cars/tiles/ae86-race":"08700deb21","cars/tiles/amg-drift-spec":"738b542ccb","cars/tiles/amg-drift-spec-race":"69b95de807","cars/tiles/amg-gt3":"dfb0daa4c9","cars/tiles/amg-gt3-nasa":"9300137205","cars/tiles/amg-gt3-nasa-race":"eed9f2f5e0","cars/tiles/amg-gt3-race":"2879f6a8b9","cars/tiles/astra-v8-dtm":"8881c45f3d","cars/tiles/astra-v8-dtm-race":"a6b6981691","cars/tiles/c-coupe-dtm":"55f964c926","cars/tiles/c-coupe-dtm-race":"14e5465449","cars/tiles/grello-911":"d5840112f9","cars/tiles/grello-911-race":"68ddd8cbe6","cars/tiles/gt-r-eva":"8a64722de9","cars/tiles/gt-r-eva-race":"c5052e5279","cars/tiles/gt-r-garage":"d9af0fd189","cars/tiles/gt-r-garage-race":"6955b0bf38","cars/tiles/gt-r-kcmg-18":"10a6abd5fe","cars/tiles/gt-r-kcmg-18-race":"da654c1de1","cars/tiles/gt-r-toon":"411d29cfed","cars/tiles/gt-r-toon-race":"8f3c9ac3ea","cars/tiles/gtr-r35":"fa88b04cdd","cars/tiles/gtr-r35-race":"94d1d7dc86","cars/tiles/kaido-s13-race":"03baa542af","cars/tiles/r8-176-red-bull":"4b8eadc643","cars/tiles/r8-176-red-bull-race":"32603a0be7","cars/tiles/r8-29-audi-sport":"d9b5c14b79","cars/tiles/r8-29-audi-sport-race":"25d1604fe6","cars/tiles/r8-33-red-bull":"8a73330a3c","cars/tiles/r8-33-red-bull-race":"f44e1f9f15","cars/tiles/r8-38-evisu-dragon":"8516e0e1c5","cars/tiles/r8-38-evisu-dragon-race":"8de67c4d28","cars/tiles/r8-48-aape":"89581b894d","cars/tiles/r8-48-aape-race":"409bdbdcdc","cars/tiles/r8-7-absolute":"a811df3441","cars/tiles/r8-7-absolute-race":"14a41ee7fa","cars/tiles/r8-72-hello-kitty":"0a365afa00","cars/tiles/r8-72-hello-kitty-race":"9c57d139fb","cars/tiles/r8-91-castrol":"44fc71ecdb","cars/tiles/r8-91-castrol-race":"2a0743de34","cars/tiles/r8-aape":"6d5c7711e5","cars/tiles/r8-aape-race":"efcc4ab598","cars/tiles/r8-absolute":"6e65add78a","cars/tiles/r8-absolute-race":"4409bdf9ba","cars/tiles/r8-castrol":"078e43163f","cars/tiles/r8-castrol-race":"b415986b07","cars/tiles/r8-golden-dragon":"e8595423cd","cars/tiles/r8-golden-dragon-race":"fe5b9c1e9e","cars/tiles/r8-hello-kitty":"e6bfb99878","cars/tiles/r8-hello-kitty-race":"cc16eff268","cars/tiles/r8-red-bull":"f5d5f592aa","cars/tiles/r8-red-bull-176":"b626776060","cars/tiles/r8-red-bull-176-race":"bb6f2c4fac","cars/tiles/r8-red-bull-race":"9f3be2b12a","cars/tiles/r8-verstappen-race":"714d738fc4","cars/tiles/silvia-s15-race":"1ee2bebe75","cars/tiles/vista-54":"6a93a66c9e","cars/tiles/vista-54-race":"2bba5e4f5e","driftcargt3":"fbd48f729a","driftcoupe_4":"907c7866ee","environment/canyon-railway":"245eea9339","environment/canyon-trains":"cdc0ba1d7e","environment/neighborhood":"baac1f5dbd","environment/neighborhood-life":"4764113bf5","environment/neighborhood-trees":"a910d08bbd","environment/ocean-bluff":"c548d46525","ferrarivista54":"1359f64d4d","grello911gt3r":"a798252143","gt3drift00":"4ba118118a","gtracer89":"af452f7531","gtrcloudnine":"7a3561aa5a","gtrvioletchrome":"c942819dd6","harbour/boathouse":"75d9a61bf6","harbour/clubhouse":"93b3191dda","harbour/fueldock":"cb883d5cb3","harbour/gate":"1e67127eb6","harbour/gym":"38c3973e43","harbour/harbourmaster":"28483c8756","harbour/lighthouse":"7989d113f0","mercedesamggt3nasa":"e63b818164","mercedesccoupedtm2018":"e99b57971f","meridian911gt3r":"03ab87c662","mine/annealingmill":"2c9e1a2218","mine/bevplant":"94d60f7f0d","mine/cementplant":"7d0717a717","mine/coalmine":"6e0b87d9aa","mine/coalpower":"2cec4cd577","mine/dmsplant":"8ab0aa2cb3","mine/driplant":"181d14dfaa","mine/eafminimill":"ab75af6f4d","mine/hydropower":"b92d83942a","mine/lateritemine":"e2f7e73c98","mine/lionsmelter":"839d6785e1","mine/longproducts":"80e54e88cf","mine/openpitmine":"de731680f9","mine/pelletizing":"d21b7fbca2","mine/portandrail":"2c03f15b0a","mine/railloadout":"d0eba1ab74","mine/rollingmill":"14bcca6eb6","mine/sinterplant":"81abbe5cc7","mine/solarpower":"efec00e0a7","mine/steelplant":"970424e009","mine/tailings":"b93c5437dc","mine/undergroundmine":"3c565b4426","mine/washplant":"f4f7ee648c","mine/windfarm":"25ed7320bd","nissangtrnismogt3":"305377cfbd","opelastrav8dtm2003":"54bea38db8","people/adult":"8866645854","people/kit/child":"97b26d0798","people/kit/man":"b87cecb509","people/kit/woman":"15884d1e5d","porsche992gt3r2024":"0f305a239b","r8lmsevo176":"7d2ea7c03c","r8lmsevo33":"38cd8efeab","r8lmsevo38":"174ea28da6","r8lmsevo48":"fb091ee69a","r8lmsevo7":"b3e7129d0f","r8lmsevo72":"91b0960667","r8lmsevo91":"4f0fa812c0","town/488-gte-LOD1":"a9db3f5019","town/488-gte-LOD2":"cd9005f725","town/488-gte-LOD3":"25eccea502","town/911-gt3-24h-LOD1":"b5bae610e4","town/911-gt3-24h-LOD2":"1ae4565430","town/911-gt3-24h-LOD3":"c7d8377940","town/911-gt3-r-LOD1":"4161ab201d","town/911-gt3-r-LOD2":"f872924ae3","town/911-gt3-r-LOD3":"76212841fe","town/911-gulf-LOD1":"ceee9bee0c","town/911-gulf-LOD2":"e6bc2e7816","town/911-gulf-LOD3":"57b0193c96","town/992-manthey-LOD1":"9bfd030559","town/992-manthey-LOD2":"9262ef2c67","town/992-manthey-LOD3":"6e950b4a5a","town/EX780-LOD1":"adc874fc9a","town/EX780-LOD2":"5611a4a572","town/EX780-LOD3":"56da1caf2d","town/HX360-LOD1":"4eaa3f639d","town/HX360-LOD2":"fa054d60c1","town/HX360-LOD3":"920892a1d7","town/ae86-LOD1":"6e3a531ada","town/ae86-LOD2":"63dac5356b","town/ae86-LOD3":"d1aed783a5","town/ambulance-LOD1":"35d27e242f","town/ambulance-LOD2":"a740f64fd6","town/ambulance-LOD3":"104df1cb85","town/amg-drift-spec-LOD1":"c266c1b5a7","town/amg-drift-spec-LOD2":"146d092e6e","town/amg-drift-spec-LOD3":"b636d5f7c1","town/amg-gt3-LOD1":"9a03385b2f","town/amg-gt3-LOD2":"ac0f6a6e9b","town/amg-gt3-LOD3":"b8e26338ca","town/amg-gt3-nasa-LOD1":"7944799f1c","town/amg-gt3-nasa-LOD2":"72c8463afd","town/amg-gt3-nasa-LOD3":"c77cf3dca1","town/apresbar-LOD1":"ee5747acdc","town/apresbar-LOD2":"d19e689c34","town/apresbar-LOD3":"08477bd156","town/astra-v8-dtm-LOD1":"de96dbdb55","town/astra-v8-dtm-LOD2":"3cdf441237","town/astra-v8-dtm-LOD3":"1e394084e5","town/autoshop-LOD1":"5e86a85c7e","town/autoshop-LOD2":"0cb8124572","town/autoshop-LOD3":"b444f26a44","town/autumnmanor-LOD1":"26eaea747e","town/autumnmanor-LOD2":"ad0cf16c36","town/autumnmanor-LOD3":"70858aa471","town/ballpark-LOD1":"a93cee66f3","town/ballpark-LOD2":"d4cdf77e10","town/ballpark-LOD3":"4864c78db4","town/barn-LOD1":"c90e268989","town/barn-LOD2":"7d5fdeaf8c","town/barn-LOD3":"a69d40b333","town/beachcoffeeshop-LOD1":"808937f214","town/beachcoffeeshop-LOD2":"d943fbdca0","town/beachcoffeeshop-LOD3":"c1d97ca4ab","town/bluecorner-LOD1":"b569c30918","town/bluecorner-LOD2":"226fefba11","town/bluecorner-LOD3":"7563cb1646","town/bluehouse-LOD1":"b6bccea61b","town/bluehouse-LOD2":"c9aa8376d8","town/bluehouse-LOD3":"47546ee782","town/boxtruck-LOD1":"ab043fa284","town/boxtruck-LOD2":"0be183ef4f","town/boxtruck-LOD3":"00fa061f5b","town/brickcottage-LOD1":"c565e8eafa","town/brickcottage-LOD2":"bda0458911","town/brickcottage-LOD3":"7fc6e20240","town/burgerking-LOD1":"f836382d93","town/burgerking-LOD2":"cd30d58536","town/burgerking-LOD3":"c5978fd2f5","town/bus-LOD1":"14d3203baf","town/bus-LOD2":"879af52e71","town/bus-LOD3":"1ba4f7bbd5","town/c-coupe-dtm-LOD1":"20dca157fc","town/c-coupe-dtm-LOD2":"bb29962d14","town/c-coupe-dtm-LOD3":"9a59dffba3","town/cafecorner-LOD1":"dffbf5a41f","town/cafecorner-LOD2":"e7087ecb75","town/cafecorner-LOD3":"cbca8b1c1e","town/car-LOD1":"69c51ca56a","town/car-LOD2":"c0c9d838ca","town/car-LOD3":"88c6ce1149","town/cargarage-LOD1":"fc9c1426c0","town/cargarage-LOD2":"9d3dfca33c","town/cargarage-LOD3":"4817edd1cb","town/castle-LOD1":"3cc94df952","town/castle-LOD2":"368dbe4acf","town/castle-LOD3":"45fcfb10be","town/chromiummine-LOD1":"de2651a697","town/chromiummine-LOD2":"9bbd7a330f","town/chromiummine-LOD3":"1c0b5cefce","town/church-LOD1":"332f99fcd6","town/church-LOD2":"c6e1fafeec","town/church-LOD3":"26bb0ab27c","town/churchgreen-LOD1":"08d97b3d92","town/churchgreen-LOD2":"aba417910a","town/churchgreen-LOD3":"b9cde5ba34","town/cityblock-LOD1":"f92a8c4bcb","town/cityblock-LOD2":"2134ffdcd1","town/cityblock-LOD3":"76f062f3e6","town/coasterpark-LOD1":"91b39376d3","town/coasterpark-LOD2":"8692ac0c97","town/coasterpark-LOD3":"3ac0d138f9","town/colonialhome-LOD1":"54d2781a19","town/colonialhome-LOD2":"633293b781","town/colonialhome-LOD3":"71559567ab","town/cornercafe-LOD1":"5cc1875e7c","town/cornercafe-LOD2":"ceea553b0a","town/cornercafe-LOD3":"d945776b99","town/cottage-LOD1":"6a4ae35fd0","town/cottage-LOD2":"12113897e3","town/cottage-LOD3":"87ff26f1ce","town/crookedhouse-LOD1":"971822b286","town/crookedhouse-LOD2":"ead5230200","town/crookedhouse-LOD3":"7dc1001208","town/crookedtower-LOD1":"090c6a0f9d","town/crookedtower-LOD2":"13316439ee","town/crookedtower-LOD3":"891541f5e7","town/crystalmine-LOD1":"3de0d7b7b1","town/crystalmine-LOD2":"605391239f","town/crystalmine-LOD3":"bf0568ec48","town/decocorner-LOD1":"d50ba618e5","town/decocorner-LOD2":"fcfe168ad6","town/decocorner-LOD3":"f3218b636a","town/desertvilla-LOD1":"ddf039380a","town/desertvilla-LOD2":"6a6539d66a","town/desertvilla-LOD3":"aae5cd229b","town/diamondmine-LOD1":"c5efa79e15","town/diamondmine-LOD2":"33c2d627b9","town/diamondmine-LOD3":"6f01edbb2d","town/dolltower-LOD1":"0481b3c440","town/dolltower-LOD2":"15bca031a1","town/dolltower-LOD3":"03e203b61a","town/duskmanor-LOD1":"56163e4e18","town/duskmanor-LOD2":"df15f82bb3","town/duskmanor-LOD3":"34ddeaadf1","town/emeraldmanor-LOD1":"7585a3f1e9","town/emeraldmanor-LOD2":"ba9686e8a3","town/emeraldmanor-LOD3":"d0069c77a4","town/f150-LOD1":"ad50cfc533","town/f150-LOD2":"4464323f14","town/f150-LOD3":"ae5576bc4e","town/fairycottage-LOD1":"136bbbb75d","town/fairycottage-LOD2":"6a04350e0d","town/fairycottage-LOD3":"7239cf9ab1","town/fairymanor-LOD1":"12bbae182d","town/fairymanor-LOD2":"40c4b7c42e","town/fairymanor-LOD3":"793705b6e2","town/fantasyforge-LOD1":"e12ae4c224","town/fantasyforge-LOD2":"461bd8b98e","town/fantasyforge-LOD3":"d1645e943a","town/farmhouse-LOD1":"dfb0b8d113","town/farmhouse-LOD2":"ea53a30ba5","town/farmhouse-LOD3":"32ee10d555","town/farmstead-LOD1":"80711f73b3","town/farmstead-LOD2":"329503b933","town/farmstead-LOD3":"19153cbf51","town/ferrari-LOD1":"ceba0ddb42","town/ferrari-LOD2":"a2e6a041dd","town/ferrari-LOD3":"a57cb408eb","town/firestation-LOD1":"d1de34fc89","town/firestation-LOD2":"6d58e7a199","town/firestation-LOD3":"87586cd7d4","town/firetruck-LOD1":"499015ab1d","town/firetruck-LOD2":"264c080a3c","town/firetruck-LOD3":"1528e9dd3b","town/floatisle-LOD1":"a47bf7a6db","town/floatisle-LOD2":"2fc6e80a5e","town/floatisle-LOD3":"3713fc25aa","town/flowercottage-LOD1":"db079f4c74","town/flowercottage-LOD2":"3aa992cb58","town/flowercottage-LOD3":"c9fcfbac4c","town/forest-LOD1":"6368e4da3e","town/forest-LOD2":"e6396ba8ec","town/forest-LOD3":"2b46dfbca1","town/forestcabin-LOD1":"94f4e7cc5f","town/forestcabin-LOD2":"00ff60a56f","town/forestcabin-LOD3":"9f591d6961","town/forestretreat-LOD1":"f96e637757","town/forestretreat-LOD2":"d2bafb1e89","town/forestretreat-LOD3":"9323e18b02","town/forge-LOD1":"ea0cc913c4","town/forge-LOD2":"3b410276f0","town/forge-LOD3":"868313dfcb","town/fourseasons-LOD1":"7e75dbee21","town/fourseasons-LOD2":"e9e5c8a3fe","town/fourseasons-LOD3":"dee9a406b0","town/gablehouse-LOD1":"f23b04deb6","town/gablehouse-LOD2":"9db4e6cf27","town/gablehouse-LOD3":"eddbe23be9","town/garage-LOD1":"7a4a7f9e8b","town/garage-LOD2":"7749d21e3e","town/garage-LOD3":"c5b97dcdf2","town/garbage-LOD1":"7d3968cfd9","town/garbage-LOD2":"2b7f4794bd","town/garbage-LOD3":"d8a707f9e6","town/gardencottage-LOD1":"a722ead0e6","town/gardencottage-LOD2":"65165df7a8","town/gardencottage-LOD3":"e7ab16da52","town/glassmanor-LOD1":"6b4dcfdb5b","town/glassmanor-LOD2":"568604053b","town/glassmanor-LOD3":"c3033fc1c7","town/goldmine-LOD1":"1e1cf26e3b","town/goldmine-LOD2":"1defb392d4","town/goldmine-LOD3":"b59ddb8313","town/gothicmanor-LOD1":"2c5eb2f75a","town/gothicmanor-LOD2":"903bd150bb","town/gothicmanor-LOD3":"d73899676a","town/grainbins-LOD1":"1dd7c32e6a","town/grainbins-LOD2":"a8302047b6","town/grainbins-LOD3":"47cecf65c7","town/grandcastle-LOD1":"9938538f03","town/grandcastle-LOD2":"265712e3f5","town/grandcastle-LOD3":"f38cb2c9d6","town/grandhotel-LOD1":"1b5213b0e1","town/grandhotel-LOD2":"303334b5d8","town/grandhotel-LOD3":"6077a02adf","town/greenburb-LOD1":"564a837e4f","town/greenburb-LOD2":"47b353317f","town/greenburb-LOD3":"5adb06666b","town/greenhouse-LOD1":"d0592f806c","town/greenhouse-LOD2":"4b5d39a0a4","town/greenhouse-LOD3":"99998acf9b","town/grello-911-LOD1":"e3c7b59730","town/grello-911-LOD2":"7013ba06ed","town/grello-911-LOD3":"6af3b4b929","town/gt-r-eva-LOD1":"a47dc26a9c","town/gt-r-eva-LOD2":"991a11fcc7","town/gt-r-eva-LOD3":"af18281dd2","town/gt-r-garage-LOD1":"67bd89c718","town/gt-r-garage-LOD2":"1e31637c5a","town/gt-r-garage-LOD3":"2d22e28c71","town/gt-r-kcmg-18-LOD1":"621f911c47","town/gt-r-kcmg-18-LOD2":"93c22923ca","town/gt-r-kcmg-18-LOD3":"6b1aa263ae","town/gt-r-toon-LOD1":"ebf48e5696","town/gt-r-toon-LOD2":"129a10d0e9","town/gt-r-toon-LOD3":"6d5fb17ef1","town/gtr-r35-LOD1":"4b75f26da8","town/gtr-r35-LOD2":"98dd7719c6","town/gtr-r35-LOD3":"3da776012a","town/hauntedcottage-LOD1":"c44e9fa688","town/hauntedcottage-LOD2":"c2f195b8a9","town/hauntedcottage-LOD3":"9dab14d7b6","town/haunteddollhouse-LOD1":"eeecaac5cf","town/haunteddollhouse-LOD2":"44b97dab97","town/haunteddollhouse-LOD3":"3947f70eb7","town/hospital-LOD1":"a201150f6a","town/hospital-LOD2":"3adbbf7e26","town/hospital-LOD3":"1723bc555e","town/house1-LOD1":"2ef8e2ecf0","town/house1-LOD2":"071d867a89","town/house1-LOD3":"a0a1dc1536","town/house2-LOD1":"d5fb9ddd4b","town/house2-LOD2":"af94b1adb0","town/house2-LOD3":"5fd07f2d54","town/house3-LOD1":"44504e123c","town/house3-LOD2":"c62123e02e","town/house3-LOD3":"50565ecb8e","town/imgbld0-LOD1":"e19411e487","town/imgbld0-LOD2":"c2536917d0","town/imgbld0-LOD3":"5c95cfe94d","town/imgbld1-LOD1":"33e03076fb","town/imgbld1-LOD2":"cbed071ae0","town/imgbld1-LOD3":"2b6b1cf803","town/imgbld2-LOD1":"376e029f2c","town/imgbld2-LOD2":"710c648431","town/imgbld2-LOD3":"819b8c4816","town/imgbld3-LOD1":"efee9c9b7e","town/imgbld3-LOD2":"270896ef9e","town/imgbld3-LOD3":"8f5b06e13a","town/imgbld4-LOD1":"5a3f751ac5","town/imgbld4-LOD2":"aef1daec53","town/imgbld4-LOD3":"ccf1e67493","town/imgbld5-LOD1":"0404bf2574","town/imgbld5-LOD2":"4d518a16b7","town/imgbld5-LOD3":"c6d543c9a9","town/imgbld6-LOD1":"20057c3aff","town/imgbld6-LOD2":"5840b7fe55","town/imgbld6-LOD3":"cc7cb3243f","town/imgbld7-LOD1":"b279ca40d0","town/imgbld7-LOD2":"6c71314335","town/imgbld7-LOD3":"95718c476e","town/imgbld8-LOD1":"2646224dea","town/imgbld8-LOD2":"a7cb013ddc","town/imgbld8-LOD3":"738b9e1d54","town/inn-LOD1":"52ceee1448","town/inn-LOD2":"41ce91e8aa","town/inn-LOD3":"1ffef4165a","town/island-LOD1":"6412c47cd8","town/island-LOD2":"dfdb71e610","town/island-LOD3":"3d5ebda3d4","town/islandresort-LOD1":"67d862d217","town/islandresort-LOD2":"65dd39bbfa","town/islandresort-LOD3":"c6435254d7","town/kaido-s13-LOD1":"99c064dace","town/kaido-s13-LOD2":"b471b3eac6","town/kaido-s13-LOD3":"2b28afacd8","town/kingscastle-LOD1":"864fd37300","town/kingscastle-LOD2":"1d13fa5236","town/kingscastle-LOD3":"015d0ff89d","town/lakehouse-LOD1":"596c4034a5","town/lakehouse-LOD2":"305531f7e3","town/lakehouse-LOD3":"36cd20c5ac","town/lanternhouse-LOD1":"f0ce868e3c","town/lanternhouse-LOD2":"9b976c6163","town/lanternhouse-LOD3":"3e360cb8aa","town/lanterntown-LOD1":"a92b4438be","town/lanterntown-LOD2":"acb49d102d","town/lanterntown-LOD3":"adcec6c45d","town/lavaforge-LOD1":"0b5bedc684","town/lavaforge-LOD2":"adb16ecb88","town/lavaforge-LOD3":"eea02fbd5a","town/lavafort-LOD1":"309130511a","town/lavafort-LOD2":"4d88c74ce1","town/lavafort-LOD3":"2d91c58d27","town/logcottage-LOD1":"9330e50b30","town/logcottage-LOD2":"ea273bc746","town/logcottage-LOD3":"dba24c563e","town/manganesemine-LOD1":"23ee4845b6","town/manganesemine-LOD2":"d4f6e41b5c","town/manganesemine-LOD3":"111df2fd2b","town/markethall-LOD1":"7034470e09","town/markethall-LOD2":"97fd682829","town/markethall-LOD3":"4624f99689","town/mayfairmansion-LOD1":"53865e2880","town/mayfairmansion-LOD2":"cba66f2d34","town/mayfairmansion-LOD3":"3b5febbea2","town/mcdonalds-LOD1":"1011394fe7","town/mcdonalds-LOD2":"3a7f114b23","town/mcdonalds-LOD3":"f4dcd4e610","town/medvilla-LOD1":"df26e16a4b","town/medvilla-LOD2":"66776bfd08","town/medvilla-LOD3":"82bc98b5c8","town/metrotower-LOD1":"41aefff6da","town/metrotower-LOD2":"7b64cea070","town/metrotower-LOD3":"b1ee015016","town/mountainvillage-LOD1":"a6e61d1ad8","town/mountainvillage-LOD2":"a3f9d5446e","town/mountainvillage-LOD3":"36a49496b8","town/nantucketporch-LOD1":"e653732325","town/nantucketporch-LOD2":"04c91ed201","town/nantucketporch-LOD3":"2179d61a85","town/nickelmine-LOD1":"1b20ba0fa4","town/nickelmine-LOD2":"a47d743be0","town/nickelmine-LOD3":"9df9565598","town/nightblock-LOD1":"b48b60229c","town/nightblock-LOD2":"5c4d49feaa","town/nightblock-LOD3":"adfb4a5c32","town/office-LOD1":"9ab882ef76","town/office-LOD2":"4a9d44c6d5","town/office-LOD3":"52d02d0726","town/pagodacastle-LOD1":"7fca5990cc","town/pagodacastle-LOD2":"9a4a789ec2","town/pagodacastle-LOD3":"9b45dbe6cf","town/palmvilla-LOD1":"af849405c2","town/palmvilla-LOD2":"64090d80ce","town/palmvilla-LOD3":"ad95699a38","town/parkgarage-LOD1":"92e43d428e","town/parkgarage-LOD2":"02196e9edb","town/parkgarage-LOD3":"d94345e14e","town/pickup-LOD1":"7faa63dd68","town/pickup-LOD2":"0cb05a869d","town/pickup-LOD3":"3d26228696","town/platinummine-LOD1":"a2969ad022","town/platinummine-LOD2":"8f289d5974","town/platinummine-LOD3":"0e814a3595","town/playground-LOD1":"fc9e515ea2","town/playground-LOD2":"ccb60dfabe","town/playground-LOD3":"1c7d357649","town/plazaisle-LOD1":"01d11906ad","town/plazaisle-LOD2":"5661f5d7fe","town/plazaisle-LOD3":"2a72df83c4","town/police-LOD1":"2f97b0743c","town/police-LOD2":"9e44d8ff49","town/police-LOD3":"4b23eec79b","town/policestation-LOD1":"f50017618d","town/policestation-LOD2":"4abe6b59d0","town/policestation-LOD3":"20594f6ade","town/pondhouse-LOD1":"5d50d5829b","town/pondhouse-LOD2":"45da29fda0","town/pondhouse-LOD3":"e1c4287188","town/poolvilla-LOD1":"ea2af9c068","town/poolvilla-LOD2":"c0c0527ff3","town/poolvilla-LOD3":"0ff380bd10","town/popeyes-LOD1":"80007ff73d","town/popeyes-LOD2":"7dfe0be9e3","town/popeyes-LOD3":"ed87cfa0d5","town/r8-176-red-bull-LOD1":"664b63fa79","town/r8-176-red-bull-LOD2":"d9c9c76c51","town/r8-176-red-bull-LOD3":"5d7add055c","town/r8-29-audi-sport-LOD1":"794c2c1139","town/r8-29-audi-sport-LOD2":"fb6fe56bbb","town/r8-29-audi-sport-LOD3":"56464d8090","town/r8-33-red-bull-LOD1":"5e2cc99688","town/r8-33-red-bull-LOD2":"90d91f16b3","town/r8-33-red-bull-LOD3":"8546e665b1","town/r8-38-evisu-dragon-LOD1":"9d1a7a1d96","town/r8-38-evisu-dragon-LOD2":"6f22d5ae60","town/r8-38-evisu-dragon-LOD3":"1f447c3f31","town/r8-48-aape-LOD1":"179227fc69","town/r8-48-aape-LOD2":"a6962492f3","town/r8-48-aape-LOD3":"a57bd7eac1","town/r8-7-absolute-LOD1":"20601183fa","town/r8-7-absolute-LOD2":"b068e48d67","town/r8-7-absolute-LOD3":"3f64a9f076","town/r8-72-hello-kitty-LOD1":"555e40d80e","town/r8-72-hello-kitty-LOD2":"7c928db0ac","town/r8-72-hello-kitty-LOD3":"63e5512ea1","town/r8-91-castrol-LOD1":"e664103ced","town/r8-91-castrol-LOD2":"1194b3767e","town/r8-91-castrol-LOD3":"b9ace75807","town/r8-aape-LOD1":"59e595336a","town/r8-aape-LOD2":"21408494af","town/r8-aape-LOD3":"7c7924ad3a","town/r8-absolute-LOD1":"5b455ccec4","town/r8-absolute-LOD2":"f8b1d3bbe0","town/r8-absolute-LOD3":"a2832fa5a7","town/r8-castrol-LOD1":"21933df9ee","town/r8-castrol-LOD2":"ad466756f0","town/r8-castrol-LOD3":"aedc34dd46","town/r8-golden-dragon-LOD1":"5157d57bb4","town/r8-golden-dragon-LOD2":"684d88ce40","town/r8-golden-dragon-LOD3":"c16119fa0d","town/r8-hello-kitty-LOD1":"0d394240d8","town/r8-hello-kitty-LOD2":"3b9fa15431","town/r8-hello-kitty-LOD3":"b53e941165","town/r8-red-bull-176-LOD1":"095f0d12f1","town/r8-red-bull-176-LOD2":"61652492ae","town/r8-red-bull-176-LOD3":"5eb0dcf3f8","town/r8-red-bull-LOD1":"6e2df86e3c","town/r8-red-bull-LOD2":"4d85f356c1","town/r8-red-bull-LOD3":"fb2ddbd2e6","town/r8-verstappen-LOD1":"fda1d30271","town/r8-verstappen-LOD2":"3b1a15ca4a","town/r8-verstappen-LOD3":"c66e8d1517","town/railshed-LOD1":"f6afa60a52","town/railshed-LOD2":"a7b4ea39b9","town/railshed-LOD3":"7ab38257a5","town/rangerover-LOD1":"553fa0da5c","town/rangerover-LOD2":"f39227cfc2","town/rangerover-LOD3":"68d8c6f0c7","town/ravenhollow-LOD1":"ab3db6f733","town/ravenhollow-LOD2":"716cb31edc","town/ravenhollow-LOD3":"a3efff034f","town/rhodiummine-LOD1":"7441907100","town/rhodiummine-LOD2":"bc77d64286","town/rhodiummine-LOD3":"717a824253","town/rooftopvilla-LOD1":"a282eb0d6b","town/rooftopvilla-LOD2":"79022ad77c","town/rooftopvilla-LOD3":"1f502b043e","town/school-LOD1":"2cb695884b","town/school-LOD2":"071beb5994","town/school-LOD3":"8768bad92d","town/schoolbus-LOD1":"fe95b286a1","town/schoolbus-LOD2":"4df590cdb3","town/schoolbus-LOD3":"eacf1171bb","town/semi-LOD1":"eec966310e","town/semi-LOD2":"c4242605d1","town/semi-LOD3":"e66cdcbbb7","town/shop-LOD1":"50717df12b","town/shop-LOD2":"8fb200f56e","town/shop-LOD3":"d53ea2d23a","town/shoprow-LOD1":"392a93e45f","town/shoprow-LOD2":"6db8d07575","town/shoprow-LOD3":"6e88ba642e","town/silo-LOD1":"46c4a5ca10","town/silo-LOD2":"e3121c9824","town/silo-LOD3":"4f4086d9c4","town/silvia-s15-LOD1":"e604b229fe","town/silvia-s15-LOD2":"ab9b09bbdf","town/silvia-s15-LOD3":"2afbb60c41","town/skicafe-LOD1":"6b832f760b","town/skicafe-LOD2":"1ae7f2e767","town/skicafe-LOD3":"e333546d11","town/skiinn-LOD1":"e93e30630e","town/skiinn-LOD2":"e411bf94ad","town/skiinn-LOD3":"d3d8956614","town/skilodge-LOD1":"c8c3ad6665","town/skilodge-LOD2":"53a03fb8f3","town/skilodge-LOD3":"4dfd1970d5","town/skipatrol-LOD1":"630811007a","town/skipatrol-LOD2":"0aed370daf","town/skipatrol-LOD3":"3355db3cb5","town/skirental-LOD1":"470dbf2963","town/skirental-LOD2":"febb9988da","town/skirental-LOD3":"6a4294c03f","town/skischool-LOD1":"71dca513b6","town/skischool-LOD2":"ef9147f1f4","town/skischool-LOD3":"bec45eac3f","town/skylinetower-LOD1":"8b003b69c5","town/skylinetower-LOD2":"7b1f224e33","town/skylinetower-LOD3":"e89d006076","town/spirepalace-LOD1":"c0d865aa51","town/spirepalace-LOD2":"f0efe5b8a7","town/spirepalace-LOD3":"b96c2ba772","town/stadium-LOD1":"4e15f9176b","town/stadium-LOD2":"06d395152e","town/stadium-LOD3":"8fd451b7a1","town/storybook-LOD1":"b639e89570","town/storybook-LOD2":"bd69f1a572","town/storybook-LOD3":"239c12a56d","town/street-LOD1":"d97939789c","town/street-LOD2":"aaf4a72ee5","town/street-LOD3":"3853a5b17c","town/studioblock-LOD1":"95b05942bb","town/studioblock-LOD2":"e053846d4e","town/studioblock-LOD3":"542d52a182","town/sunsettower-LOD1":"1b48eafcba","town/sunsettower-LOD2":"8cd5182a58","town/sunsettower-LOD3":"85c22db915","town/suv-LOD1":"6b7c4b437a","town/suv-LOD2":"f0ad0700a9","town/suv-LOD3":"ef636457e2","town/tacobell-LOD1":"8e383f31c1","town/tacobell-LOD2":"7321c2f3af","town/tacobell-LOD3":"335ca005ab","town/tavern-LOD1":"39338dfba0","town/tavern-LOD2":"d44ddf9607","town/tavern-LOD3":"dec9309ca2","town/terracevilla-LOD1":"56063e5612","town/terracevilla-LOD2":"c4130dcba7","town/terracevilla-LOD3":"e5158b06ce","town/themepark-LOD1":"9fee59480c","town/themepark-LOD2":"d3fa71a7d9","town/themepark-LOD3":"d7d2b54bc8","town/timberhouse-LOD1":"fcd22ac897","town/timberhouse-LOD2":"1e32272a0e","town/timberhouse-LOD3":"b6dd91fb8e","town/townhouse-LOD1":"29f533a2f2","town/townhouse-LOD2":"070967a4f3","town/townhouse-LOD3":"ffbaa9a102","town/townshop-LOD1":"5ffd32cf50","town/townshop-LOD2":"60a386d6f8","town/townshop-LOD3":"6f4dd20604","town/toychurch-LOD1":"44dc21e156","town/toychurch-LOD2":"0d8025f3c1","town/toychurch-LOD3":"0bd499f17f","town/trainstation-LOD1":"f891b4962c","town/trainstation-LOD2":"74bdb8c15e","town/trainstation-LOD3":"68f9e2d3a4","town/truck-LOD1":"b32d70df0f","town/truck-LOD2":"5e0ddb2a86","town/truck-LOD3":"c5ddc34501","town/tudorcottage-LOD1":"61201454a4","town/tudorcottage-LOD2":"5e7758cc7d","town/tudorcottage-LOD3":"4d2172fbe4","town/van-LOD1":"02f660666d","town/van-LOD2":"3b160de51d","town/van-LOD3":"e2b9d7b7f9","town/vikingvillage-LOD1":"c78d777f93","town/vikingvillage-LOD2":"d7b261d18a","town/vikingvillage-LOD3":"b91f95b279","town/villaserena-LOD1":"a015d149f0","town/villaserena-LOD2":"ac5a82ba8b","town/villaserena-LOD3":"1e53b8a4bd","town/vista-54-LOD1":"115a572168","town/vista-54-LOD2":"6332f38f5a","town/vista-54-LOD3":"55b8399666","town/wagon-LOD1":"d346e8762e","town/wagon-LOD2":"1e4e87807e","town/wagon-LOD3":"04685f1576","town/warehouse-LOD1":"77dc0b643b","town/warehouse-LOD2":"c476fdce94","town/warehouse-LOD3":"8d374522e8","town/watertower-LOD1":"8441785e35","town/watertower-LOD2":"b53d5dd173","town/watertower-LOD3":"8ba52443dc","town/wendys-LOD1":"c40cd84ba8","town/wendys-LOD2":"39c2ae5f5f","town/wendys-LOD3":"35fa282a3b","town/windmill-LOD1":"07c27988fc","town/windmill-LOD2":"a266b9e6b2","town/windmill-LOD3":"81a8f0b586","town/witchhouse-LOD1":"76c038b30f","town/witchhouse-LOD2":"bc73b966e5","town/witchhouse-LOD3":"9358985f26","town/workshop-LOD1":"48b07b4ba6","town/workshop-LOD2":"b07807a259","town/workshop-LOD3":"53e5b7a8dc"};
 function _d3carGlbPath(n){
 var v='';
 try{v=_D3GLBV[n]||'';}catch(_ev){v='';}
@@ -31389,7 +31389,7 @@ function _d3bldWaterfront(key){return !!(key&&_D3_BLD_WATER[key]);}
 var _D3_BLD_ISLE={islandresort:{r:0.85,top:0.038},island:{r:1.25,top:0.102}};
 function _d3bldIsleOf(b,m){
 if(!b||typeof _d3inAnyWater!=='function'||(typeof _D3!=='undefined'&&_D3&&_D3._noIsleLand))return null;
-var key=_d3bldKeyOf(b),I=key&&_D3_BLD_ISLE[key];if(!I)return null;
+var key=_d3bldKeyOf(b),I=key&&((typeof _d3tgIsle==='function'&&_d3tgIsle(key,b))||_D3_BLD_ISLE[key]);if(!I)return null;
 var M=(typeof _d3map==='function')?_d3map():null;if(!M||!(M.s>0))return null;
 if(!_d3inAnyWater((b.x-M.cx)*M.s,(b.y-M.cy)*M.s))return null;
 m=m||M;var fw=_d3bldFw(b,M)*(b.sc||1);
@@ -31465,7 +31465,7 @@ if(moved)g.position.y=want;
 var out={key:key,half:+(halfW||0).toFixed(2),own:+own.toFixed(2),wl:+wl.toFixed(3),
 land:+land.toFixed(2),seat:+want.toFixed(2),moved:+moved.toFixed(3),
 d:near?+near.d.toFixed(2):null};
-if(!(_D3&&_D3._noOwnSeaHide)&&typeof _d3inAnyWater==='function'){var hid=_d3bldOwnSeaHide(model);if(hid){out.hid=hid;
+if(!(_D3&&_D3._noOwnSeaHide)&&typeof _d3inAnyWater==='function'){var hid=_d3bldOwnSeaHide(model);if(hid){out.hid=hid;if(model.userData.tgR)_d3tgSeaGone(model.userData.tgR);
 if(_D3_BLD_ISLE[key]&&!(_D3&&_D3._noIsleSkirt)){try{out.skirt=_d3bldIsleSkirt(model);}catch(_sk9){out.skirtErr=String(_sk9&&_sk9.message||_sk9);}}}}
 try{(_D3._bldWater=_D3._bldWater||[]).push(out);}catch(_ws){}
 return out;
@@ -39551,7 +39551,7 @@ try{if(typeof _d3impArm==='function')_d3impArm(_D3.scene);}catch(_ia9){}
 G.userData.lodH=_d3lodSize(sz.x,sz.y,sz.z);
 G.userData.lodT=_tri;
 var _det=[],_all=[];
-G.traverse(function(o){if(!o.isMesh||(o.userData&&o.userData._lodImp))return;_all.push(o);
+G.traverse(function(o){if(!o.isMesh||(o.userData&&o.userData._lodImp))return;if(!o.visible&&o.userData&&(o.userData.bldWater||o.userData.bldWaterUnder||o.userData.isleShore))return; _all.push(o);
 if((o.isInstancedMesh&&!(o.userData&&o.userData._rpgBits))||(o.userData&&o.userData._bldDet))_det.push(o);});
 G.userData.lodDet=_det;
 G.userData.lodHi=_all;
@@ -39725,7 +39725,7 @@ function _d3lodColours(G,inv,split,lo,hi){
 var T=window.THREE,va=new T.Vector3(),vb=new T.Vector3(),vq=new T.Vector3(),e1=new T.Vector3(),e2=new T.Vector3(),mW=new T.Matrix4();
 G.traverse(function(o){
 if(!o.isMesh||!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position)return;
-var ud=o.userData||{};if(ud._lodImp||ud._shadowProxy||ud.puff||o.isInstancedMesh||ud.tgP==='Canopy')return;
+var ud=o.userData||{};if(ud._lodImp||ud._shadowProxy||ud.puff||o.isInstancedMesh||ud.tgP==='Canopy'||ud.tgP==='Moving')return;
 if(o.visible===false&&(ud.bldWater||ud.bldWaterUnder))return;
 var ge=o.geometry,pa=ge.attributes.position,ca=ge.attributes.color,ix=ge.index,mt=o.material;if(Array.isArray(mt))mt=mt[0];
 var mc=(mt&&mt.color)?mt.color:null,cd=(ca&&ca.normalized&&typeof _d3glbNormDiv==='function')?_d3glbNormDiv(ca.array):1;
@@ -96537,25 +96537,25 @@ return {glows:gl,folk:[[0.6,GY,6.4,0x3a6ac8,0x2a2a2a,1.7,0.2],[-2.4,GY,7.2,0xd82
 }};
 var _D3_TG={
 house1:[-6.7,0,-6.26,6.7,7.84,6.26,-0.77,-0.72,0.78,0.732,0.52,2.36,6.89,-1.55],
-barn:[-6,-0.1,-4,6,8.51,4,-0.663,-0.385,0.663,0.483,0],
+barn:[-7.62,-0.23,-4.31,7.62,9.33,5.12,-0.663,-0.385,0.663,0.483,0],
 house2:[-6.7,0,-6.26,6.7,7.84,6.26,-0.77,-0.72,0.78,0.732,0.52,-2.37,6.89,-1.55],
 silo:[-4,-0.1,-4,4,12.05,4,-0.362,-0.368,0.4,0.368,0],
 office:[-7,-0.1,-6,7,29.64,6,-0.835,-0.715,0.835,0.794,0],
 house3:[-6.7,0,-6.26,6.7,7.84,6.26,-0.77,-0.72,0.78,0.732,0.52,2.36,6.89,-1.55],
 farmhouse:[-6.7,0,-6.26,6.7,7.47,6.26,-0.77,-0.72,0.8,0.752,0.52,2.47,6.89,-1.63],
-grainbins:[-7,-0.1,-6.5,7,8.58,6.5,-0.703,-0.356,0.616,0.739,0],
-windmill:[-5.5,-0.1,-4.5,5.5,10.73,4.5,-0.52,-0.34,0.52,0.383,0],
+grainbins:[-8.59,-0.02,-4.27,7.39,13.22,9.06,-0.703,-0.356,0.616,0.739,0.6],
+windmill:[-6.28,-0.08,-4.18,6.28,14.54,6.79,-0.52,-0.34,0.52,0.383,0.03],
 watertower:[-4,-0.1,-4,4,14.41,4,-0.398,-0.398,0.398,0.398,0],
-cottage:[-10.3,0,-6.95,10.3,12.49,6.95,-1.237,-0.799,1.18,0.847,0.3],
-church:[-5.59,-0.1,-8,5.67,16.35,8,-0.77,-0.72,0.77,0.842,0],
+cottage:[-4.56,-0.27,-4.62,4.56,8.66,4.49,-1.237,-0.799,1.18,0.847,0.03,-1.8,8.32,-0.01],
+church:[-7.85,-0.97,-12.02,7.85,16.8,3.69,-0.77,-0.72,0.77,0.842,0],
 shop:[-5,-0.1,-4.5,5,5.01,4.55,-0.77,-0.72,0.8,0.72,0],
-garage:[-4,-0.1,-3.5,4,5.91,3.5,-0.77,-0.72,0.85,0.72,0],
+garage:[-8.34,-0.44,-7.91,8.34,6.07,7.91,-0.77,-0.72,0.85,0.72,0.1],
 warehouse:[-8.5,-0.1,-6.5,8.5,9.24,6.5,-0.77,-0.72,0.875,0.792,0],
 greenhouse:[-5,-0.1,-3.5,5,5.08,3.5,-0.486,-0.344,0.486,0.344,0],
-playground:[-7.5,-0.1,-6.5,7.5,5.53,6.5,-0.85,-0.75,0.85,0.75,0],
+playground:[-10.2,-0.43,-9,10.2,10.44,9,-0.85,-0.75,0.85,0.75,0.77],
 tavern:[-6.08,-0.1,-5,6.19,10.98,5.16,-0.77,-0.72,0.8,0.742,0,3.06,10.98,-0.6],
 crookedhouse:[-8.4,0,-7.55,8.4,13.88,7.55,-0.99,-0.89,0.99,0.89,0.4],
-fairycottage:[-9.22,0,-7.6,9.22,11.83,7.6,-1.057,-1.038,1.057,1.038,0.34],
+fairycottage:[-9.27,-1.16,-9.27,9.27,14.4,9.25,-1.057,-1.038,1.057,1.038,0],
 forge:[-5.5,-0.1,-4.5,5.5,9.24,4.5,-0.77,-0.72,0.78,0.732,0,2.74,7.35,-0.51],
 inn:[-7.01,-0.1,-5.5,7.15,14.61,5.6,-0.77,-0.72,0.79,0.742,0,3.68,14.61,-0.69],
 brickcottage:[-6.7,0,-6.26,6.7,8,6.26,-0.77,-0.72,0.78,0.722,0.52,2.36,6.89,-1.5],
@@ -96568,94 +96568,94 @@ lakehouse:[-6.7,0,-6.26,6.7,8.76,6.26,-0.77,-0.72,0.78,0.855,0.52,2.36,7.8,-1.46
 logcottage:[-6.7,0,-6.26,6.7,8.16,6.26,-0.77,-0.72,0.79,0.72,0.52,-2.42,6.89,-1.47],
 imgbld0:[-6.5,0,-6,6.5,6.43,6,-0.769,-0.673,0.766,0.732,0.2],
 imgbld1:[-9.8,0,-10.7,9.8,8.71,10.7,-1.183,-1.241,1.111,1.264,0.3],
-imgbld2:[-7.7,0,-6.35,7.7,5.68,6.35,-0.851,-0.755,0.951,0.748,0.2],
+imgbld2:[-9,-0.77,-7.46,8.82,7.71,7.19,-0.851,-0.755,0.951,0.748,0],
 imgbld3:[-9.95,0,-8.28,9.95,7.85,8.28,-1.189,-1.001,1.127,0.995,0.3],
-imgbld4:[-14.77,-0.1,-14.77,14.77,13.69,14.77,-1.124,-1.088,1.177,1.119,0],
+imgbld4:[-10.07,-0.79,-8.86,10.01,9.06,8.86,-1.124,-1.088,1.177,1.119,0.01],
 imgbld5:[-10,0,-8.55,10,7.04,8.55,-1.14,-1.024,1.199,0.987,0.3],
 imgbld6:[-11.7,0,-10.5,11.7,7.81,10.5,-1.234,-1.222,1.502,1.234,0.3],
 imgbld7:[-13.4,0,-13.6,13.4,6.94,13.6,-1.53,-1.601,1.596,1.565,0.3],
-imgbld8:[-8,-0.1,-8,8,16.35,8,-0.93,-0.82,0.93,0.916,0],
+imgbld8:[-9.88,-0.94,-18.85,7.22,24.19,3.96,-0.93,-0.82,0.93,0.916,0],
 autoshop:[-6,-0.1,-4,6,6.86,4,-0.635,-0.325,0.635,0.404,0],
-cargarage:[-9,-0.1,-8,9,6.86,8,-1.03,-0.83,1.03,0.93,0],
+cargarage:[-12.36,-0.3,-10.05,12.36,11.26,11.26,-1.03,-0.83,1.03,0.93,0.2],
 workshop:[-5.5,-0.1,-3.5,5.5,9.24,3.5,-0.594,-0.305,0.594,0.344,0],
 lavaforge:[-5,-0.1,-4.5,5,9.24,4.5,-0.515,-0.315,0.515,0.485,0],
 lanternhouse:[-6.3,0,-5.9,6.3,6.72,5.9,-0.75,-0.7,0.75,0.7,0.25],
 gothicmanor:[-12.07,0,-12.07,12.07,15.93,12.6,-1.46,-1.46,1.46,1.46,0.4],
-crystalmine:[-8.72,-0.92,-8,8.5,11.07,8,-1.299,-1.29,1.334,1.336,0],
-castle:[-11.5,-0.1,-13,11.5,16.6,13,-1.34,-1.29,1.34,1.54,0],
-spirepalace:[-10,-0.1,-9,10,22.49,9,-1.115,-1.015,1.115,1.015,0],
-toychurch:[-5.54,-0.1,-7.5,5.68,16.35,7.5,-0.602,-0.677,0.602,0.863,0],
-lanterntown:[-10,-0.1,-8.5,10,11.87,8.5,-1.09,-0.99,1.09,0.99,0],
-timberhouse:[-9.09,-0.1,-7.5,9.17,9.26,7.55,-1.03,-0.86,1.03,0.86,0,4.92,9.26,-1.02],
-farmstead:[-11,-0.1,-10,11,8.57,10,-6.737,-5.336,7.186,6.742,0],
+crystalmine:[-9.93,-0.61,-9.14,9.87,12.78,9.37,-1.299,-1.29,1.334,1.336,0.06],
+castle:[-12.7,-0.45,-12.31,13.03,20.72,12.41,-1.34,-1.29,1.34,1.54,0],
+spirepalace:[-10.82,-0.68,-10.09,10.82,20.36,10.09,-1.115,-1.015,1.115,1.015,0],
+toychurch:[-7.06,-0.47,-9.19,7.18,13.71,4.93,-0.602,-0.677,0.602,0.863,0],
+lanterntown:[-12.72,-1.34,-12.81,12.32,18.87,12.04,-1.09,-0.99,1.09,0.99,0],
+timberhouse:[-23.66,-0.41,-23.36,24.03,43.5,23.36,-1.03,-0.86,1.03,0.86,0.01,-10.7,43.3,15.3],
+farmstead:[-18.26,-0.47,-14.72,18.26,10.17,14.72,-6.737,-5.336,7.186,6.742,0.04],
 medvilla:[-10.18,0,-9.93,9.98,12.71,9.98,-1.397,-1.176,1.395,1.176,0.5],
-crookedtower:[-5,-0.1,-4,5.3,16.67,4,-0.491,-0.326,0.562,0.412,0],
-pagodacastle:[-15.59,-0.1,-15.59,15.59,20.32,15.59,-1.17,-1.17,1.17,1.22,0],
-mountainvillage:[-11,-0.1,-10.5,11,11.05,10.5,-0.764,-0.7,0.761,0.729,0],
+crookedtower:[-8.19,-0.39,-6.34,7.96,29.73,6.37,-0.491,-0.326,0.562,0.412,0],
+pagodacastle:[-17.01,-0.73,-15.02,16.35,16.29,18.39,-1.17,-1.17,1.17,1.22,0.03],
+mountainvillage:[-17.14,-0.85,-11.88,15.54,15.3,12.24,-0.764,-0.7,0.761,0.729,0.87],
 cityblock:[-9,-0.1,-6,9,14.95,6.05,-1.01,-0.5,0.98,0.68,0,-3.53,14.94,-1.83],
 cornercafe:[-9.59,-0.1,-9,9.68,11.15,9.05,-0.8,-0.75,1.078,1.05,0],
 townshop:[-15,-0.1,-7.5,15,14.95,7.53,-1.74,-0.763,1.748,0.87,0,-11.88,14.94,-2.76],
-vikingvillage:[-10.5,-0.1,-8.5,10.5,11.58,8.55,-1.18,-0.968,1.18,0.968,0],
-parkgarage:[-13,-0.1,-10.5,13,14.74,10.5,-1.48,-1.128,1.52,1.23,0],
-firestation:[-13,-0.1,-10,13,10.17,10,-1.4,-1.128,1.5,1.14,0],
-lavafort:[-11,-0.1,-10,11,16.6,10,-1.281,-1.12,1.243,1.145,0],
-fantasyforge:[-11,-0.1,-9.5,11,13.21,9.5,-1.17,-0.758,1.248,1.076,0],
-grandcastle:[-12,-0.1,-12.5,12,22.49,12.5,-1.38,-1.28,1.38,1.44,0],
+vikingvillage:[-16.52,0,-13.55,16.52,13.72,13.55,-1.18,-0.968,1.18,0.968,0],
+parkgarage:[-29.11,-0.31,-21.22,25.11,17.14,30.39,-1.48,-1.128,1.52,1.23,0.04],
+firestation:[-19.02,-0.19,-16.08,19.02,14.11,20.75,-1.4,-1.128,1.5,1.14,0.57],
+lavafort:[-10.33,-2.26,-9.37,10.28,16.12,9.38,-1.281,-1.12,1.243,1.145,0],
+fantasyforge:[-8.66,-0.34,-6.11,8.46,10.8,5.19,-1.17,-0.758,1.248,1.076,0,-6.25,6.32,2.2,-0.6,10.73,-0.49],
+grandcastle:[-13.18,-1.17,-12.7,13.42,24.63,15.1,-1.38,-1.28,1.38,1.44,0.51],
 emeraldmanor:[-9.6,0,-9.6,9.6,13.06,9.6,-1.13,-1.13,1.13,1.13,0.3],
 pondhouse:[-16.2,0,-14.7,16.2,10.19,14.7,-1.875,-1.7,1.875,1.7,0.36],
 tudorcottage:[-10.25,0,-10.25,10.25,10.7,10.25,-0.75,-0.7,0.75,0.7,0.35],
 witchhouse:[-8.4,0,-7.55,8.4,10.91,7.55,-0.99,-0.89,0.99,0.89,0.3],
 forestcabin:[-10,0,-9.78,10,9.82,9.93,-1.2,-1.16,1.2,1.161,0.5,3.65,6.49,-1],
-policestation:[-12.59,-0.1,-10,12.65,9.34,10.05,-1.43,-1.178,1.43,1.14,0],
-hospital:[-13.09,-0.1,-10.5,13.15,15.97,10.5,-1.535,-1.149,1.53,1.19,0],
-themepark:[-11,-0.1,-11,11,12.96,11,-1.312,-1.315,1.338,1.302,0],
-kingscastle:[-11.5,-0.1,-13.5,11.5,16.6,13.5,-1.298,-1.298,1.298,1.527,0],
-dolltower:[-6,-0.1,-6,6,23.38,6,-0.68,-0.68,0.696,0.687,0],
-plazaisle:[-12,-0.1,-18.5,12,8.32,18.5,-1.392,-1.236,1.369,2.129,0],
+policestation:[-18.59,0,-15.31,18.59,20.06,14.83,-1.43,-1.178,1.43,1.14,0.65],
+hospital:[-24.56,0,-18.89,24.48,31.47,19.06,-1.535,-1.149,1.53,1.19,0.8],
+themepark:[-25.99,-2.97,-25.65,26.33,14.89,26.31,-1.312,-1.315,1.338,1.302,0],
+kingscastle:[-16,-0.41,-16.25,16,20.65,16.25,-1.298,-1.298,1.298,1.527,0],
+dolltower:[-7.81,-0.4,-7.26,7.61,36.51,7.24,-0.68,-0.68,0.696,0.687,0.29],
+plazaisle:[-25.05,-0.81,-22.24,24.64,23.47,38.33,-1.392,-1.236,1.369,2.129,0.27],
 gardencottage:[-12.6,0,-12,12.6,9.26,12,-1.403,-1.332,1.538,1.477,0.3],
 fairymanor:[-7.2,0,-6.55,7.2,9.9,6.55,-0.85,-0.775,0.85,0.775,0.3],
-school:[-13.5,-0.1,-11.5,13.5,8.32,11.5,-1.712,-1.34,1.649,1.34,0],
-shoprow:[-18,-0.1,-9.5,18,8.32,9.54,-2.088,-0.785,2.9,0.56,0],
+school:[-23.07,-0.89,-19.83,22.99,25.99,19.83,-1.712,-1.34,1.649,1.34,0.85],
+shoprow:[-24.46,-0.72,-11.71,22.36,30.2,9.86,-2.088,-0.785,2.9,0.56,0.07],
 bluecorner:[-8.5,-0.1,-8.5,8.5,14.47,8.55,-0.575,-0.55,0.575,0.55,0],
 decocorner:[-7.5,-0.1,-7.5,7.5,9.34,7.55,-0.5,-0.48,0.515,0.48,0],
 cafecorner:[-7,-0.1,-7,7,11.15,7.05,-0.75,-0.7,0.75,0.7,0],
-markethall:[-27,-0.1,-25,27,11.28,25,-3.412,-3.1,3.4,3.1,0],
-nightblock:[-24,-0.1,-22,24,15.97,22,-3.104,-2.631,1.162,0.99,0],
-greenburb:[-14.28,-0.1,-11.5,14.27,14.47,11.5,-3.484,-3.409,3.581,3.413,0],
+markethall:[-40.94,0,-40.8,40.8,24.42,40.8,-3.412,-3.1,3.4,3.1,0.54],
+nightblock:[-23.9,-0.8,-22.98,24.03,16.1,22.94,-3.104,-2.631,1.162,0.99,0.48],
+greenburb:[-33.53,-0.77,-32.69,27.88,47.6,29.36,-3.484,-3.409,3.581,3.413,0],
 poolvilla:[-11.6,0,-11.6,11.6,7.54,11.6,-0.78,-0.73,0.78,0.73,0.3],
 glassmanor:[-12.5,0,-12.5,12.5,7.28,12.5,-1.4,-1.35,1.4,1.35,0.25],
-studioblock:[-9.58,-0.1,-9,9.61,11.15,9.05,-1.072,-0.816,1.101,1.021,0],
-island:[-20,-0.1,-19,20,10.62,19,-2.349,-2.187,2.349,2.187,0],
-floatisle:[-9,-6.8,-8.8,9,12.3,8.54,-1.032,-0.615,0.956,0.615,0],
+studioblock:[-13.94,-0.13,-10.61,14.32,14.95,13.28,-1.072,-0.816,1.101,1.021,0.72],
+island:[-24.41,-1.47,-21.42,24.56,19.48,22.94,-2.349,-2.187,2.349,2.187,0],
+floatisle:[-22.19,-32.67,-22.69,24.14,30.09,25.69,-1.032,-0.615,0.956,0.615,0.34],
 grandhotel:[-11.5,-0.1,-11.5,11.5,17.78,11.55,-0.75,-0.7,0.75,0.7,0],
 palmvilla:[-11.6,0,-11.6,11.6,8.81,11.6,-0.78,-0.734,0.783,0.745,0.3],
-islandresort:[-12,-0.1,-10.5,12,16.22,10.5,-1.343,-1.21,1.356,1.21,0],
+islandresort:[-26.3,-0.98,-28.56,31.08,30.13,29.78,-1.343,-1.21,1.356,1.21,0],
 forestretreat:[-11.6,0,-11.6,11.6,9.68,11.6,-1.3,-1.3,1.3,1.3,0.39],
 duskmanor:[-6.75,0,-6.3,6.75,8.08,6.3,-0.8,-0.75,0.8,0.75,0.25],
 desertvilla:[-11.6,0,-11.6,11.6,9.97,11.6,-0.78,-0.73,0.78,0.73,0.3],
-skylinetower:[-9.5,-0.1,-14,9.5,39.58,14,-1.137,-0.68,1.143,1.61,0],
+skylinetower:[-19.9,-1.24,-18.67,19.22,37.15,18.66,-1.137,-0.68,1.143,1.61,0.02],
 rooftopvilla:[-11.1,0,-11.6,11.1,12.97,11.6,-1.275,-1.163,1.275,1.42,0.38],
-sunsettower:[-11.5,-0.1,-12,11.5,34.34,12.05,-1.17,-0.97,1.17,0.87,0],
+sunsettower:[-18.57,-0.45,-17.16,19.57,47.59,18.54,-1.17,-0.97,1.17,0.87,0.01],
 terracevilla:[-8.15,0,-7.3,8.15,6.19,7.3,-0.95,-0.88,0.95,0.84,0.25],
-metrotower:[-20,-0.1,-20.5,20,29.47,20.5,-2.3,-2.1,2.3,2.449,0],
+metrotower:[-18.22,-0.98,-19.21,17.96,36.09,19.24,-2.3,-2.1,2.3,2.449,0],
 autumnmanor:[-12.94,0,-12.94,13.21,16.1,13.39,-1.544,-1.56,1.544,1.56,0.4,-4.14,13.51,-2.92],
-ravenhollow:[-9.03,-0.1,-9,9.16,15.46,9,-1.04,-1.04,1.04,1.04,0],
+ravenhollow:[-6.7,-0.35,-5.95,6.68,15.13,7.71,-1.04,-1.04,1.04,1.04,0.04],
 hauntedcottage:[-10.1,0,-9,10.1,15.26,9,-1.254,-1.056,1.213,1.056,0.3],
-haunteddollhouse:[-8.5,-0.1,-8,8.5,17.88,8,-1.2,-0.901,1.1,0.901,0],
-railshed:[-9,-0.1,-9,9,9.24,9,-1.05,-0.596,1.008,1.008,0],
-trainstation:[-8.5,-0.1,-6,8.5,5.9,6.05,-0.984,-0.715,0.768,0.715,0],
-mcdonalds:[-10.5,-0.1,-9,10.5,10.19,9.05,-1.217,-0.81,1.14,1.005,0],
-wendys:[-10,-0.1,-9.5,10.03,6.03,9.55,-1.09,-0.83,1.16,1.07,0],
-burgerking:[-10,-0.1,-9.5,10.03,6.03,9.55,-0.98,-0.8,1.17,1.09,0],
-popeyes:[-10.5,-0.1,-9.5,10.5,6.03,9.55,-0.99,-0.8,1.2,1.09,0],
-tacobell:[-10.5,-0.1,-9.5,10.5,9.22,9.55,-1.19,-0.8,1.21,1.1,0],
-nantucketporch:[-7.57,0,-7.21,7.57,11.58,7.21,-0.792,-0.776,0.832,0.82,0.34],
-colonialhome:[-7.22,0,-6.75,7.22,11.56,6.75,-0.77,-0.725,0.773,0.758,0.29],
-villaserena:[-7.66,0,-7.57,7.66,9.05,7.58,-0.842,-0.811,0.825,0.88,0.31],
-mayfairmansion:[-7.48,0,-7.25,7.48,14.08,7.25,-0.847,-0.85,0.86,0.85,0.95],
-beachcoffeeshop:[-6.05,-0.1,-6.11,6.05,6.64,5,-0.675,-0.671,0.675,0.671,0],
-fourseasons:[-15,-0.1,-13,15,19.53,13,-1.438,-1.345,1.432,1.345,0],
-stadium:[-24,-0.1,-20.44,24,5.67,21.13,-6.457,-5.13,6.457,5.13,0],
+haunteddollhouse:[-7.53,-0.48,-6.85,7.69,18.05,7.75,-1.2,-0.901,1.1,0.901,0.15,-1.03,15.18,-1.04],
+railshed:[-12.83,-0.01,-7.2,12.83,12.56,12.1,-1.05,-0.596,1.008,1.008,0.27],
+trainstation:[-11.51,-0.02,-11.14,9.24,7.23,12.41,-0.984,-0.715,0.768,0.715,0.23],
+mcdonalds:[-8.87,-0.57,-13.57,21.3,12.28,9.33,-1.217,-0.81,1.14,1.005,0],
+wendys:[-10.15,-0.57,-20.17,18.95,6.66,9.33,-1.09,-0.83,1.16,1.07,0],
+burgerking:[-8.5,-0.57,-22.17,17.8,7.37,9.33,-0.98,-0.8,1.17,1.09,0],
+popeyes:[-8.5,-0.57,-24.27,17.15,7.81,9.33,-0.99,-0.8,1.2,1.09,0],
+tacobell:[-8.5,-0.57,-17.22,19.1,8.43,9.33,-1.19,-0.8,1.21,1.1,0],
+nantucketporch:[-10.85,-0.4,-10.7,10.2,10.69,10,-0.792,-0.776,0.832,0.82,0.12],
+colonialhome:[-10.4,-0.5,-12.08,11.57,10.28,9,-0.77,-0.725,0.773,0.758,0.07],
+villaserena:[-10.76,0,-13.74,10.98,12.56,10,-0.842,-0.811,0.825,0.88,0.61],
+mayfairmansion:[-11.09,-2.55,-11,11,18.91,11,-0.847,-0.85,0.86,0.85,0.34],
+beachcoffeeshop:[-8,-3.16,-8,9.44,9.62,9.35,-0.675,-0.671,0.675,0.671,0],
+fourseasons:[-17.8,-6.2,-17.9,19.42,18.6,17,-1.438,-1.345,1.432,1.345,0],
+stadium:[-124,-0.27,-98.5,124,53.35,104.24,-6.457,-5.13,6.457,5.13,0],
 goldmine:[-11.5,-0.92,-10,11.5,11.07,10,-1.05,-1.02,1.02,1.02,0,3.42,5,-6.27],
 platinummine:[-11.5,-0.92,-10,11.5,11.07,10,-1.05,-1.02,1.02,1.02,0,3.42,5,-6.27],
 diamondmine:[-11.5,-0.92,-10,11.5,11.07,10,-1.05,-1.02,1.02,1.02,0,3.42,5,-6.27],
@@ -96663,46 +96663,48 @@ manganesemine:[-11.5,-0.92,-10,11.5,11.07,10,-1.05,-1.02,1.02,1.02,0,3.42,5,-6.2
 chromiummine:[-11.5,-0.92,-10,11.5,11.07,10,-1.05,-1.02,1.02,1.02,0,3.42,5,-6.27],
 nickelmine:[-11.5,-0.92,-10,11.5,11.07,10,-1.05,-1.02,1.02,1.02,0,3.42,5,-6.27],
 rhodiummine:[-11.5,-0.92,-10,11.5,11.07,10,-1.05,-1.02,1.02,1.02,0,3.42,5,-6.27],
-churchgreen:[-8.06,-0.1,-10,8.12,16.35,10,-1.485,-1.485,1.485,1.485,0],
-ballpark:[-22.08,-0.1,-20.44,22.08,5.67,21.13,-6.802,-6.61,6.803,6.61,0],
-coasterpark:[-13.5,-0.1,-12,13.5,7.58,12,-18.747,-14.477,18.747,14.477,0],
-skilodge:[-7.59,-0.1,-6,7.69,12.78,6.05,-1.5,-1.501,1.569,1.533,0],
-skirental:[-6.08,-0.1,-4.5,6.13,8.13,4.6,-0.781,-0.671,0.781,0.67,0],
-skischool:[-6.1,-0.1,-5,6.17,8.57,5.05,-0.729,-0.708,0.729,0.693,0],
-skipatrol:[-5.05,-0.1,-4,5.16,7.68,4.25,-0.578,-0.418,0.58,0.418,0],
-skicafe:[-6.06,-0.1,-5,6.13,8.57,5.1,-0.832,-0.92,0.832,0.89,0],
-apresbar:[-7.1,-0.1,-6,7.11,9.47,6.05,-0.855,-1.053,0.855,1.031,0],
-skiinn:[-8.04,-0.1,-6.5,8.14,16.54,6.55,-1.143,-0.76,1.143,0.739,0]};
+churchgreen:[-19.37,0,-19.37,19.37,21.66,19.37,-1.485,-1.485,1.485,1.485,0.54],
+ballpark:[-130.71,-0.4,-112.37,131.59,50.35,155.33,-6.802,-6.61,6.803,6.61,0.37],
+coasterpark:[-333,-3.02,-265.99,387,82.1,290,-18.747,-14.477,18.747,14.477,0],
+skilodge:[-13.62,-0.33,-13.06,13.76,15.69,14.33,-1.5,-1.501,1.569,1.533,0.6,12.75,15.4,-0.4],
+skirental:[-7.58,-0.4,-6.17,7.71,7.73,6.65,-0.781,-0.671,0.781,0.67,0.4],
+skischool:[-7.11,-0.36,-6.4,6.99,7.42,6.36,-0.729,-0.708,0.729,0.693,0.56],
+skipatrol:[-5.46,0,-3.68,5.05,6.72,4.25,-0.578,-0.418,0.58,0.418,0.4],
+skicafe:[-7.47,-0.38,-8.14,7.51,9.24,7.74,-0.832,-0.92,0.832,0.89,0.9,4.8,8.95,-5.5],
+apresbar:[-8.3,-0.36,-9.3,8.14,9.24,8.97,-0.855,-1.053,0.855,1.031,0.56,-5.1,8.95,-6.75],
+skiinn:[-10.39,-0.37,-6.78,10.56,15.9,7.02,-1.143,-0.76,1.143,0.739,0.6,7,15.66,-1.6]};
 var _D3_TG_TRI={
-house1:[12992,5917,2966],barn:[3300,2132,1090],house2:[12872,5961,2964],silo:[1348,808,400],office:[52728,21892,6212],house3:[13044,5948,3068],
-farmhouse:[19756,6898,3048],grainbins:[2420,1340,788],windmill:[7474,5186,2136],watertower:[1040,676,512],cottage:[26614,10780,5826],
-church:[4730,3362,1422],shop:[4932,2720,1176],garage:[3060,2052,998],warehouse:[9698,4154,1658],greenhouse:[4154,2066,1178],playground:[1388,1124,536],
-tavern:[14274,6244,1802],crookedhouse:[18246,8893,4702],fairycottage:[26500,12947,7448],forge:[4378,2406,1214],inn:[17290,9708,2654],
-brickcottage:[34242,5272,2792],bluehouse:[35290,15929,7786],storybook:[11462,5867,3398],flowercottage:[23736,11372,5492],gablehouse:[18978,8203,3946],
-townhouse:[22724,12221,7570],lakehouse:[11802,5571,2942],logcottage:[16906,9871,4152],imgbld0:[10126,5828,2996],imgbld1:[23692,7503,3886],
-imgbld2:[4798,2774,1610],imgbld3:[32036,11591,6854],imgbld4:[3744,3240,1548],imgbld5:[15068,7608,4142],imgbld6:[24056,11700,6242],
-imgbld7:[33566,15777,7958],imgbld8:[4834,3130,1446],autoshop:[4444,2796,1224],cargarage:[5232,3440,1248],workshop:[4326,2510,1226],
-lavaforge:[3830,2398,1284],lanternhouse:[11956,5341,2800],gothicmanor:[32402,16591,9598],crystalmine:[6168,4736,2188],castle:[10956,8908,2624],
-spirepalace:[13132,10700,3548],toychurch:[4106,2930,1422],lanterntown:[25788,11168,3100],timberhouse:[16528,5358,1582],farmstead:[4068,2652,1610],
-medvilla:[44739,19451,11405],crookedtower:[9342,7734,3458],pagodacastle:[13648,11896,3008],mountainvillage:[37516,19196,6732],
-cityblock:[26322,16246,3696],cornercafe:[26124,11198,2388],townshop:[50100,29210,9852],vikingvillage:[9104,5936,2808],parkgarage:[7954,7738,3096],
-firestation:[28144,11664,2004],lavafort:[10524,8476,2624],fantasyforge:[6302,4410,1844],grandcastle:[15700,12692,3596],emeraldmanor:[56632,19956,9956],
+house1:[12992,5917,2966],barn:[215546,54978,23778],house2:[12872,5961,2964],silo:[1348,808,400],office:[52728,21892,6212],house3:[13044,5948,3068],
+farmhouse:[19756,6898,3048],grainbins:[210258,58416,20266],windmill:[53546,20486,4884],watertower:[1040,676,512],cottage:[206601,57946,22144],
+church:[213557,66305,24691],shop:[4932,2720,1176],garage:[192524,58730,23644],warehouse:[9698,4154,1658],greenhouse:[4154,2066,1178],
+playground:[106780,42736,13682],tavern:[14274,6244,1802],crookedhouse:[18246,8893,4702],fairycottage:[203928,63146,27162],forge:[4378,2406,1214],
+inn:[17290,9708,2654],brickcottage:[34242,5272,2792],bluehouse:[35290,15929,7786],storybook:[11462,5867,3398],flowercottage:[23736,11372,5492],
+gablehouse:[18978,8203,3946],townhouse:[22724,12221,7570],lakehouse:[11802,5571,2942],logcottage:[16906,9871,4152],imgbld0:[10126,5828,2996],
+imgbld1:[23692,7503,3886],imgbld2:[114926,57184,21450],imgbld3:[32036,11591,6854],imgbld4:[202945,55195,22897],imgbld5:[15068,7608,4142],
+imgbld6:[24056,11700,6242],imgbld7:[33566,15777,7958],imgbld8:[210380,58680,22748],autoshop:[4444,2796,1224],cargarage:[169670,51743,18228],
+workshop:[4326,2510,1226],lavaforge:[3830,2398,1284],lanternhouse:[11956,5341,2800],gothicmanor:[32402,16591,9598],crystalmine:[159618,56125,23982],
+castle:[203234,78500,27938],spirepalace:[211652,52206,23958],toychurch:[187755,45680,11176],lanterntown:[92250,38744,15042],
+timberhouse:[206449,64792,24698],farmstead:[222904,75980,29298],medvilla:[44739,19451,11405],crookedtower:[211430,57744,21918],
+pagodacastle:[272124,107013,55463],mountainvillage:[273202,112290,59703],cityblock:[26322,16246,3696],cornercafe:[26124,11198,2388],
+townshop:[50100,29210,9852],vikingvillage:[215826,57414,22387],parkgarage:[216308,56326,22882],firestation:[218505,56112,23044],
+lavafort:[226239,51279,23291],fantasyforge:[218489,50578,22859],grandcastle:[246266,74818,30374],emeraldmanor:[56632,19956,9956],
 pondhouse:[18678,9495,4960],tudorcottage:[36724,16940,8960],witchhouse:[35868,16196,7646],forestcabin:[26418,13204,6240],
-policestation:[30358,13486,2016],hospital:[35216,24052,3828],themepark:[7034,4150,2244],kingscastle:[10956,8908,2624],dolltower:[13628,11196,4328],
-plazaisle:[50630,24320,7340],gardencottage:[21910,8651,4642],fairymanor:[26992,13119,7144],school:[14600,10108,2168],shoprow:[44580,20654,5172],
-bluecorner:[30010,14458,3264],decocorner:[16448,8784,1968],cafecorner:[16334,6904,2260],markethall:[125592,63812,11092],
-nightblock:[183592,102668,20704],greenburb:[89756,44000,16624],poolvilla:[29812,14115,7332],glassmanor:[32044,16572,7942],
-studioblock:[23156,11536,2388],island:[19102,8140,1734],floatisle:[6950,5462,2018],grandhotel:[53038,26688,4396],palmvilla:[29128,15020,8056],
-islandresort:[34044,17534,4284],forestretreat:[34192,15778,8510],duskmanor:[15056,8450,4410],desertvilla:[29586,15646,7606],
-skylinetower:[150384,60460,9008],rooftopvilla:[46026,21527,11064],sunsettower:[105140,55738,8896],terracevilla:[13804,7654,4194],
-metrotower:[121562,65552,8492],autumnmanor:[50051,22683,12861],ravenhollow:[14006,8590,1826],hauntedcottage:[28207,17137,9183],
-haunteddollhouse:[17870,11542,2702],railshed:[5590,3346,1202],trainstation:[7416,3796,1346],mcdonalds:[32792,12326,1914],wendys:[15710,6196,1740],
-burgerking:[15716,6202,1740],popeyes:[16376,6766,1764],tacobell:[16480,6334,1622],nantucketporch:[31633,13427,6717],colonialhome:[32998,15478,7570],
-villaserena:[30104,12641,6902],mayfairmansion:[37940,19339,12418],beachcoffeeshop:[7936,3214,1166],fourseasons:[55148,28986,5360],
-stadium:[12642,9606,1956],goldmine:[6534,4954,2212],platinummine:[6522,4942,2212],diamondmine:[6542,4962,2212],manganesemine:[6530,4950,2212],
-chromiummine:[6526,4946,2212],nickelmine:[6524,4944,2212],rhodiummine:[6534,4954,2212],churchgreen:[5402,4034,1590],ballpark:[12558,9522,1872],
-coasterpark:[8694,5514,2192],skilodge:[15950,8020,1850],skirental:[7034,3830,1190],skischool:[4900,3192,1322],skipatrol:[3710,2710,998],
-skicafe:[8238,3712,1166],apresbar:[12104,4126,1414],skiinn:[25338,12276,2726]};
+policestation:[104403,41172,16212],hospital:[210807,56292,21894],themepark:[317897,136799,51156],kingscastle:[198986,71794,30366],
+dolltower:[202493,59526,22770],plazaisle:[231773,69011,19075],gardencottage:[21910,8651,4642],fairymanor:[26992,13119,7144],
+school:[230808,81706,28982],shoprow:[217486,56010,22980],bluecorner:[30010,14458,3264],decocorner:[16448,8784,1968],cafecorner:[16334,6904,2260],
+markethall:[229820,58997,14864],nightblock:[216846,59144,22408],greenburb:[366138,108652,42092],poolvilla:[29812,14115,7332],
+glassmanor:[32044,16572,7942],studioblock:[218844,58200,23406],island:[213381,56437,23970],floatisle:[236025,79219,16128],
+grandhotel:[53038,26688,4396],palmvilla:[29128,15020,8056],islandresort:[274874,87027,32991],forestretreat:[34192,15778,8510],
+duskmanor:[15056,8450,4410],desertvilla:[29586,15646,7606],skylinetower:[211734,59996,23666],rooftopvilla:[46026,21527,11064],
+sunsettower:[212134,55512,23234],terracevilla:[13804,7654,4194],metrotower:[218122,59686,23438],autumnmanor:[50051,22683,12861],
+ravenhollow:[215853,68030,27030],hauntedcottage:[28207,17137,9183],haunteddollhouse:[215278,63439,24664],railshed:[219184,51178,18168],
+trainstation:[184322,42056,21844],mcdonalds:[218175,55920,22856],wendys:[212872,54706,23156],burgerking:[191412,58482,22150],
+popeyes:[215077,56069,19223],tacobell:[215777,57581,23093],nantucketporch:[214222,68691,22700],colonialhome:[212219,58683,23862],
+villaserena:[207814,88431,38873],mayfairmansion:[210618,58131,23297],beachcoffeeshop:[214883,57558,15543],fourseasons:[278708,87454,32130],
+stadium:[147266,36794,9510],goldmine:[6534,4954,2212],platinummine:[6522,4942,2212],diamondmine:[6542,4962,2212],manganesemine:[6530,4950,2212],
+chromiummine:[6526,4946,2212],nickelmine:[6524,4944,2212],rhodiummine:[6534,4954,2212],churchgreen:[232732,65980,24871],ballpark:[317670,95926,34500],
+coasterpark:[371267,56816,12289],skilodge:[184802,55925,23362],skirental:[164872,48634,21758],skischool:[139776,32322,19924],
+skipatrol:[50430,24546,12530],skicafe:[207626,58890,22588],apresbar:[216766,40476,22080],skiinn:[183132,57468,23558]};
 var _D3_TG_TOON={
 house1:1,barn:1,house2:1,silo:1,office:1,house3:1,farmhouse:1,grainbins:1,windmill:1,watertower:1,cottage:1,church:1,shop:1,garage:1,warehouse:1,
 greenhouse:1,playground:1,tavern:1,crookedhouse:1,forge:1,inn:1,brickcottage:1,bluehouse:1,storybook:1,flowercottage:1,gablehouse:1,townhouse:1,
@@ -96721,7 +96723,12 @@ var _D3_TG_BEST=(function(s){var o={};s.replace(/\s+/g,' ').trim().split(' ').fo
 ' forestcabin gardencottage fairymanor glassmanor poolvilla palmvilla forestretreat duskmanor desertvilla rooftopvilla terracevilla'+
 ' autumnmanor hauntedcottage'+
 ' cornercafe cafecorner bluecorner decocorner townshop cityblock autoshop workshop lavaforge silo watertower shop warehouse greenhouse'+
-' tavern inn forge office grandhotel goldmine platinummine diamondmine manganesemine chromiummine nickelmine rhodiummine');
+' tavern inn forge office grandhotel goldmine platinummine diamondmine manganesemine chromiummine nickelmine rhodiummine'+
+' apresbar barn beachcoffeeshop burgerking cargarage castle church churchgreen colonialhome cottage crookedtower crystalmine dolltower'+
+' fairycottage fantasyforge firestation floatisle fourseasons garage grainbins grandcastle haunteddollhouse hospital imgbld2 imgbld4'+
+' island islandresort kingscastle lavafort markethall mayfairmansion mcdonalds mountainvillage nantucketporch pagodacastle parkgarage'+
+' playground plazaisle policestation popeyes railshed ravenhollow school shoprow skicafe skiinn skilodge skipatrol skirental skischool'+
+' spirepalace studioblock sunsettower tacobell themepark toychurch trainstation vikingvillage villaserena wendys windmill');
 var _D3_TG_ADDR=null;
 function _d3tgOff(){
 if(typeof _D3!=='undefined'&&_D3&&_D3._noTownGlb)return true;
@@ -96762,6 +96769,7 @@ if(m*s>255)s=255/m;
 return [Math.round(r*s),Math.round(g*s),Math.round(b*s)];
 }
 function _d3tgFamOf(m){return String((m&&m.name)||'').replace(/(Day|Night)$/,'');}
+var _D3_TG_LAMP={lightsRed:[1,0.1,0.06],lightsBlue:[0.12,0.45,1],lightsGreen:[0.1,1,0.35],lightsViolet:[0.85,0.25,1],lightsWhite:[1,1,0.95],lightsYellow:[1,0.85,0.1],lightsCyan:[0.1,0.9,0.95]};
 function _d3tgNightOf(fam,t){
 t=Math.max(0,Math.min(1,+t||0));
 if(fam==='Surfaces')return {e:[1,1,1],ei:2.2*t};
@@ -96770,6 +96778,9 @@ if(fam==='Fixtures')return {e:[0.075+0.925*t,0.045+0.567*t,0.018+0.228*t],ei:1};
 if(fam==='lights')return {e:[t,0.532*t,0.173*t],ei:1.56};
 if(fam==='glass')return {e:[0.61*t,0.275*t,0.075*t],ei:1,o:0.32+0.1*t};
 if(fam==='Headlamp')return {e:[0.761*t,0.864*t,t],ei:3.89};
+if(fam==='suite')return {e:[t,0.6*t,0.25*t],ei:0.95};
+if(fam==='crystal')return {e:[0.4*t,0.17*t,0.68*t],ei:0.8};
+if(_D3_TG_LAMP[fam]){var q=_D3_TG_LAMP[fam];return {e:[q[0]*t,q[1]*t,q[2]*t],ei:1.56};}
 if(fam==='Tail')return {e:[t,0.0056*t,0.0028*t],ei:1.42};
 return null;
 }
@@ -96792,7 +96803,7 @@ var M=_D3_TGM,i;if(!M||!(M.t>0))return false;
 for(i=0;i<M.fam.length;i++)_d3tgNightPut(M.fam[i][0],M.fam[i][1],0);
 M.t=-1;Promise.resolve().then(_d3tgHour);return true;
 }
-var _D3_TG_ENV={glass:0.35,Window:0.35,metal:0.5};
+var _D3_TG_ENV={glass:0.35,water:0.35,sea:0.35,suite:0.5,crystal:0.5,Window:0.35,metal:0.5};
 function _d3tgEnvPut(m){var k=_D3_TG_ENV[m.userData.tgFam];if(!k||m.envMap||!window._d3EnvTex)return false;m.envMap=window._d3EnvTex;m.envMapIntensity=k;return true;}
 function _d3tgEnv(){var M=_D3_TGM,k;if(!M||M.env===window._d3EnvTex)return;for(k in M.by)_d3tgEnvPut(M.by[k]);M.env=window._d3EnvTex;}
 function _d3tgLeafOf(key){return (typeof _D3_TG_LEAF!=='undefined'&&_D3_TG_LEAF[key])||1;}
@@ -96821,8 +96832,8 @@ for(k in M.by)if(M.by[k]===m)delete M.by[k];
 for(i=M.fam.length-1;i>=0;i--)if(M.fam[i][0]===m)M.fam.splice(i,1);});
 return n;
 }
-var _D3_TG_KINDS=['"t":{"map":3001,"emissiveMap":3001},','"t":{"envMap":[3002,306]},','A"t":{"map":3001},','','F','F"t":{"envMap":[3002,306]},'].map(function(k){
-return '{"m":"MeshStandardMaterial","p":{"side":2,'+(k[0]==='F'?'"flatShading":true,':'')+'"vertexColors":true'+(k[0]==='A'?',"alphaTest":0.419999987':'')+'},'+k.replace(/^[AF]/,'')+'"c":4}';});
+var _D3_TG_KINDS=['"t":{"map":3001,"emissiveMap":3001},','"t":{"envMap":[3002,306]},','A"t":{"map":3001},','','F','F"t":{"envMap":[3002,306]},','S','S"t":{"envMap":[3002,306]},'].map(function(k){
+return '{"m":"MeshStandardMaterial","p":{"side":2,'+(k[0]==='F'?'"flatShading":true,':'')+'"vertexColors":true'+(k[0]==='A'?',"alphaTest":0.419999987':'')+(k[0]==='S'?',"skinning":true':'')+'},'+k.replace(/^[AFS]/,'')+'"c":4'+(k[0]==='S'?',"s":1':'')+'}';});
 function _d3tgPre(put,objs){
 var T=window.THREE,n=0,o;
 if(((typeof _da!=='undefined'&&_da&&_da.village)||[]).some(function(b){return !!b&&_d3tgWears(_d3tgTypeOf(b),b);}))_D3_TG_KINDS.forEach(function(k){put(k);n++;});
@@ -96879,16 +96890,17 @@ function _d3tgUvPlain(m){['map','emissiveMap'].forEach(function(s){var t=m&&m[s]
 function _d3tgLand(sc,n){
 var T=window.THREE,key=_d3tgKeyOf(n),lv=_d3tgLvOf(n),L=[],by=new Map(),own=new Map(),same={},tri=0,inv;
 sc.updateMatrixWorld(true);inv=new T.Matrix4().copy(sc.matrixWorld).invert();
-sc.traverse(function(o){if(!o.isMesh||!o.geometry||!o.geometry.attributes.position)return;var p=o,N=[];while(p&&p!==sc){N.push(p.name);p=p.parent;}
-L.push({o:o,g:o.geometry,m0:o.material,m:new T.Matrix4().multiplyMatrices(inv,o.matrixWorld),rk:lv===1?_d3tgStorey(N):0,uv:_d3tgUvOf(o.material),i:L.length,lift:_d3tgFamOf(o.material)!=='Canopy'});});
+sc.traverse(function(o){if(!o.isMesh||!o.geometry||!o.geometry.attributes.position)return;var p=o,N=[],mv=null;while(p&&p!==sc){N.push(p.name);if(/^Mv_\d+$/.test(p.name))mv=p;p=p.parent;}
+L.push({o:o,g:o.geometry,m0:o.material,m:new T.Matrix4().multiplyMatrices(inv,o.matrixWorld),mv:mv,rk:lv===1?_d3tgStorey(N):0,uv:_d3tgUvOf(o.material),i:L.length,lift:_d3tgFamOf(o.material)!=='Canopy'});});
 L.forEach(function(e){tri+=(e.g.index?e.g.index.count:e.g.attributes.position.count)/3;});
 L.map(function(e){return e.m0;}).forEach(_d3tgUvPlain);
 if(Object.prototype.hasOwnProperty.call(_D3_TG,key))L.forEach(function(e){var a=e.g.attributes;
 if(!a.color){e.g.setAttribute('color',new T.BufferAttribute(new Uint8Array(a.position.count*4).fill(255),4,true));e.m0.vertexColors=true;}});
 var share=/^(forest|street)$/.test(key),mat=function(m){if(!own.has(m))own.set(m,_d3tgShare(m,key,lv));return own.get(m);};
 if(Object.prototype.hasOwnProperty.call(_D3_TG,key)){
+sc.tgLife=_d3tgLifeOf(L,inv,key,lv);sc.tgTrees=_d3tgbTrees(sc);
 L.sort(function(a,b){return a.rk-b.rk||a.i-b.i;});
-L.forEach(function(e){var m=mat(e.m0);if(by.has(m))by.get(m).push(e);else by.set(m,[e]);});
+L.forEach(function(e){if(e.mv)return;var m=mat(e.m0);if(by.has(m))by.get(m).push(e);else by.set(m,[e]);});
 while(sc.children.length)sc.remove(sc.children[0]);
 by.forEach(function(E,m){var J=_d3tgJoin(E,T),o=new T.Mesh(J.g,m),clear=!!m.transparent;
 o.name=m.userData.tgFam;o.castShadow=!clear;o.receiveShadow=!clear;if(lv===1)o.userData.tgR=J.R;sc.add(o);});
@@ -96925,7 +96937,7 @@ function _d3tgComing(key){var Q=_D3_TG_LV,l,n,e;for(l=1;l<3;l++){n=_d3tgName(key
 function _d3tgDrop(n){
 var e=_D3GLB[n],key=_d3tgKeyOf(n),lv=_d3tgLvOf(n),L=[];if(!e||e.state!=='ok'||!e.scene)return false;
 _d3tgStands(function(G,R){if(R.key===key&&R.L[lv])_d3tgOffLevel(R,lv);});
-e.scene.traverse(function(o){if(!o.isMesh)return;if(L.indexOf(o.material)<0)L.push(o.material);o.geometry.dispose();});_d3tgbDrop(e.scene);
+e.scene.traverse(function(o){if(!o.isMesh)return;if(L.indexOf(o.material)<0)L.push(o.material);o.geometry.dispose();});_d3tgbDrop(e.scene);_d3tgLifeDrop(e.scene);
 _d3tgMatsDrop(L);delete _D3GLB[n];return true;
 }
 function _d3tgTrim(now){
@@ -96935,15 +96947,57 @@ var over=H.length-_D3_TG_HOLD[lv][dev];if(over<=0)continue;
 H.filter(function(q){return Q.at[q]<now;}).sort(function(a,b){return Q.at[a]-Q.at[b];}).slice(0,over).forEach(function(q){if(_d3tgDrop(q)){delete Q.at[q];out++;}});}
 return out;
 }
+var _D3_TG_STILL=/^(Canopy|bareCrowns|Moving|leaves)$/;
+function _d3tgLifeOf(L,inv,key,lv){
+var T=window.THREE,at=new Map(),by=new Map(),O={bones:[],inv:[],parts:[]},ball=new T.Box3();
+L.forEach(function(e){var o=e.mv,m,B;if(!o)return;
+if(!at.has(o)){at.set(o,O.bones.length);B=new T.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+O.bones.push({n:o.name,p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone()});O.inv.push(Math.abs(B.determinant())>1e-12?B.invert():new T.Matrix4());}
+m=_d3tgSkinMat(_d3tgShare(e.m0,key,lv));if(by.has(m))by.get(m).push(e);else by.set(m,[e]);});
+if(!at.size)return null;
+by.forEach(function(E,m){
+var g=_d3tgJoin(E,T).g,n=g.attributes.position.count,I=new Uint16Array(n*4),W=new Uint8Array(n*4),v=0;
+E.forEach(function(e){var c=e.g.attributes.position.count,b=at.get(e.mv),i;for(i=0;i<c;i++,v++){I[v*4]=b;W[v*4]=255;}});
+g.setAttribute('skinIndex',new T.BufferAttribute(I,4));g.setAttribute('skinWeight',new T.BufferAttribute(W,4,true));g.userData={_shared:1};
+ball.union(g.boundingBox);O.parts.push({g:g,m:m,clear:!!m.transparent});});
+var S=ball.getBoundingSphere(new T.Sphere());S.radius*=1.6;O.parts.forEach(function(p){p.g.boundingSphere=S;});
+return O;
+}
+function _d3tgSkinMat(m){
+var M=_d3tgMats(),S=M.skin||(M.skin={}),c=S[m.uuid],i;if(c)return c;
+c=S[m.uuid]=m.clone();c.skinning=true;c.name=m.name+'_moving';c.envMap=m.envMap;M.by['skin|'+m.uuid]=c;
+for(i=0;i<M.fam.length;i++)if(M.fam[i][0]===m){M.fam.push([c,M.fam[i][1]]);break;}
+return c;
+}
+function _d3tgLifePut(g,O){
+var T=window.THREE,N,K,root=null;if(!O)return null;
+N=O.bones.map(function(b){var o=new T.Object3D();o.name=b.n;o.position.copy(b.p);o.quaternion.copy(b.q);o.scale.copy(b.s);return o;});K=new T.Skeleton(N,O.inv);
+O.parts.forEach(function(p){var o=new T.SkinnedMesh(p.g,p.m);o.name='Moving';o.castShadow=!p.clear;o.receiveShadow=!p.clear;o.raycast=function(){};
+o.userData={noMerge:true,_noB:1,tgP:'Moving',inSkip:1};if(!root){root=o;o.userData.hwAnim=1;N.forEach(function(b){o.add(b);});}
+o.bind(K,new T.Matrix4());g.add(o);});
+return root;
+}
+function _d3tgLifeRoot(g){var i,o;if(g)for(i=0;i<g.children.length;i++){o=g.children[i];if(o.isSkinnedMesh&&o.userData.hwAnim)return o;}return null;}
+function _d3tgLifeGo(G,R,lv){
+var root=_d3tgLifeRoot(R.L[lv]),e=_D3GLB[R.n[lv]],mx,L;if(!root||!e||!e.clips||_D3._thumbBake||_D3GLBMIX.get(root))return null;
+mx=_d3glbMixMake(root,e.clips,G);if(!mx)return null;L=_D3.glbMix;L[L.length-1]._own='bld';
+mx.setTime(Math.abs((G.position.x*7.3+G.position.z*3.1)%11));return mx;
+}
+function _d3tgLifeOn(R,was){
+var a=_d3tgLifeRoot(R.L[was]),b=_d3tgLifeRoot(R.L[R.on]);a=a&&_D3GLBMIX.get(a);b=b&&_D3GLBMIX.get(b);
+if(!a||!b||a===b)return false;b.setTime(a.time);return true;
+}
+function _d3tgLifeOff(g){
+var root=_d3tgLifeRoot(g),L=_D3.glbMix,M=_D3._regMark&&_D3._regMark.glbMix,i;if(!root)return false;
+if(L)for(i=L.length-1;i>=0;i--)if(L[i].root===root){L[i].mx.stopAllAction();L.splice(i,1);if(M&&M.ref===L&&i<M.len)M.len--;}
+_D3GLBMIX.delete(root);root.skeleton.dispose();return true;
+}
+function _d3tgLifeDrop(sc){var O=sc&&sc.tgLife;if(O){O.parts.forEach(function(p){p.g.dispose();});sc.tgLife=null;}}
 var _D3_TG_YARD={
 house1:[[[-5.26,3.66,0.52,0.13,2.78,0.78,1.21],[-5.26,-3.18,0.52,0.31,5.79,1.39,3.28],[5.26,3.66,0.52,0.13,2.78,0.78,1.21],[5.27,-1.29,0.52,0.26,4.93,1.4,2.83]],[[-5.27,-3.07,0.52,0.3,5.78,1.4,3.27],[-5.27,3.67,0.52,0.13,2.78,0.78,1.21],[5.26,-1.59,0.52,0.27,5.11,1.38,2.92],[5.26,3.67,0.52,0.13,2.78,0.78,1.21]],[[-5.26,3.66,0.52,0.09,2.78,0.67,1.21],[-5.26,-2.01,0.52,0.2,5.09,1.4,2.91],[5.26,-2.91,0.52,0.21,5.3,1.36,3.02],[5.26,3.66,0.52,0.09,2.78,0.67,1.21]]],
 house2:[[[-5.26,-1.31,0.52,0.31,5.74,1.39,3.25],[5.27,-2.25,0.52,0.29,5.33,1.4,3.04]],[[-5.27,-1.39,0.52,0.3,5.65,1.4,3.2],[5.26,-3.43,0.52,0.29,5.59,1.38,3.17]],[[-5.26,-2.88,0.52,0.22,5.53,1.4,3.14],[5.26,-1.35,0.52,0.19,4.96,1.36,2.84]]],
 house3:[[[-5.26,3.66,0.52,0.13,2.78,0.78,1.21],[-5.26,-2.42,0.52,0.31,5.66,1.39,3.21],[5.26,3.66,0.52,0.13,2.78,0.78,1.21],[5.27,1.99,0.52,0.18,3.75,1.11,1.5]],[[-5.27,-1.9,0.52,0.26,5.01,1.4,2.87],[-5.27,3.67,0.52,0.13,2.78,0.78,1.21],[5.26,2,0.52,0.18,3.75,1.11,1.5],[5.26,3.67,0.52,0.13,2.78,0.78,1.21]],[[-5.26,3.66,0.52,0.09,2.78,0.67,1.21],[-5.26,-2.72,0.52,0.22,5.51,1.4,3.13],[5.26,1.99,0.52,0.13,3.75,0.96,1.5],[5.26,3.66,0.52,0.09,2.78,0.67,1.21]]],
-cottage:[[[-8.93,5.31,0.3,0.14,2.79,0.86,1.06],[8.93,5.31,0.3,0.14,2.79,0.86,1.06]],[[-8.93,5.31,0.3,0.14,2.79,0.86,1.06],[8.92,5.31,0.3,0.14,2.79,0.86,1.06]],[[-8.93,5.31,0.3,0.1,2.79,0.74,1.06],[8.93,5.31,0.3,0.1,2.79,0.74,1.06]]],
-church:[[[-4.74,6.67,0,0.19,2.47,1,0.77],[4.74,6.67,0,0.19,2.47,1.01,0.77]],[[-4.74,6.67,0,0.19,2.47,1,0.77],[4.74,6.67,0,0.19,2.47,1.01,0.77]],[]],
-playground:[[[-5.32,3.04,0,0.37,4.69,1.83,1.46],[5.32,3.04,0,0.37,4.69,1.96,1.46]],[[-5.32,3.04,0,0.37,4.69,1.83,1.46],[5.32,3.04,0,0.37,4.69,1.96,1.46]],[[-5.32,3.04,0,0.37,4.69,1.43,1.46],[5.32,3.04,0,0.37,4.69,1.48,1.46]]],
 tavern:[[[-5.24,4.17,0,0.19,2.47,1.01,0.77],[5.24,4.17,0,0.19,2.47,0.98,0.77]],[[-5.24,4.17,0,0.2,2.47,1.03,0.77],[5.24,4.17,0,0.2,2.47,0.95,0.77]],[]],
-fairycottage:[[[-6.66,-0.69,0.34,0.39,6.84,2.52,3.74],[6.67,-3.68,0.34,0.39,6.84,2.52,3.74]],[[-6.67,-0.67,0.34,0.37,6.84,2.53,3.74],[6.66,-3.67,0.34,0.37,6.84,2.5,3.74]],[[-6.66,-0.68,0.34,0.28,6.84,2.52,3.74],[6.66,-3.68,0.34,0.28,6.84,2.48,3.74]]],
 inn:[[[-6.24,4.59,0,0.19,2.47,1.01,0.77],[6.24,4.59,0,0.19,2.47,1.03,0.77]],[[-6.24,4.59,0,0.2,2.47,1,0.77],[6.24,4.59,0,0.2,2.47,1.02,0.77]],[]],
 brickcottage:[[[-5.26,-1.95,0.52,0.27,5.1,1.39,2.91],[5.27,1.99,0.52,0.18,3.75,1.11,1.5]],[[-5.27,-2.14,0.52,0.26,4.93,1.4,2.83],[5.26,2,0.52,0.18,3.75,1.11,1.5]],[[-5.26,-1.23,0.52,0.23,5.71,1.4,3.23],[5.26,1.99,0.52,0.13,3.75,0.96,1.5]]],
 bluehouse:[[[-6.72,-3.2,0.4,0.19,3.68,1.13,1.4],[-6.72,2.94,0.4,0.32,5.83,1.15,3.24],[6.32,-3.2,0.4,0.19,3.68,1.13,1.4],[6.32,2.94,0.4,0.32,5.83,1.48,3.24]],[[-6.73,2.95,0.4,0.31,5.83,1.17,3.24],[-6.73,-3.19,0.4,0.18,3.68,1.13,1.4],[6.31,2.95,0.4,0.31,5.83,1.47,3.24],[6.31,-3.19,0.4,0.18,3.68,1.13,1.4]],[[-6.73,-3.19,0.4,0.14,3.68,0.98,1.4],[-6.73,2.94,0.4,0.24,5.83,1.16,3.24],[6.31,2.94,0.4,0.24,5.83,1.45,3.24],[6.31,-3.19,0.4,0.14,3.68,0.98,1.4]]],
@@ -96952,51 +97006,30 @@ flowercottage:[[[-5.38,-1.94,0.28,0.3,5.36,1.38,2.94],[5.16,-1.94,0.28,0.3,5.36,
 gablehouse:[[[-5.32,-2.78,0.52,0.33,6,1.28,3.39],[5.33,-2.78,0.52,0.33,6,1.29,3.39]],[[-5.34,-2.77,0.52,0.32,6,1.3,3.39],[5.32,-2.77,0.52,0.32,6,1.27,3.39]],[[-5.33,-2.78,0.52,0.24,6,1.29,3.39],[5.33,-2.78,0.52,0.24,6,1.26,3.39]]],
 townhouse:[[[-5.32,-2.78,0.52,0.33,6,1.28,3.39],[5.33,-2.78,0.52,0.33,6,1.29,3.39]],[[-5.34,-2.77,0.52,0.32,6,1.3,3.39],[5.32,-2.77,0.52,0.32,6,1.27,3.39]],[[-5.33,-2.78,0.52,0.24,6,1.29,3.39],[5.33,-2.78,0.52,0.24,6,1.26,3.39]]],
 imgbld1:[[[-6.75,6.96,0.3,0.29,5.14,2.5,2.83,1],[6.75,6.96,0.3,0.29,5.14,2.5,2.83,1]],[[-6.76,6.98,0.3,0.28,5.14,2.51,2.83,1],[6.74,6.98,0.3,0.28,5.14,2.49,2.83,1]],[[-6.75,6.97,0.3,0.21,5.14,2.51,2.83,1],[6.75,6.97,0.3,0.21,5.14,2.46,2.83,1]]],
+imgbld2:[[[-7.46,-3.95,0.05,0.33,4.89,1.3,3.51,1],[-2.99,-5.7,0.05,0.35,5.71,1.62,2.65,1],[0.72,-5.24,0.05,0.33,5.89,2.47,2.35,1],[6.53,-2.99,0.05,0.31,3.45,1.21,2.73,1]],[[-7.46,-3.95,0.05,0.33,4.89,1.3,3.51,1],[-2.99,-5.7,0.05,0.35,5.71,1.62,2.65,1],[0.72,-5.24,0.05,0.33,5.89,2.47,2.35,1],[6.53,-2.99,0.05,0.31,3.45,1.21,2.73,1]],[[-7.45,-3.95,0.05,0.33,4.18,1.25,3.51,1],[-2.99,-5.7,0.05,0.35,5.71,1.62,2.98,1],[0.72,-5.25,0.05,0.32,5.89,2.48,2.35,1],[6.54,-2.99,0.05,0.3,3.44,1.19,2.84,1]]],
 imgbld3:[[[-7.14,-2.99,0.31,0.33,5.89,1.84,3.22,2],[-2.92,-4.64,0.31,0.33,5.89,1.84,3.22,2],[5.25,-5.86,0.31,0.33,5.89,1.84,3.22,2]],[[-7.15,-2.98,0.31,0.32,5.79,1.85,3.22,1],[-2.93,-4.62,0.31,0.32,5.89,1.85,3.22,2],[5.23,-5.85,0.31,0.32,5.89,1.85,3.22,2]],[[-7.14,-2.98,0.31,0.24,5.89,1.84,3.22,2],[-2.93,-4.63,0.31,0.24,5.89,1.84,3.22,2],[5.24,-5.86,0.31,0.24,5.89,1.84,3.22,2]]],
 imgbld5:[[[-8.63,6.53,0.3,0.14,2.79,0.86,1.06],[8.63,6.53,0.3,0.14,2.79,0.86,1.06]],[[-8.63,6.54,0.3,0.14,2.79,0.86,1.06],[8.62,6.54,0.3,0.14,2.79,0.86,1.06]],[[-8.63,6.53,0.3,0.1,2.79,0.74,1.06],[8.63,6.53,0.3,0.1,2.79,0.74,1.06]]],
 imgbld6:[[[-8.69,-6.84,0.3,0.35,6.13,2.02,3.35],[-8.51,-6.95,0.3,0.18,3.42,1.08,1.25],[-8.51,-3.46,0.3,0.18,3.42,1.08,1.25],[-8.51,0.02,0.3,0.18,3.42,1.08,1.25],[-8.51,3.51,0.3,0.18,3.42,1.08,1.25],[8.7,-6.84,0.3,0.35,6.13,2.02,3.35]],[[-8.7,-6.82,0.3,0.34,6.13,2.03,3.35],[-8.52,-6.94,0.3,0.17,3.42,1.08,1.25],[-8.52,-3.46,0.3,0.17,3.42,1.08,1.25],[-8.52,0.03,0.3,0.17,3.42,1.08,1.25],[-8.52,3.51,0.3,0.17,3.42,1.08,1.25],[8.68,-6.82,0.3,0.34,6.13,2.03,3.35]],[[-8.69,-6.83,0.3,0.25,6.13,2.02,3.35],[-8.51,-6.95,0.3,0.13,3.42,0.93,1.25],[-8.51,-3.46,0.3,0.13,3.42,0.93,1.25],[-8.51,0.02,0.3,0.13,3.42,0.93,1.25],[-8.51,3.51,0.3,0.13,3.42,0.93,1.25],[8.69,-6.83,0.3,0.25,6.13,2.02,3.35]]],
 imgbld7:[[[-12.03,10.39,0.3,0.14,2.79,0.86,1.06],[12.03,10.39,0.3,0.14,2.79,0.86,1.06]],[[-12.03,10.39,0.3,0.14,2.79,0.86,1.06],[12.02,10.39,0.3,0.14,2.79,0.86,1.06]],[[-12.03,10.39,0.3,0.1,2.79,0.74,1.06],[12.03,10.39,0.3,0.1,2.79,0.74,1.06]]],
 lanternhouse:[[[-4.98,-3.44,0.25,0.31,5.52,1.39,3],[4.99,-1.99,0.25,0.28,5.03,1.4,2.75]],[[-4.99,-3.18,0.25,0.29,5.22,1.4,2.85],[4.98,-1.25,0.25,0.26,4.69,1.38,2.57]],[[-4.99,-2.26,0.25,0.22,5.26,1.4,2.87],[4.99,-2.17,0.25,0.22,5.28,1.36,2.88]]],
 gothicmanor:[[[-8.45,-5.83,0.4,0.38,6.77,2.42,3.73],[-8.45,6.16,0.4,0.38,6.77,2.42,3.73],[8.46,-5.83,0.4,0.38,6.77,2.42,3.73],[8.46,6.16,0.4,0.38,6.77,2.42,3.73]],[[-8.47,-5.82,0.4,0.37,6.78,2.43,3.73],[-8.47,6.17,0.4,0.37,6.78,2.43,3.73],[8.45,-5.82,0.4,0.37,6.78,2.43,3.73],[8.45,6.17,0.4,0.37,6.78,2.43,3.73]],[[-8.46,-5.83,0.4,0.28,6.77,2.42,3.73],[-8.46,6.16,0.4,0.28,6.77,2.42,3.73],[8.46,-5.83,0.4,0.28,6.77,2.42,3.73],[8.46,6.16,0.4,0.28,6.77,2.42,3.73]]],
-toychurch:[[[-4.74,6.26,0,0.19,2.47,0.96,0.77],[4.74,6.26,0,0.19,2.47,0.98,0.77]],[[-4.74,6.26,0,0.19,2.47,0.96,0.77],[4.74,6.26,0,0.19,2.47,0.98,0.77]],[]],
-timberhouse:[[[-8.24,6.26,0,0.2,2.47,1.02,0.77],[8.24,6.26,0,0.2,2.47,1.03,0.77]],[[-8.24,6.26,0,0.2,2.47,0.99,0.77],[8.24,6.26,0,0.2,2.47,1.03,0.77]],[]],
-mountainvillage:[[[-9.97,1.12,0.45,0.11,3.49,1.35,1.59],[-9.15,0,0,0.3,3.79,1.55,1.17],[-8.66,1.13,0.45,0.11,3.62,1.16,1.73],[8.66,1.13,0.45,0.11,3.49,1.4,1.59],[9.15,0,0,0.3,3.79,1.5,1.17],[9.97,1.12,0.45,0.11,3.62,1.26,1.73]],[[-9.97,1.12,0.45,0.11,3.49,1.31,1.59],[-9.15,0,0,0.3,3.79,1.54,1.17],[-8.66,1.13,0.45,0.11,3.62,1.16,1.73],[8.66,1.13,0.45,0.11,3.49,1.4,1.59],[9.15,0,0,0.3,3.79,1.52,1.17],[9.97,1.12,0.45,0.11,3.62,1.19,1.73]],[[-9.15,0,0,0.3,3.79,1.14,1.17],[9.15,0,0,0.3,3.79,1.17,1.17]]],
+crookedtower:[[[-5.81,-3.99,0.01,0.46,4.78,1.52,2.99,1],[5.9,3.81,0.01,0.46,4.81,1.45,2.93,1]],[[-5.81,-3.99,0.01,0.46,4.79,1.7,2.9,1],[5.9,3.81,0.01,0.46,4.81,1.61,3.09,1]],[]],
 cornercafe:[[[-8.74,7.51,0,0.2,2.47,1.02,0.77],[8.74,7.51,0,0.2,2.47,0.98,0.77]],[[-8.74,7.51,0,0.19,2.47,0.93,0.77],[8.74,7.51,0,0.19,2.47,0.99,0.77]],[]],
+parkgarage:[[[-19.76,-18.76,0.05,0.28,3.29,1.21,1.54,1],[18.74,-18.98,0.05,0.28,3.27,1.2,1.64,1],[19.73,20.62,0.05,0.28,2.36,0.95,1.65],[22.31,8.18,0.05,0.28,3.21,0.8,2.46,1],[22.43,-9.97,0.05,0.28,3.27,1.28,1.67,1]],[[-19.76,-18.76,0.05,0.28,3.42,0.98,2.37],[19.73,20.62,0.05,0.27,2.13,0.95,1.38]],[]],
 emeraldmanor:[[[-1.32,3.35,0.3,0.08,2.25,0.67,0.89],[3.32,3.35,0.3,0.08,2.25,0.67,0.89],[6.3,5.77,0.3,0.29,5.13,1.76,2.82]],[[-1.32,3.35,0.3,0.08,2.25,0.67,0.89],[3.32,3.35,0.3,0.08,2.25,0.67,0.89],[6.29,5.78,0.3,0.28,5.13,1.77,2.82]],[[-1.32,3.35,0.3,0.08,2.25,0.58,0.89],[3.32,3.35,0.3,0.08,2.25,0.58,0.89],[6.3,5.78,0.3,0.21,5.13,1.76,2.82]]],
 pondhouse:[[[-9.14,-7.01,0.4,0.2,3.93,1.22,1.47],[-9.14,7.41,0.4,0.2,3.93,1.22,1.47],[9.15,-7.01,0.4,0.2,3.93,1.22,1.47],[9.15,7.41,0.4,0.2,3.93,1.22,1.47]],[[-9.15,-7,0.4,0.2,3.93,1.22,1.47],[-9.15,7.42,0.4,0.2,3.93,1.22,1.47],[9.14,-7,0.4,0.19,3.93,1.22,1.47],[9.14,7.42,0.4,0.2,3.93,1.22,1.47]],[[-9.15,-7.01,0.4,0.15,3.93,1.05,1.47],[-9.15,7.41,0.4,0.15,3.93,1.05,1.47],[9.15,-7.01,0.4,0.15,3.93,1.05,1.47],[9.15,7.41,0.4,0.15,3.93,1.05,1.47]]],
 tudorcottage:[[[-8.01,8.04,0.35,0.18,3.52,1.1,1.31],[-7.9,-4.02,0.35,0.47,8.17,2.21,4.44],[-0.51,8.04,0.35,0.18,3.52,1.09,1.31],[7.7,-4.02,0.35,0.47,8.17,2.22,4.44],[7.8,8.04,0.35,0.18,3.52,1.09,1.31]],[[-8.01,8.05,0.35,0.18,3.52,1.1,1.31],[-7.92,-4,0.35,0.45,8.17,2.23,4.44],[-0.52,8.05,0.35,0.18,3.52,1.1,1.31],[7.68,-4,0.35,0.45,8.17,2.2,4.44],[7.79,8.05,0.35,0.18,3.52,1.1,1.31]],[[-8.01,8.04,0.35,0.13,3.52,0.95,1.31],[-7.91,-4.01,0.35,0.34,8.17,2.22,4.44],[-0.51,8.04,0.35,0.13,3.52,0.95,1.31],[7.69,-4.01,0.35,0.34,8.17,2.18,4.44],[7.8,8.04,0.35,0.13,3.52,0.95,1.31]]],
 witchhouse:[[[-6.85,2.88,0.3,0.33,5.81,1.46,3.18,1],[6.72,-4.93,0.3,0.41,7.11,2.04,3.86,1]],[[-6.86,2.89,0.3,0.32,5.81,1.47,3.18,1],[6.71,-4.91,0.3,0.39,7.11,2.02,3.86,1]],[[-6.85,2.88,0.3,0.24,5.81,1.46,3.18,1],[6.72,-4.92,0.3,0.3,7.11,1.99,3.86,1]]],
-policestation:[[[-11.74,8.34,0,0.2,2.47,1.03,0.77],[11.74,8.34,0,0.2,2.47,0.97,0.77]],[[-11.74,8.34,0,0.2,2.47,0.98,0.77],[11.74,8.34,0,0.19,2.47,1.01,0.77]],[]],
-hospital:[[[-12.24,8.76,0,0.2,2.47,0.99,0.77],[12.24,8.76,0,0.2,2.47,1.03,0.77]],[[-12.24,8.76,0,0.2,2.47,0.99,0.77],[12.24,8.76,0,0.2,2.47,0.98,0.77]],[]],
-plazaisle:[[[-9.98,0,0,0.3,3.79,1.46,1.17],[9.98,0,0,0.3,3.79,1.56,1.17]],[[-9.98,0,0,0.3,3.79,1.51,1.17],[9.98,0,0,0.3,3.79,1.53,1.17]],[[-9.98,0,0,0.3,3.79,1.17,1.17],[9.98,0,0,0.3,3.79,1.18,1.17]]],
+dolltower:[[[-5.82,5.24,0.25,0.26,4.9,1.54,3.55,1],[-5.63,-5.78,0.24,0.27,3.26,1.05,2.51,1],[5.65,-4.62,0.25,0.26,4.55,1.44,3.34,1]],[],[]],
 gardencottage:[[[-8.98,-6.62,0.3,0.41,7.19,2.61,3.9,1],[9.37,7.09,0.3,0.33,5.77,2.08,3.16,1]],[[-8.99,-6.6,0.3,0.4,7.19,2.62,3.9,1],[9.36,7.11,0.3,0.32,5.77,2.09,3.16,1]],[[-8.98,-6.61,0.3,0.3,7.19,2.61,3.9,1],[9.37,7.1,0.3,0.24,5.77,2.08,3.16,1]]],
 fairymanor:[[[-5.86,-1.84,0.3,0.32,5.63,1.48,3.09],[5.96,-1.84,0.3,0.32,5.63,1.48,3.09]],[[-5.87,-1.83,0.3,0.31,5.63,1.49,3.09],[5.95,-1.83,0.3,0.31,5.63,1.47,3.09]],[[-5.86,-1.84,0.3,0.23,5.63,1.48,3.09],[5.96,-1.84,0.3,0.23,5.63,1.44,3.09]]],
-markethall:[[[-22.46,0,0,0.3,3.79,1.56,1.18],[22.46,0,0,0.3,3.79,1.54,1.18]],[[-22.46,0,0,0.3,3.79,1.51,1.18],[22.46,0,0,0.3,3.79,1.51,1.18]],[[-22.46,0,0,0.3,3.79,1.17,1.18],[22.46,0,0,0.3,3.79,1.18,1.18]]],
-nightblock:[[[-19.97,0,0,0.3,3.79,1.55,1.17],[19.97,0,0,0.3,3.79,1.56,1.17]],[[-19.97,0,0,0.3,3.79,1.57,1.17],[19.97,0,0,0.3,3.79,1.48,1.17]],[[-19.97,0,0,0.3,3.79,1.16,1.17],[19.97,0,0,0.3,3.79,1.18,1.17]]],
-greenburb:[[[-11.65,0,0,0.3,3.79,1.52,1.17],[11.65,0,0,0.3,3.79,1.48,1.17]],[[-11.65,0,0,0.3,3.79,1.53,1.17],[11.65,0,0,0.3,3.79,1.53,1.17]],[[-11.65,0,0,0.3,3.79,1.2,1.17],[11.65,0,0,0.3,3.79,1.18,1.17]]],
+greenburb:[[[-29.27,-13.44,0.04,0.49,6.35,3.01,4.14],[-29.25,1.05,0.04,0.45,6.47,3.09,4.32],[-29.25,-27.93,0.04,0.45,6.4,3.06,3.51],[-29.25,-10.53,0.04,0.51,9.77,3.52,4.39],[-29.25,-1.84,0.04,0.55,9.67,3.18,6.63],[-29.25,-19.24,0.04,0.41,6.4,3.54,4.04],[-29.24,-22.13,0.04,0.39,6.62,3.32,3.66],[-29.24,3.95,0.04,0.4,6.44,2.83,3.45],[-29.23,-4.75,0.04,0.45,6.46,2.86,4.25],[-26.61,21.01,0.04,0.46,6.53,1.92,4.88],[-26.35,-28.36,0.04,0.55,9.72,3.3,6.82],[-24.72,21.67,0.04,0.42,6.57,2.18,5.05],[-20.12,-28.35,0.04,0.38,6.49,3.06,3.67],[-14.54,24.25,0.06,0.43,11.84,7.96,0.11,1],[-1.41,-28.35,0.04,0.39,6.45,2.31,3.68],[1.73,-28.35,0.04,0.46,6.45,2.27,3.75],[4.85,-28.35,0.04,0.49,9.67,2.2,6.62],[7.97,-28.35,0.04,0.42,6.52,2.09,3.53],[23.38,-10.19,0.06,0.5,13.63,8.42,0.09,1],[23.86,5.41,0.06,0.48,6.43,1.31,4.1]],[[-14.47,24.24,0.06,0.39,11.84,7.91,0.11,1],[23.33,-10.2,0.06,0.49,13.63,8.38,0.09,1]],[[-9.57,21.58,0.06,0.44,11.84,8.74,0.11,1]]],
 glassmanor:[[[-10.73,6.33,0.25,0.25,4.63,1.35,2.62],[-10,11.4,0.25,0.19,3.62,0.74,2.02],[-9.49,-9.56,0.25,0.34,6.15,1.32,3.33],[-6.22,-9.56,0.25,0.28,5.15,1.36,2.79],[-3.4,11.4,0.25,0.19,3.59,0.73,2.02],[0.42,11.4,0.25,0.19,3.53,0.73,1.99],[9.8,11.4,0.25,0.18,3.3,0.74,1.82],[10.1,-8.99,0.25,0.29,5.3,1.31,2.91],[10.3,9.69,0.25,0.28,5.02,1.28,2.84]],[[-10.74,6.34,0.25,0.25,4.64,1.33,2.59],[-10,11.4,0.25,0.17,3.28,0.73,1.81],[-9.49,-9.56,0.25,0.34,6.23,1.28,3.37],[-6.22,-9.56,0.25,0.28,5,1.36,2.82],[-3.4,11.41,0.25,0.19,3.6,0.72,2.07],[0.42,11.41,0.25,0.18,3.42,0.73,1.93],[9.8,11.4,0.25,0.18,3.36,0.7,1.92],[10.1,-8.99,0.25,0.29,5.44,1.34,2.97],[10.3,9.69,0.25,0.28,5.19,1.32,2.83]],[[-10.73,6.33,0.25,0.19,4.6,0.94,2.8],[-9.97,11.4,0.25,0.17,3.04,0.54,1.85],[-9.49,-9.56,0.25,0.34,6.26,0.94,3.83],[-6.22,-9.56,0.25,0.28,5.18,1,3.01],[-3.38,11.4,0.25,0.2,3.73,0.57,2.32],[0.44,11.4,0.25,0.18,3.33,0.54,1.97],[9.82,11.4,0.25,0.18,3.29,0.53,2],[10.1,-8.99,0.25,0.29,5.17,0.99,3.35],[10.3,9.69,0.25,0.28,4.92,0.96,3.01]]],
-studioblock:[[[-8.74,7.51,0,0.19,2.47,0.96,0.77],[8.74,7.51,0,0.19,2.47,0.96,0.77]],[[-8.74,7.51,0,0.2,2.47,1.02,0.77],[8.74,7.51,0,0.19,2.47,0.98,0.77]],[]],
-island:[[[-14.68,11.1,0,0.43,5.47,2.28,1.7],[14.68,11.1,0,0.43,5.47,2.18,1.7]],[[-14.68,11.1,0,0.43,5.47,2.27,1.7],[14.68,11.1,0,0.43,5.47,2.23,1.7]],[[-14.68,11.1,0,0.43,5.47,1.66,1.7],[14.68,11.1,0,0.43,5.47,1.7,1.7]]],
-floatisle:[[[-5.96,5.07,0,0.28,3.56,1.41,1.1],[5.96,5.07,0,0.28,3.56,1.36,1.1]],[[-5.96,5.07,0,0.28,3.56,1.41,1.1],[5.96,5.07,0,0.28,3.56,1.36,1.1]],[[-5.96,5.07,0,0.28,3.56,1.09,1.1],[5.96,5.07,0,0.28,3.56,1.06,1.1]]],
-islandresort:[[[-8.81,6.13,0,0.43,5.47,2.12,1.7],[8.81,6.13,0,0.43,5.47,2.15,1.7]],[[-8.81,6.13,0,0.43,5.47,2.24,1.7],[8.81,6.13,0,0.43,5.47,2.25,1.7]],[[-8.81,6.13,0,0.43,5.47,1.69,1.7],[8.81,6.13,0,0.43,5.47,1.58,1.7]]],
+floatisle:[[[-16.75,3.86,-0.01,0.78,12.05,3.7,5.37],[-16.39,-4.95,-0.01,0.78,8.75,2.7,6.82],[-15.92,-8.85,-0.01,0.76,7.69,2.55,6.89],[-15.73,5.95,-0.02,0.78,6.62,2.21,5.44],[-11.63,16.35,-0.01,0.78,7.71,2.51,2.73],[-11.02,8.37,-0.03,0.76,4.37,1.39,2.74],[-2.89,-18.14,-0.02,0.76,6.52,1.93,4.81],[7.43,-17.59,-0.03,0.77,4.45,1.71,3.67],[11.12,-17.02,-0.01,0.76,7.71,2.52,3.17]],[[-16.75,3.87,-0.01,0.78,12.05,3.9,5.46],[-11.63,16.34,-0.01,0.75,6.6,2.45,2.74],[11.12,-17.02,-0.01,0.76,6.73,2.82,3.35]],[]],
 duskmanor:[[[-5.53,5.53,0.34,0.12,2.37,0.7,0.95],[-0.11,5.53,0.34,0.12,2.37,0.7,0.95],[4.91,5.53,0.34,0.12,2.37,0.7,0.95]],[[-5.53,5.53,0.34,0.11,2.37,0.7,0.95],[-0.12,5.53,0.34,0.11,2.37,0.7,0.95],[4.9,5.53,0.34,0.11,2.37,0.7,0.95]],[[-5.53,5.53,0.34,0.08,2.37,0.61,0.95],[-0.12,5.53,0.34,0.08,2.37,0.61,0.95],[4.91,5.53,0.34,0.08,2.37,0.61,0.95]]],
 rooftopvilla:[[[-8.44,8.06,0.3,0.3,5.4,1.76,2.96],[8.45,8.06,0.3,0.3,5.4,1.76,2.96]],[[-8.45,8.07,0.3,0.29,5.4,1.77,2.96],[8.44,8.07,0.3,0.29,5.4,1.77,2.96]],[[-8.44,8.06,0.3,0.22,5.4,1.76,2.96],[8.45,8.06,0.3,0.22,5.4,1.76,2.96]]],
 terracevilla:[[[-6.78,5.57,0.25,0.14,2.74,0.86,1.01],[6.78,5.57,0.25,0.14,2.74,0.86,1.01]],[[-6.78,5.58,0.25,0.14,2.74,0.86,1.01],[6.77,5.58,0.25,0.14,2.74,0.86,1.01]],[[-6.78,5.58,0.25,0.1,2.74,0.74,1.01],[6.78,5.58,0.25,0.1,2.74,0.74,1.01]]],
-metrotower:[[[-14.68,11.97,0,0.43,5.47,2.13,1.7],[14.68,11.97,0,0.43,5.47,2.23,1.7]],[[-14.68,11.97,0,0.43,5.47,2.21,1.7],[14.68,11.97,0,0.43,5.47,2.25,1.7]],[[-14.68,11.97,0,0.43,5.47,1.55,1.7],[14.68,11.97,0,0.43,5.47,1.71,1.7]]],
-autumnmanor:[[[-9.54,3.01,0.4,0.5,8.77,2.78,4.77,1],[-7.79,-6.77,0.4,0.45,8.02,2.78,4.39,1],[1.02,-9.71,0.4,0.51,8.9,2.78,4.84,1],[8.89,4.15,0.4,0.47,8.28,2.78,4.52,1],[10.44,-1.78,0.4,0.47,8.35,2.78,4.56,1]],[[-9.55,3.03,0.4,0.45,8.19,2.79,4.47,1],[-7.8,-6.75,0.4,0.45,8.25,2.79,4.5,1],[1,-9.69,0.4,0.51,9.29,2.79,5.05,1],[8.87,4.16,0.4,0.48,8.71,2.79,4.75,1],[10.42,-1.76,0.4,0.49,8.93,2.76,4.86,1]],[[-9.54,3.01,0.4,0.33,7.97,2.78,4.36,1],[-7.79,-6.76,0.4,0.35,8.35,2.78,4.56,1],[1.01,-9.7,0.4,0.33,8.08,2.78,4.42,1],[8.88,4.15,0.4,0.36,8.58,2.78,4.68,1],[10.44,-1.77,0.4,0.31,7.45,2.73,4.08,1]]],
-ravenhollow:[[[-8.24,7.51,0,0.19,2.47,0.98,0.77],[8.24,7.51,0,0.19,2.47,1.02,0.77]],[[-8.24,7.51,0,0.2,2.47,1,0.77],[8.24,7.51,0,0.2,2.47,0.95,0.77]],[]],
-nantucketporch:[[[-6.76,-2.17,0.34,0.32,5.79,0.86,3.19],[6.77,-2.17,0.34,0.32,5.79,0.87,3.31]],[[-6.78,-2.16,0.34,0.31,5.69,0.87,3.19],[6.76,-2.16,0.34,0.31,5.69,0.86,3.36]],[[-6.77,-2.17,0.34,0.24,5.56,0.87,3.19],[6.77,-2.17,0.34,0.24,5.27,0.85,3.48]]],
-colonialhome:[[[-4.83,4.8,0.29,0.12,2.42,0.73,0.94],[2.91,4.8,0.29,0.12,2.42,0.73,0.94],[5.96,-4.64,0.29,0.35,6.23,1.28,3.39]],[[-4.83,4.81,0.29,0.12,2.42,0.74,0.94],[2.91,4.81,0.29,0.12,2.42,0.74,0.94],[5.95,-4.63,0.29,0.34,6.23,1.27,3.39]],[[-4.83,4.8,0.29,0.09,2.42,0.64,0.94],[2.91,4.8,0.29,0.09,2.42,0.64,0.94],[5.96,-4.64,0.29,0.26,6.23,1.25,3.39]]],
-mayfairmansion:[[[-6.11,5.54,0.31,0.14,2.8,0.86,1.07],[6.11,5.54,0.31,0.14,2.8,0.86,1.07]],[[-6.11,5.54,0.31,0.14,2.8,0.86,1.07],[6.11,5.54,0.31,0.14,2.8,0.86,1.07]],[[-6.11,5.54,0.31,0.1,2.8,0.74,1.07],[6.11,5.54,0.31,0.1,2.8,0.74,1.07]]],
-fourseasons:[[[-11.01,7.59,0,0.43,5.47,2.23,1.7],[11.01,7.59,0,0.43,5.47,2.27,1.7]],[[-11.01,7.59,0,0.43,5.47,2.22,1.7],[11.01,7.59,0,0.43,5.47,2.2,1.7]],[[-11.01,7.59,0,0.43,5.47,1.72,1.7],[11.01,7.59,0,0.43,5.47,1.75,1.7]]],
-churchgreen:[[[-7.24,8.34,0,0.2,2.47,1.02,0.77],[7.24,8.34,0,0.2,2.47,0.98,0.77]],[[-7.24,8.34,0,0.2,2.47,1.02,0.77],[7.24,8.34,0,0.2,2.47,0.98,0.77]],[]],
-skilodge:[[[-6.74,5,0,0.19,2.47,1.01,0.77],[6.74,5,0,0.19,2.47,1,0.77]],[[-6.74,5,0,0.19,2.47,1.03,0.77],[6.74,5,0,0.19,2.47,1.02,0.77]],[]],
-skirental:[[[-5.24,3.75,0,0.2,2.47,0.93,0.77],[5.24,3.75,0,0.2,2.47,1.01,0.77]],[[-5.24,3.75,0,0.19,2.47,1.02,0.77],[5.24,3.75,0,0.19,2.47,1,0.77]],[]],
-skischool:[[[-5.24,4.17,0,0.19,2.47,1,0.77],[5.24,4.17,0,0.19,2.47,1.03,0.77]],[[-5.24,4.17,0,0.19,2.47,1.02,0.77],[5.24,4.17,0,0.19,2.47,1.01,0.77]],[]],
-skipatrol:[[[-4.24,3.34,0,0.19,2.47,1.01,0.77],[4.24,3.34,0,0.19,2.47,0.98,0.77]],[[-4.24,3.34,0,0.19,2.47,1.01,0.77],[4.24,3.34,0,0.19,2.47,0.98,0.77]],[]],
-skicafe:[[[-5.24,4.17,0,0.19,2.47,1.02,0.77],[5.24,4.17,0,0.19,2.47,0.98,0.77]],[[-5.24,4.17,0,0.2,2.47,1.02,0.77],[5.24,4.17,0,0.2,2.47,1,0.77]],[]],
-apresbar:[[[-6.24,5,0,0.2,2.47,1.02,0.77],[6.24,5,0,0.19,2.47,1,0.77]],[[-6.24,5,0,0.2,2.47,1,0.77],[6.24,5,0,0.19,2.47,1.02,0.77]],[]],
-skiinn:[[[-7.24,5.42,0,0.2,2.47,0.96,0.77],[7.24,5.42,0,0.2,2.47,1.02,0.77]],[[-7.24,5.42,0,0.2,2.47,0.99,0.77],[7.24,5.42,0,0.2,2.47,1.01,0.77]],[]]};
+autumnmanor:[[[-9.54,3.01,0.4,0.5,8.77,2.78,4.77,1],[-7.79,-6.77,0.4,0.45,8.02,2.78,4.39,1],[1.02,-9.71,0.4,0.51,8.9,2.78,4.84,1],[8.89,4.15,0.4,0.47,8.28,2.78,4.52,1],[10.44,-1.78,0.4,0.47,8.35,2.78,4.56,1]],[[-9.55,3.03,0.4,0.45,8.19,2.79,4.47,1],[-7.8,-6.75,0.4,0.45,8.25,2.79,4.5,1],[1,-9.69,0.4,0.51,9.29,2.79,5.05,1],[8.87,4.16,0.4,0.48,8.71,2.79,4.75,1],[10.42,-1.76,0.4,0.49,8.93,2.76,4.86,1]],[[-9.54,3.01,0.4,0.33,7.97,2.78,4.36,1],[-7.79,-6.76,0.4,0.35,8.35,2.78,4.56,1],[1.01,-9.7,0.4,0.33,8.08,2.78,4.42,1],[8.88,4.15,0.4,0.36,8.58,2.78,4.68,1],[10.44,-1.77,0.4,0.31,7.45,2.73,4.08,1]]]};
 var _D3_TGB={n:0,ms:0};
 function _d3tgbLeaf(r,g,b,bloom){return (g>r*1.06&&g>b*2.2)||(!!bloom&&r>110&&((g<r*0.65&&b<g*1.5)||(bloom>1&&g>r*0.9&&g<r&&b>r*0.7&&b<r*0.85)));}
 function _d3tgbIdx(P,C,I,T,cards,R){
@@ -97009,17 +97042,25 @@ return false;};
 for(j=0;j<A.length;j++){var s=k;for(i=A[j][1];i+2<A[j][1]+A[j][2];i+=3){if(is(I[i],I[i+1],I[i+2]))continue;O[k++]=I[i];O[k++]=I[i+1];O[k++]=I[i+2];}if(k>s)o.push([A[j][0],s,k-s]);}
 return k===I.length?null:{I:O.slice(0,k),R:R?o:null};
 }
-function _d3tgbOn(key){if(!_D3_TG_YARD[key]||typeof _d3tbrDown!=='function')return false;_D3TBR.has[key]=true;return !!_D3._bareAsk&&_d3tbrDown();}
+function _d3tgbTrees(sc){
+var L=[],leafy=false;sc.traverse(function(o){if(o.isMesh&&_d3tgFamOf(o.material)==='leaves')leafy=true;
+if(/^Tree_\d+$/.test(o.name))L.push({x:o.position.x,z:o.position.z,y0:o.position.y,w:o.scale.x,top:o.scale.y,R:o.scale.z});});
+return leafy?L:null;
+}
+function _d3tgbHas(key){var e=(typeof _D3GLB!=='undefined')?_D3GLB[_d3tgName(key,3)]:null,L=e&&e.scene&&e.scene.tgTrees;return L?Math.max(1,L.length):(_D3_TG_YARD[key]?_D3_TG_YARD[key][0].length:0);}
+function _d3tgbOn(key){if(!_d3tgbHas(key)||typeof _d3tbrDown!=='function')return false;_D3TBR.has[key]=true;return !!_D3._bareAsk&&_d3tbrDown();}
 function _d3tgbLevel(key,lv,sc){
-var u=sc.userData,T=window.THREE,Y=_D3_TG_YARD[key],t0,N;if(u.tgBare)return u.tgBare;Y=Y&&Y[lv-1];if(!Y||!Y.length)return null;t0=performance.now();N={of:{},crown:null};
+var u=sc.userData,T=window.THREE,Y=_D3_TG_YARD[key],t0,N;if(u.tgBare)return u.tgBare;
+if(sc.tgTrees)return (u.tgBare={of:{leaves:{g:null}},crown:sc.tgTrees.length?_d3tgbTwigs(sc.tgTrees):null});
+Y=Y&&Y[lv-1];if(!Y||!Y.length)return null;t0=performance.now();N={of:{},crown:null};
 sc.children.forEach(function(o){var g=o.geometry,a=g&&g.attributes,c=/^Canopy$/.test(o.name),r,b,k;if(!o.isMesh||!a.color||!g.index||!/^(Surfaces|surface|Canopy)$/.test(o.name))return;
 r=_d3tgbIdx(a.position.array,a.color.array,g.index.array,Y,c,o.userData.tgR||null);if(!r)return;
 b=new T.BufferGeometry();for(k in a)b.setAttribute(k,a[k]);b.setIndex(new T.BufferAttribute(r.I,1));b.boundingBox=g.boundingBox;b.boundingSphere=g.boundingSphere;b.userData={_shared:1};N.of[o.name]={g:b,R:r.R};});
-N.crown=_d3tbrMesh(Y.map(function(t){return {x:t[0],z:t[1],y0:t[2],w:t[3],top:t[4],R:t[5]*0.9};}),1);
-if(N.crown)N.crown.geometry.userData={_shared:1,bareFrom:0};
+N.crown=_d3tgbTwigs(Y.map(function(t){return {x:t[0],z:t[1],y0:t[2],w:t[3],top:t[4],R:t[5]};}));
 _D3_TGB.n++;_D3_TGB.ms+=performance.now()-t0;return (u.tgBare=N);
 }
-function _d3tgbDrop(sc){var N=sc.userData.tgBare,k;if(!N)return;for(k in N.of)N.of[k].g.dispose();if(N.crown)N.crown.geometry.dispose();sc.userData.tgBare=null;}
+function _d3tgbTwigs(L){var c=_d3tbrMesh(L.map(function(t){return {x:t.x,z:t.z,y0:t.y0,w:t.w,top:t.top,R:t.R*0.9};}),1);if(c)c.geometry.userData={_shared:1,bareFrom:0};return c;}
+function _d3tgbDrop(sc){var N=sc.userData.tgBare,k;if(!N)return;for(k in N.of)if(N.of[k].g)N.of[k].g.dispose();if(N.crown)N.crown.geometry.dispose();sc.userData.tgBare=null;}
 var _D3_TG_UP=0.10;
 var _D3_TG_BIG=0.18;
 function _d3tgFit(t,fw,key){
@@ -97030,21 +97071,36 @@ function _d3tgLevel(key,lv,bare){
 var T=window.THREE,N,e=(typeof _D3GLB!=='undefined')?_D3GLB[_d3tgName(key,lv)]:null;if(!e||e.state!=='ok'||!e.scene)return null;
 var g=new T.Group();g.name='townL'+lv;g.userData.tgL=lv;if(lv===1)g.userData.hwAnim=1;
 N=bare?_d3tgbLevel(key,lv,e.scene):null;
-e.scene.children.forEach(function(o){if(!o.isMesh)return;var q=N&&N.of[o.name],m=new T.Mesh(q?q.g:o.geometry,o.material);m.name=o.name;m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;
-m.userData.noMerge=true;m.userData._noB=1;m.userData.tgP=o.name;if(o.name==='Canopy')m.userData.inSkip=1;
+e.scene.children.forEach(function(o){if(!o.isMesh)return;var q=N&&N.of[o.name],m;if(q&&!q.g)return;m=new T.Mesh(q?q.g:o.geometry,o.material);m.name=o.name;m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;
+m.userData.noMerge=true;m.userData._noB=1;m.userData.tgP=o.name;if(/^(Canopy|leaves)$/.test(o.name))m.userData.inSkip=1;
+if(o.name==='sea')m.userData.bldWater=1;
 if(o.userData.tgR)m.userData.tgR=q?q.R:o.userData.tgR;g.add(m);});
 if(N&&N.crown){var c=new T.Mesh(N.crown.geometry,N.crown.material);c.name='bareCrowns';c.castShadow=true;c.receiveShadow=true;c.userData={noMerge:true,_noB:1,tgP:'bareCrowns',inSkip:1};g.add(c);}
+_d3tgLifePut(g,e.scene.tgLife);
 return g;
 }
 function _d3tgMake(key,fw,lv){
 var T=window.THREE,t=_D3_TG[key],bare=_d3tgbOn(key),L=_d3tgLevel(key,lv,bare),G,H,F;if(!t||!L)return null;
 _d3tgEnv();
 F=_d3tgFit(t,fw,key);G=new T.Group();H=new T.Group();H.name='townModel';H.scale.setScalar(F.s);H.position.set(F.x,F.y,F.z);H.add(L);G.add(H);
-G.userData.tg=key;G.userData.tgR={key:key,fw:fw,H:H,L:{},on:lv,n:[0,_d3tgName(key,1),_d3tgName(key,2),_d3tgName(key,3)],floor:0,px:0,w:lv,bare:bare};if(bare)_D3TBR.n+=_D3_TG_YARD[key][0].length;G.userData.tgR.L[lv]=L;
+G.userData.tg=key;G.userData.tgR={key:key,fw:fw,H:H,L:{},on:lv,n:[0,_d3tgName(key,1),_d3tgName(key,2),_d3tgName(key,3)],floor:0,px:0,w:lv,bare:bare};if(bare)_D3TBR.n+=_d3tgbHas(key);G.userData.tgR.L[lv]=L;_d3tgLifeGo(G,G.userData.tgR,lv);_d3tgShore(key,H,L);
 L=t[4]-t[1];G.userData.tgR.mid=F.y+(t[4]+t[1])/2*F.s;G.userData.tgR.rad=Math.hypot(t[3]-t[0],L,t[5]-t[2])/2*F.s+Math.hypot(t[6]+t[8],t[7]+t[9])/2*fw;
-if(t.length>13&&!(_D3&&_D3._thumbBake)){try{_d3regSmoke(G,t[11]*F.s+F.x,t[12]*F.s+F.y,t[13]*F.s+F.z,fw);}catch(_s){}}
+if(!(_D3&&_D3._thumbBake))for(L=11;L+2<t.length;L+=3)try{_d3regSmoke(G,t[L]*F.s+F.x,t[L+1]*F.s+F.y,t[L+2]*F.s+F.z,fw);}catch(_s){}
 return G;
 }
+var _D3_TG_ISLE={island:{r:1.62,top:0.145},islandresort:{r:0.95,top:0.04}};
+function _d3tgIsle(key,b){var I=_D3_TG_ISLE[key];return (I&&_d3tgWears(key,b))?I:null;}
+function _d3tgShore(key,H,L){
+var T=window.THREE,sea=null,rock=null,B,y,cx,cz,R=[],P=[],p,i,k,m;if(!_D3_TG_ISLE[key])return null;
+L.children.forEach(function(o){if(o.name==='sea')sea=o;if(o.name==='surface')rock=o;});if(!sea||!rock)return null;
+if(!sea.geometry.boundingBox)sea.geometry.computeBoundingBox();B=sea.geometry.boundingBox;y=B.max.y;cx=(B.min.x+B.max.x)/2;cz=(B.min.z+B.max.z)/2;
+for(k=0;k<64;k++)R.push(0);p=rock.geometry.attributes.position;
+for(i=0;i<p.count;i++){if(p.getY(i)>y+0.3)continue;var x=p.getX(i)-cx,z=p.getZ(i)-cz;k=Math.floor((Math.atan2(z,x)/(Math.PI*2)+1)*64)%64;R[k]=Math.max(R[k],Math.hypot(x,z));}
+for(k=0;k<64;k++){var r=R[k]||R[(k+1)%64]||R[(k+63)%64];if(!r)continue;i=(k+0.5)/64*Math.PI*2;P.push(cx+Math.cos(i)*r,y-0.35,cz+Math.sin(i)*r);}
+m=new T.Mesh(new T.BufferGeometry(),sea.material);m.geometry.setAttribute('position',new T.Float32BufferAttribute(P,3));m.name='shore';m.visible=false;m.raycast=function(){};
+m.userData={isleShore:1,noMerge:true,_noB:1,puff:1,inSkip:1};H.add(m);return m;
+}
+function _d3tgSeaGone(R,g){(g?[g]:[1,2,3].map(function(l){return R.L[l];})).forEach(function(L){if(L)L.children.forEach(function(o){if(o.name==='sea'){o.visible=false;o.userData.noMerge=true;}});});R.noSea=1;}
 function _d3tgSig(key,fw){
 var D=(typeof _D3!=='undefined')?_D3:null,tile=!!(D&&D._thumbBake),b=(D&&D._bldLookKey===key)?D._bldLookB:null;if(!D||(!tile&&!b)||!_d3tgWears(key,tile?null:b))return null;
 if(tile){_d3tgNoon();return _d3tgMake(key,fw,2)||_d3tgMake(key,fw,3);}
@@ -97092,7 +97148,7 @@ return n>0;
 }
 var _D3_TG_PX={1:[210,180],2:[48,40]};
 var _D3_TG_NEAR=0.25;
-var _D3_TG_BUD=[180000,600000,2600000,1e12];
+var _D3_TG_BUD=[180000,600000,1200000,1e12];
 var _D3_TG_ON=[];
 function _d3tgPick(px,on,far){
 if(far)return 3;
@@ -97112,13 +97168,13 @@ var D=_D3,l,best=3,g;
 if(D.aboard&&D.aboard.on&&D.aboard.root===G){if(R.on<3)_D3_TG_LV.at[R.n[R.on]]=now;return;}
 if(R.floor)w=1;
 for(l=w;l<3;l++)if(_d3tgWant(R.n[l],l===2?px*4:px,now)){best=l;break;}
-if(!R.L[best]){g=_d3tgLevel(R.key,best,R.bare);if(!g)return;R.L[best]=g;R.H.add(g);g.updateMatrixWorld(true);if(best===2)_D3_TG_LV.owe=1;}
+if(!R.L[best]){g=_d3tgLevel(R.key,best,R.bare);if(!g)return;R.L[best]=g;R.H.add(g);if(R.noSea)_d3tgSeaGone(R,g);g.updateMatrixWorld(true);if(best===2)_D3_TG_LV.owe=1;}
 else if(R.on===best)return;
 for(l=1;l<4;l++)if(R.L[l]){R.L[l].visible=l===best;R.L[l].userData.inSkip=l!==best;}
-R.on=best;_d3tgTurned(G);
+l=R.on;R.on=best;_d3tgLifeGo(G,R,best);_d3tgLifeOn(R,l);_d3tgTurned(G);
 }
 function _d3tgOffLevel(R,lv){
-var l,g=R.L[lv];if(!g)return;R.H.remove(g);delete R.L[lv];if(R.on!==lv)return;
+var l,g=R.L[lv];if(!g)return;_d3tgLifeOff(g);R.H.remove(g);delete R.L[lv];if(R.on!==lv)return;
 for(l=lv+1;l<4&&!R.L[l];l++);
 if(R.L[l]){R.L[l].visible=true;R.L[l].userData.inSkip=false;R.on=l;}
 }
@@ -97164,13 +97220,13 @@ function _d3tgInto(G,ms,go){
 var R=G&&G.userData&&G.userData.tgR,end=performance.now()+ms;if(!R||R.on===1)return false;
 var n=R.n[1],bad=_D3_TG_LV.bad[n]|0,step=function(){
 var now=performance.now();if(!G.parent||now>end||(_D3_TG_LV.bad[n]|0)>bad||bad>=3){R.into=0;go();return;}
-_d3tgShow(G,R,1,1e6,now);_d3tgPump();if(R.on===1){go();R.into=0;return;}
+_d3tgShow(G,R,1,1e6,now);_d3tgPump();if(R.on===1){R.into=now+1500;go();return;}
 setTimeout(step,60);};
 R.into=end;step();return true;
 }
 function _d3tgWaits(G){var R=G&&G.userData&&G.userData.tgR;return !!(R&&R.on>1&&R.w<R.on&&_d3tgComing(R.key));}
 function _d3tgOffShow(o){var p=o&&o.parent;return !!(p&&p.userData&&p.userData.tgL&&!p.visible);}
-function _d3tgNoWall(o){return !!(o&&o.userData&&o.userData.tgP&&(/^(Canopy|bareCrowns)$/.test(o.userData.tgP)||_d3tgOffShow(o)));}
+function _d3tgNoWall(o){return !!(o&&o.userData&&o.userData.tgP&&(_D3_TG_STILL.test(o.userData.tgP)||_d3tgOffShow(o)));}
 function _d3tgFitBox(b,lo){
 var B=b&&b.o?_d3tgOver(b.o,lo+(b.top-lo)*0.25):null;if(!B||!(B.max.x>B.min.x&&B.max.z>B.min.z))return null;
 return {x:(B.min.x+B.max.x)/2,z:(B.min.z+B.max.z)/2,hx:(B.max.x-B.min.x)/2,hz:(B.max.z-B.min.z)/2,a:0,y:b.y,top:b.top,o:b.o};
@@ -97182,7 +97238,7 @@ bb.min.x=Math.max(bb.min.x,B.min.x);bb.max.x=Math.min(bb.max.x,B.max.x);bb.min.z
 function _d3tgOver(G,y){
 var T=window.THREE,R=G&&G.userData&&G.userData.tgR,B,V,g;if(!R)return null;B=new T.Box3();V=new T.Vector3();g=R.L[3]||R.L[R.on];if(!g)return B;
 g.updateMatrixWorld(true);
-g.children.forEach(function(m){if(/^(Canopy|bareCrowns)$/.test(m.userData.tgP))return;var p=m.geometry.attributes.position,i;for(i=0;i<p.count;i++){V.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);if(V.y>y)B.expandByPoint(V);}});
+g.children.forEach(function(m){if(_D3_TG_STILL.test(m.userData.tgP))return;var p=m.geometry.attributes.position,i;for(i=0;i<p.count;i++){V.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);if(V.y>y)B.expandByPoint(V);}});
 return B;
 }
 (function(global){
@@ -102475,7 +102531,7 @@ var mpu=_d3inMpu(g),L=[],job=[],E=[],lv=[],tot=0,no=!!(typeof _D3!=='undefined'&
 g.traverse(function(o){if(o.isMesh&&o.geometry&&o.geometry.attributes&&o.geometry.attributes.position&&!_d3inSkip(o,g))L.push(o);});
 L.forEach(function(o){
 var U=_d3inUnit(o),gg=U.g,n=Math.floor((gg.index?gg.index.count:gg.attributes.position.count)/3),m=o.material,i,k;
-var wet=(m&&!Array.isArray(m)&&m.transparent&&m.opacity<0.95)?1:0,c=o.isInstancedMesh?o.count:1;
+var wet=((o.userData&&/^(water|sea)$/.test(o.userData.tgP||''))||(m&&!Array.isArray(m)&&m.transparent&&m.opacity<0.95))?1:0,c=o.isInstancedMesh?o.count:1;
 if(!n||!U.b)return;var leaf=c>=_D3_IN_LEAF[0]&&!no&&_d3inBall(gg,U.b),e=M.elements;
 for(i=0;i<c;i++){M.multiplyMatrices(inv,o.matrixWorld);if(o.isInstancedMesh){o.getMatrixAt(i,IM);M.multiply(IM);}
 B.copy(U.b).applyMatrix4(M);if(B.isEmpty())continue;
@@ -108909,7 +108965,7 @@ var hide=function(L){return function(){var was=L.map(function(o){return o.visibl
 var F=[D.parkBlobs,D.parkTrunks].filter(function(o){return o&&o.visible!==false;}),hF=hide(F);
 if(F.length)P.push({k:'forest',off:function(){var put=hF(),b=D._bareOff;D._bareOff=1;return function(){D._bareOff=b;put();};}});
 if(typeof _d3pfAbForestParts==='function')_d3pfAbForestParts(P);
-if(D._crowdPoolG&&D._crowdPoolG.visible!==false)P.push({k:'crowd',off:hide([D._crowdPoolG])});
+if(D._crowdPoolG&&D._crowdPoolG.visible!==false)P.push({k:'crowd',off:function(){return hide([D._crowdPoolG].filter(Boolean))();}});
 var SH=(D._shoalIM||[]).concat(D._rivShoalIM||[]).filter(function(o){return o.parent&&o.visible!==false;});
 if(SH.length)P.push({k:'shoals',off:function(){SH.forEach(function(o){o.userData._abOff=1;o.visible=false;});
 return function(){SH.forEach(function(o){var u=o.userData;u._abOff=0;o.visible=u._any!==false&&!u._tinyHid&&!u._lpOff&&!u._dot;});};}});
