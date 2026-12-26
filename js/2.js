@@ -8015,15 +8015,17 @@ var BLD_TYPES=[
 ,{key:'skicafe',label:'Mountain Cafe'}
 ,{key:'apresbar',label:'Apres-Ski Bar'}
 ,{key:'skiinn',label:'Ski Inn'}
+,{key:'farmyard',label:'Little Farmyard',glb:1}
+,{key:'brickblock',label:'Old Town Block',glb:1,lvAs:'greenburb'}
 ];
 var BLD_GROUPS=[
-['\ud83c\udfe1 Countryside',['house1','barn','house2','silo','house3','farmhouse','grainbins','windmill','watertower','cottage','greenhouse','farmstead','lakehouse','logcottage','forestcabin']],
+['\ud83c\udfe1 Countryside',['house1','barn','house2','silo','house3','farmhouse','grainbins','windmill','watertower','cottage','greenhouse','farmstead','farmyard','lakehouse','logcottage','forestcabin']],
 ['\ud83c\udfd8 Village',['church','shop','garage','playground','tavern','inn','brickcottage','bluehouse','flowercottage','gablehouse','townhouse','toychurch','timberhouse','gardencottage','pondhouse','tudorcottage','plazaisle','mountainvillage','vikingvillage']],
 ['\ud83e\uddda Storybook & Fantasy',['crookedhouse','fairycottage','storybook','lanternhouse','gothicmanor','crystalmine','fairymanor','witchhouse','crookedtower','lanterntown','dolltower']],
 ['\ud83c\udff0 Castles & Forts',['castle','spirepalace','pagodacastle','grandcastle','lavafort','fantasyforge','lavaforge','forge','emeraldmanor','medvilla']],
 ['\ud83d\udee0 Industrial & Motor',['warehouse','autoshop','cargarage','workshop','parkgarage']],
 ['\ud83d\ude92 Civic & Services',['firestation','policestation','hospital','school','themepark']],
-['\ud83c\udfd9 Town & City',['office','cityblock','cornercafe','townshop','shoprow','bluecorner','decocorner','cafecorner','markethall','nightblock','greenburb','studioblock','grandhotel']],
+['\ud83c\udfd9 Town & City',['office','cityblock','cornercafe','townshop','shoprow','bluecorner','decocorner','cafecorner','markethall','nightblock','greenburb','brickblock','studioblock','grandhotel']],
 ['\ud83c\udf34 Resort & Villas',['poolvilla','glassmanor','palmvilla','forestretreat','duskmanor','desertvilla','island','floatisle','rooftopvilla']],
 ['\ud83c\udf42 Autumn',['autumnmanor','ravenhollow','hauntedcottage','haunteddollhouse']],
 ['\ud83c\udf54 Fast Food',['mcdonalds','wendys','burgerking','popeyes','tacobell']],
